@@ -4,6 +4,10 @@ import '../entities/azkar_category.dart';
 import '../entities/azkar_day_progress.dart';
 import '../entities/azkar_settings.dart';
 
+/// UmmahAPI: ALREADY IMPLEMENTED here (bundled, Arabic, with audio) — the
+/// counterpart of `GET /api/duas...`. The UmmahAPI duas, with English
+/// translations and sources, live in `features/duas`.
+///
 /// Hisn Al-Muslim, bundled with the app, and what the reader keeps on the
 /// device: favourite chapters, today's counts and reading settings.
 abstract class AzkarRepo {

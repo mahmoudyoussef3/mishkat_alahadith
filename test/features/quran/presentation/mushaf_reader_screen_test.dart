@@ -33,6 +33,7 @@ import 'package:mushaf_text/mushaf_text.dart';
 
 import '../../azkar/azkar_fakes.dart' show FakeAzkarAudioRepo, audioCubitFor;
 import '../quran_fakes.dart';
+import '../../quran_hub/quran_hub_fakes.dart';
 
 /// The reader on [page], in a light app, with [settings] saved.
 ///
@@ -67,6 +68,8 @@ Future<MushafReaderCubit> _pumpReader(
   addTearDown(recitation.close);
   // The mini player docked in the reader's bottom bar shows the azkar too.
   final azkarAudio = audioCubitFor(FakeAzkarAudioRepo());
+  final listen = listenCubit();
+  addTearDown(listen.close);
   addTearDown(azkarAudio.close);
 
   await tester.pumpWidget(
@@ -81,6 +84,7 @@ Future<MushafReaderCubit> _pumpReader(
                   BlocProvider.value(value: cubit),
                   BlocProvider.value(value: recitation),
                   BlocProvider.value(value: azkarAudio),
+                  BlocProvider.value(value: listen),
                 ],
                 child: MushafReaderScreen(
                   initialPage: page,

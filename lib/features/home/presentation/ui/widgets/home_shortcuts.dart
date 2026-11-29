@@ -15,12 +15,14 @@ class HomeShortcuts extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // The Quran hub (Quranify-style): listening, reading with
+        // translations and study, with the offline mushaf one tap inside.
         _Shortcut(
           icon: Icons.menu_book_rounded,
-          label: 'المصحف',
+          label: 'القرآن',
           foreground: ColorsManager.primaryGold,
           background: ColorsManager.goldSoft,
-          onTap: () => context.pushNamed(Routes.quranScreen),
+          onTap: () => context.pushNamed(Routes.quranHub),
         ),
         _Shortcut(
           icon: Icons.volunteer_activism_rounded,

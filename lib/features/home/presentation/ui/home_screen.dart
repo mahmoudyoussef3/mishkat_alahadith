@@ -5,6 +5,7 @@ import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/features/hadith_daily/presentation/logic/daily_hadith_cubit.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/daily_hadith_card.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_header.dart';
+import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_islamic_tools_card.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_prayer_strip.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_search_bar_section.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_shortcuts.dart';
@@ -45,6 +46,8 @@ class HomeScreen extends StatelessWidget {
                     const HomePrayerStrip(),
                     SizedBox(height: 16.h),
                     const HomeShortcuts(),
+                    SizedBox(height: 16.h),
+                    const HomeIslamicToolsCard(),
                     SizedBox(height: 16.h),
                     const HadithOfTheDayCard(),
                   ],

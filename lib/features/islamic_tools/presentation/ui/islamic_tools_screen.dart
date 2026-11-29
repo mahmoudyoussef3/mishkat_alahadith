@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/routing/routes.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
+import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
+import 'package:mishkat_almasabih/core/widgets/ummah/ummah_screen.dart';
+
+/// One way into an UmmahAPI feature.
+class _Tool {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final UmmahTint tint;
+  final String route;
+
+  const _Tool(this.title, this.subtitle, this.icon, this.tint, this.route);
+}
+
+/// Every Islamic tool built on UmmahAPI, as a Quranify-style grid: the
+/// Quran hub first, then hadith, duas, the 99 names, names, zakat, the
+/// calendar and the prayer timetable.
+class IslamicToolsScreen extends StatelessWidget {
+  const IslamicToolsScreen({super.key});
+
+  static const _tools = [
+    _Tool(
+      'مستكشف الحديث',
+      'عشرة كتب بالعربية مع الترجمة الإنجليزية',
+      Icons.auto_stories_rounded,
+      UmmahTint.emerald,
+      Routes.hadithExplorer,
+    ),
+    _Tool(
+      'الأدعية',
+      '١٢٧ دعاءً من القرآن والسنة في ٢٧ باباً',
+      Icons.front_hand_rounded,
+      UmmahTint.purple,
+      Routes.duasHome,
+    ),
+    _Tool(
+      'أسماء الله الحسنى',
+      'المعاني وأسماء كل يوم',
+      Icons.brightness_7_rounded,
+      UmmahTint.gold,
+      Routes.asmaUlHusna,
+    ),
+    _Tool(
+      'التقويم الهجري',
+      'التحويل والمناسبات وأطوار القمر',
+      Icons.calendar_month_rounded,
+      UmmahTint.ocean,
+      Routes.islamicCalendar,
+    ),
+    _Tool(
+      'جدول المواقيت',
+      'الشهر كاملاً وإمساكية رمضان والقبلة',
+      Icons.schedule_rounded,
+      UmmahTint.night,
+      Routes.prayerTimetable,
+    ),
+    _Tool(
+      'حاسبة الزكاة',
+      'زكاة المال والزروع بأسعار الذهب اليوم',
+      Icons.volunteer_activism_rounded,
+      UmmahTint.gold,
+      Routes.zakat,
+    ),
+    _Tool(
+      'الأسماء الإسلامية',
+      'معاني ٢١٠ أسماء وأصولها وجذورها',
+      Icons.badge_rounded,
+      UmmahTint.dusk,
+      Routes.islamicNames,
+    ),
+    _Tool(
+      'مصدر البيانات',
+      'حالة الخدمة وحدود الاستخدام',
+      Icons.cloud_done_rounded,
+      UmmahTint.purple,
+      Routes.ummahApiStatus,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return UmmahScreen(
+      title: 'الأدوات الإسلامية',
+      subtitle: 'القرآن والسنة والعبادات في مكان واحد',
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
+          sliver: const SliverToBoxAdapter(child: _QuranHubBanner()),
+        ),
+        SliverPadding(
+          padding: EdgeInsets.all(16.r),
+          sliver: SliverGrid.builder(
+            itemCount: _tools.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 12.h,
+              crossAxisSpacing: 12.w,
+              mainAxisExtent: 140.h,
+            ),
+            itemBuilder: (context, index) {
+              final tool = _tools[index];
+              return UmmahGradientTile(
+                title: tool.title,
+                subtitle: tool.subtitle,
+                icon: tool.icon,
+                tint: tool.tint,
+                height: 140.h,
+                onTap: () => Navigator.of(context).pushNamed(tool.route),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The Quran hub, the toolkit's centrepiece, as a wide featured card.
+class _QuranHubBanner extends StatelessWidget {
+  const _QuranHubBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    return HeroSurface(
+      onTap: () => Navigator.of(context).pushNamed(Routes.quranHub),
+      child: Row(
+        children: [
+          Container(
+            width: 56.r,
+            height: 56.r,
+            decoration: BoxDecoration(
+              color: palette.goldBright,
+              borderRadius: BorderRadius.circular(18.r),
+            ),
+            child: Icon(
+              Icons.headphones_rounded,
+              color: palette.onGoldBright,
+              size: 28.r,
+            ),
+          ),
+          SizedBox(width: 14.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'القرآن الكريم',
+                  style: TextStyles.titleLarge.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  '١٣ قارئاً · ١٢ ترجمة · كلمة بكلمة · التفسير · المتشابهات',
+                  style: TextStyles.caption.copyWith(color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_left_rounded, color: Colors.white70),
+        ],
+      ),
+    );
+  }
+}

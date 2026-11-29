@@ -40,4 +40,56 @@ class Routes {
 
   static const String azkarScreen = '/azkar';
   static const String azkarReader = '/azkar/reader';
+
+  // Quran hub (UmmahAPI, Quranify-style).
+  static const String quranHub = '/quranHub';
+  static const String quranHubReciters = '/quranHub/reciters';
+  static const String quranHubReciter = '/quranHub/reciter';
+  static const String quranHubPlayer = '/quranHub/player';
+  static const String quranHubSurah = '/quranHub/surah';
+  static const String quranHubAyah = '/quranHub/ayah';
+  static const String quranHubSearch = '/quranHub/search';
+  static const String quranHubCollection = '/quranHub/collection';
+  static const String quranHubJuz = '/quranHub/juz';
+  static const String quranHubPage = '/quranHub/page';
+  static const String quranHubWords = '/quranHub/words';
+  static const String quranHubTafsir = '/quranHub/tafsir';
+  static const String quranHubMutashabihat = '/quranHub/mutashabihat';
+  static const String quranHubSurahMutashabihat =
+      '/quranHub/mutashabihat/surah';
+
+  // UmmahAPI tools.
+  static const String islamicTools = '/islamicTools';
+  static const String ummahApiStatus = '/ummahApiStatus';
+
+  static const String hadithExplorer = '/ummah/hadith';
+  static const String hadithExplorerCollection = '/ummah/hadith/collection';
+  static const String hadithExplorerDetail = '/ummah/hadith/detail';
+  static const String hadithExplorerSearch = '/ummah/hadith/search';
+
+  static const String duasHome = '/ummah/duas';
+  static const String duasCategory = '/ummah/duas/category';
+  static const String duasDetail = '/ummah/duas/detail';
+  static const String duasSearch = '/ummah/duas/search';
+
+  static const String asmaUlHusna = '/ummah/asma';
+  static const String asmaUlHusnaDetail = '/ummah/asma/detail';
+
+  static const String islamicNames = '/ummah/names';
+  static const String islamicNameDetail = '/ummah/names/detail';
+
+  static const String zakat = '/ummah/zakat';
+  static const String zakatCalculator = '/ummah/zakat/calculator';
+  static const String zakatAgriculture = '/ummah/zakat/agriculture';
+  static const String zakatGuide = '/ummah/zakat/guide';
+
+  static const String islamicCalendar = '/ummah/calendar';
+  static const String islamicCalendarConverter = '/ummah/calendar/converter';
+  static const String islamicCalendarMonths = '/ummah/calendar/months';
+  static const String islamicCalendarEvents = '/ummah/calendar/events';
+  static const String islamicCalendarMoon = '/ummah/calendar/moon';
+
+  static const String prayerTimetable = '/ummah/prayer';
+  static const String prayerTimetableMonth = '/ummah/prayer/month';
+  static const String prayerTimetableRamadan = '/ummah/prayer/ramadan';
 }

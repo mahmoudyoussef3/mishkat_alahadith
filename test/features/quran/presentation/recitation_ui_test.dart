@@ -25,6 +25,7 @@ import 'package:mishkat_almasabih/features/quran/presentation/ui/screens/mushaf_
 
 import '../../azkar/azkar_fakes.dart' show FakeAzkarAudioRepo, audioCubitFor;
 import '../quran_fakes.dart';
+import '../../quran_hub/quran_hub_fakes.dart';
 
 /// The reader on page 1 with a recitation player over [cloud].
 ///
@@ -57,6 +58,8 @@ _pumpReader(WidgetTester tester, FakeQuranCloudRepo cloud) async {
   );
   // The mini player docked in the reader's bottom bar shows the azkar too.
   final azkarAudio = audioCubitFor(FakeAzkarAudioRepo());
+  final listen = listenCubit();
+  addTearDown(listen.close);
   addTearDown(reader.close);
   addTearDown(recitation.close);
   addTearDown(azkarAudio.close);
@@ -74,6 +77,7 @@ _pumpReader(WidgetTester tester, FakeQuranCloudRepo cloud) async {
                   BlocProvider.value(value: reader),
                   BlocProvider.value(value: recitation),
                   BlocProvider.value(value: azkarAudio),
+                  BlocProvider.value(value: listen),
                 ],
                 child: const MushafReaderScreen(initialPage: 1),
               ),
