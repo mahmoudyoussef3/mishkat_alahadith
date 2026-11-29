@@ -6,6 +6,7 @@ import 'package:mishkat_almasabih/features/azkar/presentation/ui/models/azkar_re
 import 'package:mishkat_almasabih/features/azkar/presentation/ui/widgets/reader/azkar_audio_bar.dart';
 import 'package:mishkat_almasabih/features/mini_player/presentation/logic/mini_player_placement_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/reader/recitation_bar.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/widgets/listen_mini_bar.dart';
 
 /// Whatever the app's one player has on — a recitation of the Quran or of
 /// the azkar — with its controls; nothing while it has nothing. Starting
@@ -39,6 +40,9 @@ class MiniPlayer extends StatelessWidget {
           tapHint: onOpenQuran == null ? 'فتح مشغّل القرآن' : quranTapHint,
         ),
         AzkarAudioBar(onTap: (track) => _openAzkar(context, track)),
+        ListenMiniBar(
+          onTap: () => navigator()?.pushNamed(Routes.quranHubPlayer),
+        ),
       ],
     );
   }

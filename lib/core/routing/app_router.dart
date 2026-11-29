@@ -86,6 +86,87 @@ import '../../features/splash/presentation/ui/splash_screen.dart';
 
 import 'package:mishkat_almasabih/core/deep_links/ui/shared_link_hadith_screen.dart';
 import 'package:mishkat_almasabih/features/ahadith_categories/presentation/logic/hadith_details/hadith_by_category_details_cubit.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/presentation/logic/asma_daily/asma_daily_cubit.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/presentation/logic/asma_home/asma_home_cubit.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/presentation/logic/asma_name_detail/asma_name_detail_cubit.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/presentation/logic/asma_random/asma_random_cubit.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/presentation/logic/asma_search/asma_search_cubit.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/presentation/ui/models/asma_name_detail_args.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/presentation/ui/screens/asma_name_detail_screen.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/presentation/ui/screens/asma_ul_husna_home_screen.dart';
+import 'package:mishkat_almasabih/features/duas/presentation/logic/dua_categories/dua_categories_cubit.dart';
+import 'package:mishkat_almasabih/features/duas/presentation/logic/dua_detail/dua_detail_cubit.dart';
+import 'package:mishkat_almasabih/features/duas/presentation/logic/dua_list/dua_list_cubit.dart';
+import 'package:mishkat_almasabih/features/duas/presentation/logic/dua_search/dua_search_cubit.dart';
+import 'package:mishkat_almasabih/features/duas/presentation/logic/random_dua/random_dua_cubit.dart';
+import 'package:mishkat_almasabih/features/duas/presentation/ui/models/dua_category_args.dart';
+import 'package:mishkat_almasabih/features/duas/presentation/ui/models/dua_detail_args.dart';
+import 'package:mishkat_almasabih/features/duas/presentation/ui/screens/dua_category_screen.dart';
+import 'package:mishkat_almasabih/features/duas/presentation/ui/screens/dua_detail_screen.dart';
+import 'package:mishkat_almasabih/features/duas/presentation/ui/screens/dua_search_screen.dart';
+import 'package:mishkat_almasabih/features/duas/presentation/ui/screens/duas_home_screen.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/logic/hadith_collection/hadith_collection_cubit.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/logic/hadith_collections/hadith_collections_cubit.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/logic/hadith_detail/hadith_detail_cubit.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/logic/hadith_search/hadith_search_cubit.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/logic/random_hadith/random_hadith_cubit.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/ui/models/hadith_collection_args.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/ui/models/hadith_detail_args.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/ui/models/hadith_search_args.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/ui/screens/hadith_collection_screen.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/ui/screens/hadith_explorer_detail_screen.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/ui/screens/hadith_explorer_home_screen.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/ui/screens/hadith_search_screen.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/presentation/logic/calendar_home/islamic_calendar_home_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/presentation/logic/date_converter/date_converter_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/presentation/logic/hijri_months/hijri_months_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/presentation/logic/islamic_events/islamic_events_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/presentation/logic/moon_phases/moon_phases_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/presentation/ui/screens/date_converter_screen.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/presentation/ui/screens/hijri_months_screen.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/presentation/ui/screens/islamic_calendar_home_screen.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/presentation/ui/screens/islamic_events_screen.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/presentation/ui/screens/moon_phases_screen.dart';
+import 'package:mishkat_almasabih/features/islamic_names/presentation/logic/name_detail/name_detail_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_names/presentation/logic/names_list/names_list_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_names/presentation/logic/names_search/names_search_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_names/presentation/logic/random_name/random_name_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_names/presentation/ui/models/name_detail_args.dart';
+import 'package:mishkat_almasabih/features/islamic_names/presentation/ui/screens/islamic_names_home_screen.dart';
+import 'package:mishkat_almasabih/features/islamic_names/presentation/ui/screens/name_detail_screen.dart';
+import 'package:mishkat_almasabih/features/islamic_tools/presentation/ui/islamic_tools_screen.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/monthly_timetable/monthly_timetable_cubit.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/qibla/qibla_cubit.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/ramadan_timetable/ramadan_timetable_cubit.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/timetable_home/prayer_timetable_home_cubit.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/presentation/ui/screens/monthly_timetable_screen.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/presentation/ui/screens/prayer_timetable_home_screen.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/presentation/ui/screens/ramadan_timetable_screen.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/catalog/quran_hub_cubits.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/reader/surah_reader_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/search/hub_search_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/ayah_study_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/mutashabihat_cubits.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/surah_tafsir_reader_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/models/quran_hub_args.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/screens/ayah_study_screen.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/screens/hub_search_screen.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/screens/hub_study_screens.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/screens/listen_player_screen.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/screens/mutashabihat_screens.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/screens/quran_hub_screen.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/screens/reciters_screens.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/screens/surah_reader_screen.dart';
+import 'package:mishkat_almasabih/features/ummah_api_status/presentation/logic/ummah_api_status_cubit.dart';
+import 'package:mishkat_almasabih/features/ummah_api_status/presentation/ui/ummah_api_status_screen.dart';
+import 'package:mishkat_almasabih/features/zakat/presentation/logic/agriculture_zakat/agriculture_zakat_cubit.dart';
+import 'package:mishkat_almasabih/features/zakat/presentation/logic/zakat_calculator/zakat_calculator_cubit.dart';
+import 'package:mishkat_almasabih/features/zakat/presentation/logic/zakat_guide/zakat_guide_cubit.dart';
+import 'package:mishkat_almasabih/features/zakat/presentation/logic/zakat_home/zakat_home_cubit.dart';
+import 'package:mishkat_almasabih/features/zakat/presentation/ui/screens/agriculture_zakat_screen.dart';
+import 'package:mishkat_almasabih/features/zakat/presentation/ui/screens/zakat_calculator_screen.dart';
+import 'package:mishkat_almasabih/features/zakat/presentation/ui/screens/zakat_guide_screen.dart';
+import 'package:mishkat_almasabih/features/zakat/presentation/ui/screens/zakat_home_screen.dart';
 
 class AppRouter {
   final FirebaseAnalytics analytics = FirebaseAnalytics.instance;
@@ -607,6 +688,530 @@ class AppRouter {
                         getIt<HadithByCategoryDetailsCubit>()
                           ..fetchById(hadithId),
                 child: SharedLinkHadithScreen(hadithId: hadithId),
+              ),
+        );
+
+      // ── UmmahAPI: Quran hub (Quranify-style) ─────────────────────────────
+      case Routes.quranHub:
+        _logScreenView('QuranHubScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => MultiBlocProvider(
+                providers: [
+                  BlocProvider(create: (_) => getIt<QuranCatalogCubit>()..load()),
+                  BlocProvider(create: (_) => getIt<FeaturedAyahCubit>()..load()),
+                ],
+                child: const QuranHubScreen(),
+              ),
+        );
+      case Routes.quranHubReciters:
+        _logScreenView('QuranHubRecitersScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<QuranCatalogCubit>()..load(),
+                child: const RecitersScreen(),
+              ),
+        );
+      case Routes.quranHubReciter:
+        _logScreenView('QuranHubReciterScreen');
+        final reciter = switch (settings.arguments) {
+          final ReciterArgs args => args,
+          _ => null,
+        };
+        if (reciter == null) return null;
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<QuranCatalogCubit>()..load(),
+                child: ReciterScreen(reciterId: reciter.reciterId),
+              ),
+        );
+      case Routes.quranHubPlayer:
+        _logScreenView('QuranHubPlayerScreen');
+        return MaterialPageRoute(
+          // Named, so the mini player stands down over the full player.
+          settings: settings,
+          fullscreenDialog: true,
+          builder:
+              (_) => MultiBlocProvider(
+                providers: [
+                  BlocProvider(create: (_) => getIt<QuranCatalogCubit>()..load()),
+                  // The text of the surah playing, loaded once it is shown.
+                  BlocProvider(create: (_) => getIt<SurahReaderCubit>()),
+                ],
+                child: const ListenPlayerScreen(),
+              ),
+        );
+      case Routes.quranHubSurah:
+        _logScreenView('QuranHubSurahReaderScreen');
+        final surah = switch (settings.arguments) {
+          final SurahReaderArgs args => args,
+          _ => const SurahReaderArgs(1),
+        };
+        return MaterialPageRoute(
+          builder:
+              (_) => MultiBlocProvider(
+                providers: [
+                  BlocProvider(create: (_) => getIt<QuranCatalogCubit>()..load()),
+                  BlocProvider(
+                    create:
+                        (_) =>
+                            getIt<SurahReaderCubit>()..open(surah.surahNumber),
+                  ),
+                ],
+                child: SurahReaderScreen(
+                  surahNumber: surah.surahNumber,
+                  startAyah: surah.startAyah,
+                ),
+              ),
+        );
+      case Routes.quranHubAyah:
+        _logScreenView('QuranHubAyahStudyScreen');
+        final ayah = switch (settings.arguments) {
+          final AyahStudyArgs args => args,
+          _ => null,
+        };
+        if (ayah == null) return null;
+        return MaterialPageRoute(
+          settings: settings,
+          builder:
+              (_) => BlocProvider(
+                create:
+                    (_) => getIt<AyahStudyCubit>()..open(ayah.surah, ayah.ayah),
+                child: const AyahStudyScreen(),
+              ),
+        );
+      case Routes.quranHubSearch:
+        _logScreenView('QuranHubSearchScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<HubSearchCubit>(),
+                child: const HubSearchScreen(),
+              ),
+        );
+      case Routes.quranHubCollection:
+        _logScreenView('QuranHubCollectionScreen');
+        final collection = switch (settings.arguments) {
+          final SurahCollectionArgs args => args,
+          _ => null,
+        };
+        if (collection == null) return null;
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<QuranCatalogCubit>()..load(),
+                child: SurahCollectionScreen(
+                  collectionId: collection.collectionId,
+                ),
+              ),
+        );
+      case Routes.quranHubJuz:
+        _logScreenView('QuranHubJuzScreen');
+        final juz = switch (settings.arguments) {
+          final JuzArgs args => args.juz,
+          _ => 1,
+        };
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<JuzReaderCubit>()..open(juz),
+                child: const JuzScreen(),
+              ),
+        );
+      case Routes.quranHubPage:
+        _logScreenView('QuranHubMushafPageScreen');
+        final page = switch (settings.arguments) {
+          final MushafPageArgs args => args.page,
+          _ => 1,
+        };
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<MushafPageCubit>()..open(page),
+                child: const MushafPageScreen(),
+              ),
+        );
+      case Routes.quranHubWords:
+        _logScreenView('QuranHubWordsScreen');
+        final wordsSurah = switch (settings.arguments) {
+          final SurahStudyArgs args => args.surahNumber,
+          _ => 1,
+        };
+        return MaterialPageRoute(
+          builder:
+              (_) => MultiBlocProvider(
+                providers: [
+                  BlocProvider(create: (_) => getIt<QuranCatalogCubit>()..load()),
+                  BlocProvider(
+                    create: (_) => getIt<SurahWordsCubit>()..open(wordsSurah),
+                  ),
+                ],
+                child: const SurahWordsScreen(),
+              ),
+        );
+      case Routes.quranHubTafsir:
+        _logScreenView('QuranHubTafsirScreen');
+        final tafsir = switch (settings.arguments) {
+          final SurahStudyArgs args => args,
+          _ => const SurahStudyArgs(1),
+        };
+        return MaterialPageRoute(
+          builder:
+              (_) => MultiBlocProvider(
+                providers: [
+                  BlocProvider(create: (_) => getIt<QuranCatalogCubit>()..load()),
+                  BlocProvider(
+                    create:
+                        (_) => getIt<SurahTafsirReaderCubit>()..open(
+                          tafsir.surahNumber,
+                          sourceKey: tafsir.sourceKey,
+                        ),
+                  ),
+                ],
+                child: const HubSurahTafsirScreen(),
+              ),
+        );
+      case Routes.quranHubMutashabihat:
+        _logScreenView('QuranHubMutashabihatScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => MultiBlocProvider(
+                providers: [
+                  BlocProvider(create: (_) => getIt<QuranCatalogCubit>()..load()),
+                  BlocProvider(
+                    create: (_) => getIt<MutashabihatHomeCubit>()..load(),
+                  ),
+                ],
+                child: const MutashabihatScreen(),
+              ),
+        );
+      case Routes.quranHubSurahMutashabihat:
+        _logScreenView('QuranHubSurahMutashabihatScreen');
+        final similarSurah = switch (settings.arguments) {
+          final SurahStudyArgs args => args.surahNumber,
+          _ => 1,
+        };
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create:
+                    (_) => getIt<SurahMutashabihatCubit>()..open(similarSurah),
+                child: const SurahMutashabihatScreen(),
+              ),
+        );
+
+      // ── UmmahAPI: tools hub and service status ───────────────────────────
+      case Routes.islamicTools:
+        _logScreenView('IslamicToolsScreen');
+        return MaterialPageRoute(builder: (_) => const IslamicToolsScreen());
+      case Routes.ummahApiStatus:
+        _logScreenView('UmmahApiStatusScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<UmmahApiStatusCubit>()..load(),
+                child: const UmmahApiStatusScreen(),
+              ),
+        );
+
+      // ── UmmahAPI: hadith explorer ────────────────────────────────────────
+      case Routes.hadithExplorer:
+        _logScreenView('HadithExplorerHomeScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => MultiBlocProvider(
+                providers: [
+                  BlocProvider(
+                    create: (_) => getIt<HadithCollectionsCubit>()..load(),
+                  ),
+                  BlocProvider(create: (_) => getIt<RandomHadithCubit>()..load()),
+                ],
+                child: const HadithExplorerHomeScreen(),
+              ),
+        );
+      case Routes.hadithExplorerCollection:
+        _logScreenView('HadithCollectionScreen');
+        final hadithCollection = switch (settings.arguments) {
+          final HadithCollectionArgs args => args,
+          _ => null,
+        };
+        if (hadithCollection == null) return null;
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create:
+                    (_) =>
+                        getIt<HadithCollectionCubit>()
+                          ..load(hadithCollection.key),
+                child: HadithCollectionScreen(args: hadithCollection),
+              ),
+        );
+      case Routes.hadithExplorerDetail:
+        _logScreenView('HadithExplorerDetailScreen');
+        final explorerHadith = switch (settings.arguments) {
+          final HadithDetailArgs args => args,
+          _ => null,
+        };
+        if (explorerHadith == null) return null;
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create:
+                    (_) => getIt<HadithDetailCubit>()..load(
+                      explorerHadith.collection,
+                      explorerHadith.number,
+                      total: explorerHadith.totalHadiths,
+                    ),
+                child: HadithExplorerDetailScreen(args: explorerHadith),
+              ),
+        );
+      case Routes.hadithExplorerSearch:
+        _logScreenView('HadithSearchScreen');
+        final hadithSearch = switch (settings.arguments) {
+          final HadithSearchArgs args => args,
+          _ => null,
+        };
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create:
+                    (_) =>
+                        getIt<HadithSearchCubit>()
+                          ..selectCollection(hadithSearch?.collection),
+                child: const HadithSearchScreen(),
+              ),
+        );
+
+      // ── UmmahAPI: duas and the 99 names ──────────────────────────────────
+      case Routes.duasHome:
+        _logScreenView('DuasHomeScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => MultiBlocProvider(
+                providers: [
+                  BlocProvider(create: (_) => getIt<RandomDuaCubit>()..load()),
+                  BlocProvider(
+                    create: (_) => getIt<DuaCategoriesCubit>()..load(),
+                  ),
+                ],
+                child: const DuasHomeScreen(),
+              ),
+        );
+      case Routes.duasCategory:
+        _logScreenView('DuaCategoryScreen');
+        final duaCategory = switch (settings.arguments) {
+          final DuaCategoryArgs args => args,
+          _ => const DuaCategoryArgs.all(),
+        };
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create:
+                    (_) => getIt<DuaListCubit>()..load(duaCategory.categoryId),
+                child: DuaCategoryScreen(args: duaCategory),
+              ),
+        );
+      case Routes.duasDetail:
+        _logScreenView('DuaDetailScreen');
+        final dua = switch (settings.arguments) {
+          final DuaDetailArgs args => args,
+          _ => null,
+        };
+        if (dua == null) return null;
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<DuaDetailCubit>()..load(dua.duaId),
+                child: const DuaDetailScreen(),
+              ),
+        );
+      case Routes.duasSearch:
+        _logScreenView('DuaSearchScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<DuaSearchCubit>(),
+                child: const DuaSearchScreen(),
+              ),
+        );
+      case Routes.asmaUlHusna:
+        _logScreenView('AsmaUlHusnaHomeScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => MultiBlocProvider(
+                providers: [
+                  BlocProvider(create: (_) => getIt<AsmaHomeCubit>()..load()),
+                  BlocProvider(create: (_) => getIt<AsmaRandomCubit>()..load()),
+                  BlocProvider(create: (_) => getIt<AsmaDailyCubit>()..load()),
+                  BlocProvider(create: (_) => getIt<AsmaSearchCubit>()),
+                ],
+                child: const AsmaUlHusnaHomeScreen(),
+              ),
+        );
+      case Routes.asmaUlHusnaDetail:
+        _logScreenView('AsmaNameDetailScreen');
+        final asmaName = switch (settings.arguments) {
+          final AsmaNameDetailArgs args => args,
+          _ => null,
+        };
+        if (asmaName == null) return null;
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create:
+                    (_) => getIt<AsmaNameDetailCubit>()..load(asmaName.number),
+                child: AsmaNameDetailScreen(args: asmaName),
+              ),
+        );
+
+      // ── UmmahAPI: Islamic names and zakat ────────────────────────────────
+      case Routes.islamicNames:
+        _logScreenView('IslamicNamesHomeScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => MultiBlocProvider(
+                providers: [
+                  BlocProvider(create: (_) => getIt<NamesListCubit>()..load()),
+                  BlocProvider(create: (_) => getIt<RandomNameCubit>()..load()),
+                  BlocProvider(create: (_) => getIt<NamesSearchCubit>()),
+                ],
+                child: const IslamicNamesHomeScreen(),
+              ),
+        );
+      case Routes.islamicNameDetail:
+        _logScreenView('NameDetailScreen');
+        final nameArgs = switch (settings.arguments) {
+          final NameDetailArgs args => args,
+          _ => null,
+        };
+        if (nameArgs == null) return null;
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create:
+                    (_) =>
+                        getIt<NameDetailCubit>()
+                          ..load(nameArgs.id, preview: nameArgs.preview),
+                child: const NameDetailScreen(),
+              ),
+        );
+      case Routes.zakat:
+        _logScreenView('ZakatHomeScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<ZakatHomeCubit>()..load(),
+                child: const ZakatHomeScreen(),
+              ),
+        );
+      case Routes.zakatCalculator:
+        _logScreenView('ZakatCalculatorScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<ZakatCalculatorCubit>()..load(),
+                child: const ZakatCalculatorScreen(),
+              ),
+        );
+      case Routes.zakatAgriculture:
+        _logScreenView('AgricultureZakatScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<AgricultureZakatCubit>()..load(),
+                child: const AgricultureZakatScreen(),
+              ),
+        );
+      case Routes.zakatGuide:
+        _logScreenView('ZakatGuideScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<ZakatGuideCubit>()..load(),
+                child: const ZakatGuideScreen(),
+              ),
+        );
+
+      // ── UmmahAPI: Islamic calendar and moon ──────────────────────────────
+      case Routes.islamicCalendar:
+        _logScreenView('IslamicCalendarHomeScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<IslamicCalendarHomeCubit>()..load(),
+                child: const IslamicCalendarHomeScreen(),
+              ),
+        );
+      case Routes.islamicCalendarConverter:
+        _logScreenView('DateConverterScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<DateConverterCubit>()..load(),
+                child: const DateConverterScreen(),
+              ),
+        );
+      case Routes.islamicCalendarMonths:
+        _logScreenView('HijriMonthsScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<HijriMonthsCubit>()..load(),
+                child: const HijriMonthsScreen(),
+              ),
+        );
+      case Routes.islamicCalendarEvents:
+        _logScreenView('IslamicEventsScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<IslamicEventsCubit>()..load(),
+                child: const IslamicEventsScreen(),
+              ),
+        );
+      case Routes.islamicCalendarMoon:
+        _logScreenView('MoonPhasesScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<MoonPhasesCubit>()..load(),
+                child: const MoonPhasesScreen(),
+              ),
+        );
+
+      // ── UmmahAPI: prayer timetable and qibla ─────────────────────────────
+      case Routes.prayerTimetable:
+        _logScreenView('PrayerTimetableHomeScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => MultiBlocProvider(
+                providers: [
+                  BlocProvider(
+                    create: (_) => getIt<PrayerTimetableHomeCubit>()..load(),
+                  ),
+                  BlocProvider(create: (_) => getIt<QiblaCubit>()..load()),
+                ],
+                child: const PrayerTimetableHomeScreen(),
+              ),
+        );
+      case Routes.prayerTimetableMonth:
+        _logScreenView('MonthlyTimetableScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<MonthlyTimetableCubit>()..load(),
+                child: const MonthlyTimetableScreen(),
+              ),
+        );
+      case Routes.prayerTimetableRamadan:
+        _logScreenView('RamadanTimetableScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<RamadanTimetableCubit>()..load(),
+                child: const RamadanTimetableScreen(),
               ),
         );
 

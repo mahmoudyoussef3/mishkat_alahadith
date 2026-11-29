@@ -12,6 +12,7 @@ import 'package:mishkat_almasabih/core/theming/app_palette_scope.dart';
 import 'package:mishkat_almasabih/core/theming/app_theme.dart';
 import 'package:mishkat_almasabih/features/authentication/session/presentation/logic/session_cubit.dart';
 import 'package:mishkat_almasabih/features/azkar/presentation/logic/azkar_audio/azkar_audio_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/listen/quran_listen_cubit.dart';
 import 'package:mishkat_almasabih/features/mini_player/presentation/logic/mini_player_placement_cubit.dart';
 import 'package:mishkat_almasabih/features/mini_player/presentation/ui/mini_player_host.dart';
 import 'package:mishkat_almasabih/features/mini_player/presentation/ui/mini_player_navigator_observer.dart';
@@ -83,6 +84,8 @@ class _MishkatAlmasabihState extends State<MishkatAlmasabih> {
         // screen, shown on the mini player over them.
         BlocProvider.value(value: getIt<QuranRecitationCubit>()),
         BlocProvider.value(value: getIt<AzkarAudioCubit>()),
+        // The Quran hub's listening, shown on the same mini player.
+        BlocProvider.value(value: getIt<QuranListenCubit>()..init()),
         BlocProvider.value(value: getIt<MiniPlayerPlacementCubit>()),
       ],
       child: ScreenUtilInit(

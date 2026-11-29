@@ -337,6 +337,134 @@ import 'package:mishkat_almasabih/core/audio/app_audio_player.dart';
 import 'package:mishkat_almasabih/core/audio/audio_lengths_datasource.dart';
 import 'package:mishkat_almasabih/features/library/domain/usecases/get_library_books_use_case.dart';
 import 'package:mishkat_almasabih/features/library/presentation/logic/library_books/library_books_cubit.dart';
+import 'package:mishkat_almasabih/core/networking/ummah_api/device_timezone_datasource.dart';
+import 'package:mishkat_almasabih/core/networking/ummah_api/ummah_api_cache.dart';
+import 'package:mishkat_almasabih/core/networking/ummah_api/ummah_api_client.dart';
+import 'package:mishkat_almasabih/core/networking/ummah_api/ummah_api_fetcher.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/data/datasources/asma_ul_husna_remote_datasource.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/data/repos/asma_ul_husna_repo_impl.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/domain/repos/asma_ul_husna_repo.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/domain/usecases/get_asma_name_use_case.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/domain/usecases/get_asma_ul_husna_use_case.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/domain/usecases/get_daily_asma_names_use_case.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/domain/usecases/get_random_asma_name_use_case.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/domain/usecases/search_asma_names_use_case.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/presentation/logic/asma_daily/asma_daily_cubit.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/presentation/logic/asma_home/asma_home_cubit.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/presentation/logic/asma_name_detail/asma_name_detail_cubit.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/presentation/logic/asma_random/asma_random_cubit.dart';
+import 'package:mishkat_almasabih/features/asma_ul_husna/presentation/logic/asma_search/asma_search_cubit.dart';
+import 'package:mishkat_almasabih/features/duas/data/datasources/duas_remote_datasource.dart';
+import 'package:mishkat_almasabih/features/duas/data/repos/duas_repo_impl.dart';
+import 'package:mishkat_almasabih/features/duas/domain/repos/duas_repo.dart';
+import 'package:mishkat_almasabih/features/duas/domain/usecases/get_category_duas_use_case.dart';
+import 'package:mishkat_almasabih/features/duas/domain/usecases/get_dua_categories_use_case.dart';
+import 'package:mishkat_almasabih/features/duas/domain/usecases/get_dua_use_case.dart';
+import 'package:mishkat_almasabih/features/duas/domain/usecases/get_duas_collection_use_case.dart';
+import 'package:mishkat_almasabih/features/duas/domain/usecases/get_random_dua_use_case.dart';
+import 'package:mishkat_almasabih/features/duas/domain/usecases/search_duas_use_case.dart';
+import 'package:mishkat_almasabih/features/duas/presentation/logic/dua_categories/dua_categories_cubit.dart';
+import 'package:mishkat_almasabih/features/duas/presentation/logic/dua_detail/dua_detail_cubit.dart';
+import 'package:mishkat_almasabih/features/duas/presentation/logic/dua_list/dua_list_cubit.dart';
+import 'package:mishkat_almasabih/features/duas/presentation/logic/dua_search/dua_search_cubit.dart';
+import 'package:mishkat_almasabih/features/duas/presentation/logic/random_dua/random_dua_cubit.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/data/datasources/hadith_explorer_remote_datasource.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/data/repos/hadith_explorer_repo_impl.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/domain/repos/hadith_explorer_repo.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/domain/usecases/get_hadith_by_number_use_case.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/domain/usecases/get_hadith_collection_page_use_case.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/domain/usecases/get_hadith_collections_use_case.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/domain/usecases/get_random_hadith_use_case.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/domain/usecases/search_hadiths_use_case.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/logic/hadith_collection/hadith_collection_cubit.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/logic/hadith_collections/hadith_collections_cubit.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/logic/hadith_detail/hadith_detail_cubit.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/logic/hadith_search/hadith_search_cubit.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/logic/random_hadith/random_hadith_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/data/datasources/islamic_calendar_remote_datasource.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/data/repos/islamic_calendar_repo_impl.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/domain/repos/islamic_calendar_repo.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/domain/usecases/convert_gregorian_to_hijri_use_case.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/domain/usecases/convert_hijri_to_gregorian_use_case.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/domain/usecases/get_hijri_year_overview_use_case.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/domain/usecases/get_islamic_events_use_case.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/domain/usecases/get_moon_use_case.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/domain/usecases/get_today_hijri_use_case.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/domain/usecases/get_upcoming_new_moons_use_case.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/presentation/logic/calendar_home/islamic_calendar_home_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/presentation/logic/date_converter/date_converter_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/presentation/logic/hijri_months/hijri_months_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/presentation/logic/islamic_events/islamic_events_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_calendar/presentation/logic/moon_phases/moon_phases_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_names/data/datasources/islamic_names_remote_datasource.dart';
+import 'package:mishkat_almasabih/features/islamic_names/data/repos/islamic_names_repo_impl.dart';
+import 'package:mishkat_almasabih/features/islamic_names/domain/repos/islamic_names_repo.dart';
+import 'package:mishkat_almasabih/features/islamic_names/domain/usecases/get_islamic_name_use_case.dart';
+import 'package:mishkat_almasabih/features/islamic_names/domain/usecases/get_islamic_names_use_case.dart';
+import 'package:mishkat_almasabih/features/islamic_names/domain/usecases/get_random_islamic_name_use_case.dart';
+import 'package:mishkat_almasabih/features/islamic_names/domain/usecases/search_islamic_names_use_case.dart';
+import 'package:mishkat_almasabih/features/islamic_names/presentation/logic/name_detail/name_detail_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_names/presentation/logic/names_list/names_list_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_names/presentation/logic/names_search/names_search_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_names/presentation/logic/random_name/random_name_cubit.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/data/datasources/prayer_timetable_remote_datasource.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/data/datasources/timetable_location_local_datasource.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/data/datasources/timetable_settings_local_datasource.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/data/repos/prayer_timetable_repo_impl.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/domain/repos/prayer_timetable_repo.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/domain/usecases/get_daily_prayer_times_use_case.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/domain/usecases/get_monthly_timetable_use_case.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/domain/usecases/get_prayer_methods_use_case.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/domain/usecases/get_prayer_status_use_case.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/domain/usecases/get_qibla_direction_use_case.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/domain/usecases/get_ramadan_timetable_use_case.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/domain/usecases/get_timetable_context_use_case.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/domain/usecases/get_upcoming_ramadan_use_case.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/domain/usecases/timetable_settings_use_cases.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/monthly_timetable/monthly_timetable_cubit.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/qibla/qibla_cubit.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/ramadan_timetable/ramadan_timetable_cubit.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/timetable_home/prayer_timetable_home_cubit.dart';
+import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/timetable_settings/timetable_settings_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_hub_preferences_local_datasource.dart';
+import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_hub_remote_datasource.dart';
+import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_listen_player_datasource.dart';
+import 'package:mishkat_almasabih/features/quran_hub/data/repos/quran_hub_preferences_repo_impl.dart';
+import 'package:mishkat_almasabih/features/quran_hub/data/repos/quran_hub_repo_impl.dart';
+import 'package:mishkat_almasabih/features/quran_hub/data/repos/quran_listen_player_repo_impl.dart';
+import 'package:mishkat_almasabih/features/quran_hub/data/repos/quran_study_repo_impl.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/repos/quran_hub_repos.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_hub_preferences_use_cases.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_hub_use_cases.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_listen_use_cases.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_study_use_cases.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/catalog/quran_hub_cubits.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/listen/quran_listen_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/reader/surah_reader_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/search/hub_search_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/ayah_study_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/mutashabihat_cubits.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/surah_tafsir_reader_cubit.dart';
+import 'package:mishkat_almasabih/features/ummah_api_status/data/datasources/ummah_api_status_remote_datasource.dart';
+import 'package:mishkat_almasabih/features/ummah_api_status/data/repos/ummah_api_status_repo_impl.dart';
+import 'package:mishkat_almasabih/features/ummah_api_status/domain/repos/ummah_api_status_repo.dart';
+import 'package:mishkat_almasabih/features/ummah_api_status/domain/usecases/get_ummah_api_status_use_case.dart';
+import 'package:mishkat_almasabih/features/ummah_api_status/presentation/logic/ummah_api_status_cubit.dart';
+import 'package:mishkat_almasabih/features/zakat/data/datasources/zakat_local_datasource.dart';
+import 'package:mishkat_almasabih/features/zakat/data/datasources/zakat_remote_datasource.dart';
+import 'package:mishkat_almasabih/features/zakat/data/repos/zakat_repo_impl.dart';
+import 'package:mishkat_almasabih/features/zakat/domain/repos/zakat_repo.dart';
+import 'package:mishkat_almasabih/features/zakat/domain/usecases/calculate_agriculture_zakat_use_case.dart';
+import 'package:mishkat_almasabih/features/zakat/domain/usecases/calculate_zakat_use_case.dart';
+import 'package:mishkat_almasabih/features/zakat/domain/usecases/get_metal_prices_use_case.dart';
+import 'package:mishkat_almasabih/features/zakat/domain/usecases/get_nisab_use_case.dart';
+import 'package:mishkat_almasabih/features/zakat/domain/usecases/get_zakat_info_use_case.dart';
+import 'package:mishkat_almasabih/features/zakat/domain/usecases/validate_zakat_input_use_case.dart';
+import 'package:mishkat_almasabih/features/zakat/domain/usecases/zakat_currency_use_cases.dart';
+import 'package:mishkat_almasabih/features/zakat/presentation/logic/agriculture_zakat/agriculture_zakat_cubit.dart';
+import 'package:mishkat_almasabih/features/zakat/presentation/logic/zakat_calculator/zakat_calculator_cubit.dart';
+import 'package:mishkat_almasabih/features/zakat/presentation/logic/zakat_guide/zakat_guide_cubit.dart';
+import 'package:mishkat_almasabih/features/zakat/presentation/logic/zakat_home/zakat_home_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -370,6 +498,16 @@ Future<void> setUpGetIt() async {
   _registerAzkar();
   _registerMainNavigation();
   _registerMiniPlayer();
+  _registerUmmahApi();
+  _registerQuranHub();
+  _registerUmmahApiStatus();
+  _registerHadithExplorer();
+  _registerDuas();
+  _registerAsmaUlHusna();
+  _registerIslamicNames();
+  _registerZakat();
+  _registerIslamicCalendar();
+  _registerPrayerTimetable();
 }
 
 /// What background tasks need, for the isolates they run in: those never
@@ -1442,5 +1580,268 @@ void _registerMiniPlayer() {
   );
   getIt.registerLazySingleton<MiniPlayerNavigatorObserver>(
     () => MiniPlayerNavigatorObserver(getIt()),
+  );
+}
+
+// ── UmmahAPI ───────────────────────────────────────────────────────────────
+//
+// The Islamic tools built on UmmahAPI (https://ummahapi.com): the Quran hub,
+// the hadith explorer, duas, the 99 names, Islamic names, zakat, the Islamic
+// calendar and the prayer timetable. See `UmmahApiEndpoints` for which
+// endpoint each reads and which were already implemented elsewhere.
+
+/// The client, cache and fetcher every UmmahAPI feature shares. The client
+/// is its own Dio, with no app headers or session token: UmmahAPI is a
+/// third party.
+void _registerUmmahApi() {
+  getIt.registerLazySingleton<UmmahApiClient>(
+    () => UmmahApiClient.create(getIt<NetworkInfo>()),
+  );
+  getIt.registerLazySingleton<UmmahApiCache>(UmmahApiCache.new);
+  getIt.registerLazySingleton<UmmahApiFetcher>(
+    () => UmmahApiFetcher(getIt<UmmahApiCache>()),
+  );
+  getIt.registerLazySingleton<DeviceTimezoneDataSource>(
+    DeviceTimezoneDataSource.new,
+  );
+}
+
+void _registerQuranHub() {
+  getIt.registerLazySingleton<QuranHubRemoteDataSource>(
+    () => QuranHubRemoteDataSource(getIt()),
+  );
+  getIt.registerLazySingleton<QuranHubRepo>(
+    () => QuranHubRepoImpl(getIt(), getIt()),
+  );
+  getIt.registerLazySingleton<QuranStudyRepo>(
+    () => QuranStudyRepoImpl(getIt(), getIt()),
+  );
+  getIt.registerLazySingleton<QuranHubPreferencesRepo>(
+    () => QuranHubPreferencesRepoImpl(QuranHubPreferencesLocalDataSource()),
+  );
+  // The hub's hold on the app's one player, shared with the mushaf's
+  // recitation and the azkar, so two can never play at once.
+  getIt.registerLazySingleton<QuranListenPlayerRepo>(
+    () => QuranListenPlayerRepoImpl(QuranListenPlayerDataSource(getIt())),
+  );
+
+  getIt.registerLazySingleton(() => GetQuranLibraryInfoUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetHubSurahsUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetHubRecitersUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetFeaturedAyahUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetSurahReadingUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetAyahDetailUseCase(getIt()));
+  getIt.registerLazySingleton(() => SearchHubQuranUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetJuzReadingUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetMushafPageWordsUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetAyahWordsUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetSurahWordsUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetSurahRecitationsUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetAyahRecitationsUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetMutashabihatOverviewUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetRandomMutashabihUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetSurahMutashabihatUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetAyahMutashabihatUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetTafsirSourcesUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetAyahTafsirUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetSurahTafsirUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetListenPreferencesUseCase(getIt()));
+  getIt.registerLazySingleton(() => SaveListenPreferencesUseCase(getIt()));
+  getIt.registerLazySingleton(() => ToggleFavoriteSurahUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetReadingPreferencesUseCase(getIt()));
+  getIt.registerLazySingleton(() => SaveReadingPreferencesUseCase(getIt()));
+  getIt.registerLazySingleton(() => StartListeningUseCase(getIt(), getIt()));
+  getIt.registerLazySingleton(() => PlayListenTracksUseCase(getIt()));
+  getIt.registerLazySingleton(() => PauseListeningUseCase(getIt()));
+  getIt.registerLazySingleton(() => ResumeListeningUseCase(getIt()));
+  getIt.registerLazySingleton(() => StandByListeningUseCase(getIt()));
+  getIt.registerLazySingleton(() => StopListeningUseCase(getIt()));
+  getIt.registerLazySingleton(() => SkipListeningToUseCase(getIt()));
+  getIt.registerLazySingleton(() => SeekListeningUseCase(getIt()));
+  getIt.registerLazySingleton(() => SetListeningSpeedUseCase(getIt()));
+  getIt.registerLazySingleton(() => WatchListeningUseCase(getIt()));
+
+  // App-wide: what plays goes on from screen to screen on the mini player.
+  getIt.registerLazySingleton<QuranListenCubit>(
+    () => QuranListenCubit(
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+    ),
+  );
+  getIt.registerFactory(() => QuranCatalogCubit(getIt(), getIt(), getIt()));
+  getIt.registerFactory(() => FeaturedAyahCubit(getIt()));
+  getIt.registerFactory(() => JuzReaderCubit(getIt()));
+  getIt.registerFactory(() => MushafPageCubit(getIt()));
+  getIt.registerFactory(() => SurahWordsCubit(getIt()));
+  getIt.registerFactory(() => SurahRecitationsCubit(getIt()));
+  getIt.registerFactory(() => SurahReaderCubit(getIt(), getIt(), getIt()));
+  getIt.registerFactory(
+    () => AyahStudyCubit(getIt(), getIt(), getIt(), getIt(), getIt()),
+  );
+  getIt.registerFactory(() => HubSearchCubit(getIt()));
+  getIt.registerFactory(() => MutashabihatHomeCubit(getIt(), getIt()));
+  getIt.registerFactory(() => SurahMutashabihatCubit(getIt()));
+  getIt.registerFactory(() => SurahTafsirReaderCubit(getIt(), getIt()));
+}
+
+void _registerUmmahApiStatus() {
+  getIt.registerLazySingleton<UmmahApiStatusRepo>(
+    () => UmmahApiStatusRepoImpl(
+      UmmahApiStatusRemoteDataSource(getIt()),
+      getIt(),
+    ),
+  );
+  getIt.registerLazySingleton(() => GetUmmahApiStatusUseCase(getIt()));
+  getIt.registerFactory(() => UmmahApiStatusCubit(getIt()));
+}
+
+void _registerHadithExplorer() {
+  getIt.registerLazySingleton(() => HadithExplorerRemoteDataSource(getIt()));
+  getIt.registerLazySingleton<HadithExplorerRepo>(
+    () => HadithExplorerRepoImpl(getIt(), getIt()),
+  );
+  getIt.registerLazySingleton(() => GetHadithCollectionsUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetRandomHadithUseCase(getIt()));
+  getIt.registerLazySingleton(() => SearchHadithsUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetHadithCollectionPageUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetHadithByNumberUseCase(getIt()));
+  getIt.registerFactory(() => HadithCollectionsCubit(getIt()));
+  getIt.registerFactory(() => RandomHadithCubit(getIt()));
+  getIt.registerFactory(() => HadithCollectionCubit(getIt()));
+  getIt.registerFactory(() => HadithDetailCubit(getIt()));
+  getIt.registerFactory(() => HadithSearchCubit(getIt()));
+}
+
+void _registerDuas() {
+  getIt.registerLazySingleton(() => DuasRemoteDataSource(getIt()));
+  getIt.registerLazySingleton<DuasRepo>(() => DuasRepoImpl(getIt(), getIt()));
+  getIt.registerLazySingleton(() => GetDuaCategoriesUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetDuasCollectionUseCase(getIt()));
+  getIt.registerLazySingleton(() => SearchDuasUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetRandomDuaUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetCategoryDuasUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetDuaUseCase(getIt()));
+  getIt.registerFactory(() => DuaCategoriesCubit(getIt()));
+  getIt.registerFactory(() => RandomDuaCubit(getIt()));
+  getIt.registerFactory(() => DuaListCubit(getIt(), getIt()));
+  getIt.registerFactory(() => DuaDetailCubit(getIt(), getIt()));
+  getIt.registerFactory(() => DuaSearchCubit(getIt()));
+}
+
+void _registerAsmaUlHusna() {
+  getIt.registerLazySingleton(() => AsmaUlHusnaRemoteDataSource(getIt()));
+  getIt.registerLazySingleton<AsmaUlHusnaRepo>(
+    () => AsmaUlHusnaRepoImpl(getIt(), getIt()),
+  );
+  getIt.registerLazySingleton(() => GetAsmaUlHusnaUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetAsmaNameUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetRandomAsmaNameUseCase(getIt()));
+  getIt.registerLazySingleton(() => SearchAsmaNamesUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetDailyAsmaNamesUseCase(getIt()));
+  getIt.registerFactory(() => AsmaHomeCubit(getIt()));
+  getIt.registerFactory(() => AsmaRandomCubit(getIt()));
+  getIt.registerFactory(() => AsmaDailyCubit(getIt()));
+  getIt.registerFactory(() => AsmaSearchCubit(getIt()));
+  getIt.registerFactory(() => AsmaNameDetailCubit(getIt()));
+}
+
+void _registerIslamicNames() {
+  getIt.registerLazySingleton(() => IslamicNamesRemoteDataSource(getIt()));
+  getIt.registerLazySingleton<IslamicNamesRepo>(
+    () => IslamicNamesRepoImpl(getIt(), getIt()),
+  );
+  getIt.registerLazySingleton(() => GetIslamicNamesUseCase(getIt()));
+  getIt.registerLazySingleton(() => SearchIslamicNamesUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetRandomIslamicNameUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetIslamicNameUseCase(getIt()));
+  getIt.registerFactory(() => NamesListCubit(getIt()));
+  getIt.registerFactory(() => RandomNameCubit(getIt()));
+  getIt.registerFactory(() => NamesSearchCubit(getIt()));
+  getIt.registerFactory(() => NameDetailCubit(getIt()));
+}
+
+void _registerZakat() {
+  getIt.registerLazySingleton(() => ZakatRemoteDataSource(getIt()));
+  getIt.registerLazySingleton(() => ZakatLocalDataSource());
+  getIt.registerLazySingleton<ZakatRepo>(
+    () => ZakatRepoImpl(getIt(), getIt(), getIt()),
+  );
+  getIt.registerLazySingleton(() => GetZakatInfoUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetMetalPricesUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetNisabUseCase(getIt()));
+  getIt.registerLazySingleton(() => CalculateZakatUseCase(getIt()));
+  getIt.registerLazySingleton(() => CalculateAgricultureZakatUseCase(getIt()));
+  getIt.registerLazySingleton(() => const ValidateZakatInputUseCase());
+  getIt.registerLazySingleton(() => GetPreferredCurrencyUseCase(getIt()));
+  getIt.registerLazySingleton(() => SavePreferredCurrencyUseCase(getIt()));
+  getIt.registerFactory(
+    () => ZakatHomeCubit(getIt(), getIt(), getIt(), getIt()),
+  );
+  getIt.registerFactory(() => ZakatCalculatorCubit(getIt(), getIt(), getIt()));
+  getIt.registerFactory(() => AgricultureZakatCubit(getIt(), getIt()));
+  getIt.registerFactory(() => ZakatGuideCubit(getIt()));
+}
+
+void _registerIslamicCalendar() {
+  getIt.registerLazySingleton(() => IslamicCalendarRemoteDataSource(getIt()));
+  getIt.registerLazySingleton<IslamicCalendarRepo>(
+    () => IslamicCalendarRepoImpl(getIt(), getIt(), getIt()),
+  );
+  getIt.registerLazySingleton(() => GetTodayHijriUseCase(getIt()));
+  getIt.registerLazySingleton(() => ConvertGregorianToHijriUseCase(getIt()));
+  getIt.registerLazySingleton(() => ConvertHijriToGregorianUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetHijriYearOverviewUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetIslamicEventsUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetMoonUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetUpcomingNewMoonsUseCase(getIt()));
+  getIt.registerFactory(
+    () => IslamicCalendarHomeCubit(getIt(), getIt(), getIt()),
+  );
+  getIt.registerFactory(() => DateConverterCubit(getIt(), getIt()));
+  getIt.registerFactory(() => HijriMonthsCubit(getIt(), getIt()));
+  getIt.registerFactory(() => IslamicEventsCubit(getIt()));
+  getIt.registerFactory(() => MoonPhasesCubit(getIt(), getIt()));
+}
+
+void _registerPrayerTimetable() {
+  getIt.registerLazySingleton(() => PrayerTimetableRemoteDataSource(getIt()));
+  getIt.registerLazySingleton<PrayerTimetableRepo>(
+    () => PrayerTimetableRepoImpl(
+      getIt(),
+      getIt(),
+      TimetableLocationLocalDataSource(),
+      TimetableSettingsLocalDataSource(),
+      getIt(),
+    ),
+  );
+  getIt.registerLazySingleton(() => GetTimetableContextUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetTimetableSettingsUseCase(getIt()));
+  getIt.registerLazySingleton(() => SaveTimetableSettingsUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetPrayerMethodsUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetDailyPrayerTimesUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetMonthlyTimetableUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetUpcomingRamadanUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetRamadanTimetableUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetQiblaDirectionUseCase(getIt()));
+  getIt.registerLazySingleton(() => const GetPrayerStatusUseCase());
+  getIt.registerFactory(
+    () => PrayerTimetableHomeCubit(getIt(), getIt(), getIt()),
+  );
+  getIt.registerFactory(() => QiblaCubit(getIt(), getIt()));
+  getIt.registerFactory(() => MonthlyTimetableCubit(getIt(), getIt()));
+  getIt.registerFactory(() => RamadanTimetableCubit(getIt(), getIt(), getIt()));
+  getIt.registerFactory(
+    () => TimetableSettingsCubit(getIt(), getIt(), getIt()),
   );
 }

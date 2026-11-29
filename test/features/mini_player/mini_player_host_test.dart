@@ -15,6 +15,7 @@ import 'package:mishkat_almasabih/features/mini_player/presentation/ui/mini_play
 
 import '../azkar/azkar_fakes.dart';
 import '../quran/quran_fakes.dart';
+import '../quran_hub/quran_hub_fakes.dart';
 
 const _track = AzkarAudioTrack(
   audioFile: '75.mp3',
@@ -56,6 +57,8 @@ Future<({AzkarAudioCubit azkar, GlobalKey<NavigatorState> navigator})> _pumpApp(
   final placement = MiniPlayerPlacementCubit();
   final azkar = audioCubitFor(player);
   final quran = recitationCubit();
+  final listen = listenCubit();
+  addTearDown(listen.close);
   addTearDown(placement.close);
   addTearDown(azkar.close);
   addTearDown(quran.close);
@@ -70,6 +73,7 @@ Future<({AzkarAudioCubit azkar, GlobalKey<NavigatorState> navigator})> _pumpApp(
               BlocProvider.value(value: placement),
               BlocProvider.value(value: azkar),
               BlocProvider.value(value: quran),
+              BlocProvider.value(value: listen),
             ],
             child: MaterialApp(
               theme: AppTheme.lightTheme,

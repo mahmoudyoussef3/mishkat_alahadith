@@ -18,6 +18,7 @@ class MiniPlayerPlacementCubit extends Cubit<MiniPlayerPlacement> {
     Routes.splashScreen,
     Routes.onBoardingScreen,
     Routes.quranAudio,
+    Routes.quranHubPlayer,
   };
 
   Route<dynamic>? _top;

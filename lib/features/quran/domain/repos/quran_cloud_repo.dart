@@ -6,6 +6,12 @@ import '../entities/quran_edition_search.dart';
 import '../entities/quran_hizb_quarter.dart';
 import '../entities/recitation.dart';
 
+/// UmmahAPI: ALREADY IMPLEMENTED here, through AlQuran Cloud — the
+/// equivalents of `GET /api/quran/reciters`, `/api/quran/audio/{surah}`,
+/// `/api/tafsir/...` and `/api/quran/random`. The UmmahAPI versions (13
+/// reciters' whole-surah files, four tafsir sources) live in
+/// `features/quran_hub`.
+///
 /// The online Quran service (AlQuran Cloud): recitations, tafsir and
 /// translations the bundled mushaf does not carry.
 ///

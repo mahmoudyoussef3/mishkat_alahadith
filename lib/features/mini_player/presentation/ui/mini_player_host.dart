@@ -9,6 +9,8 @@ import 'package:mishkat_almasabih/features/azkar/presentation/logic/azkar_audio/
 import 'package:mishkat_almasabih/features/mini_player/presentation/logic/mini_player_placement_cubit.dart';
 import 'package:mishkat_almasabih/features/mini_player/presentation/ui/mini_player.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/recitation/quran_recitation_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/listen/quran_listen_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/widgets/listen_mini_bar.dart';
 
 /// Stacked over the app's navigator: the mini player, floating at the
 /// bottom of whichever page is on top while something plays, so it goes
@@ -63,7 +65,11 @@ class _MiniPlayerHostState extends State<MiniPlayerHost> {
         AzkarAudioIdle() || AzkarAudioFailure() => false,
       },
     );
-    final floating = floatingSpot && !keyboardOpen && (quranOn || azkarOn);
+    final listenOn = context.select<QuranListenCubit, bool>(
+      (cubit) => ListenMiniBar.shows(cubit.state),
+    );
+    final floating =
+        floatingSpot && !keyboardOpen && (quranOn || azkarOn || listenOn);
     final room = floating ? _playerHeight : 0.0;
     return BlocListener<AzkarAudioCubit, AzkarAudioState>(
       listenWhen: (_, current) => current is AzkarAudioFailure,
