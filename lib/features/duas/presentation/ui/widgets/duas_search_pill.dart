@@ -34,7 +34,7 @@ class DuasSearchPill extends StatelessWidget {
                 SizedBox(width: 10.w),
                 Expanded(
                   child: Text(
-                    'ابحث في الأدعية بالعربية أو الإنجليزية',
+                    'ابحث في نصوص الأدعية',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyles.bodyMedium.copyWith(color: palette.gray),

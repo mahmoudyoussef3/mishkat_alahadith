@@ -116,7 +116,7 @@ class _ReciterGroup extends StatelessWidget {
       context,
       type: QuranEditionType.recitation,
       selectedId: current,
-      apply: (reciter) => cubit.setReciter(reciter!),
+      apply: cubit.setReciter,
     );
   }
 }

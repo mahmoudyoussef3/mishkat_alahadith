@@ -106,27 +106,13 @@ void main() {
       expect(arranged.map((e) => e.identifier), ['ar.alafasy', 'ar.husary']);
     });
 
-    test('puts Arabic tafsir first', () {
+    test('keeps only the Arabic tafsir', () {
       final arranged =
           GetQuranEditionsUseCase.arrange(QuranEditionType.tafsir, [
             _edition('en.x', language: 'en', type: QuranEditionType.tafsir),
             _edition('ar.muyassar', type: QuranEditionType.tafsir),
           ]);
-      expect(arranged.map((e) => e.identifier), ['ar.muyassar', 'en.x']);
-    });
-
-    test('groups translations by language, in order of appearance', () {
-      const t = QuranEditionType.translation;
-      final arranged = GetQuranEditionsUseCase.arrange(t, [
-        _edition('en.sahih', language: 'en', type: t),
-        _edition('ur.jalandhry', language: 'ur', type: t),
-        _edition('en.pickthall', language: 'en', type: t),
-      ]);
-      expect(arranged.map((e) => e.identifier), [
-        'en.sahih',
-        'en.pickthall',
-        'ur.jalandhry',
-      ]);
+      expect(arranged.map((e) => e.identifier), ['ar.muyassar']);
     });
 
     test('leaves out editions of another kind', () {
@@ -140,7 +126,7 @@ void main() {
 
   group('FilterQuranEditionsUseCase', () {
     final filter = FilterQuranEditionsUseCase();
-    final editions = [alafasy, husary, sahih];
+    final editions = [alafasy, husary, maududi];
 
     test('matches the Arabic name without its marks', () {
       expect(filter(editions, 'الحصرى'), [husary]);
@@ -151,7 +137,7 @@ void main() {
     });
 
     test('matches a language code exactly', () {
-      expect(filter(editions, 'en'), [sahih]);
+      expect(filter(editions, 'en'), [maududi]);
     });
 
     test('keeps every edition for an empty query', () {
@@ -271,27 +257,24 @@ void main() {
   });
 
   group('GetAyahCommentaryUseCase', () {
-    test('sorts the passages into tafsir and translation', () async {
+    test('picks the passage of the tafsir asked for', () async {
       final cloud = FakeQuranCloudRepo(
         ayahTexts: {
-          2: [passage(muyassar, 'الثناء على الله'), passage(sahih, 'Praise')],
+          2: [
+            passage(jalalayn, 'جملة خبرية'),
+            passage(muyassar, 'الثناء على الله'),
+          ],
         },
       );
       final result = await GetAyahCommentaryUseCase(cloud)(
         2,
-        const CommentarySettings(translationId: 'en.sahih'),
+        CommentarySettings.defaults,
       );
 
-      final commentary = dataOf(result);
-      expect(commentary.tafsir?.text, 'الثناء على الله');
-      expect(commentary.translation?.text, 'Praise');
-      expect(cloud.ayahTextRequests.single.editions, [
-        'ar.muyassar',
-        'en.sahih',
-      ]);
+      expect(dataOf(result).tafsir?.text, 'الثناء على الله');
     });
 
-    test('asks for the tafsir alone without a translation', () async {
+    test('asks for the tafsir alone', () async {
       final cloud = FakeQuranCloudRepo();
       await GetAyahCommentaryUseCase(cloud)(2, CommentarySettings.defaults);
       expect(cloud.ayahTextRequests.single.editions, ['ar.muyassar']);
@@ -602,23 +585,42 @@ void main() {
       expect(reading.savedRecitationSettings, isEmpty);
     });
 
+    test('a tafsir id that could reshape a request is not saved', () async {
+      final reading = FakeQuranReadingRepo();
+      final result = await SaveCommentarySettingsUseCase(reading)(
+        const CommentarySettings(tafsirId: 'ar/../x'),
+      );
+      expect(result, isA<ApiFailure<void>>());
+      expect(reading.savedCommentarySettings, isEmpty);
+    });
+
     test(
-      'a translation id that could reshape a request is not saved',
+      'a non-Arabic tafsir saved before falls back to the default',
       () async {
-        final reading = FakeQuranReadingRepo();
-        final result = await SaveCommentarySettingsUseCase(reading)(
-          const CommentarySettings(translationId: 'en/../x'),
+        final reading =
+            FakeQuranReadingRepo()
+              ..commentarySettings = const CommentarySettings(
+                tafsirId: 'en.maududi',
+              );
+        final result = await GetCommentarySettingsUseCase(reading)();
+        expect(
+          (result as ApiSuccess<CommentarySettings>).data,
+          CommentarySettings.defaults,
         );
-        expect(result, isA<ApiFailure<void>>());
-        expect(reading.savedCommentarySettings, isEmpty);
       },
     );
 
-    test('lists the tafsir before the translation', () {
-      expect(const CommentarySettings(translationId: 'en.sahih').editionIds, [
-        'ar.muyassar',
-        'en.sahih',
-      ]);
+    test('an Arabic tafsir saved before is kept', () async {
+      final reading =
+          FakeQuranReadingRepo()
+            ..commentarySettings = const CommentarySettings(
+              tafsirId: 'ar.jalalayn',
+            );
+      final result = await GetCommentarySettingsUseCase(reading)();
+      expect(
+        (result as ApiSuccess<CommentarySettings>).data.tafsirId,
+        'ar.jalalayn',
+      );
     });
   });
 }

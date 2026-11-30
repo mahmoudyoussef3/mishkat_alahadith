@@ -10,8 +10,7 @@ import '../../../../domain/entities/hub_reading.dart';
 import '../../../logic/reader/surah_reader_cubit.dart';
 import '../hub_visuals.dart';
 
-/// How the reader shows the surah: the script, the translation and
-/// transliteration, and the size of the Arabic.
+/// How the reader shows the surah: the script and the size of the Arabic.
 Future<void> showReaderSettingsSheet(BuildContext context) {
   final cubit = context.read<SurahReaderCubit>();
   return showModalBottomSheet<void>(
@@ -95,46 +94,6 @@ class _SettingsBody extends StatelessWidget {
                   ),
                   Text('أ', style: TextStyles.titleLarge),
                 ],
-              ),
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('إظهار الترجمة'),
-                value: preferences.showTranslation,
-                onChanged: (_) => cubit.toggleTranslation(),
-              ),
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('إظهار النطق بالحروف اللاتينية'),
-                value: preferences.showTransliteration,
-                onChanged: (_) => cubit.toggleTransliteration(),
-              ),
-              _Title('الترجمة'),
-              RadioGroup<QuranTranslation>(
-                groupValue: preferences.translation,
-                onChanged: (value) {
-                  if (value != null) cubit.setTranslation(value);
-                },
-                child: Column(
-                  children: [
-                    for (final translation in QuranTranslation.values)
-                      RadioListTile<QuranTranslation>(
-                        contentPadding: EdgeInsets.zero,
-                        value: translation,
-                        title: LatinText(
-                          translation.label,
-                          style: TextStyles.bodyMedium.copyWith(
-                            color: palette.primaryText,
-                          ),
-                        ),
-                        subtitle: Text(
-                          translation.language,
-                          style: TextStyles.caption.copyWith(
-                            color: palette.secondaryText,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
               ),
             ],
           ),

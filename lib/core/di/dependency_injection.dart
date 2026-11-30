@@ -441,7 +441,6 @@ import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_study
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/catalog/quran_hub_cubits.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/listen/quran_listen_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/reader/surah_reader_cubit.dart';
-import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/search/hub_search_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/ayah_study_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/mutashabihat_cubits.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/surah_tafsir_reader_cubit.dart';
@@ -1522,7 +1521,6 @@ void _registerAzkar() {
       getIt(),
       getIt(),
       getIt(),
-      getIt(),
     ),
   );
   getIt.registerFactory<AzkarReaderCubit>(
@@ -1631,11 +1629,8 @@ void _registerQuranHub() {
   getIt.registerLazySingleton(() => GetFeaturedAyahUseCase(getIt()));
   getIt.registerLazySingleton(() => GetSurahReadingUseCase(getIt()));
   getIt.registerLazySingleton(() => GetAyahDetailUseCase(getIt()));
-  getIt.registerLazySingleton(() => SearchHubQuranUseCase(getIt()));
   getIt.registerLazySingleton(() => GetJuzReadingUseCase(getIt()));
   getIt.registerLazySingleton(() => GetMushafPageWordsUseCase(getIt()));
-  getIt.registerLazySingleton(() => GetAyahWordsUseCase(getIt()));
-  getIt.registerLazySingleton(() => GetSurahWordsUseCase(getIt()));
   getIt.registerLazySingleton(() => GetSurahRecitationsUseCase(getIt()));
   getIt.registerLazySingleton(() => GetAyahRecitationsUseCase(getIt()));
   getIt.registerLazySingleton(() => GetMutashabihatOverviewUseCase(getIt()));
@@ -1683,13 +1678,11 @@ void _registerQuranHub() {
   getIt.registerFactory(() => FeaturedAyahCubit(getIt()));
   getIt.registerFactory(() => JuzReaderCubit(getIt()));
   getIt.registerFactory(() => MushafPageCubit(getIt()));
-  getIt.registerFactory(() => SurahWordsCubit(getIt()));
   getIt.registerFactory(() => SurahRecitationsCubit(getIt()));
   getIt.registerFactory(() => SurahReaderCubit(getIt(), getIt(), getIt()));
   getIt.registerFactory(
-    () => AyahStudyCubit(getIt(), getIt(), getIt(), getIt(), getIt()),
+    () => AyahStudyCubit(getIt(), getIt(), getIt(), getIt()),
   );
-  getIt.registerFactory(() => HubSearchCubit(getIt()));
   getIt.registerFactory(() => MutashabihatHomeCubit(getIt(), getIt()));
   getIt.registerFactory(() => SurahMutashabihatCubit(getIt()));
   getIt.registerFactory(() => SurahTafsirReaderCubit(getIt(), getIt()));

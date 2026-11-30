@@ -40,7 +40,6 @@ class AzkarCategoryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     final radius = Radius.circular(20.r);
-    final translatedTitle = category.translatedTitle;
     final onToggleFavorite = this.onToggleFavorite;
 
     return Column(
@@ -77,16 +76,6 @@ class AzkarCategoryRow extends StatelessWidget {
                             color: palette.primaryText,
                           ),
                         ),
-                        if (translatedTitle != null)
-                          Text(
-                            translatedTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textDirection: TextDirection.ltr,
-                            style: TextStyles.caption.copyWith(
-                              color: palette.secondaryText,
-                            ),
-                          ),
                         Text(
                           _status,
                           maxLines: 1,

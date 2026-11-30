@@ -12,8 +12,8 @@ import '../entities/recitation.dart';
 /// reciters' whole-surah files, four tafsir sources) live in
 /// `features/quran_hub`.
 ///
-/// The online Quran service (AlQuran Cloud): recitations, tafsir and
-/// translations the bundled mushaf does not carry.
+/// The online Quran service (AlQuran Cloud): recitations and tafsir the
+/// bundled mushaf does not carry.
 ///
 /// Ayahs are named by their number in the whole mushaf, 1‥6236 — the same
 /// numbering as the bundled text, so the two can be put side by side.

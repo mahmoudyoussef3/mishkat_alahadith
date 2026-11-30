@@ -60,9 +60,6 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final translation = ayah.verse.translationIn(
-      QuranTranslation.sahihInternational,
-    );
     final reference =
         'سورة ${ayah.surahNameArabic} · ${ayahLabel(ayah.verse.ayah)}';
     return HeroSurface(
@@ -103,17 +100,6 @@ class _Card extends StatelessWidget {
             size: 22.sp,
             textAlign: TextAlign.center,
           ),
-          if (translation != null) ...[
-            SizedBox(height: 8.h),
-            LatinText(
-              translation,
-              maxLines: 3,
-              style: TextStyles.bodySmall.copyWith(
-                color: Colors.white.withValues(alpha: 0.75),
-                height: 1.5,
-              ),
-            ),
-          ],
           SizedBox(height: 10.h),
           Text(
             reference,
@@ -152,7 +138,7 @@ class _Card extends StatelessWidget {
                 onTap:
                     () => UmmahShare.share(
                       '${TajweedMarkup.strip(ayah.verse.arabic)}\n\n'
-                      '${translation ?? ''}\n\n﴿$reference﴾',
+                      '﴿$reference﴾',
                     ),
               ),
             ],

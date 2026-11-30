@@ -30,7 +30,7 @@ class AyahEditionMatch {
   });
 }
 
-/// An ayah whose tafsir or translation mentions the query.
+/// An ayah whose tafsir mentions the query.
 class EditionSearchHit {
   final QuranAyah ayah;
   final String surahName;
@@ -49,7 +49,7 @@ class EditionSearchHit {
   });
 }
 
-/// One page of results for a search in a tafsir or translation.
+/// One page of results for a search in a tafsir.
 class EditionSearchPage {
   final String query;
   final String editionId;

@@ -82,22 +82,6 @@ Map<String, dynamic> _surahAudioJson() => {
   ],
 };
 
-Map<String, dynamic> _wordsJson() => {
-  'surah': 1,
-  'ayah': 1,
-  'verse_key': '1:1',
-  'words': [
-    {
-      'position': 1,
-      'arabic': 'بِسْمِ',
-      'transliteration': {'text': "bis'mi", 'language_name': 'english'},
-      'translation': 'In (the) name',
-      'type': 'word',
-    },
-    {'position': 5, 'arabic': '١', 'type': 'end'},
-  ],
-};
-
 Map<String, dynamic> _mutashabihJson() => {
   'verse_key': '2:2',
   'surah': 2,
@@ -178,19 +162,17 @@ void main() {
       );
     });
 
-    test('reads a surah with one translation and its verse audio', () {
+    test('reads a surah\'s Arabic and its verse audio', () {
       final reading = QuranHubParsers.surahReading(
         _surahReadingJson(),
         script: QuranScript.tajweed,
-        translation: QuranTranslation.sahihInternational,
         reciterId: 1,
       );
       final verse = reading.verses.single;
 
       expect(reading.surah.number, 1);
       expect(verse.surahNumber, 1);
-      expect(verse.translationIn(QuranTranslation.sahihInternational),
-          'In the name of Allāh');
+      expect(verse.arabic, startsWith('بِسْمِ'));
       expect(verse.audioUrl, endsWith('001001.mp3'));
     });
 
@@ -200,13 +182,6 @@ void main() {
       expect(audio.reciter.nameArabic, 'مشاري راشد العفاسي');
       expect(audio.fullSurahUrl, endsWith('/001.mp3'));
       expect(audio.ayahs.single.ayah, 1);
-    });
-
-    test('reads the words of an ayah, leaving out the end marker', () {
-      final words = QuranHubParsers.ayahWords(_wordsJson());
-
-      expect(words.words.single.transliteration, "bis'mi");
-      expect(words.words.single.translation, 'In (the) name');
     });
 
     test('reads a verse and the verses similar to it', () {
@@ -325,8 +300,6 @@ void main() {
     test('keeps the reading preferences', () async {
       const preferences = ReadingPreferences(
         script: QuranScript.indopak,
-        translation: QuranTranslation.urdu,
-        showTransliteration: true,
         arabicScale: 1.2,
       );
 
@@ -334,6 +307,22 @@ void main() {
       final result = await repo().getReadingPreferences();
 
       expect((result as ApiSuccess<ReadingPreferences>).data, preferences);
+    });
+
+    test('ignores the translation settings kept by older versions', () async {
+      SharedPreferences.setMockInitialValues({
+        QuranHubPreferencesLocalDataSource.readingKey:
+            '{"script":"indopak","translation":"urdu",'
+            '"showTranslation":true,"showTransliteration":true,'
+            '"arabicScale":1.2}',
+      });
+
+      final result = await repo().getReadingPreferences();
+
+      expect(
+        (result as ApiSuccess<ReadingPreferences>).data,
+        const ReadingPreferences(script: QuranScript.indopak, arabicScale: 1.2),
+      );
     });
 
     test('reads damaged values as defaults', () async {
@@ -357,7 +346,7 @@ void main() {
     );
 
     expect(
-      () => remote.surah(115, script: 'uthmani', translation: 'pickthall'),
+      () => remote.surah(115, script: 'uthmani'),
       throwsArgumentError,
     );
   });

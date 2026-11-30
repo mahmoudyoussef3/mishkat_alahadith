@@ -4,7 +4,6 @@ import '../entities/dua_category.dart';
 import '../entities/dua_category_duas.dart';
 import '../entities/dua_collection.dart';
 import '../entities/dua_detail.dart';
-import '../entities/dua_search_results.dart';
 
 /// The duas of UmmahAPI: 127 supplications in 27 categories.
 abstract class DuasRepo {
@@ -16,10 +15,6 @@ abstract class DuasRepo {
 
   /// A dua picked at random, never kept on the device.
   Future<ApiResult<DuaDetail>> getRandomDua();
-
-  /// The duas whose title, translation, transliteration or category
-  /// matches [query]; the service reads Latin text only.
-  Future<ApiResult<DuaSearchResults>> searchDuas(String query);
 
   /// The duas under [categoryId]; none for a category the service does not
   /// know.

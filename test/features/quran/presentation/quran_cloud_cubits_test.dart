@@ -34,7 +34,6 @@ void main() {
           2: [
             passage(muyassar, 'الثناء على الله'),
             passage(jalalayn, 'جملة خبرية'),
-            passage(sahih, 'All praise'),
           ],
         },
       );
@@ -53,7 +52,6 @@ void main() {
 
       final state = cubit.state as AyahCommentaryLoaded;
       expect(state.commentary.tafsir?.text, 'الثناء على الله');
-      expect(state.commentary.translation, isNull);
     });
 
     test('says why the commentary could not be fetched', () async {
@@ -85,23 +83,6 @@ void main() {
       final state = cubit.state as AyahCommentaryLoaded;
       expect(state.commentary.tafsir?.text, 'جملة خبرية');
       expect(reading.commentarySettings.tafsirId, 'ar.jalalayn');
-    });
-
-    test('adds a translation, then removes it', () async {
-      await cubit.load(2);
-
-      await cubit.setTranslation(sahih);
-      expect(
-        (cubit.state as AyahCommentaryLoaded).commentary.translation?.text,
-        'All praise',
-      );
-
-      await cubit.setTranslation(null);
-      expect(
-        (cubit.state as AyahCommentaryLoaded).commentary.translation,
-        isNull,
-      );
-      expect(reading.commentarySettings.translationId, isNull);
     });
 
     test('uses the default tafsir when the settings cannot be read', () async {

@@ -27,7 +27,9 @@ class PrayerTimetableHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return UmmahScreen(
       title: 'جداول المواقيت',
-      subtitle: 'اليوم والقبلة والجدول الشهري وإمساكية رمضان',
+      // Ramadan table hidden for this release; was:
+      // 'اليوم والقبلة والجدول الشهري وإمساكية رمضان'
+      subtitle: 'اليوم والقبلة والجدول الشهري',
       actions: [
         TimetableSettingsButton(
           onSaved: () => context.read<PrayerTimetableHomeCubit>().load(),

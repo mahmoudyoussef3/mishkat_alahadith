@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 
 import '../../../../domain/entities/hub_reading.dart';
@@ -20,11 +19,7 @@ class PlayerTextView extends StatelessWidget {
     return BlocBuilder<SurahReaderCubit, SurahReaderState>(
       builder:
           (context, state) => switch (state) {
-            SurahReaderReady(:final reading, :final preferences) => _Verses(
-              reading: reading,
-              translation:
-                  preferences.showTranslation ? preferences.translation : null,
-            ),
+            SurahReaderReady(:final reading) => _Verses(reading: reading),
             SurahReaderLoading() => const Center(
               child: CircularProgressIndicator(color: Colors.white),
             ),
@@ -41,10 +36,9 @@ class PlayerTextView extends StatelessWidget {
 }
 
 class _Verses extends StatefulWidget {
-  const _Verses({required this.reading, required this.translation});
+  const _Verses({required this.reading});
 
   final SurahReading reading;
-  final QuranTranslation? translation;
 
   @override
   State<_Verses> createState() => _VersesState();
@@ -104,7 +98,6 @@ class _VersesState extends State<_Verses> {
                   _VerseLine(
                     key: _keyOf(verses[i].ayah),
                     verse: verses[i],
-                    translation: widget.translation,
                     lit: verses[i].ayah == current,
                     dimmed: followsAyahs && verses[i].ayah != current,
                     onTap:
@@ -132,22 +125,18 @@ class _VerseLine extends StatelessWidget {
   const _VerseLine({
     super.key,
     required this.verse,
-    required this.translation,
     required this.lit,
     required this.dimmed,
     required this.onTap,
   });
 
   final HubVerse verse;
-  final QuranTranslation? translation;
   final bool lit;
   final bool dimmed;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final translation = this.translation;
-    final text = translation == null ? null : verse.translationIn(translation);
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 250),
       opacity: dimmed ? 0.45 : 1,
@@ -162,28 +151,12 @@ class _VerseLine extends StatelessWidget {
             color: lit ? Colors.white.withValues(alpha: 0.12) : null,
             borderRadius: BorderRadius.circular(16.r),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              QuranVerseText(
-                text: verse.arabic,
-                color: Colors.white,
-                size: lit ? 25.sp : 22.sp,
-                textAlign: TextAlign.center,
-                ayahNumber: verse.ayah,
-              ),
-              if (text != null) ...[
-                SizedBox(height: 6.h),
-                LatinText(
-                  text,
-                  rtl: translation!.rtl,
-                  style: TextStyles.bodySmall.copyWith(
-                    color: Colors.white70,
-                    height: 1.5,
-                  ),
-                ),
-              ],
-            ],
+          child: QuranVerseText(
+            text: verse.arabic,
+            color: Colors.white,
+            size: lit ? 25.sp : 22.sp,
+            textAlign: TextAlign.center,
+            ayahNumber: verse.ayah,
           ),
         ),
       ),

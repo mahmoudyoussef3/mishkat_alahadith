@@ -8,8 +8,7 @@ sealed class SurahReaderState {
 }
 
 final class SurahReaderLoading extends SurahReaderState {
-  /// The surah shown before, kept while it is fetched in another script or
-  /// translation.
+  /// The surah shown before, kept while it is fetched in another script.
   final SurahReading? previous;
 
   const SurahReaderLoading(super.preferences, {this.previous});

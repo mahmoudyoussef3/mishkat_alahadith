@@ -8,7 +8,7 @@ import '../../domain/repos/quran_hub_repos.dart';
 import '../datasources/quran_hub_remote_datasource.dart';
 import '../mappers/quran_hub_mappers.dart';
 
-/// [QuranHubRepo] over UmmahAPI. The Quran's text, words and audio links
+/// [QuranHubRepo] over UmmahAPI. The Quran's text and audio links
 /// never change, so they are kept for long and read from the device first;
 /// only the random ayah is always fresh.
 class QuranHubRepoImpl implements QuranHubRepo {
@@ -48,23 +48,15 @@ class QuranHubRepoImpl implements QuranHubRepo {
   Future<ApiResult<SurahReading>> getSurahReading(
     int surah, {
     required QuranScript script,
-    required QuranTranslation translation,
     int? reciterId,
   }) => _fetcher.fetch(
-    cacheKey:
-        'quran/surah/$surah?s=${script.key}&t=${translation.key}&r=${reciterId ?? 0}',
+    cacheKey: 'quran/surah/$surah?s=${script.key}&r=${reciterId ?? 0}',
     request:
-        () => _remote.surah(
-          surah,
-          script: script.key,
-          translation: translation.key,
-          reciterId: reciterId,
-        ),
+        () => _remote.surah(surah, script: script.key, reciterId: reciterId),
     parse:
         (json) => QuranHubParsers.surahReading(
           json,
           script: script,
-          translation: translation,
           reciterId: reciterId,
         ),
     maxAge: _fixed,
@@ -92,21 +84,6 @@ class QuranHubRepoImpl implements QuranHubRepo {
   );
 
   @override
-  Future<ApiResult<HubSearchResults>> search(
-    String query, {
-    QuranTranslation? translation,
-    int limit = 50,
-  }) {
-    final key = translation?.key ?? 'all';
-    return _fetcher.fetch(
-      cacheKey: 'quran/search?q=${query.toLowerCase()}&t=$key&l=$limit',
-      request: () => _remote.search(query, translation: key, limit: limit),
-      parse: QuranHubParsers.search,
-      policy: UmmahCachePolicy.networkFirst,
-    );
-  }
-
-  @override
   Future<ApiResult<JuzReading>> getJuz(int juz) => _fetcher.fetch(
     cacheKey: 'quran/juz/$juz',
     request: () => _remote.juz(juz),
@@ -119,23 +96,6 @@ class QuranHubRepoImpl implements QuranHubRepo {
     cacheKey: 'quran/page/$page',
     request: () => _remote.page(page),
     parse: QuranHubParsers.page,
-    maxAge: _fixed,
-  );
-
-  @override
-  Future<ApiResult<AyahWords>> getAyahWords(int surah, int ayah) =>
-      _fetcher.fetch(
-        cacheKey: 'quran/words/$surah/$ayah',
-        request: () => _remote.ayahWords(surah, ayah),
-        parse: QuranHubParsers.ayahWords,
-        maxAge: _fixed,
-      );
-
-  @override
-  Future<ApiResult<SurahWords>> getSurahWords(int surah) => _fetcher.fetch(
-    cacheKey: 'quran/words/$surah',
-    request: () => _remote.surahWords(surah),
-    parse: QuranHubParsers.surahWords,
     maxAge: _fixed,
   );
 

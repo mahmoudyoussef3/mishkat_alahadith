@@ -7,8 +7,7 @@ import 'package:mishkat_almasabih/features/azkar/presentation/logic/azkar_home/a
 import 'package:mishkat_almasabih/features/azkar/presentation/ui/models/azkar_reader_args.dart';
 
 /// Opens a chapter from the azkar home. Reading changes today's counts and
-/// may change the favourites and translation, so they are re-read on the way
-/// back.
+/// may change the favourites, so they are re-read on the way back.
 Future<void> openAzkarReader(
   BuildContext context, {
   required int categoryId,

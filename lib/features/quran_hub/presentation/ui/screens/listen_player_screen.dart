@@ -264,14 +264,6 @@ class _Artwork extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (surah != null)
-                        Text(
-                          '${surah.nameEnglish} · ${surah.nameTranslation}',
-                          textDirection: TextDirection.ltr,
-                          style: TextStyles.caption.copyWith(
-                            color: Colors.white70,
-                          ),
-                        ),
                       if (state is ListenActive && state.followsAyahs) ...[
                         SizedBox(height: 10.h),
                         Text(

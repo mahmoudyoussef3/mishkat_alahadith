@@ -2,7 +2,7 @@ part of 'ayah_commentary_cubit.dart';
 
 @immutable
 sealed class AyahCommentaryState {
-  /// The tafsir and translation asked for.
+  /// The tafsir asked for.
   final CommentarySettings settings;
 
   const AyahCommentaryState(this.settings);

@@ -5,13 +5,10 @@ enum QuranEditionType {
 
   /// A commentary, one passage per ayah.
   tafsir,
-
-  /// A translation of the meanings, one passage per ayah.
-  translation,
 }
 
-/// One edition of the online Quran service: a reciter, a tafsir or a
-/// translation, named by its stable [identifier] such as `ar.alafasy`.
+/// One edition of the online Quran service: a reciter or a tafsir, named
+/// by its stable [identifier] such as `ar.alafasy`.
 class QuranEdition {
   final String identifier;
 

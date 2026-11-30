@@ -12,7 +12,6 @@ extension SurahModelMapper on SurahModel {
     nameArabic: nameArabic,
     nameEnglish: nameEnglish,
     nameComplex: nameComplex,
-    nameTranslation: nameTranslation,
     revelationPlace: RevelationPlace.parse(revelationPlace),
     revelationOrder: revelationOrder,
     versesCount: versesCount,
@@ -37,7 +36,6 @@ extension LibraryInfoModelMapper on LibraryInfoModel {
     totalVerses: totalVerses,
     totalJuzs: totalJuzs,
     totalPages: totalPages,
-    translations: translations,
     scripts: scripts,
     recitersCount: recitersCount,
     attribution: attribution,
@@ -50,8 +48,6 @@ extension VerseModelMapper on VerseModel {
     surahNumber: surahNumber ?? this.surahNumber,
     ayah: ayah,
     arabic: arabic,
-    transliteration: transliteration,
-    translations: translations,
     audioUrl: audioUrl,
     surahName: surahName,
   );
@@ -75,7 +71,6 @@ extension SimilarVerseModelMapper on SimilarVerseModel {
     surahNameArabic: surahNameArabic,
     surahNameEnglish: surahNameEnglish,
     arabic: arabic,
-    translation: translation,
   );
 
   MutashabihEntry toEntry() => MutashabihEntry(
@@ -109,7 +104,6 @@ abstract final class QuranHubParsers {
   static SurahReading surahReading(
     Map<String, dynamic> data, {
     required QuranScript script,
-    required QuranTranslation translation,
     int? reciterId,
   }) {
     final surah = SurahModel.fromJson(data.object('surah')).toEntity();
@@ -120,7 +114,6 @@ abstract final class QuranHubParsers {
           VerseModel.fromJson(verse).toEntity(surahNumber: surah.number),
       ],
       script: script,
-      translation: translation,
       reciterId: reciterId,
     );
   }
@@ -132,7 +125,6 @@ abstract final class QuranHubParsers {
       surahNumber: number,
       surahNameArabic: surah.stringOr('name_arabic'),
       surahNameEnglish: surah.stringOr('name_english'),
-      surahNameTranslation: surah.stringOr('name_translation'),
       verse: VerseModel.fromJson(
         data.object('verse'),
       ).toEntity(surahNumber: number),
@@ -155,26 +147,6 @@ abstract final class QuranHubParsers {
       ],
     );
   }
-
-  static HubSearchResults search(Map<String, dynamic> data) => HubSearchResults(
-    query: data.stringOr('query'),
-    hits: [
-      for (final json in data.objects('results'))
-        switch (SearchHitModel(json)) {
-          final hit => HubSearchHit(
-            verseKey: hit.verseKey,
-            surahNumber: hit.surahNumber,
-            surahName: hit.surahName,
-            ayah: hit.ayah,
-            arabic: hit.arabic,
-            transliteration: hit.transliteration,
-            matchedIn: hit.matchedIn,
-            translation: hit.translation,
-            translationSource: hit.translationSource,
-          ),
-        },
-    ],
-  );
 
   static JuzReading juz(Map<String, dynamic> data) => JuzReading(
     juzNumber: data.integer('juz_number'),
@@ -203,29 +175,6 @@ abstract final class QuranHubParsers {
           ),
         },
     ],
-  );
-
-  static AyahWords ayahWords(Map<String, dynamic> data) => AyahWords(
-    surah: data.integer('surah'),
-    ayah: data.integer('ayah'),
-    verseKey: data.stringOr('verse_key'),
-    words: [
-      for (final json in data.objects('words'))
-        switch (WordModel(json)) {
-          final word when word.type == 'word' => QuranWord(
-            position: word.position,
-            arabic: word.arabic,
-            transliteration: word.transliteration,
-            translation: word.translation,
-          ),
-          _ => null,
-        },
-    ].nonNulls.toList(),
-  );
-
-  static SurahWords surahWords(Map<String, dynamic> data) => SurahWords(
-    surah: data.integer('surah'),
-    verses: [for (final verse in data.objects('verses')) ayahWords(verse)],
   );
 
   static SurahAudio surahAudio(Map<String, dynamic> data) {

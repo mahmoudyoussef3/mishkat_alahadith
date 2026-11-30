@@ -62,7 +62,6 @@ String recitationSpeedLabel(RecitationSpeed speed) => switch (speed) {
 String editionPickerTitle(QuranEditionType type) => switch (type) {
   QuranEditionType.recitation => 'اختر القارئ',
   QuranEditionType.tafsir => 'اختر التفسير',
-  QuranEditionType.translation => 'اختر الترجمة',
 };
 
 /// The edition's language in Arabic, or its code when it is not one the

@@ -8,7 +8,6 @@ import '../models/azkar_progress_model.dart';
 class AzkarPreferencesLocalDataSource {
   static const String _favoritesKey = 'azkar_favorites';
   static const String _progressKey = 'azkar_progress';
-  static const String _translationKey = 'azkar_translation';
   static const String _fontScaleKey = 'azkar_font_scale';
   static const String _hapticsKey = 'azkar_haptics';
   static const String _autoAdvanceKey = 'azkar_auto_advance';
@@ -41,18 +40,10 @@ class AzkarPreferencesLocalDataSource {
     await prefs.setString(_progressKey, jsonEncode(progress.toJson()));
   }
 
-  Future<
-    ({
-      String? translation,
-      String? fontScale,
-      bool? hapticFeedback,
-      bool? autoAdvance,
-    })
-  >
+  Future<({String? fontScale, bool? hapticFeedback, bool? autoAdvance})>
   getSettings() async {
     final prefs = await SharedPreferences.getInstance();
     return (
-      translation: prefs.getString(_translationKey),
       fontScale: prefs.getString(_fontScaleKey),
       hapticFeedback: prefs.getBool(_hapticsKey),
       autoAdvance: prefs.getBool(_autoAdvanceKey),
@@ -60,13 +51,11 @@ class AzkarPreferencesLocalDataSource {
   }
 
   Future<void> saveSettings({
-    required String translation,
     required String fontScale,
     required bool hapticFeedback,
     required bool autoAdvance,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_translationKey, translation);
     await prefs.setString(_fontScaleKey, fontScale);
     await prefs.setBool(_hapticsKey, hapticFeedback);
     await prefs.setBool(_autoAdvanceKey, autoAdvance);

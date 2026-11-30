@@ -77,8 +77,7 @@ class _TajweedRuleSheetContent extends StatelessWidget {
             Expanded(
               child: QuranSheetHeader(
                 title: rule.label,
-                subtitle:
-                    '${rule.family.label} · ${ltrIsolate(rule.englishName)}',
+                subtitle: rule.family.label,
               ),
             ),
           ],

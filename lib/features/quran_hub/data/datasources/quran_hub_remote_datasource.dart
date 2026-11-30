@@ -1,7 +1,7 @@
 import 'package:mishkat_almasabih/core/networking/ummah_api/ummah_api_client.dart';
 import 'package:mishkat_almasabih/core/networking/ummah_api/ummah_api_endpoints.dart';
 
-/// UmmahAPI's Quran, Word-by-Word, Mutashabihat and Tafsir services, one
+/// UmmahAPI's Quran, Mutashabihat and Tafsir services, one
 /// method per endpoint. Each returns the answer's raw `data`, which the
 /// repositories read and keep on the device.
 ///
@@ -23,15 +23,10 @@ class QuranHubRemoteDataSource {
   Future<Map<String, dynamic>> surah(
     int number, {
     required String script,
-    required String translation,
     int? reciterId,
   }) => _client.getData(
     UmmahApiEndpoints.quranSurah(_surah(number)),
-    query: {
-      'script': _key(script),
-      'translation': _key(translation),
-      'reciter': reciterId,
-    },
+    query: {'script': _key(script), 'reciter': reciterId},
   );
 
   Future<Map<String, dynamic>> ayah(
@@ -45,20 +40,6 @@ class QuranHubRemoteDataSource {
 
   Future<Map<String, dynamic>> random() =>
       _client.getData(UmmahApiEndpoints.quranRandom);
-
-  /// [translation] is a translation key or `all`.
-  Future<Map<String, dynamic>> search(
-    String query, {
-    required String translation,
-    required int limit,
-  }) => _client.getData(
-    UmmahApiEndpoints.quranSearch,
-    query: {
-      'q': query,
-      'translation': _key(translation),
-      'limit': limit.clamp(1, 50),
-    },
-  );
 
   Future<Map<String, dynamic>> juz(int number) =>
       _client.getData(UmmahApiEndpoints.quranJuz(_inRange(number, 30, 'juz')));
@@ -80,16 +61,6 @@ class QuranHubRemoteDataSource {
       _client.getData(
         UmmahApiEndpoints.quranAyahAudio(_surah(surah), _ayah(ayah)),
       );
-
-  // ── Word by word ───────────────────────────────────────────────────────
-
-  Future<Map<String, dynamic>> ayahWords(int surah, int ayah) =>
-      _client.getData(
-        UmmahApiEndpoints.quranAyahWords(_surah(surah), _ayah(ayah)),
-      );
-
-  Future<Map<String, dynamic>> surahWords(int surah) =>
-      _client.getData(UmmahApiEndpoints.quranSurahWords(_surah(surah)));
 
   // ── Mutashabihat ───────────────────────────────────────────────────────
 

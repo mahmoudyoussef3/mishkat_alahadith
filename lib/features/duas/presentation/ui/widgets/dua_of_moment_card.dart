@@ -147,19 +147,6 @@ class _DuaPreview extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyles.readingMedium.copyWith(color: ColorsManager.white),
         ),
-        if (dua.title.isNotEmpty) ...[
-          SizedBox(height: 8.h),
-          Text(
-            dua.title,
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.ltr,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyles.caption.copyWith(
-              color: ColorsManager.white.withValues(alpha: 0.72),
-            ),
-          ),
-        ],
         SizedBox(height: 6.h),
         Align(
           alignment: AlignmentDirectional.centerEnd,

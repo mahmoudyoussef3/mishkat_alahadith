@@ -6,13 +6,6 @@ class Zikr {
   /// The Arabic text, fully voweled.
   final String text;
 
-  /// The meaning in the reader's chosen translation, or null when none was
-  /// chosen.
-  final String? translation;
-
-  /// A Latin-letter rendering of the Arabic, where the source has one.
-  final String? transliteration;
-
   /// How many times it is said; always at least 1.
   final int count;
 
@@ -23,8 +16,6 @@ class Zikr {
     required this.id,
     required this.text,
     required this.count,
-    this.translation,
-    this.transliteration,
     this.audioFile,
   });
 

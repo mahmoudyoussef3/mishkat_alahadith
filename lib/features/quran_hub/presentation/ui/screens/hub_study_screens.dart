@@ -19,7 +19,6 @@ import '../../logic/common/hub_load.dart';
 import '../../logic/study/surah_tafsir_reader_cubit.dart';
 import '../helpers/hub_navigation.dart';
 import '../widgets/hub_visuals.dart';
-import 'ayah_study_screen.dart';
 
 /// A whole surah's tafsir from one source (`GET /api/tafsir`,
 /// `/api/tafsir/{key}/surah/{n}`).
@@ -82,10 +81,6 @@ class HubSurahTafsirScreen extends StatelessWidget {
                         padding: EdgeInsets.only(bottom: 10.h),
                         child: Text(
                           '${data.source.name} — ${data.source.author}',
-                          textDirection:
-                              data.source.isArabic
-                                  ? TextDirection.rtl
-                                  : TextDirection.ltr,
                           style: TextStyles.caption.copyWith(
                             color: palette.secondaryText,
                           ),
@@ -118,22 +113,13 @@ class HubSurahTafsirScreen extends StatelessWidget {
                               ],
                             ),
                             SizedBox(height: 8.h),
-                            if (data.source.isArabic)
-                              Text(
-                                verse.text,
-                                textAlign: TextAlign.justify,
-                                style: TextStyles.readingMedium.copyWith(
-                                  color: palette.primaryText,
-                                ),
-                              )
-                            else
-                              LatinText(
-                                verse.text,
-                                style: TextStyles.bodyMedium.copyWith(
-                                  color: palette.primaryText,
-                                  height: 1.7,
-                                ),
+                            Text(
+                              verse.text,
+                              textAlign: TextAlign.justify,
+                              style: TextStyles.readingMedium.copyWith(
+                                color: palette.primaryText,
                               ),
+                            ),
                           ],
                         ),
                       ),
@@ -155,18 +141,11 @@ class HubSurahTafsirScreen extends StatelessWidget {
 }
 
 /// A juz read verse by verse (`GET /api/quran/juz/{n}`), for a daily
-/// portion, with the translation the reader picks.
+/// portion.
 ///
 /// Expects [JuzReaderCubit], opened on the juz, from its route.
-class JuzScreen extends StatefulWidget {
+class JuzScreen extends StatelessWidget {
   const JuzScreen({super.key});
-
-  @override
-  State<JuzScreen> createState() => _JuzScreenState();
-}
-
-class _JuzScreenState extends State<JuzScreen> {
-  QuranTranslation _translation = QuranTranslation.sahihInternational;
 
   @override
   Widget build(BuildContext context) {
@@ -181,19 +160,6 @@ class _JuzScreenState extends State<JuzScreen> {
               '${toArabicDigits('${data.verses.length}')} آية',
             _ => null,
           },
-          actions: [
-            PopupMenuButton<QuranTranslation>(
-              tooltip: 'الترجمة',
-              icon: const Icon(Icons.translate_rounded),
-              initialValue: _translation,
-              onSelected: (value) => setState(() => _translation = value),
-              itemBuilder:
-                  (_) => [
-                    for (final t in QuranTranslation.values)
-                      PopupMenuItem(value: t, child: Text(t.label)),
-                  ],
-            ),
-          ],
           headerBottom: SizedBox(
             height: 36.h,
             child: ListView.separated(
@@ -230,7 +196,7 @@ class _JuzScreenState extends State<JuzScreen> {
                               label: verse.surahName ?? 'سورة',
                             ),
                           ),
-                        _JuzVerse(verse: verse, translation: _translation),
+                        _JuzVerse(verse: verse),
                       ],
                     );
                   },
@@ -250,29 +216,18 @@ class _JuzScreenState extends State<JuzScreen> {
 }
 
 class _JuzVerse extends StatelessWidget {
-  const _JuzVerse({required this.verse, required this.translation});
+  const _JuzVerse({required this.verse});
 
   final HubVerse verse;
-  final QuranTranslation translation;
 
   @override
   Widget build(BuildContext context) {
-    final text = verse.translationIn(translation);
     return Padding(
       padding: EdgeInsets.only(bottom: 10.h),
       child: UmmahCard(
         onTap:
             () => HubNavigation.openAyah(context, verse.surahNumber, verse.ayah),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            QuranVerseText(text: verse.arabic, ayahNumber: verse.ayah),
-            if (text != null) ...[
-              SizedBox(height: 8.h),
-              LatinText(text, rtl: translation.rtl),
-            ],
-          ],
-        ),
+        child: QuranVerseText(text: verse.arabic, ayahNumber: verse.ayah),
       ),
     );
   }
@@ -404,89 +359,6 @@ class _MushafLine extends StatelessWidget {
           maxLines: 1,
         ),
       ),
-    );
-  }
-}
-
-/// A whole surah word by word (`GET /api/quran/words/{surah}`).
-///
-/// Expects [SurahWordsCubit], opened on the surah, and [QuranCatalogCubit]
-/// from its route.
-class SurahWordsScreen extends StatelessWidget {
-  const SurahWordsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    final cubit = context.read<SurahWordsCubit>();
-    return BlocBuilder<SurahWordsCubit, HubLoad<SurahWords>>(
-      builder: (context, state) {
-        final surahNumber = state.dataOrNull?.surah;
-        final name = context.select<QuranCatalogCubit, String?>(
-          (c) => c.state.dataOrNull?.surah(surahNumber)?.nameArabic,
-        );
-        return UmmahScreen(
-          title: name == null ? 'كلمة بكلمة' : 'سورة $name كلمة بكلمة',
-          subtitle: 'النطق والمعنى لكل كلمة',
-          slivers: [
-            switch (state) {
-              HubLoaded(:final data) => SliverPadding(
-                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
-                sliver: SliverList.builder(
-                  itemCount: data.verses.length,
-                  itemBuilder: (context, index) {
-                    final verse = data.verses[index];
-                    return Padding(
-                      padding: EdgeInsets.only(bottom: 14.h),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            children: [
-                              UmmahNumberBadge(number: verse.ayah, size: 30.r),
-                              SizedBox(width: 8.w),
-                              Text(
-                                ayahLabel(verse.ayah),
-                                style: TextStyles.labelLarge.copyWith(
-                                  color: palette.secondaryText,
-                                ),
-                              ),
-                              const Spacer(),
-                              TextButton(
-                                onPressed:
-                                    () => HubNavigation.openAyah(
-                                      context,
-                                      verse.surah,
-                                      verse.ayah,
-                                    ),
-                                child: const Text('تدبّر'),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 6.h),
-                          Wrap(
-                            spacing: 8.w,
-                            runSpacing: 8.h,
-                            children: [
-                              for (final word in verse.words)
-                                WordCard(word: word),
-                            ],
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-              HubLoadFailed(:final message) => UmmahErrorSliver(
-                message: message,
-                onRetry: cubit.load,
-              ),
-              HubLoading() => const UmmahLoadingSliver(itemHeight: 110),
-            },
-          ],
-        );
-      },
     );
   }
 }

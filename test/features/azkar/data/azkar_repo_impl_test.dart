@@ -34,17 +34,9 @@ const _arabic = '''
   {"id":1,"text":"سبحان الله","count":3,"audio":"/audio/1.mp3"},
   {"id":2,"text":"الحمد لله","count":1,"audio":""}]}]''';
 
-const _english = '''
-[{"id":27,"category":"Morning and evening","audio":"/audio/a.mp3","array":[
-  {"id":1,"text":"Glory be to Allah","transliteration":"Subhan Allah","count":3},
-  {"id":2,"text":"الحمد لله","count":1}]}]''';
-
 AzkarRepoImpl _repo({Map<String, String>? files}) => AzkarRepoImpl(
   AzkarCatalogLocalDataSource(
-    bundle: _Bundle(
-      files ??
-          {'assets/azkar/ar.json': _arabic, 'assets/azkar/en.json': _english},
-    ),
+    bundle: _Bundle(files ?? {'assets/azkar/ar.json': _arabic}),
   ),
   AzkarPreferencesLocalDataSource(),
 );
@@ -53,37 +45,18 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   group('categories', () {
-    test('carry no translation when none is chosen', () async {
-      final category =
-          dataOf(await _repo().getCategories(AzkarTranslation.none)).single;
+    test('carry the Arabic book with its audio', () async {
+      final category = dataOf(await _repo().getCategories()).single;
 
-      expect(category.translatedTitle, isNull);
-      expect(category.azkar.first.translation, isNull);
+      expect(category.title, 'أذكار الصباح والمساء');
+      expect(category.azkar.first.text, 'سبحان الله');
+      expect(category.azkar.first.count, 3);
       expect(category.azkar.first.audioFile, '1.mp3');
       expect(category.azkar.last.audioFile, isNull);
     });
 
-    test('carry the chosen translation under the Arabic', () async {
-      final category =
-          dataOf(await _repo().getCategories(AzkarTranslation.english)).single;
-
-      expect(category.title, 'أذكار الصباح والمساء');
-      expect(category.translatedTitle, 'Morning and evening');
-      expect(category.azkar.first.translation, 'Glory be to Allah');
-      expect(category.azkar.first.transliteration, 'Subhan Allah');
-    });
-
-    test('drop a translation that only repeats the Arabic', () async {
-      final category =
-          dataOf(await _repo().getCategories(AzkarTranslation.english)).single;
-
-      expect(category.azkar.last.translation, isNull);
-    });
-
     test('fail when the book cannot be read', () async {
-      final result = await _repo(
-        files: {},
-      ).getCategories(AzkarTranslation.none);
+      final result = await _repo(files: {}).getCategories();
 
       expect(result, isA<ApiFailure>());
     });
@@ -165,7 +138,6 @@ void main() {
     test('round-trip', () async {
       final repo = _repo();
       const chosen = AzkarSettings(
-        translation: AzkarTranslation.english,
         fontScale: AzkarFontScale.large,
         hapticFeedback: false,
         autoAdvance: false,
@@ -176,11 +148,11 @@ void main() {
     });
 
     test('fall back to the default for an unknown stored value', () async {
-      SharedPreferences.setMockInitialValues({'azkar_translation': 'klingon'});
+      SharedPreferences.setMockInitialValues({'azkar_font_scale': 'klingon'});
 
       final settings = dataOf(await _repo().getSettings());
 
-      expect(settings.translation, AzkarTranslation.none);
+      expect(settings.fontScale, AzkarSettings.defaults.fontScale);
     });
   });
 }

@@ -77,7 +77,6 @@ class QuranCloudRepoImpl implements QuranCloudRepo {
       final (format, apiType) = switch (type) {
         QuranEditionType.recitation => ('audio', 'versebyverse'),
         QuranEditionType.tafsir => ('text', 'tafsir'),
-        QuranEditionType.translation => ('text', 'translation'),
       };
       final models = await _remote.getEditions(format: format, type: apiType);
       final editions = _editionsOf(models, type);
@@ -156,7 +155,7 @@ class QuranCloudRepoImpl implements QuranCloudRepo {
     RecitationScopeKind.hizbQuarter => 'hizbQuarter',
   };
 
-  // ── tafsir and translations ─────────────────────────────────────────────
+  // ── tafsir ──────────────────────────────────────────────────────────────
 
   @override
   Future<ApiResult<List<EditionText>>> getAyahTexts(

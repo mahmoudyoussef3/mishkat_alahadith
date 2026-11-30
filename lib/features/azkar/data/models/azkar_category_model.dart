@@ -34,11 +34,10 @@ class AzkarCategoryModel {
   }
 }
 
-/// One zikr: `{"id", "text", "transliteration", "count", "audio", …}`.
+/// One zikr: `{"id", "text", "count", "audio", …}`.
 class ZikrModel {
   final int id;
   final String text;
-  final String? transliteration;
   final int count;
   final String? audioFile;
 
@@ -46,7 +45,6 @@ class ZikrModel {
     required this.id,
     required this.text,
     required this.count,
-    this.transliteration,
     this.audioFile,
   });
 
@@ -58,15 +56,10 @@ class ZikrModel {
     final text = json['text'];
     if (id is! int || text is! String || text.trim().isEmpty) return null;
     final count = json['count'];
-    final transliteration = json['transliteration'];
     return ZikrModel(
       id: id,
       text: text.trim(),
       count: count is int && count > 0 ? count : 1,
-      transliteration:
-          transliteration is String && transliteration.trim().isNotEmpty
-              ? transliteration.trim()
-              : null,
       audioFile: audioFileOf(json['audio']),
     );
   }

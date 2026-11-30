@@ -8,7 +8,6 @@ import 'package:mishkat_almasabih/features/duas/domain/entities/dua_category.dar
 import 'package:mishkat_almasabih/features/duas/domain/entities/dua_category_duas.dart';
 import 'package:mishkat_almasabih/features/duas/domain/entities/dua_collection.dart';
 import 'package:mishkat_almasabih/features/duas/domain/entities/dua_detail.dart';
-import 'package:mishkat_almasabih/features/duas/domain/entities/dua_search_results.dart';
 import 'package:mishkat_almasabih/features/duas/domain/repos/duas_repo.dart';
 
 /// A dua's fields as UmmahAPI sends them, trimmed from the real samples.
@@ -72,11 +71,6 @@ class FakeDuasRemoteDataSource implements DuasRemoteDataSource {
     'category_info': categoryJson('prayer', name: 'During Prayer'),
     'total_duas': 127,
   };
-  Map<String, dynamic> search = {
-    'query': 'sleep',
-    'results_count': 1,
-    'results': [duaJson(14, category: 'sleep', title: 'Before Sleeping')],
-  };
   Map<String, dynamic> category = {
     'category': categoryJson('morning'),
     'total': 2,
@@ -112,10 +106,6 @@ class FakeDuasRemoteDataSource implements DuasRemoteDataSource {
   Future<Map<String, dynamic>> getRandomDua() => _answer('random', random);
 
   @override
-  Future<Map<String, dynamic>> searchDuas(String query) =>
-      _answer('search:$query', search);
-
-  @override
   Future<Map<String, dynamic>> getCategoryDuas(String categoryId) =>
       _answer('category:$categoryId', category);
 
@@ -126,10 +116,7 @@ class FakeDuasRemoteDataSource implements DuasRemoteDataSource {
 Dua dua(int id, {String category = 'morning', String arabic = 'دعاء'}) => Dua(
   id: id,
   categoryId: category,
-  title: 'Dua $id',
   arabic: arabic,
-  transliteration: 'translit $id',
-  translation: 'translation $id',
   source: 'Source $id',
 );
 
@@ -154,10 +141,6 @@ class FakeDuasRepo implements DuasRepo {
     ],
   );
   List<DuaCategory> categories = const [morning, sleep];
-  DuaSearchResults searchResults = DuaSearchResults(
-    query: 'sleep',
-    duas: [dua(14, category: 'sleep')],
-  );
   Failure? failure;
 
   /// Fails only the category list, so a dua still shows without siblings.
@@ -167,7 +150,6 @@ class FakeDuasRepo implements DuasRepo {
 
   int allCalls = 0;
   int randomCalls = 0;
-  final List<String> searches = [];
   final List<String> categoryRequests = [];
   final List<int> duaRequests = [];
 
@@ -189,12 +171,6 @@ class FakeDuasRepo implements DuasRepo {
     randomCalls++;
     final id = randomId;
     return _answer(DuaDetail(dua: dua(id, category: 'prayer'), category: morning));
-  }
-
-  @override
-  Future<ApiResult<DuaSearchResults>> searchDuas(String query) async {
-    searches.add(query);
-    return _answer(searchResults);
   }
 
   @override

@@ -33,7 +33,7 @@ class QuranCloudRemoteDataSource {
   QuranCloudRemoteDataSource(this._dio);
 
   /// Editions in [format] (`text`, `audio`) of [type] (`tafsir`,
-  /// `translation`, `versebyverse`).
+  /// `versebyverse`).
   Future<List<QuranEditionModel>> getEditions({
     required String format,
     required String type,

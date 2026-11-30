@@ -124,11 +124,6 @@ class ZikrCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (zikr.translation != null || zikr.transliteration != null)
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(top: 8.h, end: 6.w),
-                      child: _Translation(zikr: zikr, settings: settings),
-                    ),
                   SizedBox(height: 14.h),
                   Row(
                     children: [
@@ -195,52 +190,6 @@ class ZikrCard extends StatelessWidget {
     } on PlatformException {
       if (context.mounted) showErrorSnackbar(context, 'تعذر مشاركة الذكر');
     }
-  }
-}
-
-/// The meaning in the chosen language, set left to right under a rule.
-class _Translation extends StatelessWidget {
-  const _Translation({required this.zikr, required this.settings});
-
-  final Zikr zikr;
-  final AzkarSettings settings;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    final translation = zikr.translation;
-    final transliteration = zikr.transliteration;
-    final style = TextStyles.explanationBody.copyWith(
-      fontSize: 14.sp * settings.fontScale.factor,
-      height: 1.6,
-      color: palette.secondaryText,
-    );
-
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Container(
-        padding: EdgeInsetsDirectional.only(start: 12.w),
-        decoration: BoxDecoration(
-          border: BorderDirectional(
-            start: BorderSide(color: palette.goldBright, width: 3),
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (transliteration != null)
-              Text(
-                transliteration,
-                style: style.copyWith(
-                  fontStyle: FontStyle.italic,
-                  color: palette.purpleText,
-                ),
-              ),
-            if (translation != null) Text(translation, style: style),
-          ],
-        ),
-      ),
-    );
   }
 }
 

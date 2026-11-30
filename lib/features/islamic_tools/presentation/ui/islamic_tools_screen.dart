@@ -19,19 +19,23 @@ class _Tool {
 }
 
 /// Every Islamic tool built on UmmahAPI, as a Quranify-style grid: the
-/// Quran hub first, then hadith, duas, the 99 names, names, zakat, the
-/// calendar and the prayer timetable.
+/// Quran hub first, then duas, the calendar and the prayer timetable.
+///
+/// The hadith explorer, the 99 names, zakat, Islamic names and the data
+/// source screen are hidden for this release: their tiles are commented
+/// out below, while their screens, routes and DI stay in place.
 class IslamicToolsScreen extends StatelessWidget {
   const IslamicToolsScreen({super.key});
 
   static const _tools = [
-    _Tool(
-      'مستكشف الحديث',
-      'عشرة كتب بالعربية مع الترجمة الإنجليزية',
-      Icons.auto_stories_rounded,
-      UmmahTint.emerald,
-      Routes.hadithExplorer,
-    ),
+    // HIDDEN FOR THIS RELEASE — uncomment to bring the tool back.
+    // _Tool(
+    //   'مستكشف الحديث',
+    //   'عشرة كتب بالعربية مع الترجمة الإنجليزية',
+    //   Icons.auto_stories_rounded,
+    //   UmmahTint.emerald,
+    //   Routes.hadithExplorer,
+    // ),
     _Tool(
       'الأدعية',
       '١٢٧ دعاءً من القرآن والسنة في ٢٧ باباً',
@@ -39,13 +43,14 @@ class IslamicToolsScreen extends StatelessWidget {
       UmmahTint.purple,
       Routes.duasHome,
     ),
-    _Tool(
-      'أسماء الله الحسنى',
-      'المعاني وأسماء كل يوم',
-      Icons.brightness_7_rounded,
-      UmmahTint.gold,
-      Routes.asmaUlHusna,
-    ),
+    // HIDDEN FOR THIS RELEASE — uncomment to bring the tool back.
+    // _Tool(
+    //   'أسماء الله الحسنى',
+    //   'المعاني وأسماء كل يوم',
+    //   Icons.brightness_7_rounded,
+    //   UmmahTint.gold,
+    //   Routes.asmaUlHusna,
+    // ),
     _Tool(
       'التقويم الهجري',
       'التحويل والمناسبات وأطوار القمر',
@@ -55,32 +60,35 @@ class IslamicToolsScreen extends StatelessWidget {
     ),
     _Tool(
       'جدول المواقيت',
-      'الشهر كاملاً وإمساكية رمضان والقبلة',
+      'الشهر كاملاً والقبلة',
       Icons.schedule_rounded,
       UmmahTint.night,
       Routes.prayerTimetable,
     ),
-    _Tool(
-      'حاسبة الزكاة',
-      'زكاة المال والزروع بأسعار الذهب اليوم',
-      Icons.volunteer_activism_rounded,
-      UmmahTint.gold,
-      Routes.zakat,
-    ),
-    _Tool(
-      'الأسماء الإسلامية',
-      'معاني ٢١٠ أسماء وأصولها وجذورها',
-      Icons.badge_rounded,
-      UmmahTint.dusk,
-      Routes.islamicNames,
-    ),
-    _Tool(
-      'مصدر البيانات',
-      'حالة الخدمة وحدود الاستخدام',
-      Icons.cloud_done_rounded,
-      UmmahTint.purple,
-      Routes.ummahApiStatus,
-    ),
+    // HIDDEN FOR THIS RELEASE — uncomment to bring the tool back.
+    // _Tool(
+    //   'حاسبة الزكاة',
+    //   'زكاة المال والزروع بأسعار الذهب اليوم',
+    //   Icons.volunteer_activism_rounded,
+    //   UmmahTint.gold,
+    //   Routes.zakat,
+    // ),
+    // HIDDEN FOR THIS RELEASE — uncomment to bring the tool back.
+    // _Tool(
+    //   'الأسماء الإسلامية',
+    //   'معاني ٢١٠ أسماء وأصولها وجذورها',
+    //   Icons.badge_rounded,
+    //   UmmahTint.dusk,
+    //   Routes.islamicNames,
+    // ),
+    // HIDDEN FOR THIS RELEASE — uncomment to bring the tool back.
+    // _Tool(
+    //   'مصدر البيانات',
+    //   'حالة الخدمة وحدود الاستخدام',
+    //   Icons.cloud_done_rounded,
+    //   UmmahTint.purple,
+    //   Routes.ummahApiStatus,
+    // ),
   ];
 
   @override
@@ -158,7 +166,7 @@ class _QuranHubBanner extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '١٣ قارئاً · ١٢ ترجمة · كلمة بكلمة · التفسير · المتشابهات',
+                  '١٣ قارئاً · التفسير · المتشابهات',
                   style: TextStyles.caption.copyWith(color: Colors.white70),
                 ),
               ],

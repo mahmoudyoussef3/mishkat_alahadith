@@ -9,7 +9,6 @@ import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_editio
 import 'package:mishkat_almasabih/features/quran/presentation/logic/audio/quran_audio_catalog_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/recitation/quran_recitation_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/helpers/quran_cloud_labels.dart';
-import 'package:mishkat_almasabih/features/quran/presentation/ui/helpers/quran_ui_helpers.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/index/quran_index_row.dart';
 import 'package:mushaf_text/mushaf_text.dart' show toArabicNumerals;
 
@@ -71,10 +70,10 @@ class AudioSurahLibrary extends StatelessWidget {
                           highlighted: selected,
                         ),
                         title: surah.nameArabic,
-                        subtitle: [
-                          ltrIsolate(surah.nameEnglish),
-                          arabicCount(surah.ayahCount, ArabicNoun.ayah),
-                        ].join(' · '),
+                        subtitle: arabicCount(
+                          surah.ayahCount,
+                          ArabicNoun.ayah,
+                        ),
                         trailing: Icon(
                           selected && isPlaying
                               ? Icons.graphic_eq_rounded
@@ -151,12 +150,7 @@ class AudioReciterLibrary extends StatelessWidget {
                                 highlighted: selected,
                               ),
                               title: edition.name,
-                              subtitle: [
-                                if (edition.englishName.isNotEmpty &&
-                                    edition.englishName != edition.name)
-                                  ltrIsolate(edition.englishName),
-                                languageName(edition.language),
-                              ].join(' · '),
+                              subtitle: languageName(edition.language),
                               trailing: Icon(
                                 selected
                                     ? Icons.check_circle_rounded

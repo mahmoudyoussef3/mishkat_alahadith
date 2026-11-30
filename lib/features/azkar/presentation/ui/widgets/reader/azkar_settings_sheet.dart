@@ -5,13 +5,12 @@ import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_switch.dart';
 import 'package:mishkat_almasabih/core/widgets/font_size_stepper.dart';
-import 'package:mishkat_almasabih/core/widgets/segmented_tabs.dart';
 import 'package:mishkat_almasabih/core/widgets/settings_group.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_settings.dart';
 import 'package:mishkat_almasabih/features/azkar/presentation/logic/azkar_reader/azkar_reader_cubit.dart';
 import 'package:mishkat_almasabih/features/azkar/presentation/ui/helpers/azkar_ui_helpers.dart';
 
-/// Text size, translation and counting preferences, applied as they change.
+/// Text size and counting preferences, applied as they change.
 Future<void> showAzkarSettingsSheet(BuildContext context) {
   final cubit = context.read<AzkarReaderCubit>();
   return showModalBottomSheet<void>(
@@ -93,22 +92,6 @@ class _AzkarSettingsSheet extends StatelessWidget {
                       (index) => apply(
                         settings.copyWith(
                           fontScale: AzkarFontScale.values[index],
-                        ),
-                      ),
-                ),
-                SizedBox(height: 20.h),
-                const SettingsGroupTitle('الترجمة تحت النص العربي'),
-                SizedBox(height: 8.h),
-                SegmentedTabs(
-                  labels: [
-                    for (final translation in AzkarTranslation.values)
-                      translation.label,
-                  ],
-                  selectedIndex: settings.translation.index,
-                  onChanged:
-                      (index) => apply(
-                        settings.copyWith(
-                          translation: AzkarTranslation.values[index],
                         ),
                       ),
                 ),

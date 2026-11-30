@@ -14,7 +14,7 @@ import 'package:mishkat_almasabih/features/duas/presentation/ui/helpers/duas_rou
 import 'package:mishkat_almasabih/features/duas/presentation/ui/models/dua_detail_args.dart';
 import 'package:mishkat_almasabih/features/duas/presentation/ui/widgets/dua_tile.dart';
 
-/// Searches the duas as the reader types, in English or Arabic.
+/// Searches the duas' Arabic text as the reader types.
 ///
 /// Needs a [DuaSearchCubit] above it.
 class DuaSearchScreen extends StatefulWidget {
@@ -40,7 +40,7 @@ class _DuaSearchScreenState extends State<DuaSearchScreen> {
       title: 'البحث في الأدعية',
       headerBottom: UmmahSearchField(
         controller: _query,
-        hint: 'مثال: sleep أو اللهم',
+        hint: 'مثال: اللهم',
         autofocus: true,
         onChanged: cubit.onQueryChanged,
         onSubmitted: cubit.search,
@@ -61,9 +61,7 @@ class _SearchResultsSlivers extends StatelessWidget {
           (context, state) => switch (state) {
             DuaSearchIdle() => const UmmahEmptySliver(
               title: 'ابحث في الأدعية',
-              subtitle:
-                  'اكتب كلمة بالإنجليزية من العنوان أو الترجمة، أو كلمة عربية '
-                  'من نص الدعاء',
+              subtitle: 'اكتب كلمة من نص الدعاء',
               icon: Icons.manage_search_rounded,
             ),
             DuaSearchLoading() => UmmahLoadingSliver(itemHeight: 92.h),

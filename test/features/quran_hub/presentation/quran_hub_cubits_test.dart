@@ -11,7 +11,6 @@ import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_hub_u
 import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_study_use_cases.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/common/hub_load.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/reader/surah_reader_cubit.dart';
-import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/search/hub_search_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/ayah_study_cubit.dart';
 
 import '../quran_hub_fakes.dart';
@@ -21,7 +20,6 @@ const _surah = HubSurah(
   nameArabic: 'الفاتحة',
   nameEnglish: 'Al-Fatihah',
   nameComplex: 'Al-Fatihah',
-  nameTranslation: 'The Opener',
   revelationPlace: RevelationPlace.makkah,
   revelationOrder: 5,
   versesCount: 7,
@@ -35,61 +33,25 @@ const _verse = HubVerse(
   surahNumber: 1,
   ayah: 1,
   arabic: 'بِسْمِ',
-  transliteration: 'Bismi',
-  translations: {'sahih_international': 'In the name'},
 );
 
-/// Reading, search and study answers from memory.
+/// Reading and study answers from memory.
 class _Repo implements QuranHubRepo, QuranStudyRepo {
-  final List<(QuranScript, QuranTranslation)> readings = [];
-  final List<(String, QuranTranslation?)> searches = [];
+  final List<QuranScript> readings = [];
   Failure? failure;
-  int wordRequests = 0;
+  int tafsirRequests = 0;
 
   @override
   Future<ApiResult<SurahReading>> getSurahReading(
     int surah, {
     required QuranScript script,
-    required QuranTranslation translation,
     int? reciterId,
   }) async {
-    readings.add((script, translation));
+    readings.add(script);
     final failure = this.failure;
     if (failure != null) return ApiResult.failure(failure);
     return ApiResult.success(
-      SurahReading(
-        surah: _surah,
-        verses: const [_verse],
-        script: script,
-        translation: translation,
-      ),
-    );
-  }
-
-  @override
-  Future<ApiResult<HubSearchResults>> search(
-    String query, {
-    QuranTranslation? translation,
-    int limit = 50,
-  }) async {
-    searches.add((query, translation));
-    return ApiResult.success(
-      HubSearchResults(
-        query: query,
-        hits: const [
-          HubSearchHit(
-            verseKey: '2:64',
-            surahNumber: 2,
-            surahName: 'Al-Baqarah',
-            ayah: 64,
-            arabic: 'ثُمَّ',
-            transliteration: 'Thumma',
-            matchedIn: 'sahih_international',
-            translation: 'His mercy',
-            translationSource: 'sahih_international',
-          ),
-        ],
-      ),
+      SurahReading(surah: _surah, verses: const [_verse], script: script),
     );
   }
 
@@ -103,17 +65,18 @@ class _Repo implements QuranHubRepo, QuranStudyRepo {
       surahNumber: 1,
       surahNameArabic: 'الفاتحة',
       surahNameEnglish: 'Al-Fatihah',
-      surahNameTranslation: 'The Opener',
       verse: _verse,
     ),
   );
 
   @override
-  Future<ApiResult<AyahWords>> getAyahWords(int surah, int ayah) async {
-    wordRequests++;
-    return const ApiResult.success(
-      AyahWords(surah: 1, ayah: 1, verseKey: '1:1', words: []),
-    );
+  Future<ApiResult<List<AyahTafsir>>> getAyahTafsir(
+    int surah,
+    int ayah, {
+    String? sourceKey,
+  }) async {
+    tafsirRequests++;
+    return const ApiResult.success([]);
   }
 
   @override
@@ -144,34 +107,33 @@ void main() {
 
     tearDown(() => cubit.close());
 
-    test('opens the surah in the reader\'s script and translation', () async {
+    test('opens the surah in the reader\'s script', () async {
       preferences.reading = const ReadingPreferences(
         script: QuranScript.indopak,
-        translation: QuranTranslation.french,
       );
 
       await cubit.open(1);
 
       expect(cubit.state, isA<SurahReaderReady>());
-      expect(repo.readings.single, (QuranScript.indopak, QuranTranslation.french));
+      expect(repo.readings.single, QuranScript.indopak);
     });
 
-    test('fetches again in a new translation and keeps the choice', () async {
+    test('fetches again in a new script and keeps the choice', () async {
       await cubit.open(1);
 
-      await cubit.setTranslation(QuranTranslation.urdu);
+      await cubit.setScript(QuranScript.uthmani);
 
-      expect(repo.readings.last.$2, QuranTranslation.urdu);
-      expect(preferences.reading.translation, QuranTranslation.urdu);
+      expect(repo.readings.last, QuranScript.uthmani);
+      expect(preferences.reading.script, QuranScript.uthmani);
     });
 
-    test('showing transliteration does not fetch again', () async {
+    test('resizing the Arabic does not fetch again', () async {
       await cubit.open(1);
 
-      await cubit.toggleTransliteration();
+      await cubit.setArabicScale(1.2);
 
       expect(repo.readings.length, 1);
-      expect(cubit.state.preferences.showTransliteration, isTrue);
+      expect(cubit.state.preferences.arabicScale, 1.2);
     });
 
     test('a failed fetch is a failure with its message', () async {
@@ -186,47 +148,6 @@ void main() {
     });
   });
 
-  group('HubSearchCubit', () {
-    late _Repo repo;
-    late HubSearchCubit cubit;
-
-    setUp(() {
-      repo = _Repo();
-      cubit = HubSearchCubit(SearchHubQuranUseCase(repo));
-    });
-
-    tearDown(() => cubit.close());
-
-    test('searches once typing pauses', () async {
-      cubit.onQueryChanged('mer');
-      cubit.onQueryChanged('mercy');
-      await Future<void>.delayed(
-        HubSearchCubit.debounce + const Duration(milliseconds: 50),
-      );
-
-      expect(repo.searches, [('mercy', QuranTranslation.sahihInternational)]);
-      expect((cubit.state as HubSearchResultsState).hits.single.ayah, 64);
-    });
-
-    test('a query too short goes back to idle without searching', () async {
-      cubit.onQueryChanged('m');
-      await Future<void>.delayed(
-        HubSearchCubit.debounce + const Duration(milliseconds: 50),
-      );
-
-      expect(cubit.state, isA<HubSearchIdle>());
-      expect(repo.searches, isEmpty);
-    });
-
-    test('searching every translation sends none', () async {
-      await cubit.submit('mercy');
-
-      await cubit.setTranslation(null);
-
-      expect(repo.searches.last, ('mercy', null));
-    });
-  });
-
   group('AyahStudyCubit', () {
     late _Repo repo;
     late AyahStudyCubit cubit;
@@ -235,7 +156,6 @@ void main() {
       repo = _Repo();
       cubit = AyahStudyCubit(
         GetAyahDetailUseCase(repo),
-        GetAyahWordsUseCase(repo),
         GetAyahTafsirUseCase(repo),
         GetAyahMutashabihatUseCase(repo),
         GetAyahRecitationsUseCase(repo),
@@ -244,21 +164,21 @@ void main() {
 
     tearDown(() => cubit.close());
 
-    test('loads the ayah with its translations on open', () async {
+    test('loads the ayah alone on open', () async {
       await cubit.open(1, 1);
 
       expect(cubit.state.detail, isA<HubLoaded<AyahDetail>>());
-      expect(cubit.state.words, isNull);
+      expect(cubit.state.tafsir, isNull);
     });
 
     test('loads a section the first time only', () async {
       await cubit.open(1, 1);
 
-      await cubit.openSection(AyahStudySection.words);
-      await cubit.openSection(AyahStudySection.words);
+      await cubit.openSection(AyahStudySection.tafsir);
+      await cubit.openSection(AyahStudySection.tafsir);
 
-      expect(repo.wordRequests, 1);
-      expect(cubit.state.words, isA<HubLoaded<AyahWords>>());
+      expect(repo.tafsirRequests, 1);
+      expect(cubit.state.tafsir, isA<HubLoaded<List<AyahTafsir>>>());
     });
 
     test('an ayah with no similar verses loads as none', () async {

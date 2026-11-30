@@ -12,8 +12,7 @@ import 'package:mishkat_almasabih/features/quran/presentation/ui/helpers/quran_c
 import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/common/edition_picker_sheet.dart';
 import 'package:shimmer/shimmer.dart';
 
-/// The ayah's tafsir and, if the reader chose one, its translation — each
-/// with a chip to switch edition.
+/// The ayah's tafsir, with a chip to switch edition.
 class AyahCommentarySection extends StatelessWidget {
   /// Opens the tafsir of the whole surah from this ayah on.
   final VoidCallback onReadSurahTafsir;
@@ -28,7 +27,6 @@ class AyahCommentarySection extends StatelessWidget {
           AyahCommentaryLoaded(:final commentary) => commentary,
           _ => null,
         };
-        final hasTranslation = state.settings.translationId != null;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -49,34 +47,6 @@ class AyahCommentarySection extends StatelessWidget {
                 emptyMessage: 'لا يتوفر تفسير لهذه الآية في هذا الإصدار',
               ),
             },
-            SizedBox(height: 18.h),
-            _SectionTitle(
-              title: 'الترجمة',
-              chipLabel:
-                  hasTranslation
-                      ? commentary?.translation?.edition.name ??
-                          'اختيار الترجمة'
-                      : 'إضافة ترجمة',
-              chipIcon:
-                  hasTranslation ? Icons.swap_horiz_rounded : Icons.add_rounded,
-              onChip:
-                  () => _pickTranslation(context, state.settings.translationId),
-            ),
-            SizedBox(height: 10.h),
-            if (!hasTranslation)
-              const _Note('أضف ترجمة لمعاني الآيات بلغة تختارها.')
-            else
-              switch (state) {
-                AyahCommentaryLoading() => const _LoadingCard(lines: 2),
-                // The tafsir's card already offers to retry.
-                AyahCommentaryFailure() => const _Note(
-                  'تتعذر الترجمة حتى يعود الاتصال.',
-                ),
-                AyahCommentaryLoaded(:final commentary) => _PassageCard(
-                  passage: commentary.translation,
-                  emptyMessage: 'لا تتوفر ترجمة لهذه الآية في هذا الإصدار',
-                ),
-              },
             SizedBox(height: 14.h),
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -98,18 +68,7 @@ class AyahCommentarySection extends StatelessWidget {
       context,
       type: QuranEditionType.tafsir,
       selectedId: current,
-      apply: (edition) => cubit.setTafsir(edition!),
-    );
-  }
-
-  Future<void> _pickTranslation(BuildContext context, String? current) {
-    final cubit = context.read<AyahCommentaryCubit>();
-    return pickEdition(
-      context,
-      type: QuranEditionType.translation,
-      selectedId: current,
-      allowNone: true,
-      apply: cubit.setTranslation,
+      apply: cubit.setTafsir,
     );
   }
 }
@@ -117,14 +76,12 @@ class AyahCommentarySection extends StatelessWidget {
 class _SectionTitle extends StatelessWidget {
   final String title;
   final String chipLabel;
-  final IconData chipIcon;
   final VoidCallback onChip;
 
   const _SectionTitle({
     required this.title,
     required this.chipLabel,
     required this.onChip,
-    this.chipIcon = Icons.swap_horiz_rounded,
   });
 
   @override
@@ -160,7 +117,11 @@ class _SectionTitle extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(chipIcon, size: 16.r, color: palette.purpleText),
+                      Icon(
+                        Icons.swap_horiz_rounded,
+                        size: 16.r,
+                        color: palette.purpleText,
+                      ),
                       SizedBox(width: 6.w),
                       Flexible(
                         child: Text(
@@ -185,7 +146,7 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-/// A passage of a tafsir or translation, folded when long, with a button to
+/// A passage of a tafsir, folded when long, with a button to
 /// copy it.
 class _PassageCard extends StatefulWidget {
   /// Folded to this many lines until the reader asks for the rest.
@@ -268,9 +229,9 @@ class _PassageCardState extends State<_PassageCard> {
 }
 
 class _LoadingCard extends StatelessWidget {
-  final int lines;
+  static const int _lines = 4;
 
-  const _LoadingCard({this.lines = 4});
+  const _LoadingCard();
 
   @override
   Widget build(BuildContext context) {
@@ -283,12 +244,12 @@ class _LoadingCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (var i = 0; i < lines; i++)
+            for (var i = 0; i < _lines; i++)
               Container(
                 height: 12.h,
                 margin: EdgeInsetsDirectional.only(
                   bottom: 10.h,
-                  end: i == lines - 1 ? 80.w : 0,
+                  end: i == _lines - 1 ? 80.w : 0,
                 ),
                 decoration: BoxDecoration(
                   color: palette.shimmerBase,

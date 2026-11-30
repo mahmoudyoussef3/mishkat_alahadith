@@ -4,10 +4,7 @@ import 'package:mishkat_almasabih/core/networking/ummah_api/json_read.dart';
 class DuaModel {
   final int id;
   final String category;
-  final String title;
   final String arabic;
-  final String transliteration;
-  final String translation;
   final String source;
   final int repeat;
   final String? reference;
@@ -17,10 +14,7 @@ class DuaModel {
   const DuaModel({
     required this.id,
     required this.category,
-    required this.title,
     required this.arabic,
-    required this.transliteration,
-    required this.translation,
     required this.source,
     required this.repeat,
     this.reference,
@@ -35,10 +29,7 @@ class DuaModel {
     return DuaModel(
       id: json.integer('id'),
       category: json.string('category'),
-      title: json.stringOr('title').trim(),
       arabic: json.string('arabic').trim(),
-      transliteration: json.stringOr('transliteration').trim(),
-      translation: json.stringOr('translation').trim(),
       source: json.stringOr('source').trim(),
       repeat: repeat < 1 ? 1 : repeat,
       reference: _textOrNull(json, 'reference'),

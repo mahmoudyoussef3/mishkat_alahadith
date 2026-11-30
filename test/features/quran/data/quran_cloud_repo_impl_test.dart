@@ -383,16 +383,16 @@ void main() {
       answer(
         ok([
           passageOf('ar.muyassar'),
-          passageOf('en.sahih', type: 'translation'),
+          passageOf('ar.jalalayn'),
         ]),
       );
 
       final texts = dataOf(
-        await newRepo().getAyahTexts(255, ['en.sahih', 'ar.muyassar']),
+        await newRepo().getAyahTexts(255, ['ar.jalalayn', 'ar.muyassar']),
       );
 
       expect(texts.map((t) => t.edition.identifier), [
-        'en.sahih',
+        'ar.jalalayn',
         'ar.muyassar',
       ]);
     });

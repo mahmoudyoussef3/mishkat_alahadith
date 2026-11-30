@@ -215,39 +215,3 @@ class TajweedLegend extends StatelessWidget {
     );
   }
 }
-
-/// Latin text — a translation or transliteration — set left to right.
-class LatinText extends StatelessWidget {
-  const LatinText(
-    this.text, {
-    super.key,
-    this.style,
-    this.rtl = false,
-    this.maxLines,
-  });
-
-  final String text;
-  final TextStyle? style;
-
-  /// For the translations written right to left (Urdu).
-  final bool rtl;
-  final int? maxLines;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    return Text(
-      text,
-      maxLines: maxLines,
-      overflow: maxLines == null ? null : TextOverflow.ellipsis,
-      textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-      textAlign: rtl ? TextAlign.right : TextAlign.left,
-      style:
-          style ??
-          TextStyles.bodyMedium.copyWith(
-            color: palette.secondaryText,
-            height: 1.6,
-          ),
-    );
-  }
-}

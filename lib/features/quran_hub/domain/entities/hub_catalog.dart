@@ -16,9 +16,6 @@ class HubSurah {
 
   /// The transliterated name with diacritics, e.g. «Al-Fātiĥah».
   final String nameComplex;
-
-  /// What the name means, e.g. «The Opener».
-  final String nameTranslation;
   final RevelationPlace revelationPlace;
   final int revelationOrder;
   final int versesCount;
@@ -33,7 +30,6 @@ class HubSurah {
     required this.nameArabic,
     required this.nameEnglish,
     required this.nameComplex,
-    required this.nameTranslation,
     required this.revelationPlace,
     required this.revelationOrder,
     required this.versesCount,
@@ -108,7 +104,6 @@ class QuranLibraryInfo {
   final int totalVerses;
   final int totalJuzs;
   final int totalPages;
-  final List<String> translations;
   final List<String> scripts;
   final int recitersCount;
   final String attribution;
@@ -118,7 +113,6 @@ class QuranLibraryInfo {
     required this.totalVerses,
     required this.totalJuzs,
     required this.totalPages,
-    required this.translations,
     required this.scripts,
     required this.recitersCount,
     required this.attribution,

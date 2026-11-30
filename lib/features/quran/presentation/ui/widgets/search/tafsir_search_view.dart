@@ -124,7 +124,7 @@ class _TafsirChooser extends StatelessWidget {
       context,
       type: QuranEditionType.tafsir,
       selectedId: current,
-      apply: (edition) => cubit.setTafsir(edition!),
+      apply: cubit.setTafsir,
     );
   }
 }

@@ -115,12 +115,6 @@ class _HubHeader extends StatelessWidget {
               ],
             ),
           ),
-          AppIconButton(
-            tooltip: 'البحث في الترجمات',
-            icon: Icons.search_rounded,
-            onPressed: () => Navigator.of(context).pushNamed(Routes.quranHubSearch),
-          ),
-          SizedBox(width: 8.w),
           BlocSelector<QuranListenCubit, QuranListenState, bool>(
             selector: (state) => state is ListenActive || state is ListenPreparing,
             builder:

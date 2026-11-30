@@ -74,45 +74,26 @@ void main() {
   });
 
   group('commentary settings', () {
-    test('are the default tafsir and no translation at first', () async {
+    test('are the default tafsir at first', () async {
       expect(
         dataOf(await repo.getCommentarySettings()),
         CommentarySettings.defaults,
       );
     });
 
-    test('round-trip the tafsir and the translation', () async {
-      const saved = CommentarySettings(
-        tafsirId: 'ar.jalalayn',
-        translationId: 'en.sahih',
-      );
+    test('round-trip the tafsir', () async {
+      const saved = CommentarySettings(tafsirId: 'ar.jalalayn');
       await repo.saveCommentarySettings(saved);
 
       expect(dataOf(await repo.getCommentarySettings()), saved);
     });
 
-    test('switching the translation off removes it', () async {
-      await repo.saveCommentarySettings(
-        const CommentarySettings(translationId: 'en.sahih'),
-      );
-
-      await repo.saveCommentarySettings(const CommentarySettings());
-
-      expect(dataOf(await repo.getCommentarySettings()).translationId, isNull);
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.containsKey('quran_translation'), isFalse);
-    });
-
-    test('unusable stored editions fall back', () async {
-      SharedPreferences.setMockInitialValues({
-        'quran_tafsir': '../tafsir',
-        'quran_translation': 'en sahih',
-      });
+    test('an unusable stored tafsir falls back', () async {
+      SharedPreferences.setMockInitialValues({'quran_tafsir': '../tafsir'});
 
       final settings = dataOf(await repo.getCommentarySettings());
 
       expect(settings.tafsirId, CommentarySettings.defaults.tafsirId);
-      expect(settings.translationId, isNull);
     });
   });
 }

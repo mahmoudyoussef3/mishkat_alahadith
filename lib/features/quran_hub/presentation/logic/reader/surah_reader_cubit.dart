@@ -9,9 +9,8 @@ import '../../../domain/usecases/quran_hub_use_cases.dart';
 
 part 'surah_reader_state.dart';
 
-/// A surah read verse by verse: the Arabic in the chosen script, with a
-/// translation, transliteration and each verse's audio from the listener's
-/// reciter.
+/// A surah read verse by verse: the Arabic in the chosen script, with each
+/// verse's audio from the listener's reciter.
 class SurahReaderCubit extends Cubit<SurahReaderState> {
   final GetReadingPreferencesUseCase _getPreferences;
   final SaveReadingPreferencesUseCase _savePreferences;
@@ -41,23 +40,6 @@ class SurahReaderCubit extends Cubit<SurahReaderState> {
   Future<void> setScript(QuranScript script) =>
       _update(state.preferences.copyWith(script: script), reload: true);
 
-  Future<void> setTranslation(QuranTranslation translation) => _update(
-    state.preferences.copyWith(translation: translation, showTranslation: true),
-    reload: true,
-  );
-
-  Future<void> toggleTranslation() => _update(
-    state.preferences.copyWith(
-      showTranslation: !state.preferences.showTranslation,
-    ),
-  );
-
-  Future<void> toggleTransliteration() => _update(
-    state.preferences.copyWith(
-      showTransliteration: !state.preferences.showTransliteration,
-    ),
-  );
-
   Future<void> setArabicScale(double scale) =>
       _update(state.preferences.copyWith(arabicScale: scale));
 
@@ -86,7 +68,6 @@ class SurahReaderCubit extends Cubit<SurahReaderState> {
     final result = await _getReading(
       _surah,
       script: preferences.script,
-      translation: preferences.translation,
       reciterId: _reciterId,
     );
     if (isClosed || load != _loads) return;

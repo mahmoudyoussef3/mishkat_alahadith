@@ -22,7 +22,7 @@ import 'package:mushaf_text/mushaf_text.dart' show toArabicNumerals;
 typedef TafsirReaderTarget = ({int page, int ayahId, int surahNumber});
 
 /// A surah's tafsir read straight through: each ayah from the bundled
-/// mushaf, its tafsir and translation from the service, a page at a time.
+/// mushaf, its tafsir from the service, a page at a time.
 ///
 /// Opened over the mushaf, «اقرأ في المصحف» returns to it at the ayah.
 class SurahTafsirScreen extends StatelessWidget {
@@ -88,16 +88,6 @@ class _Header extends StatelessWidget {
               icon: Icons.menu_book_rounded,
               onPressed: () => _pickTafsir(context, state.settings.tafsirId),
             ),
-            AppIconButton(
-              tooltip: 'الترجمة',
-              icon: Icons.translate_rounded,
-              variant:
-                  state.settings.translationId == null
-                      ? AppIconButtonVariant.outlined
-                      : AppIconButtonVariant.tonal,
-              onPressed:
-                  () => _pickTranslation(context, state.settings.translationId),
-            ),
           ],
         );
       },
@@ -118,18 +108,7 @@ class _Header extends StatelessWidget {
       context,
       type: QuranEditionType.tafsir,
       selectedId: current,
-      apply: (edition) => cubit.setTafsir(edition!),
-    );
-  }
-
-  Future<void> _pickTranslation(BuildContext context, String? current) {
-    final cubit = context.read<SurahTafsirCubit>();
-    return pickEdition(
-      context,
-      type: QuranEditionType.translation,
-      selectedId: current,
-      allowNone: true,
-      apply: cubit.setTranslation,
+      apply: cubit.setTafsir,
     );
   }
 }
@@ -199,7 +178,6 @@ class _CommentedAyahCard extends StatelessWidget {
     final palette = AppPaletteOverride.of(context);
     final ayah = item.ayah;
     final tafsir = item.commentary.tafsir;
-    final translation = item.commentary.translation;
     final body = TextStyles.explanationBody.copyWith(
       fontSize: 15.sp,
       height: 1.9,
@@ -264,21 +242,6 @@ class _CommentedAyahCard extends StatelessWidget {
               textDirection: editionDirection(tafsir.edition),
               style: body,
             ),
-          if (translation != null) ...[
-            SizedBox(height: 12.h),
-            Container(
-              padding: EdgeInsets.all(12.r),
-              decoration: BoxDecoration(
-                color: palette.secondaryBackground,
-                borderRadius: BorderRadius.circular(14.r),
-              ),
-              child: Text(
-                translation.text,
-                textDirection: editionDirection(translation.edition),
-                style: body.copyWith(fontSize: 14.sp, height: 1.7),
-              ),
-            ),
-          ],
         ],
       ),
     );

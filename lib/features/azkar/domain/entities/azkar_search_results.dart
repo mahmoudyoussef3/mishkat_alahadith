@@ -1,7 +1,7 @@
 import 'azkar_category.dart';
 import 'zikr.dart';
 
-/// A zikr whose text, or translation, matched the query.
+/// A zikr whose text matched the query.
 class AzkarSearchHit {
   final AzkarCategory category;
   final Zikr zikr;

@@ -107,22 +107,6 @@ class MushafPageCubit extends HubLoadCubit<MushafPageWords> {
   Future<ApiResult<MushafPageWords>> fetch() => _getPage(_page);
 }
 
-/// A whole surah word by word.
-class SurahWordsCubit extends HubLoadCubit<SurahWords> {
-  final GetSurahWordsUseCase _getWords;
-  int _surah = 1;
-
-  SurahWordsCubit(this._getWords);
-
-  Future<void> open(int surah) {
-    _surah = surah;
-    return load();
-  }
-
-  @override
-  Future<ApiResult<SurahWords>> fetch() => _getWords(_surah);
-}
-
 /// A surah's whole-surah file from every reciter, to pick one.
 class SurahRecitationsCubit extends HubLoadCubit<SurahRecitations> {
   final GetSurahRecitationsUseCase _getRecitations;

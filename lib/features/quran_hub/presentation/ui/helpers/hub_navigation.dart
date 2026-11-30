@@ -81,11 +81,6 @@ abstract final class HubNavigation {
           Routes.quranHubTafsir,
           arguments: SurahStudyArgs(surah.number),
         );
-      case SurahAction.words:
-        navigator.pushNamed(
-          Routes.quranHubWords,
-          arguments: SurahStudyArgs(surah.number),
-        );
       case SurahAction.reciters:
         await showSurahRecitationsSheet(context, surah, catalog);
       case SurahAction.favorite:

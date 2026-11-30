@@ -105,9 +105,6 @@ class SurahTafsirCubit extends Cubit<SurahTafsirState> {
   Future<bool> setTafsir(QuranEdition edition) =>
       _change((s) => s.copyWith(tafsirId: edition.identifier));
 
-  Future<bool> setTranslation(QuranEdition? edition) =>
-      _change((s) => s.copyWith(translationId: () => edition?.identifier));
-
   Future<bool> _change(
     CommentarySettings Function(CommentarySettings) change,
   ) async {

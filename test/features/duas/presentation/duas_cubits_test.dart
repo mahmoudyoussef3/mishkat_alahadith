@@ -234,13 +234,19 @@ void main() {
     tearDown(() => cubit.close());
 
     test('typing searches once, for the last query, after the pause', () async {
+      final searched = <String>[];
+      final subscription = cubit.stream.listen((state) {
+        if (state is DuaSearchLoading) searched.add(state.query);
+      });
+      addTearDown(subscription.cancel);
+
       cubit
-        ..onQueryChanged('sl')
-        ..onQueryChanged('sle')
-        ..onQueryChanged('sleep');
+        ..onQueryChanged('الل')
+        ..onQueryChanged('اللهم')
+        ..onQueryChanged('أموت');
       await pumpEventQueue();
 
-      expect(repo.searches, ['sleep']);
+      expect(searched, ['أموت']);
       expect((cubit.state as DuaSearchSuccess).results.duas.single.id, 14);
     });
 
@@ -263,19 +269,8 @@ void main() {
       expect(cubit.state, isA<DuaSearchIdle>());
     });
 
-    test('explains a refused query in its own words', () async {
-      repo.failure = const ServerFailure(FailureMessages.server, 400);
-
-      await cubit.search('sleep');
-
-      expect(
-        (cubit.state as DuaSearchFailure).message,
-        DuaSearchCubit.invalidQueryMessage,
-      );
-    });
-
     test('clear returns to idle', () async {
-      await cubit.search('sleep');
+      await cubit.search('اللهم');
 
       cubit.clear();
 

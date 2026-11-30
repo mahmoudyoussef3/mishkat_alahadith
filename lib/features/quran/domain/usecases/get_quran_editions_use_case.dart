@@ -20,9 +20,7 @@ class GetQuranEditionsUseCase {
   /// * Recitations: the Arabic ones only — the others read a translation
   ///   aloud, which cannot follow the mushaf — each reciter once, as the
   ///   service lists some twice under a second identifier.
-  /// * Tafsir: Arabic first.
-  /// * Translations: grouped by language, in the order languages first
-  ///   appear.
+  /// * Tafsir: the Arabic ones only — the app is in Arabic.
   static List<QuranEdition> arrange(
     QuranEditionType type,
     List<QuranEdition> editions,
@@ -39,16 +37,7 @@ class GetQuranEditionsUseCase {
             if (edition.isArabic && names.add(edition.name.trim())) edition,
         ];
       case QuranEditionType.tafsir:
-        return [
-          ...ofType.where((e) => e.isArabic),
-          ...ofType.where((e) => !e.isArabic),
-        ];
-      case QuranEditionType.translation:
-        final byLanguage = <String, List<QuranEdition>>{};
-        for (final edition in ofType) {
-          (byLanguage[edition.language] ??= []).add(edition);
-        }
-        return [for (final group in byLanguage.values) ...group];
+        return [...ofType.where((e) => e.isArabic)];
     }
   }
 }

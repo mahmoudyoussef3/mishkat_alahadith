@@ -9,27 +9,17 @@ import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/features/quran/domain/entities/quran_edition.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_editions/quran_editions_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/helpers/quran_cloud_labels.dart';
-import 'package:mishkat_almasabih/features/quran/presentation/ui/helpers/quran_ui_helpers.dart';
 
 import 'quran_sheet.dart';
 
-/// What the reader picked: an edition, or none at all when the sheet
-/// offered that.
-class EditionSelection {
-  final QuranEdition? edition;
-
-  const EditionSelection(this.edition);
-}
-
 /// The editions of [type] to choose from, [selectedId] ticked. Resolves to
-/// null when dismissed.
-Future<EditionSelection?> showEditionPickerSheet(
+/// the edition picked, or null when dismissed.
+Future<QuranEdition?> showEditionPickerSheet(
   BuildContext context, {
   required QuranEditionType type,
   required String? selectedId,
-  bool allowNone = false,
 }) {
-  return showQuranSheet<EditionSelection>(
+  return showQuranSheet<QuranEdition>(
     context: context,
     initialChildSize: 0.7,
     builder:
@@ -39,7 +29,6 @@ Future<EditionSelection?> showEditionPickerSheet(
             controller: controller,
             type: type,
             selectedId: selectedId,
-            allowNone: allowNone,
           ),
         ),
   );
@@ -52,18 +41,15 @@ Future<void> pickEdition(
   BuildContext context, {
   required QuranEditionType type,
   required String? selectedId,
-  required Future<bool> Function(QuranEdition? edition) apply,
-  bool allowNone = false,
+  required Future<bool> Function(QuranEdition edition) apply,
 }) async {
   final picked = await showEditionPickerSheet(
     context,
     type: type,
     selectedId: selectedId,
-    allowNone: allowNone,
   );
   if (picked == null || !context.mounted) return;
-  if (picked.edition == null && !allowNone) return;
-  final saved = await apply(picked.edition);
+  final saved = await apply(picked);
   if (!saved && context.mounted) {
     showErrorSnackbar(context, 'تعذر حفظ اختيارك لمرة قادمة');
   }
@@ -76,13 +62,11 @@ class _EditionPicker extends StatelessWidget {
   final ScrollController controller;
   final QuranEditionType type;
   final String? selectedId;
-  final bool allowNone;
 
   const _EditionPicker({
     required this.controller,
     required this.type,
     required this.selectedId,
-    required this.allowNone,
   });
 
   @override
@@ -97,8 +81,6 @@ class _EditionPicker extends StatelessWidget {
               QuranEditionType.recitation =>
                 'تُبثّ التلاوة من الإنترنت، آيةً آية',
               QuranEditionType.tafsir => 'يظهر التفسير مع كل آية تختارها',
-              QuranEditionType.translation =>
-                'تظهر ترجمة معاني الآية تحت تفسيرها',
             },
           ),
           SizedBox(height: 14.h),
@@ -137,16 +119,6 @@ class _EditionPicker extends StatelessWidget {
                   ),
                   SizedBox(height: 12.h),
                 ],
-                if (allowNone && query.trim().isEmpty)
-                  _EditionTile(
-                    title: 'بدون ترجمة',
-                    subtitle: 'يظهر التفسير وحده',
-                    selected: selectedId == null,
-                    onTap:
-                        () => Navigator.of(
-                          context,
-                        ).pop(const EditionSelection(null)),
-                  ),
                 if (visible.isEmpty)
                   StateMessage(
                     icon: Icons.search_off_rounded,
@@ -156,26 +128,14 @@ class _EditionPicker extends StatelessWidget {
                 for (final edition in visible)
                   _EditionTile(
                     title: edition.name,
-                    subtitle: _subtitle(edition),
                     selected: edition.identifier == selectedId,
-                    onTap:
-                        () => Navigator.of(
-                          context,
-                        ).pop(EditionSelection(edition)),
+                    onTap: () => Navigator.of(context).pop(edition),
                   ),
               ],
             ),
         };
       },
     );
-  }
-
-  String _subtitle(QuranEdition edition) {
-    final english = edition.englishName.trim();
-    return [
-      if (english.isNotEmpty && english != edition.name) ltrIsolate(english),
-      if (type == QuranEditionType.translation) languageName(edition.language),
-    ].join(' · ');
   }
 }
 
@@ -228,13 +188,11 @@ class _FilterFieldState extends State<_FilterField> {
 
 class _EditionTile extends StatelessWidget {
   final String title;
-  final String subtitle;
   final bool selected;
   final VoidCallback onTap;
 
   const _EditionTile({
     required this.title,
-    required this.subtitle,
     required this.selected,
     required this.onTap,
   });
@@ -263,29 +221,13 @@ class _EditionTile extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: TextStyles.titleSmall.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color:
-                                selected
-                                    ? palette.purpleText
-                                    : palette.primaryText,
-                          ),
-                        ),
-                        if (subtitle.isNotEmpty)
-                          Text(
-                            subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyles.caption.copyWith(
-                              color: palette.secondaryText,
-                            ),
-                          ),
-                      ],
+                    child: Text(
+                      title,
+                      style: TextStyles.titleSmall.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color:
+                            selected ? palette.purpleText : palette.primaryText,
+                      ),
                     ),
                   ),
                   if (selected) ...[

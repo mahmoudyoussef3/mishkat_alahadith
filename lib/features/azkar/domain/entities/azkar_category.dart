@@ -2,13 +2,9 @@ import 'zikr.dart';
 
 /// A chapter of Hisn Al-Muslim, such as «أذكار الصباح والمساء».
 class AzkarCategory {
-  /// The chapter's id in the source, stable across languages.
+  /// The chapter's id in the source.
   final int id;
   final String title;
-
-  /// The title in the reader's chosen translation, or null when none was
-  /// chosen.
-  final String? translatedTitle;
 
   /// The recitation of the whole chapter, or null when there is none.
   final String? audioFile;
@@ -18,7 +14,6 @@ class AzkarCategory {
     required this.id,
     required this.title,
     required this.azkar,
-    this.translatedTitle,
     this.audioFile,
   });
 

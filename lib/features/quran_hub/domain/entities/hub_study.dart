@@ -6,7 +6,6 @@ class SimilarVerse {
   final String surahNameArabic;
   final String surahNameEnglish;
   final String arabic;
-  final String translation;
 
   const SimilarVerse({
     required this.verseKey,
@@ -15,7 +14,6 @@ class SimilarVerse {
     required this.surahNameArabic,
     required this.surahNameEnglish,
     required this.arabic,
-    required this.translation,
   });
 }
 

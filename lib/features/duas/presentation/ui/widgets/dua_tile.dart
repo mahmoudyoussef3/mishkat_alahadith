@@ -49,17 +49,6 @@ class DuaTile extends StatelessWidget {
                       color: palette.primaryText,
                     ),
                   ),
-                  if (dua.title.isNotEmpty)
-                    Text(
-                      dua.title,
-                      textDirection: TextDirection.ltr,
-                      textAlign: TextAlign.right,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyles.caption.copyWith(
-                        color: palette.secondaryText,
-                      ),
-                    ),
                 ],
               ),
             ),

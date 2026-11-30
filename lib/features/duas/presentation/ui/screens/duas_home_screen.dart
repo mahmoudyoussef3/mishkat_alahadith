@@ -24,7 +24,7 @@ class DuasHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return UmmahScreen(
       title: 'الأدعية',
-      subtitle: 'أدعية من القرآن والسنة بالترجمة والمصدر',
+      subtitle: 'أدعية من القرآن والسنة مع مصادرها',
       actions: [
         AppIconButton(
           tooltip: 'البحث في الأدعية',

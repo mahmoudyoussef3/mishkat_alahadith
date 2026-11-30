@@ -23,8 +23,7 @@ import '../widgets/hub_visuals.dart';
 import '../widgets/reader/reader_settings_sheet.dart';
 
 /// A surah read verse by verse (`GET /api/quran/surah/{n}`): the Arabic in
-/// the chosen script, with a translation and transliteration, the ayah
-/// being recited lit, and each ayah's actions.
+/// the chosen script, the ayah being recited lit, and each ayah's actions.
 ///
 /// Expects [SurahReaderCubit] (opened on the surah) and [QuranCatalogCubit]
 /// from its route.
@@ -270,11 +269,6 @@ class _SurahBanner extends StatelessWidget {
               color: Colors.white,
             ),
           ),
-          Text(
-            '${surah.nameEnglish} · ${surah.nameTranslation}',
-            textDirection: TextDirection.ltr,
-            style: TextStyles.caption.copyWith(color: Colors.white70),
-          ),
           SizedBox(height: 6.h),
           Wrap(
             spacing: 6.w,
@@ -334,10 +328,6 @@ class _VerseCard extends StatelessWidget {
         _ => false,
       },
     );
-    final translation =
-        preferences.showTranslation
-            ? verse.translationIn(preferences.translation)
-            : null;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       margin: EdgeInsets.only(bottom: 10.h),
@@ -399,33 +389,14 @@ class _VerseCard extends StatelessWidget {
             size: 24.sp * preferences.arabicScale,
             ayahNumber: verse.ayah,
           ),
-          if (preferences.showTransliteration &&
-              verse.transliteration.isNotEmpty) ...[
-            SizedBox(height: 8.h),
-            LatinText(
-              verse.transliteration,
-              style: TextStyles.bodySmall.copyWith(
-                color: palette.purpleText,
-                fontStyle: FontStyle.italic,
-                height: 1.5,
-              ),
-            ),
-          ],
-          if (translation != null) ...[
-            SizedBox(height: 8.h),
-            LatinText(translation, rtl: preferences.translation.rtl),
-          ],
         ],
       ),
     );
   }
 
-  String _shareText() {
-    final translation = verse.translationIn(preferences.translation);
-    return '${TajweedMarkup.strip(verse.arabic)}\n\n'
-        '${translation ?? ''}\n\n'
-        '﴿سورة ${reading.surah.nameArabic} · ${ayahLabel(verse.ayah)}﴾';
-  }
+  String _shareText() =>
+      '${TajweedMarkup.strip(verse.arabic)}\n\n'
+      '﴿سورة ${reading.surah.nameArabic} · ${ayahLabel(verse.ayah)}﴾';
 
   Future<void> _playFromHere(BuildContext context) async {
     final catalog = context.read<QuranCatalogCubit>().state.dataOrNull;

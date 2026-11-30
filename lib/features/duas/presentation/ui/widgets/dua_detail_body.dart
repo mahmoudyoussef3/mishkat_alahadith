@@ -10,8 +10,8 @@ import 'package:mishkat_almasabih/features/duas/presentation/ui/helpers/dua_cate
 import 'package:mishkat_almasabih/features/duas/presentation/ui/widgets/dua_repeat_counter.dart';
 import 'package:mishkat_almasabih/features/duas/presentation/ui/widgets/dua_step_bar.dart';
 
-/// Everything about one dua: its Arabic text large, a counter, its reading
-/// and meaning in English, its source and any note on its grading.
+/// Everything about one dua: its Arabic text large, a counter, its source
+/// and any note on its grading.
 class DuaDetailBody extends StatelessWidget {
   const DuaDetailBody({
     super.key,
@@ -43,14 +43,6 @@ class DuaDetailBody extends StatelessWidget {
           _ArabicCard(text: dua.arabic),
           SizedBox(height: 12.h),
           DuaRepeatCounter(key: ValueKey(dua.id), repeat: dua.repeat),
-          if (dua.transliteration.isNotEmpty)
-            _LatinSection(
-              label: 'النطق بالحروف اللاتينية',
-              text: dua.transliteration,
-              italic: true,
-            ),
-          if (dua.translation.isNotEmpty)
-            _LatinSection(label: 'الترجمة الإنجليزية', text: dua.translation),
           _SourceSection(dua: dua),
           if (note != null) _AuthenticityNote(note: note),
           if (sameAs != null)
@@ -82,7 +74,6 @@ class _TitleBlock extends StatelessWidget {
       state.category.id,
       fallbackName: state.category.name,
     );
-    final title = state.dua.title;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -101,18 +92,6 @@ class _TitleBlock extends StatelessWidget {
               ),
           ],
         ),
-        if (title.isNotEmpty) ...[
-          SizedBox(height: 10.h),
-          Text(
-            title,
-            textDirection: TextDirection.ltr,
-            textAlign: TextAlign.right,
-            style: TextStyles.titleMedium.copyWith(
-              color: palette.primaryText,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -157,41 +136,6 @@ class _SectionLabel extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// A heading over English text, laid out left to right.
-class _LatinSection extends StatelessWidget {
-  const _LatinSection({
-    required this.label,
-    required this.text,
-    this.italic = false,
-  });
-
-  final String label;
-  final String text;
-  final bool italic;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _SectionLabel(label),
-        UmmahCard(
-          child: SelectableText(
-            text,
-            textDirection: TextDirection.ltr,
-            style: TextStyles.bodyMedium.copyWith(
-              height: 1.7,
-              fontStyle: italic ? FontStyle.italic : null,
-              color: palette.primaryText,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

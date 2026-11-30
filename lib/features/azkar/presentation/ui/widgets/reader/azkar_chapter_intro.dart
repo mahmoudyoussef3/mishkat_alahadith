@@ -20,7 +20,6 @@ class AzkarChapterIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final translatedTitle = category.translatedTitle;
     return Padding(
       padding: EdgeInsets.fromLTRB(4.w, 4.h, 4.w, 14.h),
       child: Column(
@@ -33,12 +32,6 @@ class AzkarChapterIntro extends StatelessWidget {
               style: TextStyles.screenTitle.copyWith(fontSize: 22.sp),
             ),
           ),
-          if (translatedTitle != null)
-            Text(
-              translatedTitle,
-              textDirection: TextDirection.ltr,
-              style: TextStyles.caption.copyWith(fontSize: 13.sp),
-            ),
           Row(
             children: [
               Expanded(

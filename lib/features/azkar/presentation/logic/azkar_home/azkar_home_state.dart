@@ -11,9 +11,6 @@ final class AzkarHomeLoading extends AzkarHomeState {
 
 final class AzkarHomeLoaded extends AzkarHomeState {
   final List<AzkarCategory> categories;
-
-  /// The translation search looks in, besides the Arabic.
-  final AzkarTranslation translation;
   final AzkarSuggestion suggestion;
 
   /// Null when today's counts could not be read.
@@ -31,7 +28,6 @@ final class AzkarHomeLoaded extends AzkarHomeState {
 
   AzkarHomeLoaded({
     required this.categories,
-    required this.translation,
     required this.suggestion,
     required this.progress,
     required this.favoriteIds,
@@ -76,7 +72,6 @@ final class AzkarHomeLoaded extends AzkarHomeState {
 
   AzkarHomeLoaded copyWith({
     List<AzkarCategory>? categories,
-    AzkarTranslation? translation,
     AzkarSuggestion? suggestion,
     AzkarDayProgress? Function()? progress,
     List<int>? Function()? favoriteIds,
@@ -86,7 +81,6 @@ final class AzkarHomeLoaded extends AzkarHomeState {
   }) {
     return AzkarHomeLoaded(
       categories: categories ?? this.categories,
-      translation: translation ?? this.translation,
       suggestion: suggestion ?? this.suggestion,
       progress: progress != null ? progress() : this.progress,
       favoriteIds: favoriteIds != null ? favoriteIds() : this.favoriteIds,

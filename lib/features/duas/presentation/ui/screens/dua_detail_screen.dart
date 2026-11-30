@@ -103,7 +103,7 @@ class _ShareAction extends StatelessWidget {
 
   Future<void> _share(BuildContext context, Dua dua) async {
     try {
-      await UmmahShare.share(duaShareText(dua), subject: dua.title);
+      await UmmahShare.share(duaShareText(dua), subject: 'دعاء');
     } on PlatformException {
       if (context.mounted) showErrorSnackbar(context, 'تعذرت مشاركة الدعاء');
     }

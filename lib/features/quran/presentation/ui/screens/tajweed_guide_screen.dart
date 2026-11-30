@@ -5,7 +5,6 @@ import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/theming/mushaf_palette.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/detail_header.dart';
-import 'package:mishkat_almasabih/features/quran/presentation/ui/helpers/quran_ui_helpers.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/common/rule_swatch.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/common/tajweed_rule_details.dart';
 import 'package:mushaf_text/mushaf_text.dart';
@@ -147,7 +146,6 @@ class _FamilyHeader extends StatelessWidget {
                   style: TextStyles.sectionTitle.copyWith(fontSize: 16.sp),
                 ),
               ),
-              Text(ltrIsolate(family.englishName), style: TextStyles.caption),
             ],
           ),
         ),
@@ -215,7 +213,7 @@ class _GuideRuleTile extends StatelessWidget {
         ),
       ),
       subtitle: Text(
-        '${ltrIsolate(rule.englishName)} · ${rule.amount}',
+        rule.amount,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: TextStyles.caption.copyWith(height: 1.6),

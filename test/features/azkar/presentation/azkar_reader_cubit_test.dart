@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_day_progress.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_settings.dart';
@@ -63,16 +61,17 @@ void main() {
       expect(loaded().focus?.zikrId, 2);
     });
 
-    test('loads the saved translation and favourite', () async {
+    test('loads the saved settings and favourite', () async {
+      final saved = AzkarSettings.defaults.copyWith(
+        fontScale: AzkarFontScale.large,
+      );
       repo
-        ..settings = AzkarSettings.defaults.copyWith(
-          translation: AzkarTranslation.english,
-        )
+        ..settings = saved
         ..favoriteIds = [27];
 
       await cubit.load(27);
 
-      expect(loaded().category.translatedTitle, isNotNull);
+      expect(loaded().settings, saved);
       expect(loaded().isFavorite, isTrue);
     });
   });
@@ -197,32 +196,6 @@ void main() {
 
       expect(loaded().failedSaves, 1);
       expect(loaded().settings.fontScale, AzkarFontScale.large);
-    });
-
-    test('a slow translation never replaces a later choice', () async {
-      final english = repo.catalogHolds[AzkarTranslation.english] = Completer();
-      final slow = cubit.updateSettings(
-        AzkarSettings.defaults.copyWith(translation: AzkarTranslation.english),
-      );
-      await pumpEventQueue();
-      await cubit.updateSettings(AzkarSettings.defaults);
-
-      english.complete();
-      await slow;
-
-      expect(loaded().settings.translation, AzkarTranslation.none);
-      expect(loaded().category.translatedTitle, isNull);
-    });
-
-    test('a new translation is loaded in under the same counts', () async {
-      cubit.count(2);
-
-      await cubit.updateSettings(
-        AzkarSettings.defaults.copyWith(translation: AzkarTranslation.english),
-      );
-
-      expect(loaded().category.azkar.first.translation, isNotNull);
-      expect(loaded().countOf(2), 1);
     });
   });
 

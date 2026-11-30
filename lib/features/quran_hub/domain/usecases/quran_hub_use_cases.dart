@@ -45,14 +45,8 @@ class GetSurahReadingUseCase {
   Future<ApiResult<SurahReading>> call(
     int surah, {
     required QuranScript script,
-    required QuranTranslation translation,
     int? reciterId,
-  }) => _repo.getSurahReading(
-    surah,
-    script: script,
-    translation: translation,
-    reciterId: reciterId,
-  );
+  }) => _repo.getSurahReading(surah, script: script, reciterId: reciterId);
 }
 
 class GetAyahDetailUseCase {
@@ -65,28 +59,6 @@ class GetAyahDetailUseCase {
     int ayah, {
     QuranScript script = QuranScript.uthmani,
   }) => _repo.getAyahDetail(surah, ayah, script: script);
-}
-
-/// Verses mentioning a query. A query shorter than [minLength] (after
-/// trimming) is not sent: it would match half the Quran.
-class SearchHubQuranUseCase {
-  static const int minLength = 2;
-
-  final QuranHubRepo _repo;
-
-  SearchHubQuranUseCase(this._repo);
-
-  Future<ApiResult<HubSearchResults>> call(
-    String query, {
-    QuranTranslation? translation,
-    int limit = 50,
-  }) async {
-    final trimmed = query.trim();
-    if (trimmed.length < minLength) {
-      return ApiResult.success(HubSearchResults(query: trimmed, hits: const []));
-    }
-    return _repo.search(trimmed, translation: translation, limit: limit);
-  }
 }
 
 class GetJuzReadingUseCase {
@@ -104,23 +76,6 @@ class GetMushafPageWordsUseCase {
 
   Future<ApiResult<MushafPageWords>> call(int page) =>
       _repo.getMushafPage(page);
-}
-
-class GetAyahWordsUseCase {
-  final QuranHubRepo _repo;
-
-  GetAyahWordsUseCase(this._repo);
-
-  Future<ApiResult<AyahWords>> call(int surah, int ayah) =>
-      _repo.getAyahWords(surah, ayah);
-}
-
-class GetSurahWordsUseCase {
-  final QuranHubRepo _repo;
-
-  GetSurahWordsUseCase(this._repo);
-
-  Future<ApiResult<SurahWords>> call(int surah) => _repo.getSurahWords(surah);
 }
 
 class GetSurahRecitationsUseCase {

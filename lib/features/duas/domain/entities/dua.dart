@@ -1,5 +1,4 @@
-/// A supplication from the Quran or the Sunnah, with its English rendering
-/// and where it is reported.
+/// A supplication from the Quran or the Sunnah, with where it is reported.
 ///
 /// Two duas are the same when they share an [id].
 class Dua {
@@ -8,13 +7,7 @@ class Dua {
   /// The id of the category it is listed under, such as `morning`.
   final String categoryId;
 
-  /// Its English title, such as "Before Sleeping".
-  final String title;
   final String arabic;
-  final String transliteration;
-
-  /// Its meaning in English.
-  final String translation;
 
   /// Where it is reported, such as "Sahih Muslim 4:2088".
   final String source;
@@ -35,10 +28,7 @@ class Dua {
   const Dua({
     required this.id,
     required this.categoryId,
-    required this.title,
     required this.arabic,
-    required this.transliteration,
-    required this.translation,
     required this.source,
     this.repeat = 1,
     this.reference,

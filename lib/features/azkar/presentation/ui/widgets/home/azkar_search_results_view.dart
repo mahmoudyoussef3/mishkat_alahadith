@@ -109,7 +109,6 @@ class _ZikrHitCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final translation = hit.zikr.translation;
     return Material(
       color: palette.cardBackground,
       clipBehavior: Clip.antiAlias,
@@ -141,18 +140,6 @@ class _ZikrHitCard extends StatelessWidget {
                   color: palette.primaryText,
                 ),
               ),
-              if (translation != null)
-                Text(
-                  translation,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textDirection: TextDirection.ltr,
-                  style: TextStyles.caption.copyWith(
-                    fontSize: 13.sp,
-                    height: 1.5,
-                    color: palette.secondaryText,
-                  ),
-                ),
             ],
           ),
         ),

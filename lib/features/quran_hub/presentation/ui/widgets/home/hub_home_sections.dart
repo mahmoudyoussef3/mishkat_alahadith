@@ -137,7 +137,6 @@ class _LibraryStats extends StatelessWidget {
       ('جزءاً', info.totalJuzs, Icons.pie_chart_outline_rounded),
       ('صفحة', info.totalPages, Icons.auto_stories_rounded),
       ('قارئاً', info.recitersCount, Icons.mic_rounded),
-      ('ترجمة', info.translations.length, Icons.translate_rounded),
     ];
     return Padding(
       padding: EdgeInsets.only(top: 16.h),
@@ -275,7 +274,7 @@ class _FavoritesStrip extends StatelessWidget {
               tint: UmmahTint.gold,
               icon: Icons.star_rounded,
               title: 'سورة ${surah.nameArabic}',
-              subtitle: surah.nameEnglish,
+              subtitle: surahSubtitle(surah),
               onTap:
                   () => HubNavigation.play(
                     context,
@@ -359,13 +358,6 @@ class _StudyTools extends StatelessWidget {
   Widget build(BuildContext context) {
     final tools = <(String, String, IconData, UmmahTint, VoidCallback)>[
       (
-        'كلمة بكلمة',
-        'معاني الألفاظ ونطقها',
-        Icons.translate_rounded,
-        UmmahTint.purple,
-        () => _pickSurah(context, Routes.quranHubWords),
-      ),
-      (
         'التفسير',
         'ابن كثير والميسّر ومعارف القرآن',
         Icons.menu_book_rounded,
@@ -410,13 +402,6 @@ class _StudyTools extends StatelessWidget {
         Icons.school_rounded,
         UmmahTint.emerald,
         () => Navigator.of(context).pushNamed(Routes.tajweedGuide),
-      ),
-      (
-        'البحث',
-        'في الترجمات والنطق',
-        Icons.manage_search_rounded,
-        UmmahTint.purple,
-        () => Navigator.of(context).pushNamed(Routes.quranHubSearch),
       ),
     ];
     return UmmahSection(

@@ -6,8 +6,8 @@ import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
 
-/// The way from Home into the Islamic tools: hadith in English, duas, the
-/// 99 names, zakat, the Hijri calendar and the prayer timetable.
+/// The way from Home into the Islamic tools: duas, the Hijri calendar and
+/// the prayer timetable.
 class HomeIslamicToolsCard extends StatelessWidget {
   const HomeIslamicToolsCard({super.key});
 
@@ -45,7 +45,9 @@ class HomeIslamicToolsCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'الأدعية · الأسماء الحسنى · الزكاة · التقويم · المواقيت',
+                  // The 99 names and zakat are hidden for this release; was:
+                  // 'الأدعية · الأسماء الحسنى · الزكاة · التقويم · المواقيت'
+                  'الأدعية · التقويم · المواقيت',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyles.caption.copyWith(

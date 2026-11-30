@@ -45,13 +45,12 @@ class GetTafsirSourcesUseCase {
 
   GetTafsirSourcesUseCase(this._repo);
 
-  /// Arabic sources first: the app reads in Arabic.
+  /// The Arabic sources only: the app is in Arabic.
   Future<ApiResult<List<TafsirSource>>> call() async {
     final result = await _repo.getTafsirSources();
     return switch (result) {
       ApiSuccess(:final data) => ApiResult.success([
         ...data.where((s) => s.isArabic),
-        ...data.where((s) => !s.isArabic),
       ]),
       ApiFailure() => result,
     };
@@ -63,12 +62,20 @@ class GetAyahTafsirUseCase {
 
   GetAyahTafsirUseCase(this._repo);
 
-  /// Every source when [sourceKey] is null.
+  /// Every Arabic source when [sourceKey] is null; the app is in Arabic.
   Future<ApiResult<List<AyahTafsir>>> call(
     int surah,
     int ayah, {
     String? sourceKey,
-  }) => _repo.getAyahTafsir(surah, ayah, sourceKey: sourceKey);
+  }) async {
+    final result = await _repo.getAyahTafsir(surah, ayah, sourceKey: sourceKey);
+    return switch (result) {
+      ApiSuccess(:final data) => ApiResult.success([
+        ...data.where((t) => t.source.isArabic),
+      ]),
+      ApiFailure() => result,
+    };
+  }
 }
 
 class GetSurahTafsirUseCase {

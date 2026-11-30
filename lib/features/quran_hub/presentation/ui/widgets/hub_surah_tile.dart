@@ -10,11 +10,11 @@ import '../../logic/listen/quran_listen_cubit.dart';
 import 'hub_visuals.dart';
 
 /// What can be done with a surah from its row's menu.
-enum SurahAction { play, read, tafsir, words, reciters, favorite }
+enum SurahAction { play, read, tafsir, reciters, favorite }
 
 /// A surah row as on Quranify: a numbered square (an equaliser while it
-/// plays), the Arabic name over the English name and its meaning, and a
-/// menu. Watches only whether this surah plays and is a favourite.
+/// plays), the Arabic name over where it was revealed and its length, and
+/// a menu. Watches only whether this surah plays and is a favourite.
 class HubSurahTile extends StatelessWidget {
   const HubSurahTile({
     super.key,
@@ -45,7 +45,7 @@ class HubSurahTile extends StatelessWidget {
         color: palette.primaryText,
         fontWeight: FontWeight.w800,
       ),
-      subtitle: '${surahSubtitle(surah)} · ${surah.nameEnglish}',
+      subtitle: surahSubtitle(surah),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -65,9 +65,8 @@ class HubSurahTile extends StatelessWidget {
             itemBuilder:
                 (_) => [
                   _item(SurahAction.play, Icons.play_arrow_rounded, 'استماع'),
-                  _item(SurahAction.read, Icons.chrome_reader_mode_rounded, 'قراءة مع الترجمة'),
+                  _item(SurahAction.read, Icons.chrome_reader_mode_rounded, 'قراءة'),
                   _item(SurahAction.tafsir, Icons.menu_book_rounded, 'التفسير'),
-                  _item(SurahAction.words, Icons.translate_rounded, 'كلمة بكلمة'),
                   _item(SurahAction.reciters, Icons.record_voice_over_rounded, 'كل القرّاء'),
                   _item(
                     SurahAction.favorite,

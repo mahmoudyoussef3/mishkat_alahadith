@@ -7,7 +7,7 @@ import 'package:mishkat_almasabih/features/quran/domain/usecases/get_quran_editi
 
 part 'quran_editions_state.dart';
 
-/// The reciters, tafsirs or translations to pick from.
+/// The reciters or tafsirs to pick from.
 class QuranEditionsCubit extends Cubit<QuranEditionsState> {
   final GetQuranEditionsUseCase _getEditions;
   final FilterQuranEditionsUseCase _filter;

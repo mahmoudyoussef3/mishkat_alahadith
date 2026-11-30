@@ -4,7 +4,7 @@ import 'quran_text_normalizer.dart';
 /// A short part of a long passage, and where the query falls in it.
 typedef TextExcerpt = ({String text, List<QuranTextMatch> matches});
 
-/// Cuts tafsir and translation passages — some run to pages — down to the
+/// Cuts tafsir passages — some run to pages — down to the
 /// words around a search match, the way a search engine shows a snippet.
 abstract final class TextExcerpts {
   static const String ellipsis = '…';
@@ -91,7 +91,8 @@ abstract final class TextExcerpts {
     final haystack = text.toLowerCase();
     final needle = query.toLowerCase();
     // Lower-casing keeps every UTF-16 length the same for the scripts the
-    // translations use, so indices into [haystack] are indices into [text].
+    // non-Arabic tafsirs use, so indices into [haystack] are indices into
+    // [text].
     if (haystack.length != text.length) return const [];
     final found = <({int start, int end})>[];
     var at = haystack.indexOf(needle);

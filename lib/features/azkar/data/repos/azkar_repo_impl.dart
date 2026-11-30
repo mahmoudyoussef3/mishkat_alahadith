@@ -12,8 +12,6 @@ import '../datasources/azkar_preferences_local_datasource.dart';
 import '../mappers/azkar_mappers.dart';
 
 class AzkarRepoImpl implements AzkarRepo {
-  static const String _arabic = 'ar';
-
   final AzkarCatalogLocalDataSource _catalog;
   final AzkarPreferencesLocalDataSource _preferences;
 
@@ -25,19 +23,9 @@ class AzkarRepoImpl implements AzkarRepo {
   AzkarRepoImpl(this._catalog, this._preferences);
 
   @override
-  Future<ApiResult<List<AzkarCategory>>> getCategories(
-    AzkarTranslation translation,
-  ) async {
+  Future<ApiResult<List<AzkarCategory>>> getCategories() async {
     try {
-      final languageCode = translation.languageCode;
-      final (arabic, translated) =
-          await (
-            _catalog.getCategories(_arabic),
-            languageCode == null
-                ? Future.value(null)
-                : _catalog.getCategories(languageCode),
-          ).wait;
-      return ApiResult.success(mergeAzkarCatalog(arabic, translated));
+      return ApiResult.success(mapAzkarCatalog(await _catalog.getCategories()));
     } catch (error, stackTrace) {
       log('Azkar catalogue failed', error: error, stackTrace: stackTrace);
       return const ApiResult.failure(CacheFailure());
@@ -123,9 +111,6 @@ class AzkarRepoImpl implements AzkarRepo {
       const defaults = AzkarSettings.defaults;
       return ApiResult.success(
         AzkarSettings(
-          translation:
-              AzkarTranslation.values.asNameMap()[stored.translation] ??
-              defaults.translation,
           fontScale:
               AzkarFontScale.values.asNameMap()[stored.fontScale] ??
               defaults.fontScale,
@@ -142,7 +127,6 @@ class AzkarRepoImpl implements AzkarRepo {
   Future<ApiResult<void>> saveSettings(AzkarSettings settings) async {
     try {
       await _preferences.saveSettings(
-        translation: settings.translation.name,
         fontScale: settings.fontScale.name,
         hapticFeedback: settings.hapticFeedback,
         autoAdvance: settings.autoAdvance,

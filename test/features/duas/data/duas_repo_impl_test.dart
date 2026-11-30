@@ -85,32 +85,6 @@ void main() {
     });
   });
 
-  group('searchDuas', () {
-    test('asks the service with the trimmed query', () async {
-      final result = await repo.searchDuas('  sleep ');
-
-      expect((result as ApiSuccess).data.duas.single.id, 14);
-      expect(remote.calls, ['search:sleep']);
-    });
-
-    test('asks again even with a kept answer', () async {
-      await repo.searchDuas('sleep');
-
-      await repo.searchDuas('sleep');
-
-      expect(remote.calls, ['search:sleep', 'search:sleep']);
-    });
-
-    test('falls back to the kept answer offline', () async {
-      await repo.searchDuas('sleep');
-      remote.error = offlineError();
-
-      final result = await repo.searchDuas('sleep');
-
-      expect((result as ApiSuccess).data.duas.single.id, 14);
-    });
-  });
-
   group('getCategoryDuas', () {
     test('reads the duas of the category', () async {
       final result = await repo.getCategoryDuas('morning');

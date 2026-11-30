@@ -7,7 +7,6 @@ import '../../domain/entities/dua_category.dart';
 import '../../domain/entities/dua_category_duas.dart';
 import '../../domain/entities/dua_collection.dart';
 import '../../domain/entities/dua_detail.dart';
-import '../../domain/entities/dua_search_results.dart';
 import '../../domain/repos/duas_repo.dart';
 import '../datasources/duas_remote_datasource.dart';
 import '../mappers/dua_mappers.dart';
@@ -15,11 +14,9 @@ import '../models/dua_category_duas_model.dart';
 import '../models/dua_category_model.dart';
 import '../models/dua_collection_model.dart';
 import '../models/dua_detail_model.dart';
-import '../models/dua_search_results_model.dart';
 
 /// [DuasRepo] over UmmahAPI. The lists are fixed and kept for 30 days; the
-/// random dua is always fresh; a search asks first and falls back to the
-/// last answer offline.
+/// random dua is always fresh.
 class DuasRepoImpl implements DuasRepo {
   static const Duration listMaxAge = Duration(days: 30);
 
@@ -55,18 +52,6 @@ class DuasRepoImpl implements DuasRepo {
     parse: (json) => DuaDetailModel.fromJson(json).toEntity(),
     policy: UmmahCachePolicy.networkOnly,
   );
-
-  @override
-  Future<ApiResult<DuaSearchResults>> searchDuas(String query) {
-    final q = query.trim();
-    return _fetcher.fetch(
-      // Percent-encoded so the key stays plain ASCII for the device cache.
-      cacheKey: 'duas/search/${Uri.encodeQueryComponent(q.toLowerCase())}',
-      request: () => _remote.searchDuas(q),
-      parse: (json) => DuaSearchResultsModel.fromJson(json).toEntity(),
-      policy: UmmahCachePolicy.networkFirst,
-    );
-  }
 
   @override
   Future<ApiResult<DuaCategoryDuas>> getCategoryDuas(String categoryId) async {

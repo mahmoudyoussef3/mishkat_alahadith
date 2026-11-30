@@ -27,14 +27,6 @@ void main() {
       );
     });
 
-    test('adds the meaning when a translation is shown', () {
-      final category = sampleCatalogEnglish.first;
-
-      final text = formatZikrForSharing(category, category.azkar.first);
-
-      expect(text, contains('\nMeaning 27.1\n'));
-    });
-
     test('leaves out the count for a zikr said once', () {
       final text = formatZikrForSharing(
         morningEvening,
