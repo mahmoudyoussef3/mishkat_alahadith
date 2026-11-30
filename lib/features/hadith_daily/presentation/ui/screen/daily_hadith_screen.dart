@@ -270,6 +270,7 @@ class _ExplainedHadithView extends StatelessWidget {
                           children: [
                             SizedBox(height: 20.h),
                             HadithCategoriesSection(categories: topics),
+                            SizedBox(height: 24.h),
                             BlocSelector<
                               HadithByCategoryDetailsCubit,
                               HadithByCategoryDetailsState,
@@ -283,9 +284,32 @@ class _ExplainedHadithView extends StatelessWidget {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
                                     children: [
-                                      for (final topic in topics.take(2)) ...[
-                                        SizedBox(height: 20.h),
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Semantics(
+                                              header: true,
+                                              child: Text(
+                                                'أحاديث مشابهة',
+                                                style: TextStyles.titleMedium,
+                                              ),
+                                            ),
+                                          ),
+                                          if (opening)
+                                            SizedBox.square(
+                                              dimension: 18.r,
+                                              child:
+                                                  const CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                    semanticsLabel:
+                                                        'جارٍ فتح الحديث',
+                                                  ),
+                                            ),
+                                        ],
+                                      ),
+                                      for (final topic in topics.take(2))
                                         SimilarAhadithSection(
+                                          key: ValueKey(topic.id),
                                           category: topic,
                                           excludeId: id,
                                           busy: opening,
@@ -296,7 +320,6 @@ class _ExplainedHadithView extends StatelessWidget {
                                                   >()
                                                   .fetchById(similar.id),
                                         ),
-                                      ],
                                     ],
                                   ),
                             ),

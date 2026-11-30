@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
+import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
@@ -11,8 +12,7 @@ import 'package:mishkat_almasabih/features/ahadith_categories/presentation/logic
 import 'package:mishkat_almasabih/features/ahadith_categories/presentation/logic/hadith_by_category/ahadith_by_category_state.dart';
 import 'package:mishkat_almasabih/features/ahadith_categories/presentation/ui/category_style.dart';
 
-/// "أحاديث مشابهة": a few other hadiths of [category] to read next, in a
-/// horizontal strip. Hidden while loading or when there are none.
+/// A preview of other hadiths from [category].
 class SimilarAhadithSection extends StatefulWidget {
   const SimilarAhadithSection({
     super.key,
@@ -24,7 +24,7 @@ class SimilarAhadithSection extends StatefulWidget {
 
   final CategoryEntity category;
 
-  /// The hadith already on screen, left out of the strip.
+  /// The hadith already on screen, left out of the preview.
   final String? excludeId;
   final ValueChanged<HadithEntity> onOpen;
 
@@ -50,108 +50,122 @@ class _SimilarAhadithSectionState extends State<SimilarAhadithSection> {
     return BlocBuilder<HadithByCategoryCubit, HadithByCategoryState>(
       bloc: _cubit,
       builder: (context, state) {
-        if (state is! HadithByCategoryLoaded) return const SizedBox.shrink();
+        final loaded = state is HadithByCategoryLoaded ? state : null;
         final ahadith =
-            state.ahadith.where((h) => h.id != widget.excludeId).take(6).toList();
-        if (ahadith.isEmpty) return const SizedBox.shrink();
+            loaded?.ahadith
+                .where((hadith) => hadith.id != widget.excludeId)
+                .take(3)
+                .toList();
+        final loading =
+            state is HadithByCategoryLoading ||
+            state is HadithByCategoryInitial;
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
+        return Padding(
+          padding: EdgeInsets.only(top: 10.h),
+          child: Material(
+            color: ColorsManager.cardBackground,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18.r),
+              side: BorderSide(color: ColorsManager.border),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Text(
-                    'أحاديث مشابهة في «${widget.category.title}»',
-                    style: TextStyles.titleMedium.copyWith(
-                      fontWeight: FontWeight.w800,
+                Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    14.w,
+                    12.h,
+                    14.w,
+                    8.h,
+                  ),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      widget.category.title,
+                      style: TextStyles.titleMedium,
                     ),
                   ),
                 ),
-                if (widget.busy)
-                  SizedBox.square(
-                    dimension: 16.r,
-                    child: const CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                TextButton(
-                  onPressed:
-                      () => Navigator.of(context).pushNamed(
-                        Routes.ahadithListScreen,
-                        arguments: CategoryHadithsArgs(
-                          categoryId: widget.category.id,
-                          title: widget.category.title,
-                          hadithsCount: state.meta.totalItems,
+                if (loading)
+                  LinearProgressIndicator(
+                    minHeight: 2.h,
+                    semanticsLabel: 'جارٍ تحميل أحاديث مشابهة',
+                  )
+                else if (state is HadithByCategoryError)
+                  TextButton(
+                    onPressed:
+                        () => _cubit.getAhadithByCategory(
+                          widget.category.id,
+                          refresh: true,
                         ),
-                      ),
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.symmetric(horizontal: 8.w),
-                    minimumSize: Size(0, 32.h),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    child: const Text('تعذّر التحميل، حاول مجددًا'),
+                  )
+                else if (ahadith != null && ahadith.isEmpty)
+                  Padding(
+                    padding: EdgeInsetsDirectional.symmetric(horizontal: 14.w),
+                    child: Text(
+                      'لا توجد معاينات لأحاديث أخرى',
+                      style: TextStyles.caption,
+                    ),
                   ),
-                  child: Text('عرض الكل', style: TextStyles.actionLabel),
-                ),
+                if (ahadith != null)
+                  for (final hadith in ahadith) ...[
+                    Divider(height: 1, color: ColorsManager.border),
+                    _SimilarHadithRow(
+                      hadith: hadith,
+                      onTap: widget.busy ? null : () => widget.onOpen(hadith),
+                    ),
+                  ],
+                if (loaded != null)
+                  TextButton(
+                    onPressed:
+                        widget.busy
+                            ? null
+                            : () => context.pushNamed(
+                              Routes.ahadithListScreen,
+                              arguments: CategoryHadithsArgs(
+                                categoryId: widget.category.id,
+                                title: widget.category.title,
+                                hadithsCount: loaded.meta.totalItems,
+                              ),
+                            ),
+                    child: Text(
+                      'عرض كل أحاديث التصنيف',
+                      style: TextStyles.actionLabel,
+                    ),
+                  ),
               ],
             ),
-            SizedBox(height: 8.h),
-            SizedBox(
-              height: 96.h,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: ahadith.length,
-                separatorBuilder: (_, _) => SizedBox(width: 10.w),
-                itemBuilder:
-                    (context, index) => _SimilarCard(
-                      hadith: ahadith[index],
-                      onTap:
-                          widget.busy ? null : () => widget.onOpen(ahadith[index]),
-                    ),
-              ),
-            ),
-          ],
+          ),
         );
       },
     );
   }
 }
 
-class _SimilarCard extends StatelessWidget {
-  const _SimilarCard({required this.hadith, required this.onTap});
+class _SimilarHadithRow extends StatelessWidget {
+  const _SimilarHadithRow({required this.hadith, required this.onTap});
 
   final HadithEntity hadith;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 230.w,
-      child: Material(
-        color: ColorsManager.cardBackground,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18.r),
-          side: BorderSide(color: ColorsManager.border),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                hadith.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyles.readingMedium.copyWith(
-                  fontSize: 16.sp,
-                  height: 1.85,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-        ),
+    return ListTile(
+      onTap: onTap,
+      enabled: onTap != null,
+      contentPadding: EdgeInsetsDirectional.symmetric(horizontal: 14.w),
+      title: Text(
+        hadith.title,
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyles.readingMedium.copyWith(fontSize: 16.sp, height: 1.6),
+      ),
+      trailing: Icon(
+        Icons.arrow_forward_ios_rounded,
+        size: 15.r,
+        color: ColorsManager.secondaryText,
       ),
     );
   }

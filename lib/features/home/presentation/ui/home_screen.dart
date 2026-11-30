@@ -7,7 +7,6 @@ import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/daily_ha
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_header.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_islamic_tools_card.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_prayer_strip.dart';
-import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_search_bar_section.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_shortcuts.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/top_books_section.dart';
 import 'package:mishkat_almasabih/features/library/presentation/logic/library_statistics/get_library_statistics_cubit.dart';
@@ -36,20 +35,18 @@ class HomeScreen extends StatelessWidget {
           child: CustomScrollView(
             slivers: [
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 0),
+                padding: EdgeInsetsDirectional.fromSTEB(20.w, 12.h, 20.w, 0),
                 sliver: SliverList.list(
                   children: [
                     const HomeHeader(),
                     SizedBox(height: 16.h),
-                    const HomeSearchBarSection(),
+                    const HadithOfTheDayCard(),
                     SizedBox(height: 16.h),
                     const HomePrayerStrip(),
                     SizedBox(height: 16.h),
                     const HomeShortcuts(),
                     SizedBox(height: 16.h),
                     const HomeIslamicToolsCard(),
-                    SizedBox(height: 16.h),
-                    const HadithOfTheDayCard(),
                   ],
                 ),
               ),

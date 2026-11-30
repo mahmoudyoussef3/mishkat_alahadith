@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
-import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
 import 'package:mishkat_almasabih/features/ahadith_categories/domain/entities/category_entity.dart';
 import 'package:mishkat_almasabih/features/ahadith_categories/presentation/ui/category_style.dart';
 
@@ -21,46 +20,53 @@ class HadithCategoriesSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'التصنيفات',
-          style: TextStyles.caption.copyWith(
-            fontSize: 13.sp,
-            fontWeight: FontWeight.w700,
-          ),
+        Semantics(
+          header: true,
+          child: Text('التصنيفات', style: TextStyles.titleMedium),
         ),
         SizedBox(height: 8.h),
         Wrap(
-          spacing: 6.w,
-          runSpacing: 6.h,
+          spacing: 8.w,
+          runSpacing: 4.h,
           children: [
             for (final category in categories)
-              Semantics(
-                button: true,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(999),
-                  onTap:
-                      () => Navigator.of(context).pushNamed(
-                        Routes.ahadithListScreen,
-                        arguments: CategoryHadithsArgs(
-                          categoryId: category.id,
-                          title: category.title,
-                          hadithsCount:
-                              category.hadeethsCount > 0
-                                  ? category.hadeethsCount
-                                  : null,
-                        ),
-                      ),
-                  child: AppBadge(
-                    label: category.title,
-                    icon: Icons.sell_rounded,
-                    background: ColorsManager.primarySoft,
-                    foreground: ColorsManager.purpleText,
-                  ),
-                ),
-              ),
+              _CategoryChip(category: category),
           ],
         ),
       ],
+    );
+  }
+}
+
+class _CategoryChip extends StatelessWidget {
+  const _CategoryChip({required this.category});
+
+  final CategoryEntity category;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = CategoryStyle.of(category.title);
+    return ActionChip(
+      avatar: Icon(style.icon, size: 17.r, color: style.foreground),
+      backgroundColor: style.background,
+      side: BorderSide.none,
+      shape: const StadiumBorder(),
+      visualDensity: VisualDensity.standard,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      label: Text(
+        category.title,
+        style: TextStyles.actionLabel.copyWith(color: style.foreground),
+      ),
+      onPressed:
+          () => context.pushNamed(
+            Routes.ahadithListScreen,
+            arguments: CategoryHadithsArgs(
+              categoryId: category.id,
+              title: category.title,
+              hadithsCount:
+                  category.hadeethsCount > 0 ? category.hadeethsCount : null,
+            ),
+          ),
     );
   }
 }

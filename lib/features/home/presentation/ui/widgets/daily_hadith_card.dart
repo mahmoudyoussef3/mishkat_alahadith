@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/domain/entities/explained_hadith.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
-import 'package:mishkat_almasabih/core/helpers/date_extensions.dart';
+import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/helpers/functions.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_grade.dart';
@@ -74,7 +74,7 @@ class _HadithOfTheDayCardState extends State<HadithOfTheDayCard> {
   }
 }
 
-/// Title, with [today]'s place in its month ("٧ / ٣٠") in a gold pill.
+/// Heading with the current date.
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle({required this.today});
 
@@ -88,6 +88,12 @@ class _SectionTitle extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 2.w),
       child: Row(
         children: [
+          Icon(
+            Icons.auto_stories_outlined,
+            color: palette.purpleText,
+            size: 22.r,
+          ),
+          SizedBox(width: 8.w),
           Expanded(
             child: Semantics(
               header: true,
@@ -116,10 +122,7 @@ class _SectionTitle extends StatelessWidget {
                   ),
                   SizedBox(width: 6.w),
                   Text(
-                    '${toArabicDigits('${today.day}')} / '
-                    '${toArabicDigits('${today.daysInMonth}')}',
-                    semanticsLabel:
-                        'اليوم ${today.day} من ${today.daysInMonth}',
+                    formatArabicGregorianDate(today),
                     style: TextStyles.chipLabel.copyWith(
                       color: palette.goldInk,
                     ),
@@ -204,7 +207,12 @@ class _FramedHadith extends StatelessWidget {
                   InkWell(
                     onTap: () => _openExplanation(context),
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 16.h),
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        20.w,
+                        20.h,
+                        20.w,
+                        16.h,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -212,9 +220,7 @@ class _FramedHadith extends StatelessWidget {
                             text.isEmpty ? 'نص الحديث غير متوفر' : text,
                             textAlign: TextAlign.start,
                             maxLines: 6,
-                            // Fades the last line out instead of cutting a
-                            // word with "…".
-                            overflow: TextOverflow.fade,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyles.readingLarge.copyWith(
                               fontSize: 20.sp,
                               fontWeight: FontWeight.w400,
@@ -283,41 +289,50 @@ class _FooterActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 8.w,
+      runSpacing: 8.h,
       children: [
-        BookmarkAppBarAction(
-          bookName: '',
-          bookSlug: '',
-          chapter: '',
-          hadithNumber: '',
-          bookmarkId: hadithId,
-          hadithText: rawText,
-          variant: AppIconButtonVariant.ghost,
-          icon: Icons.bookmark_border_rounded,
-          size: 40.r,
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BookmarkAppBarAction(
+              bookName: '',
+              bookSlug: '',
+              chapter: '',
+              hadithNumber: '',
+              bookmarkId: hadithId,
+              hadithText: rawText,
+              variant: AppIconButtonVariant.ghost,
+              icon: Icons.bookmark_border_rounded,
+              size: 40.r,
+            ),
+            AppIconButton(
+              tooltip: 'مشاركة الحديث',
+              icon: Icons.share_outlined,
+              variant: AppIconButtonVariant.ghost,
+              size: 40.r,
+              onPressed:
+                  text.isEmpty
+                      ? null
+                      : () => shareHadithAsImage(
+                        context,
+                        text: text,
+                        source: source.isEmpty ? null : source,
+                      ),
+            ),
+            AppIconButton(
+              tooltip: 'نسخ الحديث',
+              icon: Icons.content_copy_outlined,
+              variant: AppIconButtonVariant.ghost,
+              size: 40.r,
+              onPressed:
+                  text.isEmpty ? null : () => copyHadithText(context, text),
+            ),
+          ],
         ),
-        AppIconButton(
-          tooltip: 'مشاركة الحديث',
-          icon: Icons.share_outlined,
-          variant: AppIconButtonVariant.ghost,
-          size: 40.r,
-          onPressed:
-              text.isEmpty
-                  ? null
-                  : () => shareHadithAsImage(
-                    context,
-                    text: text,
-                    source: source.isEmpty ? null : source,
-                  ),
-        ),
-        AppIconButton(
-          tooltip: 'نسخ الحديث',
-          icon: Icons.content_copy_outlined,
-          variant: AppIconButtonVariant.ghost,
-          size: 40.r,
-          onPressed: text.isEmpty ? null : () => copyHadithText(context, text),
-        ),
-        const Spacer(),
         _ExplainButton(onPressed: onExplain),
       ],
     );
@@ -440,7 +455,7 @@ class _ExplainButton extends StatelessWidget {
     return Semantics(
       button: true,
       child: Material(
-        color: palette.primarySoft,
+        color: palette.primaryPurple,
         borderRadius: radius,
         child: InkWell(
           onTap: onPressed,
@@ -454,15 +469,13 @@ class _ExplainButton extends StatelessWidget {
                 children: [
                   Text(
                     'الشرح',
-                    style: TextStyles.actionLabel.copyWith(
-                      color: palette.purpleText,
-                    ),
+                    style: TextStyles.actionLabel.copyWith(color: Colors.white),
                   ),
                   SizedBox(width: 2.w),
                   Icon(
-                    Icons.chevron_right_rounded,
+                    Icons.chevron_left_rounded,
                     size: 20.r,
-                    color: palette.purpleText,
+                    color: Colors.white,
                   ),
                 ],
               ),

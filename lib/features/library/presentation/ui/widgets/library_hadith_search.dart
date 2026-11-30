@@ -5,20 +5,20 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
+import 'package:mishkat_almasabih/core/widgets/search_bar_widget.dart';
 import 'package:mishkat_almasabih/features/main_navigation/presentation/logic/main_navigation_cubit.dart';
 import 'package:mishkat_almasabih/features/search/search_history/domain/entities/search_history_entry.dart';
-import 'package:mishkat_almasabih/core/widgets/search_bar_widget.dart';
 import 'package:mishkat_almasabih/features/search/search_history/presentation/logic/search_history_cubit.dart';
 
-/// Search field with a shortcut to the full search tab.
-class HomeSearchBarSection extends StatefulWidget {
-  const HomeSearchBarSection({super.key});
+/// Hadith text search with a shortcut to advanced search.
+class LibraryHadithSearch extends StatefulWidget {
+  const LibraryHadithSearch({super.key});
 
   @override
-  State<HomeSearchBarSection> createState() => _HomeSearchBarSectionState();
+  State<LibraryHadithSearch> createState() => _LibraryHadithSearchState();
 }
 
-class _HomeSearchBarSectionState extends State<HomeSearchBarSection> {
+class _LibraryHadithSearchState extends State<LibraryHadithSearch> {
   late final TextEditingController _controller;
 
   @override
@@ -36,6 +36,8 @@ class _HomeSearchBarSectionState extends State<HomeSearchBarSection> {
   void _search(String query) {
     final trimmedQuery = query.trim();
     if (trimmedQuery.isEmpty) return;
+
+    FocusManager.instance.primaryFocus?.unfocus();
 
     // Saving to history must not delay the results.
     unawaited(
@@ -55,7 +57,7 @@ class _HomeSearchBarSectionState extends State<HomeSearchBarSection> {
         Expanded(
           child: SearchBarWidget(
             controller: _controller,
-            hintText: 'ابحث في الأحاديث والكتب…',
+            hintText: 'ابحث في الأحاديث…',
             onSearch: _search,
           ),
         ),
@@ -65,8 +67,15 @@ class _HomeSearchBarSectionState extends State<HomeSearchBarSection> {
           icon: Icons.tune_rounded,
           variant: AppIconButtonVariant.filled,
           size: 52.h,
-          onPressed:
-              () => context.read<MainNavigationCubit>().select(MainTab.search),
+          onPressed: () {
+            FocusManager.instance.primaryFocus?.unfocus();
+            final navigation = context.read<MainNavigationCubit?>();
+            if (navigation == null) {
+              Navigator.of(context).pushNamed(Routes.searchScreen);
+            } else {
+              navigation.select(MainTab.search);
+            }
+          },
         ),
       ],
     );

@@ -344,6 +344,10 @@ class AppRouter {
                     create: (context) => getIt<GetLibraryStatisticsCubit>(),
                   ),
                   BlocProvider(create: (context) => getIt<LibraryBooksCubit>()),
+                  BlocProvider(
+                    lazy: false,
+                    create: (_) => getIt<SearchHistoryCubit>()..init(),
+                  ),
                 ],
                 child: const LibraryBooksScreen(),
               ),
