@@ -36,7 +36,10 @@ class ListenTransport extends StatelessWidget {
           children: [
             _Toggle(
               icon: Icons.shuffle_rounded,
-              tooltip: state.preferences.shuffle ? 'إيقاف الترتيب العشوائي' : 'ترتيب عشوائي',
+              tooltip:
+                  state.preferences.shuffle
+                      ? 'إيقاف الترتيب العشوائي'
+                      : 'ترتيب عشوائي',
               on: state.preferences.shuffle,
               onPressed: cubit.toggleShuffle,
             ),
@@ -61,8 +64,7 @@ class ListenTransport extends StatelessWidget {
               iconSize: 38.r,
               color: Colors.white,
               disabledColor: Colors.white24,
-              onPressed:
-                  active != null && active.hasNext ? cubit.next : null,
+              onPressed: active != null && active.hasNext ? cubit.next : null,
               icon: const Icon(Icons.skip_previous_rounded),
             ),
             _Toggle(
@@ -123,7 +125,9 @@ class _PlayButton extends StatelessWidget {
                         ),
                       )
                       : Icon(
-                        playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                        playing
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
                         size: 40.r,
                         color: Colors.black87,
                       ),
@@ -196,7 +200,8 @@ class _ListenScrubberState extends State<ListenScrubber> {
 
   @override
   Widget build(BuildContext context) {
-    final fg = widget.light ? Colors.white : Theme.of(context).colorScheme.primary;
+    final fg =
+        widget.light ? Colors.white : Theme.of(context).colorScheme.primary;
     final caption = TextStyles.caption.copyWith(
       color: widget.light ? Colors.white70 : null,
     );

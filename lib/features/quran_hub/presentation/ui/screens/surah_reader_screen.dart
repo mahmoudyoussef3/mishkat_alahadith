@@ -28,7 +28,11 @@ import '../widgets/reader/reader_settings_sheet.dart';
 /// Expects [SurahReaderCubit] (opened on the surah) and [QuranCatalogCubit]
 /// from its route.
 class SurahReaderScreen extends StatelessWidget {
-  const SurahReaderScreen({super.key, required this.surahNumber, this.startAyah});
+  const SurahReaderScreen({
+    super.key,
+    required this.surahNumber,
+    this.startAyah,
+  });
 
   final int surahNumber;
   final int? startAyah;
@@ -58,7 +62,9 @@ class SurahReaderScreen extends StatelessWidget {
                   SurahReaderLoading() => const Column(
                     children: [
                       _ReaderHeader(title: 'جارٍ التحميل…'),
-                      Expanded(child: UmmahLoadingList(count: 5, itemHeight: 140)),
+                      Expanded(
+                        child: UmmahLoadingList(count: 5, itemHeight: 140),
+                      ),
                     ],
                   ),
                   SurahReaderFailure(:final message) => Column(
@@ -83,7 +89,11 @@ class SurahReaderScreen extends StatelessWidget {
 }
 
 class _ReaderHeader extends StatelessWidget {
-  const _ReaderHeader({required this.title, this.subtitle, this.actions = const []});
+  const _ReaderHeader({
+    required this.title,
+    this.subtitle,
+    this.actions = const [],
+  });
 
   final String title;
   final String? subtitle;
@@ -154,7 +164,9 @@ class _ReaderBody extends StatelessWidget {
     final startIndex =
         startAyah == null
             ? 0
-            : verses.indexWhere((v) => v.ayah == startAyah).clamp(0, verses.length);
+            : verses
+                .indexWhere((v) => v.ayah == startAyah)
+                .clamp(0, verses.length);
     final before = verses.sublist(0, startIndex);
     final after = verses.sublist(startIndex);
 
@@ -402,7 +414,9 @@ class _VerseCard extends StatelessWidget {
     final catalog = context.read<QuranCatalogCubit>().state.dataOrNull;
     final listen = context.read<QuranListenCubit>();
     final reciter =
-        catalog == null ? null : HubNavigation.preferredReciter(context, catalog);
+        catalog == null
+            ? null
+            : HubNavigation.preferredReciter(context, catalog);
     if (reciter == null) {
       showErrorSnackbar(context, 'لا يتوفر قارئ الآن، حاول لاحقاً');
       return;

@@ -73,7 +73,13 @@ abstract final class HubNavigation {
     final navigator = Navigator.of(context);
     switch (action) {
       case SurahAction.play:
-        await play(context, catalog, surah.number, reciter: reciter, queue: queue);
+        await play(
+          context,
+          catalog,
+          surah.number,
+          reciter: reciter,
+          queue: queue,
+        );
       case SurahAction.read:
         openReader(context, surah.number);
       case SurahAction.tafsir:

@@ -1,3 +1,5 @@
+import 'package:mishkat_almasabih/core/helpers/epoch_day.dart';
+
 /// Which entry of the catalog is featured on a given day.
 ///
 /// Successive days step through the catalog by a stride that shares no factor
@@ -20,9 +22,7 @@ abstract final class DailyAyahRotation {
   }
 
   /// Days from 1 January 1970 to the calendar day of [day].
-  static int dayNumber(DateTime day) =>
-      DateTime.utc(day.year, day.month, day.day).millisecondsSinceEpoch ~/
-      Duration.millisecondsPerDay;
+  static int dayNumber(DateTime day) => epochDayOf(day);
 
   static int _strideFor(int length) {
     var stride = (length * _strideRatio).round().clamp(1, length);

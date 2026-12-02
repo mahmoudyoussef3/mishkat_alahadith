@@ -154,7 +154,7 @@ class AudioReciterLibrary extends StatelessWidget {
                               trailing: Icon(
                                 selected
                                     ? Icons.check_circle_rounded
-                                    : Icons.chevron_left,
+                                    : Icons.chevron_right,
                               ),
                               onTap: () => onSelect(edition),
                             ),

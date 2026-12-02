@@ -41,7 +41,8 @@ class QuranStudyRepoImpl implements QuranStudyRepo {
   }) async {
     final result = await _fetcher.fetch(
       cacheKey: 'mutashabihat/$surah?p=$page&l=$limit',
-      request: () => _remote.mutashabihatOfSurah(surah, page: page, limit: limit),
+      request:
+          () => _remote.mutashabihatOfSurah(surah, page: page, limit: limit),
       parse: QuranHubParsers.mutashabihatPage,
       maxAge: _fixed,
     );

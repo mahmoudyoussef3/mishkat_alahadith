@@ -88,7 +88,10 @@ class _RecitationsBody extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: BlocBuilder<SurahRecitationsCubit, HubLoad<SurahRecitations>>(
+                child: BlocBuilder<
+                  SurahRecitationsCubit,
+                  HubLoad<SurahRecitations>
+                >(
                   builder:
                       (context, state) => switch (state) {
                         HubLoading() => const UmmahLoadingList(count: 5),
@@ -104,7 +107,10 @@ class _RecitationsBody extends StatelessWidget {
                             final (reciter, _) = data.recordings[index];
                             return UmmahListTile(
                               onTap: () => onPlay(reciter),
-                              leading: ReciterAvatar(reciter: reciter, size: 44.r),
+                              leading: ReciterAvatar(
+                                reciter: reciter,
+                                size: 44.r,
+                              ),
                               title: reciter.displayName,
                               subtitle: reciter.name,
                               trailing: Icon(

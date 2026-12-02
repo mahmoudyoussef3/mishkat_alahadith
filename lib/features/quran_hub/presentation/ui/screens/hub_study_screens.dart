@@ -102,7 +102,10 @@ class HubSurahTafsirScreen extends StatelessWidget {
                           children: [
                             Row(
                               children: [
-                                UmmahNumberBadge(number: verse.ayah, size: 32.r),
+                                UmmahNumberBadge(
+                                  number: verse.ayah,
+                                  size: 32.r,
+                                ),
                                 SizedBox(width: 8.w),
                                 Text(
                                   ayahLabel(verse.ayah),
@@ -226,7 +229,8 @@ class _JuzVerse extends StatelessWidget {
       padding: EdgeInsets.only(bottom: 10.h),
       child: UmmahCard(
         onTap:
-            () => HubNavigation.openAyah(context, verse.surahNumber, verse.ayah),
+            () =>
+                HubNavigation.openAyah(context, verse.surahNumber, verse.ayah),
         child: QuranVerseText(text: verse.arabic, ayahNumber: verse.ayah),
       ),
     );
@@ -253,12 +257,12 @@ class MushafPageScreen extends StatelessWidget {
           actions: [
             AppIconButton(
               tooltip: 'الصفحة السابقة',
-              icon: Icons.chevron_right_rounded,
+              icon: Icons.chevron_left_rounded,
               onPressed: page > 1 ? cubit.previousPage : null,
             ),
             AppIconButton(
               tooltip: 'الصفحة التالية',
-              icon: Icons.chevron_left_rounded,
+              icon: Icons.chevron_right_rounded,
               onPressed:
                   page < MushafPageCubit.pageCount ? cubit.nextPage : null,
             ),

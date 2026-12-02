@@ -13,12 +13,10 @@ class WhoAreWe extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
- const SectionTitle(title: "من نحن"),
- IconButton(onPressed: ()=> Navigator.pop(context), icon: Icon(Icons.arrow_forward))
-         ],),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [const SectionTitle(title: "من نحن"), const BackButton()],
+          ),
           SizedBox(height: 12.h),
           BuildInfoSection(
             icon: Icons.info_outline,

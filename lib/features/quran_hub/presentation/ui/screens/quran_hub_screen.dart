@@ -49,9 +49,9 @@ class QuranHubScreen extends StatelessWidget {
                   builder:
                       (context, state) => switch (state) {
                         HubLoaded(:final data) ||
-                        HubLoading(previous: final data?) => HubHomeSections(
-                          catalog: data,
-                        ),
+                        HubLoading(
+                          previous: final data?,
+                        ) => HubHomeSections(catalog: data),
                         HubLoading() => const UmmahLoadingSliver(count: 4),
                         HubLoadFailed(:final message) => UmmahErrorSliver(
                           message: message,
@@ -116,12 +116,12 @@ class _HubHeader extends StatelessWidget {
             ),
           ),
           BlocSelector<QuranListenCubit, QuranListenState, bool>(
-            selector: (state) => state is ListenActive || state is ListenPreparing,
+            selector:
+                (state) => state is ListenActive || state is ListenPreparing,
             builder:
                 (context, on) => AppIconButton(
                   tooltip: on ? 'المشغّل' : 'المصحف',
-                  icon:
-                      on ? Icons.graphic_eq_rounded : Icons.menu_book_rounded,
+                  icon: on ? Icons.graphic_eq_rounded : Icons.menu_book_rounded,
                   variant: AppIconButtonVariant.tonal,
                   onPressed:
                       on

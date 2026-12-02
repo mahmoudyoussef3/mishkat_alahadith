@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
-import 'package:mishkat_almasabih/core/widgets/ummah/ummah_search_field.dart';
 
 import '../../../domain/entities/hub_listening.dart';
 import '../../logic/catalog/quran_hub_cubits.dart';
@@ -36,7 +34,12 @@ class _ListenPlayerScreenState extends State<ListenPlayerScreen> {
   @override
   void initState() {
     super.initState();
-    _syncText(context.read<QuranListenCubit>().state);
+    final listen = context.read<QuranListenCubit>();
+    // The player plays whole surahs only; leave a saved ayah-by-ayah mode.
+    if (listen.state.preferences.mode == ListenMode.ayahByAyah) {
+      listen.setMode(ListenMode.surah);
+    }
+    _syncText(listen.state);
   }
 
   /// Loads the text of the surah playing, once the text is shown.
@@ -169,13 +172,13 @@ class _TopBar extends StatelessWidget {
             ),
           ),
           IconButton.filled(
-            tooltip: 'قائمة التشغيل',
+            tooltip: 'قائمة السور',
             style: IconButton.styleFrom(
               backgroundColor: Colors.white.withValues(alpha: 0.12),
               foregroundColor: Colors.white,
             ),
             onPressed: () => showListenQueueSheet(context),
-            icon: const Icon(Icons.queue_music_rounded),
+            icon: const Icon(Icons.format_list_bulleted_rounded),
           ),
         ],
       ),
@@ -264,15 +267,6 @@ class _Artwork extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (state is ListenActive && state.followsAyahs) ...[
-                        SizedBox(height: 10.h),
-                        Text(
-                          '${ayahLabel(state.currentTrack.ayah!)} من ${toArabicDigits('${state.tracks.length}')}',
-                          style: TextStyles.labelLarge.copyWith(
-                            color: palette.goldBright,
-                          ),
-                        ),
-                      ],
                     ],
                   ),
                 ),
@@ -337,19 +331,9 @@ class _TrackInfo extends StatelessWidget {
           tooltip: favorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة',
           color: favorite ? palette.goldBright : Colors.white70,
           onPressed: surah == null ? null : () => cubit.toggleFavorite(surah),
-          icon: Icon(favorite ? Icons.star_rounded : Icons.star_outline_rounded),
-        ),
-        IconButton(
-          tooltip: 'مشاركة',
-          color: Colors.white70,
-          onPressed:
-              state is ListenActive
-                  ? () => UmmahShare.share(
-                    'أستمع إلى ${state.currentTrack.surahTitle} '
-                    'بصوت ${state.reciter.displayName}\n${state.currentTrack.url}',
-                  )
-                  : null,
-          icon: const Icon(Icons.ios_share_rounded),
+          icon: Icon(
+            favorite ? Icons.star_rounded : Icons.star_outline_rounded,
+          ),
         ),
       ],
     );
@@ -365,26 +349,11 @@ class _ToolRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<QuranListenCubit>();
-    final state = context.watch<QuranListenCubit>().state;
-    final preferences = state.preferences;
+    context.watch<QuranListenCubit>();
     final sleeping = cubit.sleepEndsAt != null;
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        _Tool(
-          tooltip: 'سرعة التلاوة',
-          onTap: () => _guard(context, cubit.cycleSpeed),
-          child: Text(
-            '${preferences.speed.factor}x',
-            textDirection: TextDirection.ltr,
-            style: TextStyles.labelLarge.copyWith(
-              color: preferences.speed == ListenSpeed.normal
-                  ? Colors.white70
-                  : const Color(0xFFE8C77E),
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
         _Tool(
           tooltip: sleeping ? 'مؤقت النوم يعمل' : 'مؤقت النوم',
           onTap: () => showSleepTimerSheet(context),
@@ -405,30 +374,6 @@ class _ToolRow extends StatelessWidget {
           ),
         ),
         _Tool(
-          tooltip:
-              preferences.mode == ListenMode.surah
-                  ? 'التبديل إلى آية بآية'
-                  : 'التبديل إلى السورة كاملة',
-          onTap:
-              () => _guard(
-                context,
-                () => cubit.setMode(
-                  preferences.mode == ListenMode.surah
-                      ? ListenMode.ayahByAyah
-                      : ListenMode.surah,
-                ),
-              ),
-          child: Icon(
-            preferences.mode == ListenMode.surah
-                ? Icons.album_rounded
-                : Icons.format_list_numbered_rtl_rounded,
-            color:
-                preferences.mode == ListenMode.ayahByAyah
-                    ? const Color(0xFFE8C77E)
-                    : Colors.white70,
-          ),
-        ),
-        _Tool(
           tooltip: 'اختيار القارئ',
           onTap: () => showReciterPickerSheet(context),
           child: const Icon(
@@ -438,16 +383,6 @@ class _ToolRow extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  static Future<void> _guard(
-    BuildContext context,
-    Future<bool> Function() change,
-  ) async {
-    final saved = await change();
-    if (!saved && context.mounted) {
-      showErrorSnackbar(context, 'تعذر حفظ اختيارك لمرة قادمة');
-    }
   }
 }
 
@@ -472,11 +407,7 @@ class _Tool extends StatelessWidget {
       child: InkResponse(
         onTap: onTap,
         radius: 28.r,
-        child: SizedBox(
-          width: 48.r,
-          height: 48.r,
-          child: Center(child: child),
-        ),
+        child: SizedBox(width: 48.r, height: 48.r, child: Center(child: child)),
       ),
     ),
   );

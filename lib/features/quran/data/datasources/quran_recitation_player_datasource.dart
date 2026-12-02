@@ -1,6 +1,7 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mishkat_almasabih/core/audio/app_audio_player.dart';
+import 'package:mishkat_almasabih/core/audio/quran_recitation_owner.dart';
 import 'package:mishkat_almasabih/core/domain/entities/media_command.dart';
 
 import '../../domain/entities/recitation.dart';
@@ -13,7 +14,7 @@ import '../../domain/entities/recitation.dart';
 ///
 /// Calls made after the azkar took the player do nothing, and only what
 /// the player reports while reciting the Quran is heard here.
-class QuranRecitationPlayerDataSource {
+class QuranRecitationPlayerDataSource implements QuranRecitationOwner {
   final AppAudioPlayer _player;
 
   QuranRecitationPlayerDataSource(this._player);

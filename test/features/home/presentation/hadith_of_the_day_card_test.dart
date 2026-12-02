@@ -6,9 +6,13 @@ import 'package:mishkat_almasabih/core/domain/entities/explained_hadith.dart';
 import 'package:mishkat_almasabih/core/errors/failures.dart';
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
+import 'package:mishkat_almasabih/features/hadith_daily/domain/entities/daily_hadith.dart';
+import 'package:mishkat_almasabih/features/hadith_daily/domain/repos/daily_hadith_notification_repo.dart';
 import 'package:mishkat_almasabih/features/hadith_daily/domain/repos/daily_hadith_repo.dart';
 import 'package:mishkat_almasabih/features/hadith_daily/domain/usecases/fetch_daily_hadith_use_case.dart';
 import 'package:mishkat_almasabih/features/hadith_daily/domain/usecases/get_saved_daily_hadith_use_case.dart';
+import 'package:mishkat_almasabih/features/hadith_daily/domain/usecases/schedule_daily_hadith_reminders_use_case.dart';
+import 'package:mishkat_almasabih/features/hadith_daily/domain/usecases/sync_daily_hadith_use_case.dart';
 import 'package:mishkat_almasabih/features/hadith_daily/presentation/logic/daily_hadith_cubit.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/daily_hadith_card.dart';
 
@@ -30,6 +34,24 @@ class _FakeDailyHadithRepo extends Fake implements DailyHadithRepo {
   @override
   Future<ApiResult<ExplainedHadith>> fetchAndSaveHadith(String id) async =>
       const ApiResult.failure(NetworkFailure());
+
+  /// Offline: today keeps the hadith saved last.
+  @override
+  Future<ApiResult<List<ExplainedHadith>>> fetchRandomAhadith() async =>
+      const ApiResult.failure(NetworkFailure());
+
+  @override
+  Future<ApiResult<List<DailyHadith>>> getPlannedDays() async =>
+      const ApiResult.success([]);
+}
+
+class _NotificationsOff extends Fake implements DailyHadithNotificationRepo {
+  @override
+  Future<ApiResult<bool>> isEnabled() async => const ApiResult.success(false);
+
+  @override
+  Future<ApiResult<void>> cancelReminders() async =>
+      const ApiResult.success(null);
 }
 
 DailyHadithCubit _cubit(ExplainedHadith? saved) {
@@ -37,6 +59,10 @@ DailyHadithCubit _cubit(ExplainedHadith? saved) {
   return DailyHadithCubit(
     GetSavedDailyHadithUseCase(repo),
     FetchDailyHadithUseCase(repo),
+    SyncDailyHadithUseCase(
+      repo,
+      ScheduleDailyHadithRemindersUseCase(repo, _NotificationsOff()),
+    ),
   );
 }
 

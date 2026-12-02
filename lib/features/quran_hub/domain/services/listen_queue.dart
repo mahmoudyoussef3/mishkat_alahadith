@@ -67,12 +67,7 @@ class ListenQueue {
 
   /// The same surahs, now in or out of shuffled order, still on [current].
   ListenQueue reshuffled(bool shuffle, List<int> ordered, {Random? random}) =>
-      ListenQueue.of(
-        ordered,
-        start: current,
-        shuffle: shuffle,
-        random: random,
-      );
+      ListenQueue.of(ordered, start: current, shuffle: shuffle, random: random);
 
   /// Jumps to [surah] when queued.
   ListenQueue? jumpTo(int surah) {

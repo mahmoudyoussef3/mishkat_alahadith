@@ -11,6 +11,8 @@ dependencies:
   sentry_flutter: ^9.26.0
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   cupertino_icons: ^1.0.8
   
@@ -76,6 +78,8 @@ dependencies:
   # category, so recitations play through the silent switch and screen lock.
   audio_session: ^0.2.4
   audio_service: ^0.18.19
+  cached_network_image: ^3.4.1
+  flutter_cache_manager: ^3.5.0
 
 dev_dependencies:
   sentry_dart_plugin: ^3.4.0

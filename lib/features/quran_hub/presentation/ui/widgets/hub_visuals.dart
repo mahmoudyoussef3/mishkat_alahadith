@@ -1,6 +1,9 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
+import 'package:mishkat_almasabih/core/images/app_image_cache.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/quran_styles.dart';
@@ -9,14 +12,16 @@ import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 
 import '../../../domain/entities/hub_catalog.dart';
 import '../../../domain/services/tajweed_markup.dart';
+import '../../logic/reciter_photos/reciter_photos_cubit.dart';
 
 /// The tint a reciter's avatar is drawn in: fixed per reciter, so each is
 /// recognisable from screen to screen.
 UmmahTint tintOfReciter(int id) =>
     UmmahTint.values[id % UmmahTint.values.length];
 
-/// A reciter's round avatar: a gradient disc with the first letter of their
-/// name, as UmmahAPI carries no photos.
+/// A reciter's round avatar: their portrait when one is known, kept on the
+/// device after the first download; otherwise (and while it loads, or when
+/// it cannot) a gradient disc with the first letter of their name.
 class ReciterAvatar extends StatelessWidget {
   const ReciterAvatar({
     super.key,
@@ -35,43 +40,82 @@ class ReciterAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     final side = size ?? 64.r;
-    final (start, end) = tintOfReciter(reciter.id).colors(palette);
-    final letter = _initial(reciter);
+    final inset = ring ? 3.0 : 0.0;
+    final letters = _LetterDisc(reciter: reciter, side: side);
     return Container(
       width: side,
       height: side,
-      padding: EdgeInsets.all(ring ? 3 : 0),
+      padding: EdgeInsets.all(inset),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: ring ? Border.all(color: palette.goldBright, width: 2.5) : null,
       ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: [start, end],
+      child: BlocSelector<ReciterPhotosCubit, ReciterPhotos, String?>(
+        selector: (photos) => photos.urlOf(reciter.id),
+        builder: (context, url) {
+          if (url == null) return letters;
+          final photoSide = side - inset * 2;
+          return ClipOval(
+            child: CachedNetworkImage(
+              imageUrl: url,
+              cacheManager: AppImageCache.instance,
+              width: photoSide,
+              height: photoSide,
+              fit: BoxFit.cover,
+              // Portraits are framed head-and-shoulders: keep the face.
+              alignment: Alignment.topCenter,
+              // Decoded at the size it is shown, not the file's.
+              memCacheWidth:
+                  (photoSide * MediaQuery.devicePixelRatioOf(context)).round(),
+              fadeInDuration: const Duration(milliseconds: 200),
+              fadeOutDuration: Duration.zero,
+              placeholder: (_, _) => letters,
+              errorWidget: (_, _, _) => letters,
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// The lettered gradient disc a reciter without a photo is drawn as.
+class _LetterDisc extends StatelessWidget {
+  const _LetterDisc({required this.reciter, required this.side});
+
+  final HubReciter reciter;
+  final double side;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final (start, end) = tintOfReciter(reciter.id).colors(palette);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [start, end],
+        ),
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Icon(
+            Icons.graphic_eq_rounded,
+            size: side * 0.9,
+            color: Colors.white.withValues(alpha: 0.06),
           ),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(
-              Icons.graphic_eq_rounded,
-              size: side * 0.9,
-              color: Colors.white.withValues(alpha: 0.06),
+          Text(
+            _initial(reciter),
+            style: TextStyles.arabicTitle.copyWith(
+              fontSize: side * 0.38,
+              color: Colors.white,
+              height: 1.1,
             ),
-            Text(
-              letter,
-              style: TextStyles.arabicTitle.copyWith(
-                fontSize: side * 0.38,
-                color: Colors.white,
-                height: 1.1,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -107,7 +151,11 @@ class QuranVerseText extends StatelessWidget {
     this.color,
     this.textAlign = TextAlign.justify,
     this.ayahNumber,
+    this.plain = false,
   });
+
+  /// Shows the text as the backend sends it: no tajweed colouring.
+  final bool plain;
 
   /// The verse, with or without tajweed markup.
   final String text;
@@ -123,7 +171,10 @@ class QuranVerseText extends StatelessWidget {
     final palette = AppPaletteOverride.of(context);
     final ink = color ?? palette.primaryText;
     final base = QuranTextStyles.mushafText(color: ink, size: size ?? 24.sp);
-    final runs = TajweedMarkup.parseVerse(text);
+    final runs =
+        plain
+            ? [TajweedRun(TajweedMarkup.strip(text))]
+            : TajweedMarkup.parseVerse(text);
     final number = ayahNumber;
     return Text.rich(
       TextSpan(

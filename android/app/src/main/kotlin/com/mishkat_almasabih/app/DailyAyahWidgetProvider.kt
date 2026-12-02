@@ -9,26 +9,18 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import android.widget.RemoteViews
-import es.antonborri.home_widget.HomeWidgetPlugin
-import org.json.JSONArray
-import org.json.JSONException
-import org.json.JSONObject
 import java.util.Calendar
-import java.util.TimeZone
 
 /**
  * "آية اليوم" on the home screen.
  *
- * The app writes the coming days' ayahs ahead of time, one entry per day, so
- * the widget moves on to the next one each midnight by itself, however long
- * the app stays closed.
+ * The app writes the coming days' ayahs ahead of time (see
+ * [DailyAyahWidgetData]), so the widget moves on to the next one each
+ * midnight by itself, however long the app stays closed.
  */
 class DailyAyahWidgetProvider : AppWidgetProvider() {
     companion object {
         private const val TAG = "DailyAyahWidget"
-
-        /** Written by `DailyAyahWidgetDataSource` in Dart. */
-        private const val ENTRIES_KEY = "daily_ayah_entries"
 
         private const val ACTION_MIDNIGHT_REFRESH =
             "com.mishkat_almasabih.app.action.DAILY_AYAH_WIDGET_REFRESH"
@@ -39,19 +31,7 @@ class DailyAyahWidgetProvider : AppWidgetProvider() {
         private const val ACTION_OPEN = "com.mishkat_almasabih.app.action.OPEN_DAILY_AYAH"
         const val OPEN_SCREEN = "daily_ayah"
         const val EXTRA_PAYLOAD = "daily_ayah_payload"
-
-        /** Ar-Ra'd 13:28, the ayah the fallback strings show. */
-        private const val FALLBACK_PAYLOAD = "daily_ayah:1735:252:13"
-
-        private const val MILLIS_PER_DAY = 24 * 60 * 60 * 1000L
     }
-
-    private data class Entry(
-        val text: String,
-        val reference: String,
-        val page: String,
-        val payload: String,
-    )
 
     override fun onUpdate(
         context: Context,
@@ -89,7 +69,7 @@ class DailyAyahWidgetProvider : AppWidgetProvider() {
     ) {
         if (appWidgetIds.isEmpty()) return
 
-        val entry = todaysEntry(context)
+        val entry = DailyAyahWidgetData.todaysEntry(context)
         for (appWidgetId in appWidgetIds) {
             try {
                 appWidgetManager.updateAppWidget(
@@ -103,7 +83,11 @@ class DailyAyahWidgetProvider : AppWidgetProvider() {
         scheduleMidnightRefresh(context)
     }
 
-    private fun buildViews(context: Context, appWidgetId: Int, entry: Entry?): RemoteViews =
+    private fun buildViews(
+        context: Context,
+        appWidgetId: Int,
+        entry: DailyAyahWidgetData.Entry?,
+    ): RemoteViews =
         RemoteViews(context.packageName, R.layout.daily_ayah_widget).apply {
             // Without an entry the layout keeps its fallback ayah.
             if (entry != null) {
@@ -117,7 +101,7 @@ class DailyAyahWidgetProvider : AppWidgetProvider() {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 putExtra("open_screen", OPEN_SCREEN)
                 putExtra("from_widget", true)
-                putExtra(EXTRA_PAYLOAD, entry?.payload ?: FALLBACK_PAYLOAD)
+                putExtra(EXTRA_PAYLOAD, entry?.payload ?: DailyAyahWidgetData.FALLBACK_PAYLOAD)
             }
             val pendingIntent = PendingIntent.getActivity(
                 context,
@@ -127,53 +111,6 @@ class DailyAyahWidgetProvider : AppWidgetProvider() {
             )
             setOnClickPendingIntent(R.id.daily_ayah_widget_root, pendingIntent)
         }
-
-    /**
-     * Today's entry. Past the last day written — the app was not opened and
-     * the background refresh did not run — the days written are shown again
-     * in turn, so the widget still changes daily.
-     */
-    private fun todaysEntry(context: Context): Entry? {
-        val raw = HomeWidgetPlugin.getData(context).getString(ENTRIES_KEY, null) ?: return null
-        return try {
-            val entries = JSONArray(raw)
-            if (entries.length() == 0) return null
-
-            val today = epochDay(Calendar.getInstance())
-            val match: JSONObject = (0 until entries.length())
-                .map { entries.getJSONObject(it) }
-                .firstOrNull { it.getLong("day") == today }
-                ?: run {
-                    val daysAfterFirst = today - entries.getJSONObject(0).getLong("day")
-                    val index =
-                        if (daysAfterFirst < 0) 0 else (daysAfterFirst % entries.length()).toInt()
-                    entries.getJSONObject(index)
-                }
-
-            Entry(
-                text = match.getString("text"),
-                reference = match.getString("reference"),
-                page = match.getString("page"),
-                payload = match.getString("payload"),
-            )
-        } catch (e: JSONException) {
-            Log.e(TAG, "Unreadable daily ayah widget data", e)
-            null
-        }
-    }
-
-    /** Days from 1 January 1970 to [calendar]'s date, as Dart counts them. */
-    private fun epochDay(calendar: Calendar): Long {
-        val utcMidnight = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-            clear()
-            set(
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH),
-                calendar.get(Calendar.DAY_OF_MONTH),
-            )
-        }
-        return utcMidnight.timeInMillis / MILLIS_PER_DAY
-    }
 
     /**
      * Wakes the widget just after midnight for the next day's ayah. RTC rather

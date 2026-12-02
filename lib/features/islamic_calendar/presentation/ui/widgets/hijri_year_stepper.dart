@@ -37,7 +37,7 @@ class HijriYearStepper extends StatelessWidget {
             children: [
               AppIconButton(
                 tooltip: 'السنة السابقة',
-                icon: Icons.chevron_right_rounded,
+                icon: Icons.chevron_left_rounded,
                 onPressed: view.back ? cubit.previousYear : null,
               ),
               Expanded(
@@ -65,7 +65,7 @@ class HijriYearStepper extends StatelessWidget {
               ),
               AppIconButton(
                 tooltip: 'السنة التالية',
-                icon: Icons.chevron_left_rounded,
+                icon: Icons.chevron_right_rounded,
                 onPressed: view.forward ? cubit.nextYear : null,
               ),
             ],

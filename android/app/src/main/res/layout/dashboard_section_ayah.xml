@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The day's ayah, with its surah and number. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/dashboard_ayah_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/dashboard_card"
+    android:orientation="vertical"
+    android:paddingStart="10dp"
+    android:paddingTop="6dp"
+    android:paddingEnd="10dp"
+    android:paddingBottom="6dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_dashboard_star"
+            android:tint="@color/dashboard_accent" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:fontFamily="@font/cairo_bold"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/dashboard_ayah_title"
+            android:textColor="@color/dashboard_accent"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/dashboard_ayah_reference"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/cairo_regular"
+            android:gravity="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/daily_ayah_widget_fallback_reference"
+            android:textColor="@color/dashboard_text_secondary"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <!-- In the KFGQPC encoding, set in the KFGQPC HAFS Uthmanic font it was
+         written for. Long ayahs shrink to fit before they are cut short. -->
+    <TextView
+        android:id="@+id/dashboard_ayah_text"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="0dp"
+        android:layout_weight="1"
+        android:autoSizeMaxTextSize="20sp"
+        android:autoSizeMinTextSize="11sp"
+        android:autoSizeStepGranularity="1sp"
+        android:autoSizeTextType="uniform"
+        android:ellipsize="end"
+        android:fontFamily="@font/uthmanic_hafs"
+        android:gravity="center"
+        android:lineSpacingExtra="2dp"
+        android:maxLines="8"
+        android:text="@string/daily_ayah_widget_fallback_text"
+        android:textColor="@color/dashboard_text_primary"
+        android:textDirection="rtl"
+        android:textSize="18sp" />
+</LinearLayout>

@@ -42,6 +42,7 @@ class Routes {
   static const String azkarReader = '/azkar/reader';
 
   // Quran hub (UmmahAPI, Quranify-style).
+  static const String quranWird = '/quranWird';
   static const String quranHub = '/quranHub';
   static const String quranHubReciters = '/quranHub/reciters';
   static const String quranHubReciter = '/quranHub/reciter';

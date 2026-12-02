@@ -20,8 +20,11 @@ class SurahReaderCubit extends Cubit<SurahReaderState> {
   int? _reciterId;
   int _loads = 0;
 
-  SurahReaderCubit(this._getPreferences, this._savePreferences, this._getReading)
-    : super(const SurahReaderLoading(ReadingPreferences.defaults));
+  SurahReaderCubit(
+    this._getPreferences,
+    this._savePreferences,
+    this._getReading,
+  ) : super(const SurahReaderLoading(ReadingPreferences.defaults));
 
   /// Opens [surah], each verse carrying [reciterId]'s audio.
   Future<void> open(int surah, {int? reciterId}) async {

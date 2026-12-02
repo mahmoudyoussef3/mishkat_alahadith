@@ -54,6 +54,8 @@ import 'package:mishkat_almasabih/features/quran/presentation/logic/tafsir_searc
 import 'package:mishkat_almasabih/features/quran/presentation/ui/models/mushaf_reader_args.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/models/surah_tafsir_args.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/screens/mushaf_reader_screen.dart';
+import 'package:mishkat_almasabih/features/quran_wird/presentation/logic/quran_wird_reminder_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_wird/presentation/ui/screens/wird_insights_screen.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/screens/quran_audio_screen.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/screens/quran_home_screen.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/screens/quran_search_screen.dart';
@@ -694,6 +696,15 @@ class AppRouter {
         );
 
       // ── UmmahAPI: Quran hub (Quranify-style) ─────────────────────────────
+      case Routes.quranWird:
+        _logScreenView('WirdInsightsScreen');
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create: (_) => getIt<QuranWirdReminderCubit>()..load(),
+                child: const WirdInsightsScreen(),
+              ),
+        );
       case Routes.quranHub:
         _logScreenView('QuranHubScreen');
         return MaterialPageRoute(

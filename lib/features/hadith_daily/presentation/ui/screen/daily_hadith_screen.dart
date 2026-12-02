@@ -121,7 +121,10 @@ class _ExplainedHadithView extends StatelessWidget {
     final ids = hadith.categories ?? const <String>[];
     if (state is! CategoriesLoaded) return const [];
     final byId = {for (final c in state.categories) c.id: c};
-    return [for (final id in ids) if (byId[id] case final category?) category];
+    return [
+      for (final id in ids)
+        if (byId[id] case final category?) category,
+    ];
   }
 
   @override
@@ -129,7 +132,10 @@ class _ExplainedHadithView extends StatelessWidget {
     final grade = hadith.grade?.trim();
     final id = _id;
 
-    return BlocListener<HadithByCategoryDetailsCubit, HadithByCategoryDetailsState>(
+    return BlocListener<
+      HadithByCategoryDetailsCubit,
+      HadithByCategoryDetailsState
+    >(
       listener: (context, state) {
         if (state is HadithByCategoryDetailsLoaded) {
           Navigator.of(context).pushNamed(
@@ -246,7 +252,9 @@ class _ExplainedHadithView extends StatelessWidget {
                                         deepLink:
                                             id == null
                                                 ? null
-                                                : HadithLink.build(id)?.toString(),
+                                                : HadithLink.build(
+                                                  id,
+                                                )?.toString(),
                                       ),
                                 ),
                                 // Read aloud is disabled for now; uncomment

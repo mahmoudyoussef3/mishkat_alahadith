@@ -1,5 +1,6 @@
 
 import 'package:mishkat_almasabih/core/notification/daily_ayah_payload.dart';
+import 'package:mishkat_almasabih/core/notification/daily_hadith_payload.dart';
 import 'package:mishkat_almasabih/core/notification/firebase_service/notification_handler.dart';
 import 'package:mishkat_almasabih/core/notification/notification_payloads.dart';
 
@@ -16,6 +17,8 @@ class NotificationHandlerFactory {
     // Carries the ayah to open, so it is parsed rather than looked up.
     final dailyAyah = DailyAyahPayload.tryParse(type);
     if (dailyAyah != null) return OpenDailyAyah(dailyAyah);
+    final dailyHadith = DailyHadithPayload.tryParse(type);
+    if (dailyHadith != null) return OpenDailyHadith(dailyHadith);
     return onTapHandler[type];
   }
 }

@@ -142,7 +142,8 @@ class AyahAudioModel {
     reciter: ReciterModel.fromJson(json),
     url: json.stringOrNull('ayah_audio') ?? json.stringOr('audio_url'),
     surahUrl:
-        json.stringOrNull('surah_audio') ?? json.stringOrNull('full_surah_audio'),
+        json.stringOrNull('surah_audio') ??
+        json.stringOrNull('full_surah_audio'),
   );
 }
 
@@ -173,7 +174,8 @@ class SimilarVerseModel {
   String get surahNameEnglish => json.stringOr('surah_name_english');
   String get arabic => json.stringOr('arabic');
   List<SimilarVerseModel> get similar => [
-    for (final verse in json.objects('similar_verses')) SimilarVerseModel(verse),
+    for (final verse in json.objects('similar_verses'))
+      SimilarVerseModel(verse),
   ];
 }
 

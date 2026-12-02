@@ -41,7 +41,8 @@ class _HubSurahIndexState extends State<HubSurahIndex> {
       slivers: [
         SliverToBoxAdapter(
           child: UmmahSection(
-            title: 'السور (${toArabicDigits('${widget.catalog.surahs.length}')})',
+            title:
+                'السور (${toArabicDigits('${widget.catalog.surahs.length}')})',
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: UmmahSearchField(

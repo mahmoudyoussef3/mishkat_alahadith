@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Quran, one card: the recitation playing, with its controls, while
+     there is one; today's wird otherwise. Stacked Cairo texts are drawn
+     together with negative margins (see dashboard_section_prayer); the
+     defaults are what the widget picker's preview shows. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/dashboard_quran"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:id="@+id/dashboard_wird"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/dashboard_card"
+        android:orientation="vertical"
+        android:paddingStart="10dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="8dp">
+
+        <LinearLayout
+            android:id="@+id/dashboard_wird_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="13dp"
+                android:layout_height="13dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_dashboard_book"
+                android:tint="@color/dashboard_accent" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:fontFamily="@font/cairo_bold"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="@string/dashboard_wird_title"
+                android:textColor="@color/dashboard_text_primary"
+                android:textSize="11.5sp" />
+
+            <TextView
+                android:id="@+id/dashboard_wird_status"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="@font/cairo_regular"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="· بداية موفقة"
+                android:textColor="@color/dashboard_text_secondary"
+                android:textSize="10sp" />
+
+            <LinearLayout
+                android:id="@+id/dashboard_wird_streak"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/dashboard_pill_gold"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="6dp"
+                android:paddingTop="1dp"
+                android:paddingEnd="5dp"
+                android:paddingBottom="1dp">
+
+                <ImageView
+                    android:layout_width="10dp"
+                    android:layout_height="10dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_dashboard_flame"
+                    android:tint="@color/dashboard_accent" />
+
+                <TextView
+                    android:id="@+id/dashboard_wird_streak_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="3dp"
+                    android:paddingEnd="2dp"
+                    android:fontFamily="@font/cairo_bold"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="٣ أيام"
+                    android:textColor="@color/dashboard_accent"
+                    android:textSize="10sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="-2dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/dashboard_wird_reading"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <!-- Baseline-aligned: the label, value and unit on one line. -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/cairo_medium"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="@string/dashboard_wird_reading"
+                        android:textColor="@color/dashboard_text_secondary"
+                        android:textSize="10sp" />
+
+                    <ImageView
+                        android:id="@+id/dashboard_wird_reading_check"
+                        android:layout_width="10dp"
+                        android:layout_height="10dp"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginStart="3dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_dashboard_check"
+                        android:tint="@color/dashboard_accent"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/dashboard_wird_reading_value"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/cairo_bold"
+                        android:gravity="end"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="١ / ٢"
+                        android:textColor="@color/dashboard_text_primary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="3dp"
+                        android:fontFamily="@font/cairo_regular"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="@string/dashboard_wird_pages_unit"
+                        android:textColor="@color/dashboard_text_secondary"
+                        android:textSize="9sp" />
+                </LinearLayout>
+
+                <ProgressBar
+                    android:id="@+id/dashboard_wird_reading_bar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="4dp"
+                    android:layout_marginTop="-1dp"
+                    android:indeterminate="false"
+                    android:max="100"
+                    android:maxHeight="4dp"
+                    android:minHeight="4dp"
+                    android:mirrorForRtl="true"
+                    android:progress="50"
+                    android:progressDrawable="@drawable/dashboard_progress_reading" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/dashboard_wird_listening"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/cairo_medium"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="@string/dashboard_wird_listening"
+                        android:textColor="@color/dashboard_text_secondary"
+                        android:textSize="10sp" />
+
+                    <ImageView
+                        android:id="@+id/dashboard_wird_listening_check"
+                        android:layout_width="10dp"
+                        android:layout_height="10dp"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginStart="3dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_dashboard_check"
+                        android:tint="@color/dashboard_accent"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/dashboard_wird_listening_value"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/cairo_bold"
+                        android:gravity="end"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="٦ / ١٥"
+                        android:textColor="@color/dashboard_text_primary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="3dp"
+                        android:fontFamily="@font/cairo_regular"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="@string/dashboard_wird_minutes_unit"
+                        android:textColor="@color/dashboard_text_secondary"
+                        android:textSize="9sp" />
+                </LinearLayout>
+
+                <ProgressBar
+                    android:id="@+id/dashboard_wird_listening_bar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="4dp"
+                    android:layout_marginTop="-1dp"
+                    android:indeterminate="false"
+                    android:max="100"
+                    android:maxHeight="4dp"
+                    android:minHeight="4dp"
+                    android:mirrorForRtl="true"
+                    android:progress="40"
+                    android:progressDrawable="@drawable/dashboard_progress_listening" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/dashboard_player"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/dashboard_card"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="6dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/dashboard_player_info"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/dashboard_badge_gold"
+                android:importantForAccessibility="no"
+                android:padding="9dp"
+                android:src="@drawable/ic_stat_recitation"
+                android:tint="@color/dashboard_accent" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="9dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/dashboard_player_live"
+                        android:layout_width="6dp"
+                        android:layout_height="6dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/dashboard_live_dot" />
+
+                    <TextView
+                        android:id="@+id/dashboard_player_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:fontFamily="@font/cairo_medium"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="@string/dashboard_player_playing"
+                        android:textColor="@color/dashboard_accent"
+                        android:textSize="9.5sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/dashboard_player_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="-6dp"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/cairo_bold"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:textColor="@color/dashboard_text_primary"
+                    android:textSize="12.5sp" />
+
+                <TextView
+                    android:id="@+id/dashboard_player_subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="-6dp"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/cairo_regular"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:textColor="@color/dashboard_text_secondary"
+                    android:textSize="10sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Media controls are not mirrored in RTL. -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:gravity="center_vertical"
+            android:layoutDirection="ltr"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/dashboard_player_previous"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/dashboard_badge"
+                android:contentDescription="@string/dashboard_player_previous"
+                android:padding="7dp"
+                android:src="@drawable/ic_dashboard_skip_previous"
+                android:tint="@color/dashboard_text_primary" />
+
+            <ImageView
+                android:id="@+id/dashboard_player_toggle"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginLeft="5dp"
+                android:layout_marginRight="5dp"
+                android:background="@drawable/dashboard_play_button"
+                android:contentDescription="@string/dashboard_player_pause"
+                android:padding="9dp"
+                android:src="@drawable/ic_dashboard_pause"
+                android:tint="@color/dashboard_on_accent" />
+
+            <ImageView
+                android:id="@+id/dashboard_player_next"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/dashboard_badge"
+                android:contentDescription="@string/dashboard_player_next"
+                android:padding="7dp"
+                android:src="@drawable/ic_dashboard_skip_next"
+                android:tint="@color/dashboard_text_primary" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -7,10 +7,6 @@ import 'package:mishkat_almasabih/core/notification/hadith_refresh_notifier.dart
 import 'package:mishkat_almasabih/core/notification/local_notification.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
-import 'package:mishkat_almasabih/core/data/datasources/hadeethenc_datasource.dart';
-import 'package:mishkat_almasabih/features/hadith_daily/data/datasources/daily_hadith_local_datasource.dart';
-import 'package:mishkat_almasabih/features/hadith_daily/data/repos/daily_hadith_repo_impl.dart';
-import 'package:mishkat_almasabih/features/hadith_daily/domain/repos/daily_hadith_repo.dart';
 import 'package:mishkat_almasabih/features/hadith_daily/domain/usecases/get_saved_daily_hadith_use_case.dart';
 import 'package:mishkat_almasabih/features/hadith_daily/domain/usecases/fetch_daily_hadith_use_case.dart';
 
@@ -21,9 +17,9 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   final hadithId = message.data['hadithId'];
 
   if (hadithId != null) {
-    final result = await FetchDailyHadithUseCase(_createDailyHadithRepo())(
-      hadithId.toString(),
-    );
+    // Started on its own, this isolate has none of the app's setup.
+    setUpBackgroundGetIt();
+    final result = await getIt<FetchDailyHadithUseCase>()(hadithId.toString());
 
     result.when(
       success: (hadith) {
@@ -35,9 +31,6 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     );
   }
 }
-
-DailyHadithRepo _createDailyHadithRepo() =>
-    DailyHadithRepoImpl(HadeethEncDataSource(), DailyHadithLocalDataSource());
 
 class PushNotification {
   static FirebaseMessaging messaging = FirebaseMessaging.instance;
@@ -72,7 +65,10 @@ class PushNotification {
     );
 
     try {
-      await messaging.subscribeToTopic('daily_hadith');
+      // "حديث اليوم" is now chosen and notified on the device
+      // (SyncDailyHadithUseCase); the server's push would come on top of it
+      // and replace the day's hadith with another.
+      await messaging.unsubscribeFromTopic('daily_hadith');
       await messaging.subscribeToTopic('ramadan');
 
       await messaging.subscribeToTopic('update');
@@ -80,7 +76,7 @@ class PushNotification {
       log('Retry subscribe later: $e');
     }
 
-    log("📌 Subscribed to topics: daily_hadith, update");
+    log("📌 Subscribed to topics: ramadan, update");
 
     _setupForegroundNotification();
 

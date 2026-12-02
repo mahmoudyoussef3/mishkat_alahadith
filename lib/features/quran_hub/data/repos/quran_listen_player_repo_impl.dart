@@ -140,15 +140,15 @@ class QuranListenPlayerRepoImpl implements QuranListenPlayerRepo {
     album: 'القرآن الكريم',
   );
 
-  static ListenStatus statusOf(PlayerState state) =>
-      switch (state.processingState) {
-        ProcessingState.idle => ListenStatus.idle,
-        ProcessingState.loading ||
-        ProcessingState.buffering => ListenStatus.loading,
-        ProcessingState.ready =>
-          state.playing ? ListenStatus.playing : ListenStatus.paused,
-        ProcessingState.completed => ListenStatus.completed,
-      };
+  static ListenStatus statusOf(PlayerState state) => switch (state
+      .processingState) {
+    ProcessingState.idle => ListenStatus.idle,
+    ProcessingState.loading ||
+    ProcessingState.buffering => ListenStatus.loading,
+    ProcessingState.ready =>
+      state.playing ? ListenStatus.playing : ListenStatus.paused,
+    ProcessingState.completed => ListenStatus.completed,
+  };
 
   Future<ApiResult<void>> _guard(Future<void> Function() action) async {
     try {

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/deep_links/deep_link_router.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
@@ -13,6 +14,8 @@ import 'package:mishkat_almasabih/core/theming/app_theme.dart';
 import 'package:mishkat_almasabih/features/authentication/session/presentation/logic/session_cubit.dart';
 import 'package:mishkat_almasabih/features/azkar/presentation/logic/azkar_audio/azkar_audio_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/listen/quran_listen_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/reciter_photos/reciter_photos_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_wird/presentation/logic/wird_progress_cubit.dart';
 import 'package:mishkat_almasabih/features/mini_player/presentation/logic/mini_player_placement_cubit.dart';
 import 'package:mishkat_almasabih/features/mini_player/presentation/ui/mini_player_host.dart';
 import 'package:mishkat_almasabih/features/mini_player/presentation/ui/mini_player_navigator_observer.dart';
@@ -86,6 +89,10 @@ class _MishkatAlmasabihState extends State<MishkatAlmasabih> {
         BlocProvider.value(value: getIt<AzkarAudioCubit>()),
         // The Quran hub's listening, shown on the same mini player.
         BlocProvider.value(value: getIt<QuranListenCubit>()..init()),
+        // The reciters' portraits, drawn by every reciter avatar.
+        BlocProvider.value(value: getIt<ReciterPhotosCubit>()),
+        // Counts listening to the Quran from launch, wherever the reader is.
+        BlocProvider.value(value: getIt<WirdProgressCubit>()..start()),
         BlocProvider.value(value: getIt<MiniPlayerPlacementCubit>()),
       ],
       child: ScreenUtilInit(
@@ -96,6 +103,9 @@ class _MishkatAlmasabihState extends State<MishkatAlmasabih> {
           return BlocBuilder<ThemeCubit, AppThemeMode>(
             builder: (context, themeMode) {
               return MaterialApp(
+                locale: const Locale('ar'),
+                supportedLocales: const [Locale('ar')],
+                localizationsDelegates: GlobalMaterialLocalizations.delegates,
                 navigatorObservers: [
                   widget.analytics,
                   getIt<MiniPlayerNavigatorObserver>(),

@@ -77,6 +77,23 @@
                 android:resource="@xml/daily_ayah_widget_info" />
         </receiver>
 
+        <!-- "مشكاة اليوم": the prayer times, daily ayah, daily hadith and
+             the Quran wird or recitation together. -->
+        <receiver
+            android:name=".dashboard.DashboardWidgetProvider"
+            android:exported="true"
+            android:label="@string/dashboard_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <!-- Both are exempt from the background broadcast limits. -->
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/dashboard_widget_info" />
+        </receiver>
+
         <!-- flutter_local_notifications: shows notifications scheduled from
              Dart (the daily ayah) and restores them after a reboot or an
              app update. -->

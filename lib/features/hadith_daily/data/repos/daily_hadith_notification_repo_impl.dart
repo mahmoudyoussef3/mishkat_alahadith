@@ -2,11 +2,13 @@ import 'package:mishkat_almasabih/core/errors/failures.dart';
 import 'package:mishkat_almasabih/core/networking/api_error_handler.dart';
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
 
+import '../../domain/entities/daily_hadith.dart';
 import '../../domain/repos/daily_hadith_notification_repo.dart';
-import '../datasources/daily_hadith_notification_datasource.dart';
+import '../datasources/daily_hadith_reminder_datasource.dart';
+import '../mappers/daily_hadith_mappers.dart';
 
 class DailyHadithNotificationRepoImpl implements DailyHadithNotificationRepo {
-  final DailyHadithNotificationDataSource _dataSource;
+  final DailyHadithReminderDataSource _dataSource;
 
   DailyHadithNotificationRepoImpl(this._dataSource);
 
@@ -25,14 +27,14 @@ class DailyHadithNotificationRepoImpl implements DailyHadithNotificationRepo {
     };
   }
 
-  /// FCM confirms a topic change only once online, so not hearing back is
-  /// taken as being offline.
   @override
-  Future<ApiResult<void>> syncSubscription() async {
-    final result = await guardApiCall(_dataSource.syncSubscription);
-    return switch (result) {
-      ApiSuccess() => const ApiResult.success(null),
-      ApiFailure() => const ApiResult.failure(NetworkFailure()),
-    };
-  }
+  Future<ApiResult<void>> scheduleReminders(
+    List<DailyHadithReminder> reminders,
+  ) => guardApiCall(
+    () => _dataSource.schedule([for (final r in reminders) r.toNotification()]),
+  );
+
+  @override
+  Future<ApiResult<void>> cancelReminders() =>
+      guardApiCall(_dataSource.cancelAll);
 }

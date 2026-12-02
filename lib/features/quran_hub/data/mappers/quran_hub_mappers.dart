@@ -96,7 +96,9 @@ abstract final class QuranHubParsers {
   }
 
   static List<HubReciter> reciters(Map<String, dynamic> data) {
-    final reciters = [for (final r in ReciterModel.listFrom(data)) r.toEntity()];
+    final reciters = [
+      for (final r in ReciterModel.listFrom(data)) r.toEntity(),
+    ];
     if (reciters.isEmpty) throw const FormatException('No reciters');
     return reciters;
   }

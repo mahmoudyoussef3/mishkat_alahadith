@@ -50,7 +50,11 @@ class RecitersScreen extends StatelessWidget {
                     ),
                     itemBuilder: (context, index) {
                       final reciter = data.reciters[index];
-                      return BlocSelector<QuranListenCubit, QuranListenState, bool>(
+                      return BlocSelector<
+                        QuranListenCubit,
+                        QuranListenState,
+                        bool
+                      >(
                         selector:
                             (state) =>
                                 state.preferences.reciterId == reciter.id,
@@ -124,7 +128,10 @@ class ReciterScreen extends StatelessWidget {
           builder:
               (context, state) => switch (state) {
                 HubLoaded(:final data) => switch (data.reciter(reciterId)) {
-                  final reciter? => _ReciterBody(catalog: data, reciter: reciter),
+                  final reciter? => _ReciterBody(
+                    catalog: data,
+                    reciter: reciter,
+                  ),
                   null => const CustomScrollView(
                     slivers: [UmmahEmptySliver(title: 'هذا القارئ غير متاح')],
                   ),
@@ -137,7 +144,9 @@ class ReciterScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                HubLoading() => const Center(child: CircularProgressIndicator()),
+                HubLoading() => const Center(
+                  child: CircularProgressIndicator(),
+                ),
               },
         ),
       ),
@@ -234,7 +243,9 @@ class _ReciterBodyState extends State<_ReciterBody> {
                         IconButton.filled(
                           tooltip: 'تشغيل عشوائي',
                           style: IconButton.styleFrom(
-                            backgroundColor: Colors.white.withValues(alpha: 0.16),
+                            backgroundColor: Colors.white.withValues(
+                              alpha: 0.16,
+                            ),
                             foregroundColor: Colors.white,
                           ),
                           onPressed: _shuffle,
@@ -363,12 +374,17 @@ class _ChooseReciterButton extends StatelessWidget {
                     .selectReciter(reciter);
                 if (!context.mounted) return;
                 if (saved) {
-                  showInfoSnackbar(context, 'أصبح ${reciter.displayName} قارئك');
+                  showInfoSnackbar(
+                    context,
+                    'أصبح ${reciter.displayName} قارئك',
+                  );
                 } else {
                   showErrorSnackbar(context, 'تعذر حفظ اختيارك لمرة قادمة');
                 }
               },
-      icon: Icon(chosen ? Icons.favorite_rounded : Icons.favorite_border_rounded),
+      icon: Icon(
+        chosen ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+      ),
     );
   }
 }

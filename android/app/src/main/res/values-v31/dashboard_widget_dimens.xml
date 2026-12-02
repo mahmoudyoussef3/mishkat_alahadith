@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The launcher's own widget radii, so the dashboard's corners match
+         every other widget on the home screen. -->
+    <dimen name="dashboard_radius">@android:dimen/system_app_widget_background_radius</dimen>
+    <dimen name="dashboard_inner_radius">@android:dimen/system_app_widget_inner_radius</dimen>
+</resources>

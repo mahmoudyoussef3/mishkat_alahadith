@@ -65,9 +65,17 @@ class HubSurahTile extends StatelessWidget {
             itemBuilder:
                 (_) => [
                   _item(SurahAction.play, Icons.play_arrow_rounded, 'استماع'),
-                  _item(SurahAction.read, Icons.chrome_reader_mode_rounded, 'قراءة'),
+                  _item(
+                    SurahAction.read,
+                    Icons.chrome_reader_mode_rounded,
+                    'قراءة',
+                  ),
                   _item(SurahAction.tafsir, Icons.menu_book_rounded, 'التفسير'),
-                  _item(SurahAction.reciters, Icons.record_voice_over_rounded, 'كل القرّاء'),
+                  _item(
+                    SurahAction.reciters,
+                    Icons.record_voice_over_rounded,
+                    'كل القرّاء',
+                  ),
                   _item(
                     SurahAction.favorite,
                     favorite ? Icons.star_outline_rounded : Icons.star_rounded,

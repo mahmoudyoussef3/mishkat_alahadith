@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Palette of the "مشكاة اليوم" dashboard widget. It paints its own brand
+     surface, like the other widgets, so it reads the same on light and dark
+     home screens. -->
+<resources>
+    <!-- Surfaces -->
+    <color name="dashboard_bg_start">#2D1856</color>
+    <color name="dashboard_bg_end">#121428</color>
+    <color name="dashboard_glow">#597440E9</color>
+    <color name="dashboard_glow_fade">#007440E9</color>
+    <color name="dashboard_border">#3A2366</color>
+    <color name="dashboard_card">#B3221B42</color>
+    <color name="dashboard_card_border">#1FFFFFFF</color>
+    <color name="dashboard_hero_start">#7A4BEF</color>
+    <color name="dashboard_hero_end">#4527A0</color>
+    <color name="dashboard_hero_border">#40FFFFFF</color>
+    <color name="dashboard_chip">#14FFFFFF</color>
+    <color name="dashboard_chip_border">#1FFFFFFF</color>
+    <color name="dashboard_chip_next">#2EFFB300</color>
+    <color name="dashboard_badge">#26FFFFFF</color>
+    <color name="dashboard_badge_gold">#2EFFB300</color>
+    <color name="dashboard_tab_border">#99FFB300</color>
+    <color name="dashboard_track">#26FFFFFF</color>
+
+    <!-- Text and accents -->
+    <color name="dashboard_text_primary">#F8F5FF</color>
+    <color name="dashboard_text_secondary">#C8BFE3</color>
+    <color name="dashboard_text_muted">#7F77A3</color>
+    <color name="dashboard_text_on_hero">#E6DDFF</color>
+    <color name="dashboard_accent">#FFB300</color>
+    <color name="dashboard_accent_soft">#FFE082</color>
+    <color name="dashboard_accent_deep">#FFA000</color>
+    <color name="dashboard_on_accent">#2A174C</color>
+    <color name="dashboard_listening">#B39DFF</color>
+</resources>

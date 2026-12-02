@@ -30,7 +30,9 @@ class ListenTracksOf {
       for (final ref in audio.ayahs) track(ref.url, ayah: ref.ayah),
     ];
     final start =
-        fromAyah == null ? 0 : audio.ayahs.indexWhere((a) => a.ayah == fromAyah);
+        fromAyah == null
+            ? 0
+            : audio.ayahs.indexWhere((a) => a.ayah == fromAyah);
     return (tracks: tracks, startIndex: start < 0 ? 0 : start);
   }
 }

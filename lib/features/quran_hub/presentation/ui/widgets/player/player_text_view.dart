@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 
 import '../../../../domain/entities/hub_reading.dart';
@@ -56,7 +57,7 @@ class _VersesState extends State<_Verses> {
       if (target != null && mounted) {
         Scrollable.ensureVisible(
           target,
-          alignment: 0.3,
+          alignment: 0.35,
           duration: const Duration(milliseconds: 350),
           curve: Curves.easeOut,
         );
@@ -91,7 +92,8 @@ class _VersesState extends State<_Verses> {
           // A Column, not a lazy list: every ayah must be laid out for the
           // one recited to be scrolled into view.
           child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(vertical: 16.h),
+            padding: EdgeInsets.only(top: 48.h, bottom: 120.h),
+            physics: const BouncingScrollPhysics(),
             child: Column(
               children: [
                 for (var i = 0; i < verses.length; i++)
@@ -137,26 +139,58 @@ class _VerseLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return AnimatedOpacity(
-      duration: const Duration(milliseconds: 250),
-      opacity: dimmed ? 0.45 : 1,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16.r),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          margin: EdgeInsets.only(bottom: 10.h),
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-          decoration: BoxDecoration(
-            color: lit ? Colors.white.withValues(alpha: 0.12) : null,
-            borderRadius: BorderRadius.circular(16.r),
-          ),
-          child: QuranVerseText(
-            text: verse.arabic,
-            color: Colors.white,
-            size: lit ? 25.sp : 22.sp,
-            textAlign: TextAlign.center,
-            ayahNumber: verse.ayah,
+      duration: const Duration(milliseconds: 300),
+      opacity: dimmed ? 0.5 : 1,
+      child: Semantics(
+        selected: lit,
+        button: onTap != null,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20.r),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutCubic,
+            margin: EdgeInsets.only(bottom: 12.h),
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+            decoration: BoxDecoration(
+              gradient:
+                  lit
+                      ? LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.16),
+                          Colors.white.withValues(alpha: 0.06),
+                        ],
+                      )
+                      : null,
+              borderRadius: BorderRadius.circular(20.r),
+              border: Border.all(
+                color:
+                    lit
+                        ? palette.goldBright.withValues(alpha: 0.55)
+                        : Colors.transparent,
+              ),
+              boxShadow:
+                  lit
+                      ? [
+                        BoxShadow(
+                          color: palette.goldBright.withValues(alpha: 0.12),
+                          blurRadius: 24,
+                        ),
+                      ]
+                      : null,
+            ),
+            child: QuranVerseText(
+              text: verse.arabic,
+              color: lit ? Colors.white : const Color(0xFFEDEAF5),
+              size: lit ? 27.sp : 24.sp,
+              textAlign: TextAlign.center,
+              ayahNumber: verse.ayah,
+              plain: true,
+            ),
           ),
         ),
       ),

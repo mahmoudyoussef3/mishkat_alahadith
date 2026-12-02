@@ -75,7 +75,7 @@ class NextEventCard extends StatelessWidget {
           ),
           if (onTap != null)
             Icon(
-              Icons.chevron_left_rounded,
+              Icons.chevron_right_rounded,
               size: 22.r,
               color: palette.secondaryText,
             ),

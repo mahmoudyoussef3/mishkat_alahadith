@@ -167,13 +167,14 @@ class ReadingPreferences {
   static const double minScale = 0.8;
   static const double maxScale = 1.6;
 
-  ReadingPreferences copyWith({
-    QuranScript? script,
-    double? arabicScale,
-  }) => ReadingPreferences(
-    script: script ?? this.script,
-    arabicScale: (arabicScale ?? this.arabicScale).clamp(minScale, maxScale),
-  );
+  ReadingPreferences copyWith({QuranScript? script, double? arabicScale}) =>
+      ReadingPreferences(
+        script: script ?? this.script,
+        arabicScale: (arabicScale ?? this.arabicScale).clamp(
+          minScale,
+          maxScale,
+        ),
+      );
 
   @override
   bool operator ==(Object other) =>

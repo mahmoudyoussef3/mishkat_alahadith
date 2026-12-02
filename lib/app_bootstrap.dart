@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:firebase_analytics/firebase_analytics.dart';
@@ -22,7 +23,8 @@ import 'package:mishkat_almasabih/core/services/prayer_times_widget_background_w
 import 'package:mishkat_almasabih/core/services/widget_navigation_service.dart';
 import 'package:mishkat_almasabih/features/azkar/presentation/logic/azkar_audio/azkar_audio_cubit.dart';
 import 'package:mishkat_almasabih/features/daily_ayah/domain/usecases/sync_daily_ayah_use_case.dart';
-import 'package:mishkat_almasabih/features/hadith_daily/domain/usecases/sync_daily_hadith_notification_use_case.dart';
+import 'package:mishkat_almasabih/features/dashboard_widget/domain/services/dashboard_widget_sync.dart';
+import 'package:mishkat_almasabih/features/hadith_daily/domain/usecases/sync_daily_hadith_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/recitation/quran_recitation_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_wird/domain/usecases/sync_quran_wird_reminder_use_case.dart';
 import 'package:mishkat_almasabih/features/onboarding/domain/usecases/is_first_launch_use_case.dart';
@@ -120,6 +122,13 @@ Future<void> _initializeBackgroundServices() async {
     'PrayerTimesHomeWidgetSync.refresh',
     PrayerTimesHomeWidgetSync.refresh,
   );
+  // Only Android has the "مشكاة اليوم" widget it keeps in step.
+  if (Platform.isAndroid) {
+    await _runIsolated(
+      'DashboardWidgetSync.start',
+      getIt<DashboardWidgetSync>().start,
+    );
+  }
   await _runIsolated('PushNotification.setupOnTapNotification', () async {
     PushNotification.setupOnTapNotification();
   });
@@ -139,10 +148,7 @@ Future<void> _initializeBackgroundServices() async {
   // the topic sync waits on the network.
   await _runIsolated('SyncDailyAyahUseCase', _syncDailyAyah);
   await _runIsolated('SyncQuranWirdReminderUseCase', _syncQuranWird);
-  await _runIsolated(
-    'SyncDailyHadithNotificationUseCase',
-    _syncDailyHadithNotification,
-  );
+  await _runIsolated('SyncDailyHadithUseCase', _syncDailyHadith);
 }
 
 /// Readies the coming days of "آية اليوم" — widget and notifications.
@@ -161,13 +167,13 @@ Future<void> _syncQuranWird() async {
   }
 }
 
-/// Subscribes to the "حديث اليوم" push, or leaves it, as the reader chose.
+/// Readies the coming days of "حديث اليوم" — Home, widget and notifications.
 /// Offline is expected here and retried on the next start, so it is only
 /// logged.
-Future<void> _syncDailyHadithNotification() async {
-  final result = await getIt<SyncDailyHadithNotificationUseCase>()();
+Future<void> _syncDailyHadith() async {
+  final result = await getIt<SyncDailyHadithUseCase>()();
   if (result case ApiFailure(:final failure)) {
-    debugPrint('Daily hadith notification not synced yet: $failure');
+    debugPrint('Daily hadith not synced yet: $failure');
   }
 }
 

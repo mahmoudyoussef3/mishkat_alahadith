@@ -7,6 +7,40 @@
     <string name="daily_ayah_widget_fallback_text">﴿ٱلَّذِينَ ءَامَنُواْ وَتَطۡمَئِنُّ قُلُوبُهُم بِذِكۡرِ ٱللَّهِۗ أَلَا بِذِكۡرِ ٱللَّهِ تَطۡمَئِنُّ ٱلۡقُلُوبُ﴾</string>
     <string name="daily_ayah_widget_fallback_reference">سورة الرعد · الآية ٢٨</string>
     <string name="daily_ayah_widget_fallback_page">الصفحة ٢٥٢</string>
+    <!-- The "مشكاة اليوم" dashboard widget -->
+    <string name="dashboard_widget_label">مشكاة اليوم</string>
+    <string name="dashboard_widget_description">مواقيت الصلاة وآية اليوم وحديث اليوم ووردك من القرآن في لوحة واحدة</string>
+    <string name="dashboard_countdown_caption">بعد</string>
+    <!-- Before the app has worked out any prayer times -->
+    <string name="dashboard_prayer_unset_title">مواقيت الصلاة</string>
+    <string name="dashboard_prayer_unset_hint">افتح التطبيق لضبطها</string>
+    <string name="dashboard_prayer_fajr">الفجر</string>
+    <string name="dashboard_prayer_sunrise">الشروق</string>
+    <string name="dashboard_prayer_dhuhr">الظهر</string>
+    <string name="dashboard_prayer_asr">العصر</string>
+    <string name="dashboard_prayer_maghrib">المغرب</string>
+    <string name="dashboard_prayer_isha">العشاء</string>
+    <string name="dashboard_ayah_title">آية اليوم</string>
+    <string name="dashboard_hadith_title">حديث اليوم</string>
+    <!-- Before the app first writes the daily hadith -->
+    <string name="dashboard_hadith_fallback_text">إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى</string>
+    <string name="dashboard_hadith_fallback_attribution">متفق عليه</string>
+    <string name="dashboard_wird_title">وردك اليوم</string>
+    <!-- Each follows "وردك اليوم ·" -->
+    <string name="dashboard_wird_status_none">لم تبدأ بعد</string>
+    <string name="dashboard_wird_status_started">بداية موفقة</string>
+    <string name="dashboard_wird_status_kept">بقي هدف واحد</string>
+    <string name="dashboard_wird_status_complete">أتممته، ما شاء الله</string>
+    <string name="dashboard_wird_reading">القراءة</string>
+    <string name="dashboard_wird_listening">الاستماع</string>
+    <string name="dashboard_wird_pages_unit">صفحة</string>
+    <string name="dashboard_wird_minutes_unit">دقيقة</string>
+    <string name="dashboard_player_playing">يُتلى الآن</string>
+    <string name="dashboard_player_paused">متوقف مؤقتًا</string>
+    <string name="dashboard_player_play">تشغيل</string>
+    <string name="dashboard_player_pause">إيقاف مؤقت</string>
+    <string name="dashboard_player_previous">السابق</string>
+    <string name="dashboard_player_next">التالي</string>
     <!-- Expanded prayer notification footer: An-Nisa 4:103 -->
     <string name="notification_prayer_verse">﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾</string>
     <string name="notification_prayer_verse_source">سورة النساء: ١٠٣</string>

@@ -14,11 +14,7 @@ class QuranCatalog {
   /// Null when only the stats failed: the catalogue still opens.
   final QuranLibraryInfo? info;
 
-  const QuranCatalog({
-    required this.surahs,
-    required this.reciters,
-    this.info,
-  });
+  const QuranCatalog({required this.surahs, required this.reciters, this.info});
 
   HubSurah? surah(int? number) => HubSurah.numbered(surahs, number);
 

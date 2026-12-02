@@ -24,13 +24,14 @@ class QuranHubPreferencesRepoImpl implements QuranHubPreferencesRepo {
       });
 
   @override
-  Future<ApiResult<void>> saveListenPreferences(ListenPreferences preferences) =>
-      guardApiCall(
-        () => _local.write(
-          QuranHubPreferencesLocalDataSource.listenKey,
-          listenToJson(preferences),
-        ),
-      );
+  Future<ApiResult<void>> saveListenPreferences(
+    ListenPreferences preferences,
+  ) => guardApiCall(
+    () => _local.write(
+      QuranHubPreferencesLocalDataSource.listenKey,
+      listenToJson(preferences),
+    ),
+  );
 
   @override
   Future<ApiResult<ReadingPreferences>> getReadingPreferences() =>
@@ -71,7 +72,11 @@ class QuranHubPreferencesRepoImpl implements QuranHubPreferencesRepo {
     return ListenPreferences(
       reciterId:
           json.intOrNull('reciterId') ?? ListenPreferences.defaultReciterId,
-      mode: byName(ListenMode.values, json.stringOrNull('mode'), ListenMode.surah),
+      mode: byName(
+        ListenMode.values,
+        json.stringOrNull('mode'),
+        ListenMode.surah,
+      ),
       speed: byName(
         ListenSpeed.values,
         json.stringOrNull('speed'),

@@ -75,7 +75,7 @@ class MutashabihatScreen extends StatelessWidget {
                             leading: UmmahNumberBadge(number: surah.number),
                             title: 'سورة ${surah.nameArabic}',
                             subtitle: surahSubtitle(surah),
-                            trailing: const Icon(Icons.chevron_left_rounded),
+                            trailing: const Icon(Icons.chevron_right_rounded),
                           );
                         },
                       ),
@@ -115,7 +115,10 @@ class _Overview extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 4.w),
                 child: UmmahCard(
-                  padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 6.w),
+                  padding: EdgeInsets.symmetric(
+                    vertical: 12.h,
+                    horizontal: 6.w,
+                  ),
                   child: Column(
                     children: [
                       Text(

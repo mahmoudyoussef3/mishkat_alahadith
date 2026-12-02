@@ -57,10 +57,8 @@ class QuranHubRemoteDataSource {
         query: {'reciter': reciterId},
       );
 
-  Future<Map<String, dynamic>> ayahAudio(int surah, int ayah) =>
-      _client.getData(
-        UmmahApiEndpoints.quranAyahAudio(_surah(surah), _ayah(ayah)),
-      );
+  Future<Map<String, dynamic>> ayahAudio(int surah, int ayah) => _client
+      .getData(UmmahApiEndpoints.quranAyahAudio(_surah(surah), _ayah(ayah)));
 
   // ── Mutashabihat ───────────────────────────────────────────────────────
 

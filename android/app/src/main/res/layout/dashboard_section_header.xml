@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The day: Hijri first, as the app counts it, then the Gregorian date. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/dashboard_header"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="4dp"
+    android:paddingEnd="4dp">
+
+    <ImageView
+        android:layout_width="13dp"
+        android:layout_height="13dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_prayer_crescent"
+        android:tint="@color/dashboard_accent" />
+
+    <TextView
+        android:id="@+id/dashboard_hijri_date"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="5dp"
+        android:fontFamily="@font/cairo_bold"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="١٨ ذو القعدة ١٤٤٧ هـ"
+        android:textColor="@color/dashboard_accent"
+        android:textSize="11.5sp" />
+
+    <TextView
+        android:id="@+id/dashboard_gregorian_date"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="@font/cairo_regular"
+        android:gravity="end"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="الثلاثاء، ٢٦ مايو ٢٠٢٦ م"
+        android:textColor="@color/dashboard_text_secondary"
+        android:textSize="10.5sp" />
+</LinearLayout>

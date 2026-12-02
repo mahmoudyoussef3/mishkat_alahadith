@@ -473,7 +473,7 @@ class _ExplainButton extends StatelessWidget {
                   ),
                   SizedBox(width: 2.w),
                   Icon(
-                    Icons.chevron_left_rounded,
+                    Icons.chevron_right_rounded,
                     size: 20.r,
                     color: Colors.white,
                   ),

@@ -7,6 +7,7 @@ import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mishkat_almasabih/core/prayer/prayer_defaults.dart';
 import 'package:mishkat_almasabih/core/helpers/date_extensions.dart';
+import 'package:mishkat_almasabih/core/services/dashboard_home_widget.dart';
 
 class PrayerTimesHomeWidgetSync {
   static const PrayerTimesCalculator _calculator = PrayerTimesCalculator();
@@ -133,6 +134,7 @@ class PrayerTimesHomeWidgetSync {
         name: 'PrayerTimesWidgetProvider',
         iOSName: 'PrayerTimesWidget',
       );
+      await DashboardHomeWidget.refresh();
     } catch (_) {
     }
   }

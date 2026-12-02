@@ -233,7 +233,7 @@ class _HeroName extends StatelessWidget {
                       ),
                     ),
                     Icon(
-                      Icons.chevron_left_rounded,
+                      Icons.chevron_right_rounded,
                       color: palette.goldBright,
                       size: 20.r,
                     ),

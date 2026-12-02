@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
+import 'package:mishkat_almasabih/core/helpers/epoch_day.dart';
 import 'package:mishkat_almasabih/core/notification/daily_ayah_payload.dart';
+import 'package:mishkat_almasabih/core/notification/daily_hadith_payload.dart';
+import 'package:mishkat_almasabih/features/hadith_daily/domain/usecases/get_daily_hadith_for_day_use_case.dart';
 import 'package:mishkat_almasabih/features/bookmark/presentation/ui/screens/bookmark_screen.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/features/profile/presentation/ui/profile_screen.dart';
@@ -53,6 +56,33 @@ class OpenDailyAyah implements NotificationHandler {
           surahNumber: payload.surahNumber,
         ),
       ),
+    );
+  }
+}
+
+/// Opens the hadith a "حديث اليوم" notification showed, or Home when there
+/// is none to show.
+class OpenDailyHadith implements NotificationHandler {
+  final DailyHadithPayload payload;
+
+  OpenDailyHadith(this.payload);
+
+  @override
+  void handleOnTap() => unawaited(open());
+
+  Future<void> open() async {
+    final hadith = await getIt<GetDailyHadithForDayUseCase>()(
+      dayOfEpochDay(payload.epochDay),
+    );
+    final navigator = await readyNavigator();
+    // Not awaited: a push completes only when its screen is closed.
+    unawaited(
+      hadith == null
+          ? navigator?.pushNamedAndRemoveUntil(
+            Routes.homeScreen,
+            (route) => false,
+          )
+          : navigator?.pushNamed(Routes.hadithOfTheDay, arguments: hadith),
     );
   }
 }

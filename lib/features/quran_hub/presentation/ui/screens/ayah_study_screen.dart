@@ -70,32 +70,33 @@ class _AyahStudyScreenState extends State<AyahStudyScreen> {
       actions: [
         AppIconButton(
           tooltip: 'الآية السابقة',
-          icon: Icons.chevron_right_rounded,
+          icon: Icons.chevron_left_rounded,
           onPressed: ayah > 1 ? () => _move(surah, ayah - 1) : null,
         ),
         AppIconButton(
           tooltip: 'الآية التالية',
-          icon: Icons.chevron_left_rounded,
+          icon: Icons.chevron_right_rounded,
           onPressed: () => _move(surah, ayah + 1),
         ),
       ],
       slivers: [
         SliverToBoxAdapter(
-          child: BlocSelector<AyahStudyCubit, AyahStudyState, HubLoad<AyahDetail>>(
-            selector: (state) => state.detail,
-            builder:
-                (context, detail) => switch (detail) {
-                  HubLoaded(:final data) => _AyahHeader(detail: data),
-                  HubLoadFailed(:final message) => StateMessage.error(
-                    message: message,
-                    onRetry: cubit.retryDetail,
-                  ),
-                  HubLoading() => const Padding(
-                    padding: EdgeInsets.only(top: 12),
-                    child: UmmahLoadingList(count: 1, itemHeight: 180),
-                  ),
-                },
-          ),
+          child:
+              BlocSelector<AyahStudyCubit, AyahStudyState, HubLoad<AyahDetail>>(
+                selector: (state) => state.detail,
+                builder:
+                    (context, detail) => switch (detail) {
+                      HubLoaded(:final data) => _AyahHeader(detail: data),
+                      HubLoadFailed(:final message) => StateMessage.error(
+                        message: message,
+                        onRetry: cubit.retryDetail,
+                      ),
+                      HubLoading() => const Padding(
+                        padding: EdgeInsets.only(top: 12),
+                        child: UmmahLoadingList(count: 1, itemHeight: 180),
+                      ),
+                    },
+              ),
         ),
         SliverToBoxAdapter(
           child: SizedBox(
@@ -127,10 +128,7 @@ class _AyahStudyScreenState extends State<AyahStudyScreen> {
                     load: state.tafsir,
                     onRetry: () => cubit.openSection(_section, force: true),
                     builder:
-                        (tafsir) => _Tafsir(
-                          tafsir: tafsir,
-                          surah: state.surah,
-                        ),
+                        (tafsir) => _Tafsir(tafsir: tafsir, surah: state.surah),
                   ),
                   AyahStudySection.similar => _Section(
                     load: state.similar,
@@ -169,7 +167,8 @@ class _AyahHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final reference = 'سورة ${detail.surahNameArabic} · ${ayahLabel(detail.verse.ayah)}';
+    final reference =
+        'سورة ${detail.surahNameArabic} · ${ayahLabel(detail.verse.ayah)}';
     return Padding(
       padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
       child: UmmahCard(
@@ -178,7 +177,10 @@ class _AyahHeader extends StatelessWidget {
           children: [
             Row(
               children: [
-                UmmahChip(label: detail.verse.verseKey, icon: Icons.tag_rounded),
+                UmmahChip(
+                  label: detail.verse.verseKey,
+                  icon: Icons.tag_rounded,
+                ),
                 SizedBox(width: 8.w),
                 Expanded(
                   child: Text(
@@ -280,7 +282,9 @@ class _Tafsir extends StatelessWidget {
           padding: EdgeInsets.only(bottom: 10.h),
           child: UmmahCard(
             child: Theme(
-              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+              data: Theme.of(
+                context,
+              ).copyWith(dividerColor: Colors.transparent),
               child: ExpansionTile(
                 initiallyExpanded: index == 0,
                 tilePadding: EdgeInsets.zero,

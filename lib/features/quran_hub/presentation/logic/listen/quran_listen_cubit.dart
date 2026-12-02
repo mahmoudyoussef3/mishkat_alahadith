@@ -243,14 +243,12 @@ class QuranListenCubit extends Cubit<QuranListenState> {
   /// Saves [reciter] as the listener's choice, and replays the surah on
   /// with them when one plays.
   Future<bool> selectReciter(HubReciter reciter) async {
-    final saved = await _change(state.preferences.copyWith(reciterId: reciter.id));
+    final saved = await _change(
+      state.preferences.copyWith(reciterId: reciter.id),
+    );
     final current = state;
     if (current is ListenActive && current.reciter != reciter) {
-      await _begin(
-        current.queue,
-        reciter,
-        fromAyah: current.currentTrack.ayah,
-      );
+      await _begin(current.queue, reciter, fromAyah: current.currentTrack.ayah);
     }
     return saved;
   }
@@ -294,7 +292,9 @@ class QuranListenCubit extends Cubit<QuranListenState> {
     final saved = await _change(state.preferences.copyWith(shuffle: shuffle));
     final current = state;
     if (current is ListenActive && _ordered.isNotEmpty) {
-      emit(current.copyWith(queue: current.queue.reshuffled(shuffle, _ordered)));
+      emit(
+        current.copyWith(queue: current.queue.reshuffled(shuffle, _ordered)),
+      );
     }
     return saved;
   }
@@ -346,7 +346,11 @@ class QuranListenCubit extends Cubit<QuranListenState> {
     final wasActive = state is ListenActive;
     final preferences = state.preferences;
     emit(
-      ListenPreparing(preferences, surahNumber: queue.current, reciter: reciter),
+      ListenPreparing(
+        preferences,
+        surahNumber: queue.current,
+        reciter: reciter,
+      ),
     );
     // Keeps the controls outside the app up while the next surah loads.
     if (wasActive) await _standBy();

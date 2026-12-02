@@ -15,16 +15,19 @@ class MainActivity : AudioServiceActivity() {
         // its Dart asks for the tap that launched the app only once: an
         // activity started on it again sends a tap straight away.
         private var engineThatTookLaunch: WeakReference<FlutterEngine>? = null
+
+        /** What the screen a widget tap opens needs, such as the ayah. */
+        const val EXTRA_WIDGET_PAYLOAD = "widget_payload"
     }
 
     private val CHANNEL = "com.mishkat_almasabih.app/widget"
     private val PRAYER_CHANNEL = "com.mishkat_almasabih.app/prayer_notifications"
     private var methodChannel: MethodChannel? = null
 
-    // A daily ayah widget tap that started the app comes before Dart runs,
-    // when a message sent to it would be dropped, so it waits here for Dart
-    // to collect it.
-    private var launchDailyAyahPayload: String? = null
+    // A widget tap that started the app comes before Dart runs, when a
+    // message sent to it would be dropped, so it waits here for Dart to
+    // collect it: the screen to open (see WidgetScreens) and its payload.
+    private var launchWidgetTap: Map<String, String?>? = null
 
     // Recreated by the system rather than started; set before the engine is
     // configured, which happens within onCreate.
@@ -45,10 +48,10 @@ class MainActivity : AudioServiceActivity() {
         methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "takeLaunchDailyAyah" -> {
+                    "takeLaunchWidgetTap" -> {
                         engineThatTookLaunch = WeakReference(flutterEngine)
-                        result.success(launchDailyAyahPayload)
-                        launchDailyAyahPayload = null
+                        result.success(launchWidgetTap)
+                        launchWidgetTap = null
                     }
 
                     else -> result.notImplemented()
@@ -165,35 +168,31 @@ class MainActivity : AudioServiceActivity() {
         handleIntent(intent, isLaunch = false)
     }
 
+    /**
+     * Passes a home screen widget's tap on to Dart, which opens its screen.
+     * Link intents (mishkat:// and https) are delivered by the app_links
+     * plugin; forwarding them here too would open them twice.
+     */
     private fun handleIntent(intent: Intent?, isLaunch: Boolean) {
-        intent?.let {
-            val openScreen = it.getStringExtra("open_screen")
-            val fromWidget = it.getBooleanExtra("from_widget", false)
+        if (intent == null || !intent.getBooleanExtra("from_widget", false)) return
+        val screen = intent.getStringExtra("open_screen") ?: return
 
-            // Reopened from Recents, Android replays the intent the task was
-            // started with; that is not a new tap.
-            val fromHistory =
-                it.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-            if (fromWidget && openScreen == DailyAyahWidgetProvider.OPEN_SCREEN && !fromHistory) {
-                val payload = it.getStringExtra(DailyAyahWidgetProvider.EXTRA_PAYLOAD)
-                if (isLaunch) {
-                    launchDailyAyahPayload = payload
-                } else {
-                    methodChannel?.invokeMethod("openDailyAyah", payload)
-                }
-            }
+        // Reopened from Recents, Android replays the intent the task was
+        // started with; that is not a new tap.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
 
-            // Handle widget tap navigation
-            if (fromWidget && openScreen == "hadith_of_the_day") {
-                methodChannel?.invokeMethod("openHadithOfTheDay", null)
-            }
-
-            if (fromWidget && openScreen == "prayer_times") {
-                methodChannel?.invokeMethod("openPrayerTimes", null)
-            }
-
-            // Link intents (mishkat:// and https) are delivered by the
-            // app_links plugin; forwarding them here too would open them twice.
+        val tap = mapOf(
+            "screen" to screen,
+            // The "آية اليوم" widget passes its ayah under an extra of its own.
+            "payload" to (
+                intent.getStringExtra(EXTRA_WIDGET_PAYLOAD)
+                    ?: intent.getStringExtra(DailyAyahWidgetProvider.EXTRA_PAYLOAD)
+                ),
+        )
+        if (isLaunch) {
+            launchWidgetTap = tap
+        } else {
+            methodChannel?.invokeMethod("openWidgetScreen", tap)
         }
     }
 }

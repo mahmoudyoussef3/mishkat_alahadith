@@ -59,8 +59,7 @@ class _YourReciterCard extends StatelessWidget {
     return UmmahSection(
       title: 'قارئك',
       actionLabel: 'تغيير',
-      onAction:
-          () => Navigator.of(context).pushNamed(Routes.quranHubReciters),
+      onAction: () => Navigator.of(context).pushNamed(Routes.quranHubReciters),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w),
         child: UmmahCard(
@@ -174,8 +173,7 @@ class _RecitersCarousel extends StatelessWidget {
     return UmmahSection(
       title: 'القرّاء',
       actionLabel: 'عرض الكل',
-      onAction:
-          () => Navigator.of(context).pushNamed(Routes.quranHubReciters),
+      onAction: () => Navigator.of(context).pushNamed(Routes.quranHubReciters),
       child: SizedBox(
         height: 128.h,
         child: ListView.separated(

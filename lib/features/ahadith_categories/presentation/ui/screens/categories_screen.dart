@@ -193,7 +193,7 @@ class _CategoryTile extends StatelessWidget {
           style: TextStyles.caption,
         ),
         trailing: Icon(
-          Icons.chevron_left_rounded,
+          Icons.chevron_right_rounded,
           color: ColorsManager.purpleText,
         ),
         onTap: onTap,
