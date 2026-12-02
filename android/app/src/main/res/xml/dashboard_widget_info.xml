@@ -9,7 +9,7 @@
     android:minWidth="250dp"
     android:minHeight="180dp"
     android:minResizeWidth="220dp"
-    android:minResizeHeight="100dp"
+    android:minResizeHeight="116dp"
     android:previewImage="@mipmap/launcher_icon"
     android:previewLayout="@layout/dashboard_widget_large"
     android:resizeMode="horizontal|vertical"

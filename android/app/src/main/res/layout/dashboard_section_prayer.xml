@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The next prayer, counting down, over the day's six times. The strip
-     marks the next one in gold and fades those already gone.
-
-     Cairo's line box is far taller than its glyphs (ascent 1.303em, descent
-     0.571em), so stacked texts are drawn together with negative margins:
-     each text keeps its whole box, and nothing is clipped. The defaults
-     below are what the widget picker's preview shows. -->
+     marks the next one in gold and fades those already gone. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/dashboard_prayer"
     android:layout_width="match_parent"
@@ -136,7 +131,6 @@
                 android:id="@+id/dashboard_chip_time_fajr"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="-7dp"
                 android:fontFamily="@font/cairo_bold"
                 android:includeFontPadding="false"
                 android:maxLines="1"
@@ -172,7 +166,6 @@
                 android:id="@+id/dashboard_chip_time_sunrise"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="-7dp"
                 android:fontFamily="@font/cairo_bold"
                 android:includeFontPadding="false"
                 android:maxLines="1"
@@ -208,7 +201,6 @@
                 android:id="@+id/dashboard_chip_time_dhuhr"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="-7dp"
                 android:fontFamily="@font/cairo_bold"
                 android:includeFontPadding="false"
                 android:maxLines="1"
@@ -244,7 +236,6 @@
                 android:id="@+id/dashboard_chip_time_asr"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="-7dp"
                 android:fontFamily="@font/cairo_bold"
                 android:includeFontPadding="false"
                 android:maxLines="1"
@@ -280,7 +271,6 @@
                 android:id="@+id/dashboard_chip_time_maghrib"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="-7dp"
                 android:fontFamily="@font/cairo_bold"
                 android:includeFontPadding="false"
                 android:maxLines="1"
@@ -316,7 +306,6 @@
                 android:id="@+id/dashboard_chip_time_isha"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="-7dp"
                 android:fontFamily="@font/cairo_bold"
                 android:includeFontPadding="false"
                 android:maxLines="1"

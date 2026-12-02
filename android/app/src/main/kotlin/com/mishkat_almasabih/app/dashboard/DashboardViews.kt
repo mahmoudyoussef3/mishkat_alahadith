@@ -15,6 +15,7 @@ import androidx.annotation.IdRes
 import androidx.annotation.LayoutRes
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
+import androidx.core.os.BundleCompat
 import com.mishkat_almasabih.app.DailyAyahWidgetData
 import com.mishkat_almasabih.app.MainActivity
 import com.mishkat_almasabih.app.R
@@ -38,18 +39,15 @@ internal enum class DashboardTier(
     val hasQuran: Boolean,
     val daily: DailyMode,
 ) {
-    SMALL(R.layout.dashboard_widget_small, 100f, false, false, DailyMode.NONE),
-    MEDIUM(R.layout.dashboard_widget_medium, 170f, false, true, DailyMode.NONE),
-    MEDIUM_DATED(R.layout.dashboard_widget_medium_dated, 198f, true, true, DailyMode.NONE),
+    SMALL(R.layout.dashboard_widget_small, 116f, false, false, DailyMode.NONE),
+    MEDIUM(R.layout.dashboard_widget_medium, 190f, false, true, DailyMode.NONE),
+    MEDIUM_DATED(R.layout.dashboard_widget_medium_dated, 220f, true, true, DailyMode.NONE),
     LARGE(R.layout.dashboard_widget_large, 285f, true, true, DailyMode.TABBED),
     XLARGE(R.layout.dashboard_widget_xlarge, 380f, true, true, DailyMode.BOTH);
 
     companion object {
-        /** The narrowest the strip of six times reads well at. */
-        const val MIN_WIDTH_DP = 200f
-
         /** The largest layout [heightDp] fits; LARGE while it is unknown. */
-        fun forHeight(heightDp: Int): DashboardTier =
+        fun forHeight(heightDp: Float): DashboardTier =
             if (heightDp <= 0) LARGE else entries.lastOrNull { heightDp >= it.minHeightDp } ?: SMALL
     }
 }
@@ -64,21 +62,25 @@ internal class DashboardViews(
 ) {
     private val zone: TimeZone = TimeZone.getDefault()
 
-    /**
-     * Android 12 and up are given every layout and pick the one that fits
-     * as the widget is resized; before, the one for its reported height.
-     */
-    fun build(options: Bundle?): RemoteViews =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            RemoteViews(
-                DashboardTier.entries.associate {
-                    SizeF(DashboardTier.MIN_WIDTH_DP, it.minHeightDp) to build(it)
-                },
+    fun build(options: Bundle?): RemoteViews {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && options != null) {
+            val sizes = BundleCompat.getParcelableArrayList(
+                options,
+                AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                SizeF::class.java,
             )
-        } else {
-            val height = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
-            build(DashboardTier.forHeight(height))
+            if (!sizes.isNullOrEmpty()) {
+                return RemoteViews(sizes.associateWith { build(DashboardTier.forHeight(it.height)) })
+            }
         }
+
+        // Legacy launchers report a height range spanning landscape and portrait.
+        val minHeight = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) ?: 0
+        val maxHeight = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
+        val portrait = DashboardTier.forHeight(maxOf(minHeight, maxHeight).toFloat())
+        val landscape = DashboardTier.forHeight((minHeight.takeIf { it > 0 } ?: maxHeight).toFloat())
+        return if (portrait == landscape) build(portrait) else RemoteViews(build(landscape), build(portrait))
+    }
 
     private fun build(tier: DashboardTier): RemoteViews =
         RemoteViews(context.packageName, tier.layout).also { views ->

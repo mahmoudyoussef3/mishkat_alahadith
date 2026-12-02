@@ -50,7 +50,7 @@ class DashboardWidgetProvider : AppWidgetProvider() {
         update(context, appWidgetManager, appWidgetIds)
     }
 
-    /** Before Android 12, a resize picks another layout here. */
+    /** Rebuild with the dimensions reported after a resize. */
     override fun onAppWidgetOptionsChanged(
         context: Context,
         appWidgetManager: AppWidgetManager,
