@@ -22,10 +22,9 @@ class QuranIndexHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(4.w, 0, 4.w, 8.h),
+      padding: EdgeInsetsDirectional.fromSTEB(4.w, 0, 4.w, 10.h),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: Semantics(
@@ -39,11 +38,22 @@ class QuranIndexHeader extends StatelessWidget {
               ),
             ),
           ),
-          Text(
-            shown == total ? total : '$shown من $total',
-            style: TextStyles.caption.copyWith(
-              fontWeight: FontWeight.w600,
-              color: palette.secondaryText,
+          Flexible(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: palette.lightGray,
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                child: Text(
+                  shown == total ? total : '$shown من $total',
+                  style: TextStyles.caption.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: palette.secondaryText,
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -103,7 +113,11 @@ class QuranIndexRow extends StatelessWidget {
 
     return Column(
       children: [
-        if (!isFirst) Divider(height: 1, color: palette.lightGray),
+        if (!isFirst)
+          Padding(
+            padding: EdgeInsetsDirectional.only(start: 62.w, end: 14.w),
+            child: Divider(height: 1, color: palette.border),
+          ),
         Material(
           type: MaterialType.transparency,
           child: InkWell(
@@ -124,17 +138,18 @@ class QuranIndexRow extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyles.titleMedium.copyWith(
                             fontWeight: FontWeight.w700,
-                            height: 1.5,
+                            height: 1.35,
                             color: palette.primaryText,
                           ),
                         ),
+                        SizedBox(height: 3.h),
                         Text(
                           subtitle,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyles.caption.copyWith(
                             color: palette.secondaryText,
@@ -179,7 +194,7 @@ class QuranIndexWell extends StatelessWidget {
         highlighted
             ? (palette.goldBright, palette.onGoldBright)
             : (
-              background ?? palette.primarySoft,
+              background ?? palette.lightGray,
               foreground ?? palette.purpleText,
             );
     final label = this.label;
@@ -202,7 +217,7 @@ class QuranIndexWell extends StatelessWidget {
                   child: Text(
                     label,
                     style: TextStyles.titleSmall.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: ink,
                     ),
                   ),
@@ -244,6 +259,12 @@ class QuranRowTrailing extends StatelessWidget {
           SizedBox(width: 2.w),
         ],
         QuranPageLabel(pageLabel),
+        SizedBox(width: 4.w),
+        Icon(
+          Icons.arrow_forward_ios_rounded,
+          size: 12.r,
+          color: AppPaletteOverride.of(context).secondaryText,
+        ),
       ],
     );
   }

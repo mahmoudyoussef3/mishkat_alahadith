@@ -13,11 +13,8 @@ import '../../logic/common/hub_load.dart';
 import '../helpers/hub_navigation.dart';
 import '../widgets/home/hub_featured_ayah_card.dart';
 import '../widgets/home/hub_home_sections.dart';
-import '../widgets/home/hub_surah_index.dart';
 
-/// The Quran's front door, after Quranify: an ayah to reflect on, the
-/// listener's reciter with "continue listening", the reciters, curated
-/// collections, the study tools, and every surah.
+/// Entry point for the offline Mushaf, recitation, and Quran study tools.
 ///
 /// Expects [QuranCatalogCubit] and [FeaturedAyahCubit] from its route and
 /// the app-wide [QuranListenCubit].
@@ -69,14 +66,6 @@ class QuranHubScreen extends StatelessWidget {
                           message: message,
                           onRetry: context.read<QuranCatalogCubit>().load,
                         ),
-                      },
-                ),
-                BlocBuilder<QuranCatalogCubit, HubLoad<QuranCatalog>>(
-                  buildWhen: (a, b) => a.dataOrNull != b.dataOrNull,
-                  builder:
-                      (context, state) => switch (state.dataOrNull) {
-                        final catalog? => HubSurahIndex(catalog: catalog),
-                        null => const SliverToBoxAdapter(),
                       },
                 ),
                 SliverToBoxAdapter(child: SizedBox(height: 32.h)),
@@ -144,7 +133,6 @@ class _HubQuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final catalog = context.watch<QuranCatalogCubit>().state.dataOrNull;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 12.h),
       child: Row(
@@ -152,19 +140,9 @@ class _HubQuickActions extends StatelessWidget {
           Expanded(
             child: FilledButton.icon(
               onPressed:
-                  catalog == null
-                      ? null
-                      : () async {
-                        final selected = await showSurahPicker(
-                          context,
-                          catalog.surahs,
-                        );
-                        if (context.mounted && selected != null) {
-                          HubNavigation.openReader(context, selected.number);
-                        }
-                      },
+                  () => Navigator.of(context).pushNamed(Routes.offlineMushaf),
               icon: const Icon(Icons.menu_book_rounded),
-              label: const Text('قراءة السور'),
+              label: const Text('المصحف الكامل'),
             ),
           ),
           SizedBox(width: 8.w),
@@ -176,13 +154,6 @@ class _HubQuickActions extends StatelessWidget {
               icon: const Icon(Icons.headphones_rounded),
               label: const Text('القرّاء'),
             ),
-          ),
-          SizedBox(width: 8.w),
-          AppIconButton(
-            tooltip: 'المصحف دون اتصال',
-            icon: Icons.offline_pin_outlined,
-            onPressed:
-                () => Navigator.of(context).pushNamed(Routes.offlineMushaf),
           ),
         ],
       ),

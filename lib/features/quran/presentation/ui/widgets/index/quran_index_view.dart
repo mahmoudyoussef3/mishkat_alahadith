@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/widgets/segmented_tabs.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/features/quran/domain/entities/quran_bookmark.dart';
@@ -82,18 +83,14 @@ class _QuranIndexViewState extends State<QuranIndexView> {
       slivers: [
         ...widget.leadingSlivers,
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 12.h),
+          padding: EdgeInsetsDirectional.fromSTEB(20.w, 20.h, 20.w, 12.h),
           sliver: SliverToBoxAdapter(
-            child: SegmentedTabs(
-              labels: [for (final tab in QuranIndexTab.values) tab.label],
-              selectedIndex: _tab.index,
-              onChanged: _selectTab,
-            ),
+            child: _QuranIndexTabs(selected: _tab, onChanged: _selectTab),
           ),
         ),
         if (_tab == QuranIndexTab.surahs)
           SliverPadding(
-            padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 16.h),
+            padding: EdgeInsetsDirectional.fromSTEB(20.w, 0, 20.w, 20.h),
             sliver: const SliverToBoxAdapter(child: SurahFilterField()),
           ),
         SliverPadding(
@@ -144,12 +141,80 @@ class _QuranIndexViewState extends State<QuranIndexView> {
 
   /// The hizb index comes from the network the first time, so it is only
   /// fetched once asked for.
-  void _selectTab(int index) {
-    final tab = QuranIndexTab.values[index];
+  void _selectTab(QuranIndexTab tab) {
+    if (tab == _tab) return;
+    FocusScope.of(context).unfocus();
     setState(() => _tab = tab);
     if (tab == QuranIndexTab.hizbs) {
       context.read<QuranHizbIndexCubit>().loadIfNeeded();
     }
+  }
+}
+
+class _QuranIndexTabs extends StatelessWidget {
+  const _QuranIndexTabs({required this.selected, required this.onChanged});
+
+  final QuranIndexTab selected;
+  final ValueChanged<QuranIndexTab> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final radius = BorderRadius.circular(11.r);
+
+    return Material(
+      color: palette.lightGray,
+      borderRadius: BorderRadius.circular(15.r),
+      child: Padding(
+        padding: EdgeInsets.all(4.r),
+        child: Row(
+          children: [
+            for (final tab in QuranIndexTab.values)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: tab == selected,
+                  child: Ink(
+                    decoration: BoxDecoration(
+                      color: tab == selected ? palette.primarySoft : null,
+                      borderRadius: radius,
+                    ),
+                    child: InkWell(
+                      borderRadius: radius,
+                      onTap: () => onChanged(tab),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 4.w,
+                            vertical: 8.h,
+                          ),
+                          child: Center(
+                            child: Text(
+                              tab.label,
+                              textAlign: TextAlign.center,
+                              style: TextStyles.chipLabel.copyWith(
+                                color:
+                                    tab == selected
+                                        ? palette.purpleText
+                                        : palette.secondaryText,
+                                fontWeight:
+                                    tab == selected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -183,7 +248,7 @@ class _SurahList extends StatelessWidget {
       slivers: [
         SliverToBoxAdapter(
           child: QuranIndexHeader(
-            title: 'السور',
+            title: state.query.trim().isEmpty ? 'السور' : 'نتائج البحث',
             shown: toArabicNumerals(surahs.length),
             total: toArabicNumerals(state.surahs.length),
           ),

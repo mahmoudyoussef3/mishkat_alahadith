@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
+import 'package:mishkat_almasabih/core/networking/api_result.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_scope.dart';
@@ -29,11 +30,45 @@ import 'package:mishkat_almasabih/features/quran/presentation/logic/flowing_page
 import 'package:mishkat_almasabih/features/quran/presentation/logic/mushaf_reader/mushaf_reader_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/helpers/quran_ui_helpers.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/screens/mushaf_reader_screen.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/entities/hub_study.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_study_use_cases.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/ayah_mutashabihat_cubit.dart';
 import 'package:mushaf_text/mushaf_text.dart';
 
 import '../../azkar/azkar_fakes.dart' show FakeAzkarAudioRepo, audioCubitFor;
 import '../quran_fakes.dart';
 import '../../quran_hub/quran_hub_fakes.dart';
+
+class _GetSimilarVerses implements GetAyahMutashabihatUseCase {
+  @override
+  Future<ApiResult<MutashabihEntry?>> call(int surah, int ayah) async {
+    if (surah != hamd.surahNumber || ayah != hamd.number) {
+      return const ApiResult.success(null);
+    }
+    return const ApiResult.success(
+      MutashabihEntry(
+        verse: SimilarVerse(
+          verseKey: '1:2',
+          surah: 1,
+          ayah: 2,
+          surahNameArabic: 'الفاتحة',
+          surahNameEnglish: 'Al-Fatihah',
+          arabic: 'الحمد لله رب العالمين',
+        ),
+        similar: [
+          SimilarVerse(
+            verseKey: '6:45',
+            surah: 6,
+            ayah: 45,
+            surahNameArabic: 'الأنعام',
+            surahNameEnglish: "Al-An'am",
+            arabic: 'فقطع دابر القوم الذين ظلموا والحمد لله رب العالمين',
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 /// The reader on [page], in a light app, with [settings] saved.
 ///
@@ -361,6 +396,10 @@ void main() {
         ..registerFactory<AyahDetailsCubit>(
           () => AyahDetailsCubit(GetAyahDetailsUseCase(quran)),
         )
+        ..registerFactoryParam<AyahMutashabihatCubit, int, int>(
+          (surah, ayah) =>
+              AyahMutashabihatCubit(_GetSimilarVerses(), surah, ayah),
+        )
         ..registerFactory<AyahCommentaryCubit>(() {
           final reading = FakeQuranReadingRepo();
           return AyahCommentaryCubit(
@@ -439,6 +478,36 @@ void main() {
       );
       await tester.pumpAndSettle();
       await cubit.close();
+    });
+
+    testWidgets('shows similar verses in the tapped ayah sheet', (
+      tester,
+    ) async {
+      final cubit = await _pumpReader(tester);
+      addTearDown(cubit.close);
+
+      tester.widget<MushafPage>(find.byType(MushafPage).first).onAyahTap!(
+        hamd.id,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('المتشابهات'), findsOneWidget);
+      expect(find.text('سورة الأنعام · الآية ٤٥'), findsOneWidget);
+    });
+
+    testWidgets('hides the similar verses section when there are no matches', (
+      tester,
+    ) async {
+      final cubit = await _pumpReader(tester);
+      addTearDown(cubit.close);
+
+      tester.widget<MushafPage>(find.byType(MushafPage).first).onAyahTap!(
+        basmalah.id,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('المتشابهات'), findsNothing);
+      expect(find.text('التفسير'), findsOneWidget);
     });
 
     testWidgets('the settings switch the reader to flowing text', (

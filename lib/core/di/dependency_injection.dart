@@ -464,6 +464,7 @@ import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/catalog/
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/listen/quran_listen_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/reader/surah_reader_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/ayah_study_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/ayah_mutashabihat_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/mutashabihat_cubits.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/surah_tafsir_reader_cubit.dart';
 import 'package:mishkat_almasabih/features/ummah_api_status/data/datasources/ummah_api_status_remote_datasource.dart';
@@ -1802,6 +1803,9 @@ void _registerQuranHub() {
   );
   getIt.registerFactory(() => MutashabihatHomeCubit(getIt(), getIt()));
   getIt.registerFactory(() => SurahMutashabihatCubit(getIt()));
+  getIt.registerFactoryParam<AyahMutashabihatCubit, int, int>(
+    (surah, ayah) => AyahMutashabihatCubit(getIt(), surah, ayah),
+  );
   getIt.registerFactory(() => SurahTafsirReaderCubit(getIt(), getIt()));
 }
 

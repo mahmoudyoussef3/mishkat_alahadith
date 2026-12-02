@@ -75,8 +75,8 @@ class _ContinueReadingHero extends StatelessWidget {
       excludeSemantics: true,
       child: HeroSurface(
         radius: 24.r,
-        padding: EdgeInsets.all(20.r),
-        imageOpacity: 0.28,
+        padding: EdgeInsets.all(16.r),
+        imageOpacity: 0.18,
         onTap: () => onOpenPage(page),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -88,9 +88,7 @@ class _ContinueReadingHero extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        lastRead == null
-                            ? 'ابدأ رحلتك مع كتاب الله'
-                            : 'تابع من حيث توقفت',
+                        lastRead == null ? 'ابدأ القراءة' : 'تابع من حيث توقفت',
                         style: TextStyles.caption.copyWith(
                           fontSize: 13.sp,
                           fontWeight: FontWeight.w600,
@@ -101,7 +99,7 @@ class _ContinueReadingHero extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyles.screenTitle.copyWith(
+                        style: TextStyles.sectionTitle.copyWith(
                           color: ColorsManager.white,
                         ),
                       ),
@@ -119,23 +117,21 @@ class _ContinueReadingHero extends StatelessWidget {
                 ),
                 SizedBox(width: 12.w),
                 Container(
-                  width: 52.r,
-                  height: 52.r,
+                  width: 48.r,
+                  height: 48.r,
                   decoration: BoxDecoration(
                     color: ColorsManager.goldBright,
                     borderRadius: BorderRadius.circular(16.r),
                   ),
                   child: Icon(
-                    lastRead == null
-                        ? Icons.auto_stories_rounded
-                        : Icons.play_arrow_rounded,
+                    Icons.auto_stories_rounded,
                     size: 28.r,
                     color: ColorsManager.onGoldBright,
                   ),
                 ),
               ],
             ),
-            SizedBox(height: 18.h),
+            SizedBox(height: 12.h),
             if (lastRead == null)
               Text(
                 [
@@ -189,7 +185,7 @@ class _HeroShimmer extends StatelessWidget {
       baseColor: ColorsManager.shimmerBase,
       highlightColor: ColorsManager.shimmerHighlight,
       child: Container(
-        height: 150.h,
+        height: 132.h,
         decoration: BoxDecoration(
           color: ColorsManager.shimmerBase,
           borderRadius: BorderRadius.circular(24.r),

@@ -48,7 +48,6 @@ import 'package:mishkat_almasabih/features/quran/presentation/logic/mushaf_reade
 import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_editions/quran_editions_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_index/quran_index_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_search/quran_search_cubit.dart';
-import 'package:mishkat_almasabih/features/quran/presentation/logic/reflection/quran_reflection_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/surah_tafsir/surah_tafsir_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/tafsir_search/quran_tafsir_search_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/models/mushaf_reader_args.dart';
@@ -536,9 +535,6 @@ class AppRouter {
                   // Loaded only once the reader opens the ahzāb.
                   BlocProvider(
                     create: (context) => getIt<QuranHizbIndexCubit>(),
-                  ),
-                  BlocProvider(
-                    create: (context) => getIt<QuranReflectionCubit>()..load(),
                   ),
                 ],
                 child: const QuranHomeScreen(),

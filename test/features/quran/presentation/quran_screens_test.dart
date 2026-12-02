@@ -14,15 +14,12 @@ import 'package:mishkat_almasabih/features/quran/domain/usecases/get_juz_index_u
 import 'package:mishkat_almasabih/features/quran/domain/usecases/get_last_read_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/get_page_info_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/get_quran_bookmarks_use_case.dart';
-import 'package:mishkat_almasabih/features/quran/domain/usecases/get_reflection_ayah_use_case.dart';
-import 'package:mishkat_almasabih/features/quran/domain/usecases/quran_study_settings_use_cases.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/get_surahs_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/remove_quran_bookmark_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/search_quran_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/hizb_index/quran_hizb_index_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_index/quran_index_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_search/quran_search_cubit.dart';
-import 'package:mishkat_almasabih/features/quran/presentation/logic/reflection/quran_reflection_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/screens/quran_home_screen.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/screens/quran_search_screen.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/screens/tajweed_guide_screen.dart';
@@ -73,19 +70,13 @@ Future<QuranIndexCubit> _pumpHome(
   // Offline: the home must still lay out without the online parts.
   final cloud = FakeQuranCloudRepo(failure: const NetworkFailure());
   final hizbs = QuranHizbIndexCubit(GetHizbIndexUseCase(cloud, quran));
-  final reflection = QuranReflectionCubit(
-    GetCommentarySettingsUseCase(readingRepo),
-    GetReflectionAyahUseCase(cloud, quran),
-  );
   addTearDown(hizbs.close);
-  addTearDown(reflection.close);
   await tester.pumpWidget(
     _app(
       MultiBlocProvider(
         providers: [
           BlocProvider.value(value: cubit),
           BlocProvider.value(value: hizbs),
-          BlocProvider.value(value: reflection..load()),
         ],
         child: const QuranHomeScreen(),
       ),
@@ -106,7 +97,7 @@ void main() {
       final cubit = await _pumpHome(tester, brightness: brightness);
 
       expect(tester.takeException(), isNull);
-      expect(find.text('القرآن الكريم'), findsOneWidget);
+      expect(find.text('المصحف الكامل'), findsOneWidget);
       expect(find.text('البقرة'), findsOneWidget);
       await cubit.close();
     });
@@ -117,7 +108,7 @@ void main() {
   ) async {
     final cubit = await _pumpHome(tester);
 
-    expect(find.text('ابدأ رحلتك مع كتاب الله'), findsOneWidget);
+    expect(find.text('ابدأ القراءة'), findsOneWidget);
     expect(find.text('سورة الفاتحة'), findsOneWidget);
     await cubit.close();
   });

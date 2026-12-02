@@ -33,7 +33,7 @@ class _SurahFilterFieldState extends State<SurahFilterField> {
   Widget build(BuildContext context) {
     return SearchBarWidget(
       controller: _controller,
-      hintText: 'ابحث باسم السورة أو رقمها…',
+      hintText: 'اسم السورة أو رقمها',
       onChanged: context.read<QuranIndexCubit>().filterSurahs,
     );
   }
