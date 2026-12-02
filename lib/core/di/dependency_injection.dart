@@ -78,6 +78,11 @@ import 'package:mishkat_almasabih/features/authentication/signup/domain/repos/si
 import 'package:mishkat_almasabih/features/authentication/signup/domain/usecases/signup_use_case.dart';
 import 'package:mishkat_almasabih/features/authentication/signup/presentation/logic/signup_cubit.dart';
 import 'package:mishkat_almasabih/features/bookmark/data/repos/bookmark_repo_impl.dart';
+import 'package:mishkat_almasabih/features/bookmark/data/repos/saved_books_repo_impl.dart';
+import 'package:mishkat_almasabih/features/bookmark/domain/repos/saved_books_repo.dart';
+import 'package:mishkat_almasabih/features/bookmark/domain/usecases/saved_books_use_cases.dart';
+import 'package:mishkat_almasabih/features/bookmark/presentation/logic/saved_library/book_save_cubit.dart';
+import 'package:mishkat_almasabih/features/bookmark/presentation/logic/saved_library/saved_library_cubit.dart';
 import 'package:mishkat_almasabih/features/bookmark/domain/repos/bookmark_repo.dart';
 import 'package:mishkat_almasabih/features/bookmark/domain/usecases/add_bookmark_use_case.dart';
 import 'package:mishkat_almasabih/features/bookmark/domain/usecases/delete_bookmark_use_case.dart';
@@ -744,6 +749,22 @@ void _registerNavigation() {
 }
 
 void _registerBookmarks() {
+  getIt.registerLazySingleton<SavedBooksRepo>(SavedBooksRepoImpl.new);
+  getIt.registerLazySingleton(() => GetSavedBooksUseCase(getIt()));
+  getIt.registerLazySingleton(() => SetBookSavedUseCase(getIt()));
+  getIt.registerFactory(() => BookSaveCubit(getIt(), getIt()));
+  getIt.registerFactory(
+    () => SavedLibraryCubit(
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+    ),
+  );
   getIt.registerLazySingleton<BookmarkRepo>(
     () => BookmarkRepoImpl(getIt(), getIt(), getIt()),
   );

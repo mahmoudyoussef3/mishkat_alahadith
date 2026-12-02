@@ -6,7 +6,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/search_bar_widget.dart';
-import 'package:mishkat_almasabih/features/main_navigation/presentation/logic/main_navigation_cubit.dart';
 import 'package:mishkat_almasabih/features/search/search_history/domain/entities/search_history_entry.dart';
 import 'package:mishkat_almasabih/features/search/search_history/presentation/logic/search_history_cubit.dart';
 
@@ -69,12 +68,7 @@ class _LibraryHadithSearchState extends State<LibraryHadithSearch> {
           size: 52.h,
           onPressed: () {
             FocusManager.instance.primaryFocus?.unfocus();
-            final navigation = context.read<MainNavigationCubit?>();
-            if (navigation == null) {
-              Navigator.of(context).pushNamed(Routes.searchScreen);
-            } else {
-              navigation.select(MainTab.search);
-            }
+            Navigator.of(context).pushNamed(Routes.searchScreen);
           },
         ),
       ],

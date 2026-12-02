@@ -5,6 +5,8 @@ import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/search_bar_widget.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
+import 'package:mishkat_almasabih/features/bookmark/domain/repos/saved_books_repo.dart';
+import 'package:mishkat_almasabih/features/bookmark/presentation/ui/widgets/save_book_button.dart';
 import 'package:mishkat_almasabih/features/chapters/domain/entities/book_chapter.dart';
 import 'package:mishkat_almasabih/features/chapters/presentation/logic/cubit/chapters_cubit.dart';
 import 'package:mishkat_almasabih/features/chapters/presentation/ui/helpers/open_chapter.dart';
@@ -55,13 +57,22 @@ class _BookChaptersScreenState extends State<BookChaptersScreen> {
             children: [
               Padding(
                 padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 8.h),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AppIconButton(
-                    tooltip: 'رجوع',
-                    icon: Icons.arrow_back_rounded,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    AppIconButton(
+                      tooltip: 'رجوع',
+                      icon: Icons.arrow_back_rounded,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                    if (widget.book.bookSlug.isNotEmpty)
+                      SaveBookButton(
+                        book: SavedBook(
+                          slug: widget.book.bookSlug,
+                          title: widget.book.bookName,
+                        ),
+                      ),
+                  ],
                 ),
               ),
               Expanded(

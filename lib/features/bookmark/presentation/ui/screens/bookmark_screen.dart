@@ -1,35 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
-import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/widgets/screen_title_header.dart';
-import 'package:mishkat_almasabih/core/widgets/segmented_tabs.dart';
+import 'package:mishkat_almasabih/core/widgets/search_bar_widget.dart';
+import 'package:mishkat_almasabih/core/widgets/section_header.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/features/authentication/session/presentation/logic/session_cubit.dart';
 import 'package:mishkat_almasabih/features/bookmark/presentation/logic/collections/get_collections_bookmark_cubit.dart';
 import 'package:mishkat_almasabih/features/bookmark/presentation/logic/get_bookmarks/user_bookmarks_cubit.dart';
+import 'package:mishkat_almasabih/features/bookmark/presentation/logic/saved_library/saved_library_cubit.dart';
 import 'package:mishkat_almasabih/features/bookmark/presentation/ui/widgets/book_collections_row.dart';
 import 'package:mishkat_almasabih/features/bookmark/presentation/ui/widgets/bookmark_list.dart';
-import 'package:mishkat_almasabih/core/widgets/search_bar_widget.dart';
+import 'package:mishkat_almasabih/features/bookmark/presentation/ui/widgets/saved_library_sections.dart';
+import 'package:mishkat_almasabih/features/main_navigation/presentation/logic/main_navigation_cubit.dart';
 
-/// Saved hadiths and chapters, with collection folders and a text filter.
-class BookmarkScreen extends StatefulWidget {
+class BookmarkScreen extends StatelessWidget {
   const BookmarkScreen({super.key});
 
   @override
-  State<BookmarkScreen> createState() => _BookmarkScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => getIt<SavedLibraryCubit>()..load(),
+      child: const _BookmarkView(),
+    );
+  }
 }
 
-class _BookmarkScreenState extends State<BookmarkScreen> {
-  final TextEditingController _searchController = TextEditingController();
+class _BookmarkView extends StatefulWidget {
+  const _BookmarkView();
 
-  /// Selected collection; null shows every collection.
+  @override
+  State<_BookmarkView> createState() => _BookmarkViewState();
+}
+
+class _BookmarkViewState extends State<_BookmarkView> {
+  final _searchController = TextEditingController();
+  final _scrollController = ScrollController();
+  SavedCategory _selected = SavedCategory.all;
   String? _collection;
   String _query = '';
-  bool _showHadiths = true;
+  bool? _routeWasCurrent;
+
+  bool get _showAll => _selected == SavedCategory.all;
 
   @override
   void initState() {
@@ -38,200 +54,238 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isCurrent = ModalRoute.isCurrentOf(context);
+    final returned = isCurrent == true && _routeWasCurrent == false;
+    _routeWasCurrent = isCurrent;
+    if (returned) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final navigation = context.read<MainNavigationCubit?>();
+        if (navigation == null || navigation.state == MainTab.saved) _refresh();
+      });
+    }
+  }
+
+  @override
   void dispose() {
     _searchController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
   Future<void> _refresh() async {
-    if (!context.read<SessionCubit>().isSignedIn) return;
     await Future.wait([
-      context.read<GetBookmarksCubit>().getUserBookmarks(),
-      context.read<GetCollectionsBookmarkCubit>().getBookMarkCollections(),
+      context.read<SavedLibraryCubit>().load(),
+      if (context.read<SessionCubit>().isSignedIn) ...[
+        context.read<GetBookmarksCubit>().getUserBookmarks(),
+        context.read<GetCollectionsBookmarkCubit>().getBookMarkCollections(),
+      ],
     ]);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: ColorsManager.secondaryBackground,
-        body: SafeArea(
-          bottom: false,
-          child: BlocBuilder<SessionCubit, SessionState>(
-            builder:
-                (context, session) => switch (session) {
-                  SessionUnknown() => const Center(
-                    child: CircularProgressIndicator(),
-                  ),
-                  SessionSignedIn() => _buildContent(),
-                  SessionSignedOut() => const _SignedOutView(),
-                },
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Clears the collection filter once that collection no longer exists,
-  /// since its tile, the only way to clear it, is gone too.
-  void _dropMissingCollection(GetCollectionsBookmarkState state) {
-    final selected = _collection;
-    if (selected == null || state is! GetCollectionsBookmarkSuccess) return;
-    if (state.collections.any((c) => c.collection == selected)) return;
-    setState(() => _collection = null);
-  }
-
-  Widget _buildContent() {
-    return BlocListener<
-      GetCollectionsBookmarkCubit,
-      GetCollectionsBookmarkState
-    >(
-      listener: (context, state) => _dropMissingCollection(state),
-      child: _buildScrollView(),
-    );
-  }
-
-  Widget _buildScrollView() {
-    return RefreshIndicator(
-      onRefresh: _refresh,
-      child: CustomScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        slivers: [
-          SliverToBoxAdapter(
-            child: BlocSelector<GetBookmarksCubit, GetBookmarksState, String?>(
-              selector: (state) => _summary(state),
-              builder:
-                  (context, summary) =>
-                      ScreenTitleHeader(title: 'المحفوظات', subtitle: summary),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
-              child: BlocSelector<
-                GetBookmarksCubit,
-                GetBookmarksState,
-                (int, int)?
-              >(
-                selector:
-                    (state) => switch (state) {
-                      UserBookmarksSuccess() => (
-                        state.hadithCount,
-                        state.chapterCount,
+    final navigation = context.read<MainNavigationCubit?>();
+    final page =
+        BlocListener<GetCollectionsBookmarkCubit, GetCollectionsBookmarkState>(
+          listener: (_, state) {
+            if (_collection != null &&
+                state is GetCollectionsBookmarkSuccess &&
+                !state.collections.any(
+                  (collection) => collection.collection == _collection,
+                )) {
+              setState(() => _collection = null);
+            }
+          },
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+              backgroundColor: ColorsManager.secondaryBackground,
+              body: SafeArea(
+                bottom: !EmbeddedScreenScope.isEmbedded(context),
+                child: RefreshIndicator(
+                  onRefresh: _refresh,
+                  child: CustomScrollView(
+                    controller: _scrollController,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    slivers: [
+                      const SliverToBoxAdapter(
+                        child: ScreenTitleHeader(title: 'المحفوظات'),
                       ),
-                      _ => null,
-                    },
-                builder:
-                    (context, counts) => SegmentedTabs(
-                      labels: [
-                        _withCount('الأحاديث', counts?.$1),
-                        _withCount('الأبواب', counts?.$2),
-                      ],
-                      selectedIndex: _showHadiths ? 0 : 1,
-                      onChanged:
-                          (index) => setState(() => _showHadiths = index == 0),
-                    ),
+                      SliverToBoxAdapter(child: _filters()),
+                      ..._sections(context),
+                      SliverToBoxAdapter(child: SizedBox(height: 24.h)),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
-          if (_showHadiths) ...[
-            SliverToBoxAdapter(
-              child: BookmarkCollectionsRow(
-                selectedCollection: _collection,
-                onCollectionSelected:
-                    (collection) => setState(() => _collection = collection),
-              ),
+        );
+    if (navigation == null) return page;
+    return BlocListener<MainNavigationCubit, MainTab>(
+      bloc: navigation,
+      listenWhen: (_, tab) => tab == MainTab.saved,
+      listener: (context, _) => context.read<SavedLibraryCubit>().load(),
+      child: page,
+    );
+  }
+
+  Widget _filters() {
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(20.w, 14.h, 20.w, 10.h),
+      child: Wrap(
+        spacing: 8.w,
+        runSpacing: 4.h,
+        children: [
+          for (final category in SavedCategory.values)
+            ChoiceChip(
+              avatar: Icon(category.icon, size: 17.r),
+              showCheckmark: false,
+              label: Text(category.label),
+              selected: _selected == category,
+              onSelected: (selected) {
+                if (!selected) return;
+                FocusManager.instance.primaryFocus?.unfocus();
+                if (_scrollController.hasClients) _scrollController.jumpTo(0);
+                setState(() => _selected = category);
+              },
             ),
-            SliverToBoxAdapter(
-              // Nothing to filter until a hadith has been saved.
-              child: BlocSelector<GetBookmarksCubit, GetBookmarksState, bool>(
-                selector:
-                    (state) =>
-                        state is UserBookmarksSuccess &&
-                        state.bookmarks.any((b) => b.type == 'hadith'),
-                builder:
-                    (context, hasHadiths) =>
-                        hasHadiths
-                            ? Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                20.w,
-                                14.h,
-                                20.w,
-                                10.h,
-                              ),
-                              child: SearchBarWidget(
-                                hintText: 'ابحث في نص الحديث أو ملاحظاتك…',
-                                controller: _searchController,
-                                onChanged:
-                                    (value) =>
-                                        setState(() => _query = value.trim()),
-                              ),
-                            )
-                            : SizedBox(height: 8.h),
-              ),
-            ),
-          ],
-          BookmarkList(
-            selectedCollection: _collection,
-            query: _query,
-            showHadiths: _showHadiths,
-          ),
         ],
       ),
     );
   }
 
-  /// "١٠ أحاديث · ٣ أبواب · مجموعتان", leaving out what is empty.
-  static String? _summary(GetBookmarksState state) {
-    if (state is! UserBookmarksSuccess) return null;
-    final parts = [
-      if (state.hadithCount > 0) arabicCount(state.hadithCount, ArabicNoun.hadith),
-      if (state.chapterCount > 0)
-        arabicCount(state.chapterCount, ArabicNoun.chapter),
-      if (state.collectionCount > 0)
-        arabicCount(state.collectionCount, _collectionNoun),
-    ];
-    return parts.isEmpty ? null : parts.join(' · ');
-  }
+  List<Widget> _sections(BuildContext context) {
+    final local = context.watch<SavedLibraryCubit>().state;
+    final session = context.watch<SessionCubit>().state;
+    final showHadith = _showAll || _selected == SavedCategory.hadith;
+    final showChapters = _showAll || _selected == SavedCategory.chapters;
+    final account =
+        session is SessionSignedIn && (showHadith || showChapters)
+            ? context.watch<GetBookmarksCubit>().state
+            : null;
+    final hadithCount =
+        account is UserBookmarksSuccess ? account.hadithCount : null;
+    final chapterCount =
+        account is UserBookmarksSuccess ? account.chapterCount : null;
+    final hasLocalItemsOrErrors =
+        local != null &&
+        [local.books, local.quran, local.surahs, local.azkar].any(
+          (result) => result.when(
+            success: (items) => items.isNotEmpty,
+            failure: (_) => true,
+          ),
+        );
 
-  static const _collectionNoun = ArabicNoun(
-    singular: 'مجموعة',
-    dual: 'مجموعتان',
-    plural: 'مجموعات',
-    accusative: 'مجموعة',
-  );
-
-  static String _withCount(String label, int? count) =>
-      count == null || count == 0
-          ? label
-          : '$label · ${toArabicDigits('$count')}';
-}
-
-class _SignedOutView extends StatelessWidget {
-  const _SignedOutView();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const ScreenTitleHeader(title: 'المحفوظات'),
-        Expanded(
-          child: Center(
-            child: StateMessage(
-              icon: Icons.bookmark_border_rounded,
-              title: 'احفظ الأحاديث التي تحبها',
-              subtitle:
-                  'سجّل الدخول لحفظ الأحاديث وتنظيمها في مجموعات '
-                  'والرجوع إليها من أي جهاز',
-              actionLabel: 'تسجيل الدخول',
-              actionIcon: Icons.login_rounded,
-              onAction: () => Navigator.pushNamed(context, Routes.loginScreen),
-            ),
+    return [
+      if (showHadith || showChapters)
+        ...switch (session) {
+          SessionUnknown() => [const _LoadingSliver()],
+          SessionSignedOut() => [
+            if (!_showAll || (local != null && !hasLocalItemsOrErrors))
+              const SliverToBoxAdapter(child: _SignInPrompt()),
+          ],
+          SessionSignedIn() => [
+            if (!_showAll || hadithCount == null || hadithCount > 0)
+              if (showHadith) ..._hadiths(hadithCount),
+            if (showChapters && (!_showAll || (chapterCount ?? 0) > 0)) ...[
+              if (_showAll)
+                SliverToBoxAdapter(
+                  child: SectionHeader(
+                    title:
+                        '${SavedCategory.chapters.label} · ${toArabicDigits('$chapterCount')}',
+                  ),
+                ),
+              const BookmarkList(
+                selectedCollection: null,
+                query: '',
+                showHadiths: false,
+              ),
+            ],
+          ],
+        },
+      if (_showAll || (!showHadith && !showChapters))
+        if (local == null)
+          const _LoadingSliver()
+        else
+          ...savedLibrarySections(context, local, _selected),
+      if (_showAll &&
+          session is SessionSignedIn &&
+          hadithCount == 0 &&
+          chapterCount == 0 &&
+          local != null &&
+          !hasLocalItemsOrErrors)
+        const SliverToBoxAdapter(
+          child: StateMessage(
+            icon: Icons.bookmark_border_rounded,
+            title: 'لا توجد محفوظات بعد',
+            subtitle: 'اضغط على علامة الحفظ في المحتوى الذي تريد الرجوع إليه.',
           ),
         ),
-      ],
-    );
+    ];
   }
+
+  List<Widget> _hadiths(int? count) => [
+    if (_showAll && count != null && count > 0)
+      SliverToBoxAdapter(
+        child: SectionHeader(
+          title: '${SavedCategory.hadith.label} · ${toArabicDigits('$count')}',
+        ),
+      ),
+    if (!_showAll && (count ?? 0) > 0) ...[
+      SliverToBoxAdapter(
+        child: BookmarkCollectionsRow(
+          selectedCollection: _collection,
+          onCollectionSelected:
+              (collection) => setState(() => _collection = collection),
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(20.w, 12.h, 20.w, 10.h),
+          child: SearchBarWidget(
+            hintText: 'ابحث في نص الحديث أو ملاحظاتك…',
+            controller: _searchController,
+            onChanged: (value) => setState(() => _query = value.trim()),
+          ),
+        ),
+      ),
+    ],
+    BookmarkList(
+      selectedCollection: _showAll ? null : _collection,
+      query: _showAll ? '' : _query,
+      showHadiths: true,
+    ),
+  ];
+}
+
+class _LoadingSliver extends StatelessWidget {
+  const _LoadingSliver();
+
+  @override
+  Widget build(BuildContext context) => SliverToBoxAdapter(
+    child: Padding(
+      padding: EdgeInsets.symmetric(vertical: 24.h),
+      child: const Center(child: CircularProgressIndicator()),
+    ),
+  );
+}
+
+class _SignInPrompt extends StatelessWidget {
+  const _SignInPrompt();
+
+  @override
+  Widget build(BuildContext context) => StateMessage(
+    icon: Icons.bookmark_border_rounded,
+    title: 'الأحاديث والأبواب المحفوظة',
+    subtitle: 'سجّل الدخول لعرض محفوظات حسابك ومجموعات الأحاديث.',
+    actionLabel: 'تسجيل الدخول',
+    actionIcon: Icons.login_rounded,
+    onAction: () => Navigator.pushNamed(context, Routes.loginScreen),
+  );
 }

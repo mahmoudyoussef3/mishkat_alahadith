@@ -24,7 +24,6 @@ import 'package:mishkat_almasabih/features/profile/presentation/logic/profile/pr
 import 'package:mishkat_almasabih/features/profile/presentation/logic/user_stats/user_stats_cubit.dart';
 import 'package:mishkat_almasabih/features/profile/presentation/ui/profile_screen.dart';
 import 'package:mishkat_almasabih/features/random_ahadith/presentation/logic/random_ahadith_cubit.dart';
-import 'package:mishkat_almasabih/features/search_with_filters/presentation/ui/screens/search_with_filters_screen.dart';
 
 /// App shell: the top-level tabs behind a bottom navigation bar.
 ///
@@ -177,7 +176,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       ],
       child: const HomeScreen(),
     ),
-    MainTab.search => const SearchWithFiltersScreen(),
     MainTab.library => BlocProvider(
       create: (_) => getIt<LibraryBooksCubit>(),
       child: const LibraryBooksScreen(),

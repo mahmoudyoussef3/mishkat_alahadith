@@ -41,7 +41,7 @@ void main() {
     );
   }
 
-  // The splash animates forever, so time is advanced explicitly.
+  // Advance the splash timer and let the route transition finish.
   Future<void> passSplashDelay(WidgetTester tester) async {
     await tester.pump(SplashDecorations.navigationDelay);
     await tester.pump(const Duration(seconds: 1));

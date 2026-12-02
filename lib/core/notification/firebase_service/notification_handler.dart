@@ -7,7 +7,6 @@ import 'package:mishkat_almasabih/core/helpers/epoch_day.dart';
 import 'package:mishkat_almasabih/core/notification/daily_ayah_payload.dart';
 import 'package:mishkat_almasabih/core/notification/daily_hadith_payload.dart';
 import 'package:mishkat_almasabih/features/hadith_daily/domain/usecases/get_daily_hadith_for_day_use_case.dart';
-import 'package:mishkat_almasabih/features/bookmark/presentation/ui/screens/bookmark_screen.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/features/profile/presentation/ui/profile_screen.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/get_last_read_use_case.dart';
@@ -114,9 +113,7 @@ class OpenQuranWird implements NotificationHandler {
 class ProjectStatus implements NotificationHandler {
   @override
   void handleOnTap() {
-    navigatorKey.currentState?.push(
-      MaterialPageRoute(builder: (context) => const BookmarkScreen()),
-    );
+    navigatorKey.currentState?.pushNamed(Routes.bookmarkScreen);
   }
 }
 

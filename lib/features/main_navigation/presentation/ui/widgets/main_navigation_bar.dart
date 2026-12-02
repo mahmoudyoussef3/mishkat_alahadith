@@ -37,7 +37,6 @@ class MainNavigationBar extends StatelessWidget {
 
   static (IconData, IconData) _icons(MainTab tab) => switch (tab) {
     MainTab.home => (Icons.home_outlined, Icons.home_rounded),
-    MainTab.search => (Icons.search_rounded, Icons.search_rounded),
     MainTab.library => (
       Icons.local_library_outlined,
       Icons.local_library_rounded,
@@ -48,8 +47,7 @@ class MainNavigationBar extends StatelessWidget {
 
   static String _label(MainTab tab) => switch (tab) {
     MainTab.home => 'الرئيسية',
-    MainTab.search => 'البحث',
-    MainTab.library => 'المكتبة',
+    MainTab.library => 'الاحاديث',
     MainTab.saved => 'المحفوظات',
     MainTab.profile => 'حسابي',
   };

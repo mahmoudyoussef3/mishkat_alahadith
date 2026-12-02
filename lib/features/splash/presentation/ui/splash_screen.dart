@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:mishkat_almasabih/core/theming/app_theme.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
-import 'package:mishkat_almasabih/core/theming/splash_styles.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette.dart';
+import 'package:mishkat_almasabih/core/theming/app_theme.dart';
 import 'package:mishkat_almasabih/core/theming/splash_decorations.dart';
+import 'package:mishkat_almasabih/core/widgets/welcome_artwork.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -15,48 +15,16 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
-    with TickerProviderStateMixin {
-  late AnimationController _fadeController;
-  late AnimationController _scaleController;
-  late AnimationController _slideController;
-  final List<Timer> _timers = [];
+class _SplashScreenState extends State<SplashScreen> {
+  late final Timer _navigationTimer;
 
   @override
   void initState() {
     super.initState();
-    _initializeControllers();
-    _startAnimations();
-    _navigateToNextScreen();
-  }
-
-  void _initializeControllers() {
-    _fadeController = AnimationController(
-      duration: SplashDecorations.fadeAnimationDuration,
-      vsync: this,
+    _navigationTimer = Timer(
+      SplashDecorations.navigationDelay,
+      _replaceWithHome,
     );
-    _scaleController = AnimationController(
-      duration: SplashDecorations.scaleAnimationDuration,
-      vsync: this,
-    );
-    _slideController = AnimationController(
-      duration: SplashDecorations.slideAnimationDuration,
-      vsync: this,
-    );
-  }
-
-  void _startAnimations() {
-    _fadeController.forward();
-    _timers.add(
-      Timer(SplashDecorations.scaleAnimationDelay, _scaleController.forward),
-    );
-    _timers.add(
-      Timer(SplashDecorations.slideAnimationDelay, _slideController.forward),
-    );
-  }
-
-  void _navigateToNextScreen() {
-    _timers.add(Timer(SplashDecorations.navigationDelay, _replaceWithHome));
   }
 
   void _replaceWithHome() {
@@ -80,154 +48,94 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   void dispose() {
-    // Timers must not fire into disposed controllers or a dead context.
-    for (final timer in _timers) {
-      timer.cancel();
-    }
-    _fadeController.dispose();
-    _scaleController.dispose();
-    _slideController.dispose();
+    _navigationTimer.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final gold = AppPalette.light.goldBright;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      // Light status bar icons over the violet background.
       value: AppTheme.systemBarsStyle(Brightness.dark),
       child: Scaffold(
-        backgroundColor: SplashDecorations.scaffoldBackground,
-        body: Container(
-          decoration: SplashDecorations.backgroundGradient(),
-          child: Column(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _buildLogoSection(),
-
-                    SizedBox(height: SplashDecorations.spacingAfterLogo),
-
-                    _buildAppNameSection(),
-
-                    SizedBox(height: SplashDecorations.spacingAfterAppName),
-
-                    _buildLoadingIndicator(),
-                  ],
+        body: WelcomeArtwork(
+          child: SafeArea(
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 20,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFDF5E5),
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(color: gold, width: 2),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Image.asset(
+                            WelcomeArtwork.logoAsset,
+                            width: 76,
+                            height: 76,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      Semantics(
+                        header: true,
+                        child: const Text(
+                          'مشكاة الأحاديث',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'Cairo',
+                            fontSize: 36,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFFFFF8EF),
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'القرآن والسنة وأدوات العبادة اليومية',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'Almarai',
+                          fontSize: 15,
+                          color: Color(0xFFE2D7EB),
+                          height: 1.7,
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      SizedBox(
+                        width: 44,
+                        child: LinearProgressIndicator(
+                          semanticsLabel: 'جارٍ فتح التطبيق',
+                          value:
+                              MediaQuery.disableAnimationsOf(context)
+                                  ? 1
+                                  : null,
+                          minHeight: 3,
+                          color: gold,
+                          backgroundColor: const Color(0xFF514063),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-
-              SizedBox(height: SplashDecorations.bottomSpacing),
-            ],
+            ),
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildLogoSection() {
-    return Container(
-          width: SplashDecorations.logoContainerSize,
-          height: SplashDecorations.logoContainerSize,
-          decoration: SplashDecorations.logoContainer(),
-          child: Padding(
-            padding: SplashDecorations.logoPadding,
-            child: Image.asset(
-              SplashDecorations.logoAssetPath,
-              fit: BoxFit.contain,
-            ),
-          ),
-        )
-        .animate(controller: _scaleController)
-        .scale(
-          begin: SplashDecorations.logoScaleBegin,
-          end: SplashDecorations.logoScaleEnd,
-          curve: Curves.elasticOut,
-        )
-        .then()
-        .animate(onPlay: (controller) => controller.repeat())
-        .shimmer(
-          duration: SplashDecorations.logoShimmerDuration.ms,
-          color: SplashDecorations.logoShimmerColor,
-        );
-  }
-
-  Widget _buildAppNameSection() {
-    return Column(
-      children: [
-        Text(
-              SplashTextStyles.appNameText,
-              style: SplashTextStyles.appNameArabic,
-            )
-            .animate(controller: _fadeController)
-            .fadeIn(duration: SplashDecorations.appNameFadeInDuration.ms)
-            .slideY(
-              begin: SplashDecorations.appNameSlideYBegin,
-              curve: Curves.easeOut,
-            ),
-
-        SizedBox(height: SplashDecorations.spacingAfterDescription),
-
-        Container(
-              padding: SplashDecorations.appDescriptionPadding,
-              child: Text(
-                SplashTextStyles.appDescriptionText,
-                style: SplashTextStyles.appDescription,
-                textAlign: TextAlign.center,
-              ),
-            )
-            .animate(controller: _fadeController)
-            .fadeIn(
-              delay: SplashDecorations.appDescriptionFadeInDelay.ms,
-              duration: SplashDecorations.appDescriptionFadeInDuration.ms,
-            )
-            .slideY(
-              begin: SplashDecorations.appDescriptionSlideYBegin,
-              curve: Curves.easeOut,
-            ),
-      ],
-    );
-  }
-
-  Widget _buildLoadingIndicator() {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(3, (index) {
-            return Container(
-              margin: SplashDecorations.loadingDotMargin,
-              child: Container(
-                    width: SplashDecorations.loadingDotSize,
-                    height: SplashDecorations.loadingDotSize,
-                    decoration: SplashDecorations.loadingDotDecoration(),
-                  )
-                  .animate(controller: _slideController)
-                  .fadeIn(
-                    delay: (index * 100).ms,
-                    duration: SplashDecorations.loadingDotFadeInDuration.ms,
-                  )
-                  .scale(begin: SplashDecorations.loadingDotScaleBegin)
-                  .then()
-                  .animate(onPlay: (controller) => controller.repeat())
-                  .scale(
-                    begin: SplashDecorations.loadingDotScaleEnd1,
-                    end: SplashDecorations.loadingDotScaleEnd2,
-                    duration: SplashDecorations.loadingDotScaleDuration.ms,
-                    curve: Curves.easeInOut,
-                  )
-                  .then()
-                  .scale(
-                    begin: SplashDecorations.loadingDotScaleEnd2,
-                    end: SplashDecorations.loadingDotScaleEnd1,
-                    duration: SplashDecorations.loadingDotScaleDuration.ms,
-                    curve: Curves.easeInOut,
-                  ),
-            );
-          }),
-        ),
-      ],
     );
   }
 }
