@@ -1,79 +1,54 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/app_palette.dart';
-import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
-import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
+import 'package:mishkat_almasabih/core/theming/mushaf_palette.dart';
+import 'package:mishkat_almasabih/core/theming/quran_styles.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
+import 'package:mishkat_almasabih/features/quran/presentation/ui/helpers/flowing_text.dart';
+import 'package:mishkat_almasabih/features/quran/presentation/ui/helpers/quran_ui_helpers.dart';
+import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/reader/flowing_page_item.dart';
 
-import '../../../../domain/entities/hub_reading.dart';
 import '../../../logic/listen/quran_listen_cubit.dart';
-import '../../../logic/reader/surah_reader_cubit.dart';
-import '../hub_visuals.dart';
-import '../reader/reader_settings_sheet.dart';
+import '../../../logic/player/player_mushaf_cubit.dart';
 
 class PlayerTextView extends StatelessWidget {
-  const PlayerTextView({super.key});
+  const PlayerTextView({super.key, required this.surah});
+
+  final int surah;
 
   @override
   Widget build(BuildContext context) {
-    final surah = context.select<QuranListenCubit, int?>(
-      (cubit) => cubit.state.surahNumber,
-    );
-    return AppPaletteOverride(
-      palette: AppPalette.dark,
-      child: BlocBuilder<SurahReaderCubit, SurahReaderState>(
+    return BlocProvider(
+      create: (_) => getIt<PlayerMushafCubit>()..load(surah),
+      child: BlocBuilder<PlayerMushafCubit, PlayerMushafState>(
         builder:
             (context, state) => switch (state) {
-              SurahReaderReady(:final reading, :final preferences) ||
-              SurahReaderLoading(
-                previous: final reading?,
-                :final preferences,
-              ) when reading.surah.number == surah => _Verses(
-                key: ValueKey(reading.surah.number),
-                reading: reading,
-                arabicScale: preferences.arabicScale,
-                refreshing: state is SurahReaderLoading,
+              PlayerMushafLoading() => const Center(
+                child: CircularProgressIndicator(),
               ),
-              SurahReaderFailure(:final message) => StateMessage.error(
+              PlayerMushafFailure(:final message) => StateMessage.error(
                 message: message,
-                onRetry: context.read<SurahReaderCubit>().retry,
+                onRetry: () => context.read<PlayerMushafCubit>().load(surah),
               ),
-              _ => const Center(child: CircularProgressIndicator()),
+              PlayerMushafReady() => _ReadingPane(reading: state),
             },
       ),
     );
   }
 }
 
-class _Verses extends StatefulWidget {
-  const _Verses({
-    super.key,
-    required this.reading,
-    required this.arabicScale,
-    required this.refreshing,
-  });
+class _ReadingPane extends StatefulWidget {
+  const _ReadingPane({required this.reading});
 
-  final SurahReading reading;
-  final double arabicScale;
-  final bool refreshing;
+  final PlayerMushafReady reading;
 
   @override
-  State<_Verses> createState() => _VersesState();
+  State<_ReadingPane> createState() => _ReadingPaneState();
 }
 
-class _VersesState extends State<_Verses> {
-  final _keys = <int, GlobalKey>{};
+class _ReadingPaneState extends State<_ReadingPane> {
   final _scrollController = ScrollController();
-
-  @override
-  void initState() {
-    super.initState();
-    _reveal(
-      _currentAyah(context.read<QuranListenCubit>().state),
-      animate: false,
-    );
-  }
 
   @override
   void dispose() {
@@ -81,172 +56,94 @@ class _VersesState extends State<_Verses> {
     super.dispose();
   }
 
-  int? _currentAyah(QuranListenState state) =>
-      state.surahNumber == widget.reading.surah.number
-          ? state.currentTrack?.ayah
-          : null;
-
-  void _reveal(int? ayah, {bool animate = true}) {
-    if (ayah == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted ||
-          _currentAyah(context.read<QuranListenCubit>().state) != ayah) {
-        return;
-      }
-      final target = _keys[ayah]?.currentContext;
-      if (target == null) return;
-      Scrollable.ensureVisible(
-        target,
-        alignment: 0.2,
-        duration: animate ? const Duration(milliseconds: 300) : Duration.zero,
-        curve: Curves.easeOutCubic,
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    final surah = widget.reading.surah;
-    return Material(
-      color: palette.secondaryBackground,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22.r),
-        side: BorderSide(color: palette.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          Padding(
-            padding: EdgeInsetsDirectional.only(start: 16.w, end: 6.w),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    surahSubtitle(surah),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyles.caption.copyWith(
-                      color: palette.secondaryText,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'إعدادات القراءة',
-                  onPressed: () => showReaderSettingsSheet(context),
-                  icon: const Icon(Icons.tune_rounded),
-                ),
-              ],
-            ),
-          ),
-          if (widget.refreshing)
-            const LinearProgressIndicator(minHeight: 1)
-          else
-            Divider(height: 1, color: palette.border),
-          Expanded(
-            child: BlocConsumer<QuranListenCubit, QuranListenState>(
-              listenWhen: (a, b) => _currentAyah(a) != _currentAyah(b),
-              listener: (context, state) => _reveal(_currentAyah(state)),
-              buildWhen:
-                  (a, b) =>
-                      _currentAyah(a) != _currentAyah(b) ||
-                      (a is ListenActive &&
-                          b is ListenActive &&
-                          !identical(a.tracks, b.tracks)),
-              builder: (context, state) {
-                final current = _currentAyah(state);
-                final trackByAyah = <int, int>{};
-                if (current != null && state is ListenActive) {
-                  for (final (index, track) in state.tracks.indexed) {
-                    if (track.surahNumber == surah.number &&
-                        track.ayah != null) {
-                      trackByAyah[track.ayah!] = index;
-                    }
-                  }
-                }
-                return Scrollbar(
-                  controller: _scrollController,
-                  // Keep every ayah mounted so a queue jump can scroll to it.
-                  child: SingleChildScrollView(
-                    controller: _scrollController,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 10.w,
-                      vertical: 8.h,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final verse in widget.reading.verses)
-                          _VerseLine(
-                            key: _keys.putIfAbsent(verse.ayah, GlobalKey.new),
-                            verse: verse,
-                            selected: verse.ayah == current,
-                            size: 24.sp * widget.arabicScale,
-                            onTap: switch (trackByAyah[verse.ayah]) {
-                              final index? =>
-                                () => context
-                                    .read<QuranListenCubit>()
-                                    .playTrack(index),
-                              null => null,
-                            },
-                          ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
+  void _playAyah(int surah, int ayah) {
+    final listen = context.read<QuranListenCubit>();
+    final state = listen.state;
+    if (state is! ListenActive || !state.followsAyahs) return;
+    final index = state.tracks.indexWhere(
+      (track) => track.surahNumber == surah && track.ayah == ayah,
     );
+    if (index >= 0) listen.playTrack(index);
   }
-}
-
-class _VerseLine extends StatelessWidget {
-  const _VerseLine({
-    super.key,
-    required this.verse,
-    required this.selected,
-    required this.size,
-    this.onTap,
-  });
-
-  final HubVerse verse;
-  final bool selected;
-  final double size;
-  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    return Padding(
-      padding: EdgeInsets.only(bottom: 4.h),
-      child: Semantics(
-        selected: selected,
-        button: onTap != null,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          decoration: BoxDecoration(
-            color: selected ? palette.primarySoft : Colors.transparent,
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(
-              color: selected ? palette.primaryPurple : Colors.transparent,
-            ),
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14.r),
-              onTap: onTap,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                child: QuranVerseText(
-                  text: verse.arabic,
-                  size: size,
-                  ayahNumber: verse.ayah,
-                ),
-              ),
+    final reading = widget.reading;
+    final colors = MushafPalette.light;
+    final fontSize = MediaQuery.textScalerOf(
+      context,
+    ).scale(quranFontSize(reading.settings.fontScale));
+    final style = QuranTextStyles.mushafText(color: colors.ink, size: fontSize);
+    return Scrollbar(
+      controller: _scrollController,
+      child: SingleChildScrollView(
+        controller: _scrollController,
+        padding: EdgeInsetsDirectional.fromSTEB(16.w, 4.h, 16.w, 20.h),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final section in reading.sections) ...[
+                  if (section.opensHere)
+                    FlowingSurahTitle(
+                      surah: section.surah,
+                      fontSize: fontSize,
+                      colors: colors,
+                    ),
+                  if (section.showsBasmala)
+                    Text(
+                      flowingBasmala,
+                      textAlign: TextAlign.center,
+                      textScaler: TextScaler.noScaling,
+                      style: style,
+                    ),
+                  BlocSelector<
+                    QuranListenCubit,
+                    QuranListenState,
+                    ({int? ayahId, bool follows})
+                  >(
+                    selector: (state) {
+                      final track = state.currentTrack;
+                      final ayah = track?.ayah;
+                      if (track?.surahNumber != section.surah.number ||
+                          ayah == null) {
+                        return (ayahId: null, follows: false);
+                      }
+                      return (
+                        ayahId:
+                            section.ayahs
+                                .where((verse) => verse.ayah.number == ayah)
+                                .firstOrNull
+                                ?.ayah
+                                .id,
+                        follows: true,
+                      );
+                    },
+                    builder:
+                        (context, selection) => FlowingSectionText(
+                          ayahs: section.ayahs,
+                          style: style,
+                          colors: colors,
+                          tajweed: reading.settings.tajweedEnabled,
+                          selectedAyahId: selection.ayahId,
+                          focus: null,
+                          onAyahTap:
+                              selection.follows
+                                  ? (id) => _playAyah(
+                                    section.surah.number,
+                                    section.ayahs
+                                        .firstWhere((v) => v.ayah.id == id)
+                                        .ayah
+                                        .number,
+                                  )
+                                  : null,
+                        ),
+                  ),
+                ],
+              ],
             ),
           ),
         ),

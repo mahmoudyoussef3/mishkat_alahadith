@@ -744,12 +744,8 @@ class AppRouter {
           settings: settings,
           fullscreenDialog: true,
           builder:
-              (_) => MultiBlocProvider(
-                providers: [
-                  BlocProvider(create: (_) => getIt<QuranCatalogCubit>()..load()),
-                  // The text of the surah playing, loaded once it is shown.
-                  BlocProvider(create: (_) => getIt<SurahReaderCubit>()),
-                ],
+              (_) => BlocProvider(
+                create: (_) => getIt<QuranCatalogCubit>()..load(),
                 child: const ListenPlayerScreen(),
               ),
         );

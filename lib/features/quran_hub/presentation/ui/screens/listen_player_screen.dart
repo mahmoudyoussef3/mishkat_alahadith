@@ -1,26 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 
 import '../../logic/catalog/quran_hub_cubits.dart';
 import '../../logic/listen/quran_listen_cubit.dart';
-import '../../logic/reader/surah_reader_cubit.dart';
 import '../widgets/hub_visuals.dart';
 import '../widgets/listen_controls.dart';
 import '../widgets/player/player_sheets.dart';
 import '../widgets/player/player_text_view.dart';
 
-/// The full player, as Quranify's: the surah's artwork — or its text,
-/// following the ayah when played ayah by ayah — the reciter, the scrubber,
-/// the transport, and the tools: speed, sleep timer, text, queue and
-/// reciter.
-///
-/// Expects [QuranCatalogCubit] and [SurahReaderCubit] from its route.
+/// The full player with an optional Mushaf reading view.
 class ListenPlayerScreen extends StatefulWidget {
   const ListenPlayerScreen({super.key});
 
@@ -30,73 +25,107 @@ class ListenPlayerScreen extends StatefulWidget {
 
 class _ListenPlayerScreenState extends State<ListenPlayerScreen> {
   bool _showText = false;
-  int? _textSurah;
-
-  /// Loads the text of the surah playing, once the text is shown.
-  void _syncText(QuranListenState state) {
-    final surah = state.surahNumber;
-    if (!_showText || surah == null || surah == _textSurah) return;
-    _textSurah = surah;
-    context.read<SurahReaderCubit>().open(surah);
-  }
-
-  void _toggleText() {
-    setState(() => _showText = !_showText);
-    _syncText(context.read<QuranListenCubit>().state);
-  }
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final idle = context.select<QuranListenCubit, bool>(
-      (cubit) => cubit.state is ListenIdle,
+    final surah = context.select<QuranListenCubit, int?>(
+      (cubit) => cubit.state.surahNumber,
     );
+    final paper = _showText && surah != null;
+    final content = SafeArea(
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: _TopBar(paper: paper),
+          ),
+          Expanded(
+            child:
+                paper
+                    ? PlayerTextView(key: ValueKey(surah), surah: surah)
+                    : Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20.w),
+                      child: const _Artwork(),
+                    ),
+          ),
+          if (surah != null)
+            _PlaybackDock(
+              paper: paper,
+              onToggleText: () => setState(() => _showText = !_showText),
+            ),
+        ],
+      ),
+    );
+
     return BlocListener<QuranListenCubit, QuranListenState>(
-      listenWhen:
-          (a, b) =>
-              a.surahNumber != b.surahNumber ||
-              (b is ListenFailure && a is! ListenFailure),
+      listenWhen: (a, b) => b is ListenFailure && a is! ListenFailure,
       listener: (context, state) {
-        _syncText(state);
         if (state is ListenFailure) showErrorSnackbar(context, state.message);
       },
       child: Directionality(
         textDirection: TextDirection.rtl,
-        child: Scaffold(
-          backgroundColor: palette.heroBackground,
-          body: _Backdrop(
-            child: SafeArea(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Column(
-                  children: [
-                    const _TopBar(),
-                    Expanded(
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 250),
-                        child:
-                            _showText && !idle
-                                ? const PlayerTextView(key: ValueKey('text'))
-                                : const _Artwork(key: ValueKey('art')),
-                      ),
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value:
+              paper
+                  ? SystemUiOverlayStyle.dark.copyWith(
+                    systemNavigationBarColor:
+                        AppPalette.light.secondaryBackground,
+                    systemNavigationBarIconBrightness: Brightness.dark,
+                  )
+                  : SystemUiOverlayStyle.light,
+          child:
+              paper
+                  ? AppPaletteOverride(
+                    palette: AppPalette.light,
+                    child: Scaffold(
+                      backgroundColor: AppPalette.light.secondaryBackground,
+                      body: content,
                     ),
-                    if (!idle) ...[
-                      SizedBox(height: 12.h),
-                      const _TrackInfo(),
-                      SizedBox(height: 14.h),
-                      const ListenScrubber(),
-                      SizedBox(height: 10.h),
-                      const ListenTransport(),
-                      SizedBox(height: 14.h),
-                      _ToolRow(showText: _showText, onToggleText: _toggleText),
-                    ],
-                    SizedBox(height: 8.h),
-                  ],
-                ),
-              ),
-            ),
-          ),
+                  )
+                  : Scaffold(
+                    backgroundColor: palette.heroBackground,
+                    body: _Backdrop(child: content),
+                  ),
         ),
+      ),
+    );
+  }
+}
+
+class _PlaybackDock extends StatelessWidget {
+  const _PlaybackDock({required this.paper, required this.onToggleText});
+
+  final bool paper;
+  final VoidCallback onToggleText;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    return Container(
+      decoration:
+          paper
+              ? BoxDecoration(
+                color: palette.cardBackground,
+                border: Border(top: BorderSide(color: palette.border)),
+              )
+              : null,
+      padding: EdgeInsetsDirectional.fromSTEB(
+        20.w,
+        paper ? 4.h : 12.h,
+        20.w,
+        paper ? 2.h : 8.h,
+      ),
+      child: Column(
+        children: [
+          _TrackInfo(paper: paper),
+          if (!paper) SizedBox(height: 14.h),
+          ListenScrubber(light: !paper, compact: paper),
+          if (!paper) SizedBox(height: 10.h),
+          ListenTransport(paper: paper),
+          if (!paper) SizedBox(height: 14.h),
+          _ToolRow(showText: paper, onToggleText: onToggleText),
+        ],
       ),
     );
   }
@@ -139,10 +168,16 @@ class _Backdrop extends StatelessWidget {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar();
+  const _TopBar({required this.paper});
+
+  final bool paper;
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final foreground = paper ? palette.primaryText : Colors.white;
+    final fill =
+        paper ? palette.goldSoft : Colors.white.withValues(alpha: 0.12);
     final hasQueue = context.select<QuranListenCubit, bool>(
       (cubit) => cubit.state is ListenActive,
     );
@@ -153,27 +188,26 @@ class _TopBar extends StatelessWidget {
           IconButton.filled(
             tooltip: 'إغلاق',
             style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.12),
-              foregroundColor: Colors.white,
+              backgroundColor: fill,
+              foregroundColor: foreground,
             ),
             onPressed: () => Navigator.of(context).maybePop(),
             icon: const Icon(Icons.keyboard_arrow_down_rounded),
           ),
           Expanded(
             child: Text(
-              'مشغّل القرآن',
+              paper ? 'المصحف' : 'مشغّل القرآن',
               textAlign: TextAlign.center,
               style: TextStyles.labelLarge.copyWith(
-                color: Colors.white70,
-                letterSpacing: 0.4,
+                color: paper ? palette.secondaryText : Colors.white70,
               ),
             ),
           ),
           IconButton.filled(
             tooltip: 'قائمة السور',
             style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.12),
-              foregroundColor: Colors.white,
+              backgroundColor: fill,
+              foregroundColor: foreground,
             ),
             onPressed: hasQueue ? () => showListenQueueSheet(context) : null,
             icon: const Icon(Icons.format_list_bulleted_rounded),
@@ -187,7 +221,7 @@ class _TopBar extends StatelessWidget {
 /// The surah's name in large calligraphy on the reciter's gradient, with
 /// their avatar — the "cover" of what plays.
 class _Artwork extends StatelessWidget {
-  const _Artwork({super.key});
+  const _Artwork();
 
   @override
   Widget build(BuildContext context) {
@@ -285,7 +319,9 @@ class _Artwork extends StatelessWidget {
 }
 
 class _TrackInfo extends StatelessWidget {
-  const _TrackInfo();
+  const _TrackInfo({required this.paper});
+
+  final bool paper;
 
   @override
   Widget build(BuildContext context) {
@@ -313,23 +349,31 @@ class _TrackInfo extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyles.headlineSmall.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: (paper
+                        ? TextStyles.titleMedium
+                        : TextStyles.headlineSmall)
+                    .copyWith(
+                      color: paper ? palette.primaryText : Colors.white,
+                      fontWeight: FontWeight.w800,
+                    ),
               ),
               Text(
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyles.bodyMedium.copyWith(color: Colors.white70),
+                style: TextStyles.bodyMedium.copyWith(
+                  color: paper ? palette.secondaryText : Colors.white70,
+                ),
               ),
             ],
           ),
         ),
         IconButton(
           tooltip: favorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة',
-          color: favorite ? palette.goldBright : Colors.white70,
+          color:
+              favorite
+                  ? (paper ? palette.goldInk : palette.goldBright)
+                  : (paper ? palette.secondaryText : Colors.white70),
           onPressed: surah == null ? null : () => cubit.toggleFavorite(surah),
           icon: Icon(
             favorite ? Icons.star_rounded : Icons.star_outline_rounded,
@@ -348,9 +392,12 @@ class _ToolRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<QuranListenCubit>();
-    final state = context.watch<QuranListenCubit>().state;
-    final sleeping = cubit.sleepEndsAt != null;
+    final palette = AppPaletteOverride.of(context);
+    final muted = showText ? palette.secondaryText : Colors.white70;
+    final accent = showText ? palette.goldInk : palette.goldBright;
+    final sleeping = context.select<QuranListenCubit, bool>(
+      (cubit) => cubit.sleepEndsAt != null,
+    );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
@@ -359,40 +406,21 @@ class _ToolRow extends StatelessWidget {
           onTap: () => showSleepTimerSheet(context),
           child: Icon(
             sleeping ? Icons.bedtime_rounded : Icons.bedtime_outlined,
-            color: sleeping ? const Color(0xFFE8C77E) : Colors.white70,
+            color: sleeping ? accent : muted,
           ),
         ),
         _Tool(
           tooltip: showText ? 'إخفاء نص السورة' : 'عرض نص السورة',
           onTap: onToggleText,
-          child: Text(
-            'ق',
-            style: TextStyles.arabicTitle.copyWith(
-              fontSize: 22.sp,
-              color: showText ? const Color(0xFFE8C77E) : Colors.white70,
-            ),
-          ),
-        ),
-        _Tool(
-          tooltip: 'سرعة التلاوة',
-          onTap: () async {
-            final saved = await cubit.cycleSpeed();
-            if (!saved && context.mounted) {
-              showErrorSnackbar(context, 'تعذر حفظ سرعة التلاوة');
-            }
-          },
-          child: Text(
-            '${toArabicDigits(state.preferences.speed.factor.toStringAsFixed(state.preferences.speed.factor == 1 ? 0 : 2))}×',
-            style: TextStyles.labelLarge.copyWith(color: Colors.white70),
+          child: Icon(
+            showText ? Icons.menu_book_rounded : Icons.menu_book_outlined,
+            color: showText ? accent : muted,
           ),
         ),
         _Tool(
           tooltip: 'اختيار القارئ',
           onTap: () => showReciterPickerSheet(context),
-          child: const Icon(
-            Icons.record_voice_over_rounded,
-            color: Colors.white70,
-          ),
+          child: Icon(Icons.record_voice_over_rounded, color: muted),
         ),
       ],
     );

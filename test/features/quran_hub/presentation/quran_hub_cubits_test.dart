@@ -1,6 +1,3 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mishkat_almasabih/core/errors/failures.dart';
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
@@ -15,10 +12,6 @@ import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_study
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/common/hub_load.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/reader/surah_reader_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/ayah_study_cubit.dart';
-
-import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/listen/quran_listen_cubit.dart';
-import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/widgets/hub_visuals.dart';
-import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/widgets/player/player_text_view.dart';
 
 import '../quran_hub_fakes.dart';
 
@@ -45,7 +38,6 @@ const _verse = HubVerse(
 /// Reading and study answers from memory.
 class _Repo implements QuranHubRepo, QuranStudyRepo {
   final List<QuranScript> readings = [];
-  List<HubVerse> verses = const [_verse];
   Failure? failure;
   int tafsirRequests = 0;
 
@@ -59,7 +51,7 @@ class _Repo implements QuranHubRepo, QuranStudyRepo {
     final failure = this.failure;
     if (failure != null) return ApiResult.failure(failure);
     return ApiResult.success(
-      SurahReading(surah: _surah, verses: verses, script: script),
+      SurahReading(surah: _surah, verses: const [_verse], script: script),
     );
   }
 
@@ -98,99 +90,6 @@ class _Repo implements QuranHubRepo, QuranStudyRepo {
 }
 
 void main() {
-  testWidgets('player opens at the recited ayah using reader text settings', (
-    tester,
-  ) async {
-    const arabic = 'بِسْمِ <tajweed class=ghunnah>نّ</tajweed>';
-    final repo =
-        _Repo()
-          ..verses = [
-            for (var ayah = 1; ayah <= 7; ayah++)
-              HubVerse(
-                verseKey: '1:$ayah',
-                surahNumber: 1,
-                ayah: ayah,
-                arabic: arabic,
-              ),
-          ];
-    final preferences = FakeHubPreferencesRepo(
-      reading: const ReadingPreferences(
-        script: QuranScript.tajweed,
-        arabicScale: 1.2,
-      ),
-    );
-    final reader = SurahReaderCubit(
-      GetReadingPreferencesUseCase(preferences),
-      SaveReadingPreferencesUseCase(preferences),
-      GetSurahReadingUseCase(repo),
-    );
-    final player = FakeListenPlayerRepo();
-    final listen = listenCubit(player: player);
-    addTearDown(() async {
-      await reader.close();
-      await listen.close();
-      await player.dispose();
-    });
-    await reader.open(1);
-    await listen.preview(
-      const ListenTrack(
-        surahNumber: 1,
-        surahNameArabic: 'الفاتحة',
-        surahNameEnglish: 'Al-Fatihah',
-        reciter: alafasy,
-        url: 'https://audio.test/1/1/7.mp3',
-        ayah: 7,
-      ),
-    );
-
-    await tester.pumpWidget(
-      ScreenUtilInit(
-        designSize: const Size(800, 600),
-        builder:
-            (_, _) => MaterialApp(
-              home: MultiBlocProvider(
-                providers: [
-                  BlocProvider.value(value: reader),
-                  BlocProvider<QuranListenCubit>.value(value: listen),
-                ],
-                child: const Directionality(
-                  textDirection: TextDirection.rtl,
-                  child: Scaffold(
-                    body: Center(
-                      child: SizedBox(
-                        width: 350,
-                        height: 250,
-                        child: PlayerTextView(),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final ayah = find.byWidgetPredicate(
-      (widget) => widget is QuranVerseText && widget.ayahNumber == 7,
-    );
-    final verse = tester.widget<QuranVerseText>(ayah);
-    final richText = tester.widget<Text>(
-      find.descendant(of: ayah, matching: find.byType(Text)),
-    );
-    final span = richText.textSpan! as TextSpan;
-    expect(verse.size, closeTo(28.8, 0.001));
-    expect(
-      span.children,
-      contains(
-        isA<TextSpan>()
-            .having((span) => span.text, 'text', 'نّ')
-            .having((span) => span.style?.color, 'tajweed color', isNotNull),
-      ),
-    );
-    expect(ayah.hitTestable(), findsOneWidget);
-  });
-
   group('SurahReaderCubit', () {
     late _Repo repo;
     late FakeHubPreferencesRepo preferences;

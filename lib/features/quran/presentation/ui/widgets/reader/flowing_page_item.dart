@@ -181,7 +181,7 @@ class _FlowingPageText extends StatelessWidget {
               children: [
                 for (final section in page.sections) ...[
                   if (section.opensHere)
-                    _SurahTitle(
+                    FlowingSurahTitle(
                       surah: section.surah,
                       fontSize: fontSize,
                       colors: colors,
@@ -202,7 +202,7 @@ class _FlowingPageText extends StatelessWidget {
                   >(
                     selector: (state) => state.recitingAyahOn(page.page),
                     builder:
-                        (context, reciting) => _FlowingSectionText(
+                        (context, reciting) => FlowingSectionText(
                           ayahs: section.ayahs,
                           style: style,
                           colors: colors,
@@ -236,32 +236,33 @@ class _FlowingPageText extends StatelessWidget {
 }
 
 /// The ayahs of one surah, as one paragraph that answers taps on its words.
-class _FlowingSectionText extends StatefulWidget {
+class FlowingSectionText extends StatefulWidget {
   final List<QuranFlowingAyah> ayahs;
   final TextStyle style;
   final MushafColors colors;
   final bool tajweed;
   final int? selectedAyahId;
   final ({FlowingWordRef word, Color color})? focus;
-  final ValueChanged<int> onAyahTap;
-  final ValueChanged<TajweedHit> onTajweedTap;
+  final ValueChanged<int>? onAyahTap;
+  final ValueChanged<TajweedHit>? onTajweedTap;
 
-  const _FlowingSectionText({
+  const FlowingSectionText({
+    super.key,
     required this.ayahs,
     required this.style,
     required this.colors,
     required this.tajweed,
     required this.selectedAyahId,
     required this.focus,
-    required this.onAyahTap,
-    required this.onTajweedTap,
+    this.onAyahTap,
+    this.onTajweedTap,
   });
 
   @override
-  State<_FlowingSectionText> createState() => _FlowingSectionTextState();
+  State<FlowingSectionText> createState() => _FlowingSectionTextState();
 }
 
-class _FlowingSectionTextState extends State<_FlowingSectionText> {
+class _FlowingSectionTextState extends State<FlowingSectionText> {
   final GlobalKey _textKey = GlobalKey();
   late FlowingRun _run;
 
@@ -275,7 +276,7 @@ class _FlowingSectionTextState extends State<_FlowingSectionText> {
   }
 
   @override
-  void didUpdateWidget(_FlowingSectionText oldWidget) {
+  void didUpdateWidget(FlowingSectionText oldWidget) {
     super.didUpdateWidget(oldWidget);
     _run = _buildRun();
     // Only a move matters: the tint also changes with the paper.
@@ -375,8 +376,9 @@ class _FlowingSectionTextState extends State<_FlowingSectionText> {
 
     final segment = word.segmentAt(offset);
     final rule = segment == null ? null : tajweedRuleOf(segment.ruleKey);
-    if (segment != null && rule != null) {
-      widget.onTajweedTap(
+    final onTajweedTap = widget.onTajweedTap;
+    if (segment != null && rule != null && onTajweedTap != null) {
+      onTajweedTap(
         TajweedHit(
           rule: rule,
           word: word.text,
@@ -387,13 +389,16 @@ class _FlowingSectionTextState extends State<_FlowingSectionText> {
       );
       return;
     }
-    widget.onAyahTap(word.ayahId);
+    widget.onAyahTap?.call(word.ayahId);
   }
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTapUp: _onTapUp,
+      onTapUp:
+          widget.onAyahTap != null || widget.onTajweedTap != null
+              ? _onTapUp
+              : null,
       child: RichText(
         key: _textKey,
         text: _run.span,
@@ -407,12 +412,13 @@ class _FlowingSectionTextState extends State<_FlowingSectionText> {
 }
 
 /// The surah's title, framed like the printed banner.
-class _SurahTitle extends StatelessWidget {
+class FlowingSurahTitle extends StatelessWidget {
   final QuranSurah surah;
   final double fontSize;
   final MushafColors colors;
 
-  const _SurahTitle({
+  const FlowingSurahTitle({
+    super.key,
     required this.surah,
     required this.fontSize,
     required this.colors,

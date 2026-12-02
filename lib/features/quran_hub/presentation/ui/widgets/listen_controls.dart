@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 
@@ -10,10 +11,16 @@ import '../../logic/listen/quran_listen_cubit.dart';
 /// The transport row of the full player: shuffle, previous, play, next,
 /// repeat — drawn light on the player's night backdrop.
 class ListenTransport extends StatelessWidget {
-  const ListenTransport({super.key});
+  const ListenTransport({super.key, this.paper = false});
+
+  final bool paper;
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final ink = paper ? palette.primaryText : Colors.white;
+    final muted = paper ? palette.secondaryText : Colors.white70;
+    final accent = paper ? palette.goldInk : palette.goldBright;
     final cubit = context.read<QuranListenCubit>();
     return BlocBuilder<QuranListenCubit, QuranListenState>(
       buildWhen:
@@ -42,17 +49,21 @@ class ListenTransport extends StatelessWidget {
                       : 'ترتيب عشوائي',
               on: state.preferences.shuffle,
               onPressed: cubit.toggleShuffle,
+              color: state.preferences.shuffle ? accent : muted,
             ),
             IconButton(
               tooltip: 'السابق',
-              iconSize: 38.r,
-              color: Colors.white,
-              disabledColor: Colors.white24,
+              iconSize: paper ? 30.r : 38.r,
+              color: ink,
+              disabledColor: ink.withValues(alpha: 0.24),
               onPressed: active == null ? null : cubit.previous,
               icon: const Icon(Icons.skip_next_rounded),
             ),
             _PlayButton(
               busy: busy,
+              size: paper ? 54.r : 72.r,
+              background: paper ? palette.goldInk : Colors.white,
+              foreground: paper ? palette.goldSoft : Colors.black87,
               playing: playing,
               onPressed:
                   state is ListenIdle || state is ListenPreparing
@@ -61,9 +72,9 @@ class ListenTransport extends StatelessWidget {
             ),
             IconButton(
               tooltip: 'التالي',
-              iconSize: 38.r,
-              color: Colors.white,
-              disabledColor: Colors.white24,
+              iconSize: paper ? 30.r : 38.r,
+              color: ink,
+              disabledColor: ink.withValues(alpha: 0.24),
               onPressed: active != null && active.hasNext ? cubit.next : null,
               icon: const Icon(Icons.skip_previous_rounded),
             ),
@@ -79,6 +90,7 @@ class ListenTransport extends StatelessWidget {
               },
               on: repeat != ListenRepeat.off,
               onPressed: cubit.cycleRepeat,
+              color: repeat == ListenRepeat.off ? muted : accent,
             ),
           ],
         );
@@ -90,11 +102,17 @@ class ListenTransport extends StatelessWidget {
 class _PlayButton extends StatelessWidget {
   const _PlayButton({
     required this.busy,
+    required this.size,
+    required this.background,
+    required this.foreground,
     required this.playing,
     required this.onPressed,
   });
 
   final bool busy;
+  final double size;
+  final Color background;
+  final Color foreground;
   final bool playing;
   final VoidCallback? onPressed;
 
@@ -105,31 +123,31 @@ class _PlayButton extends StatelessWidget {
       label: playing ? 'إيقاف مؤقت' : 'تشغيل',
       excludeSemantics: true,
       child: Material(
-        color: Colors.white,
+        color: background,
         shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: busy ? null : onPressed,
           child: SizedBox(
-            width: 72.r,
-            height: 72.r,
+            width: size,
+            height: size,
             child: Center(
               child:
                   busy
                       ? SizedBox(
                         width: 28.r,
                         height: 28.r,
-                        child: const CircularProgressIndicator(
+                        child: CircularProgressIndicator(
                           strokeWidth: 3,
-                          color: Colors.black87,
+                          color: foreground,
                         ),
                       )
                       : Icon(
                         playing
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded,
-                        size: 40.r,
-                        color: Colors.black87,
+                        size: size * 0.56,
+                        color: foreground,
                       ),
             ),
           ),
@@ -144,12 +162,14 @@ class _Toggle extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.on,
+    required this.color,
     required this.onPressed,
   });
 
   final IconData icon;
   final String tooltip;
   final bool on;
+  final Color color;
   final Future<bool> Function() onPressed;
 
   @override
@@ -158,7 +178,7 @@ class _Toggle extends StatelessWidget {
       tooltip: tooltip,
       isSelected: on,
       iconSize: 24.r,
-      color: on ? const Color(0xFFE8C77E) : Colors.white70,
+      color: color,
       onPressed: () async {
         final saved = await onPressed();
         if (!saved && context.mounted) {
@@ -173,7 +193,9 @@ class _Toggle extends StatelessWidget {
 /// The surah's progress bar with elapsed and remaining time, polled from
 /// the player while this widget is on screen.
 class ListenScrubber extends StatefulWidget {
-  const ListenScrubber({super.key, this.light = true});
+  const ListenScrubber({super.key, this.light = true, this.compact = false});
+
+  final bool compact;
 
   /// Drawn light, for the player's night backdrop.
   final bool light;
@@ -201,9 +223,12 @@ class _ListenScrubberState extends State<ListenScrubber> {
   @override
   Widget build(BuildContext context) {
     final fg =
-        widget.light ? Colors.white : Theme.of(context).colorScheme.primary;
+        widget.light ? Colors.white : AppPaletteOverride.of(context).goldInk;
     final caption = TextStyles.caption.copyWith(
-      color: widget.light ? Colors.white70 : null,
+      color:
+          widget.light
+              ? Colors.white70
+              : AppPaletteOverride.of(context).secondaryText,
     );
     return StreamBuilder<ListenProgress?>(
       stream: _progress,
@@ -223,7 +248,7 @@ class _ListenScrubberState extends State<ListenScrubber> {
               textDirection: TextDirection.ltr,
               child: SliderTheme(
                 data: SliderTheme.of(context).copyWith(
-                  trackHeight: 4,
+                  trackHeight: widget.compact ? 3 : 4,
                   activeTrackColor: fg,
                   inactiveTrackColor: fg.withValues(alpha: 0.24),
                   thumbColor: fg,
