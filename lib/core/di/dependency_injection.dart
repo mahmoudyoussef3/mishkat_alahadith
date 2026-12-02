@@ -448,6 +448,7 @@ import 'package:mishkat_almasabih/features/quran_hub/data/repos/reciter_photos_r
 import 'package:mishkat_almasabih/features/quran_hub/domain/repos/reciter_photos_repo.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/reciter_photos_use_case.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/reciter_photos/reciter_photos_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_hub_cloud_datasource.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_hub_remote_datasource.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_listen_player_datasource.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/repos/quran_hub_preferences_repo_impl.dart';
@@ -1284,23 +1285,26 @@ void _registerQuran() {
   _registerQuranCloud();
 }
 
-/// Recitations, tafsir and translations from AlQuran Cloud.
+/// Quran reading, recitations, tafsir and translations from AlQuran Cloud.
 void _registerQuranCloud() {
   // A client of its own: the service is a third party, which must never
   // see the app's headers or session token. The Quran recites on the app's
   // one player, shared with the azkar, so two recitations can never
   // overlap.
-  getIt.registerLazySingleton<QuranCloudRepo>(
-    () => QuranCloudRepoImpl(
-      QuranCloudRemoteDataSource(
-        Dio(
-          BaseOptions(
-            connectTimeout: const Duration(seconds: 20),
-            receiveTimeout: const Duration(seconds: 45),
-            headers: const {'Accept': 'application/json'},
-          ),
+  getIt.registerLazySingleton<QuranCloudRemoteDataSource>(
+    () => QuranCloudRemoteDataSource(
+      Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 20),
+          receiveTimeout: const Duration(seconds: 45),
+          headers: const {'Accept': 'application/json'},
         ),
       ),
+    ),
+  );
+  getIt.registerLazySingleton<QuranCloudRepo>(
+    () => QuranCloudRepoImpl(
+      getIt<QuranCloudRemoteDataSource>(),
       QuranCloudCacheLocalDataSource(),
     ),
   );
@@ -1680,8 +1684,8 @@ void _registerMiniPlayer() {
 
 // ── UmmahAPI ───────────────────────────────────────────────────────────────
 //
-// The Islamic tools built on UmmahAPI (https://ummahapi.com): the Quran hub,
-// the hadith explorer, duas, the 99 names, Islamic names, zakat, the Islamic
+// The Islamic tools backed by UmmahAPI (https://ummahapi.com): Quran study,
+// hadith explorer, duas, the 99 names, Islamic names, zakat, the Islamic
 // calendar and the prayer timetable. See `UmmahApiEndpoints` for which
 // endpoint each reads and which were already implemented elsewhere.
 
@@ -1703,10 +1707,13 @@ void _registerUmmahApi() {
 
 void _registerQuranHub() {
   getIt.registerLazySingleton<QuranHubRemoteDataSource>(
-    () => QuranHubRemoteDataSource(getIt()),
+    () => QuranHubRemoteDataSource(getIt<UmmahApiClient>()),
+  );
+  getIt.registerLazySingleton<QuranHubCloudDataSource>(
+    () => QuranHubCloudDataSource(getIt<QuranCloudRemoteDataSource>()),
   );
   getIt.registerLazySingleton<QuranHubRepo>(
-    () => QuranHubRepoImpl(getIt(), getIt()),
+    () => QuranHubRepoImpl(getIt<QuranHubCloudDataSource>(), getIt()),
   );
   getIt.registerLazySingleton<QuranStudyRepo>(
     () => QuranStudyRepoImpl(getIt(), getIt()),
@@ -1736,7 +1743,7 @@ void _registerQuranHub() {
   getIt.registerLazySingleton(() => GetQuranLibraryInfoUseCase(getIt()));
   getIt.registerLazySingleton(() => GetHubSurahsUseCase(getIt()));
   getIt.registerLazySingleton(() => GetHubRecitersUseCase(getIt()));
-  getIt.registerLazySingleton(() => GetFeaturedAyahUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetFeaturedAyahUseCase(getIt(), getIt()));
   getIt.registerLazySingleton(() => GetSurahReadingUseCase(getIt()));
   getIt.registerLazySingleton(() => GetAyahDetailUseCase(getIt()));
   getIt.registerLazySingleton(() => GetJuzReadingUseCase(getIt()));
@@ -1787,7 +1794,7 @@ void _registerQuranHub() {
   getIt.registerFactory(() => QuranCatalogCubit(getIt(), getIt(), getIt()));
   getIt.registerFactory(() => FeaturedAyahCubit(getIt()));
   getIt.registerFactory(() => JuzReaderCubit(getIt()));
-  getIt.registerFactory(() => MushafPageCubit(getIt()));
+  getIt.registerFactory(() => MushafPageCubit(getIt(), getIt(), getIt()));
   getIt.registerFactory(() => SurahRecitationsCubit(getIt()));
   getIt.registerFactory(() => SurahReaderCubit(getIt(), getIt(), getIt()));
   getIt.registerFactory(

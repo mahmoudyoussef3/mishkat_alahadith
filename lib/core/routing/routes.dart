@@ -32,6 +32,7 @@ class Routes {
   static const String shareHadithLink = '/api/hadith';
 
   static const String quranScreen = '/quran';
+  static const String offlineMushaf = '/quran/offline';
   static const String quranAudio = '/quran/audio';
   static const String mushafReader = '/quran/reader';
   static const String quranSearch = '/quran/search';
@@ -41,7 +42,7 @@ class Routes {
   static const String azkarScreen = '/azkar';
   static const String azkarReader = '/azkar/reader';
 
-  // Quran hub (UmmahAPI, Quranify-style).
+  // Quran reading, listening and study.
   static const String quranWird = '/quranWird';
   static const String quranHub = '/quranHub';
   static const String quranHubReciters = '/quranHub/reciters';

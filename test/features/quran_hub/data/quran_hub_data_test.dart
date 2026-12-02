@@ -3,6 +3,7 @@ import 'package:mishkat_almasabih/core/errors/failures.dart';
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
 import 'package:mishkat_almasabih/core/networking/ummah_api/ummah_api_client.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_hub_preferences_local_datasource.dart';
+import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_hub_cloud_datasource.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_hub_remote_datasource.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/mappers/quran_hub_mappers.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/repos/quran_hub_preferences_repo_impl.dart';
@@ -64,7 +65,11 @@ Map<String, dynamic> _surahReadingJson() => {
 };
 
 Map<String, dynamic> _surahAudioJson() => {
-  'surah': {'number': 1, 'name_arabic': 'الفاتحة', 'name_english': 'Al-Fatihah'},
+  'surah': {
+    'number': 1,
+    'name_arabic': 'الفاتحة',
+    'name_english': 'Al-Fatihah',
+  },
   'reciter': {
     'id': 1,
     'name': 'Mishary Rashid Alafasy',
@@ -118,7 +123,7 @@ Map<String, dynamic> _tafsirAllJson() => {
 };
 
 /// Answers from memory, or the error a test sets.
-class _FakeRemote implements QuranHubRemoteDataSource {
+class _FakeRemote implements QuranHubRemoteDataSource, QuranHubCloudDataSource {
   Object? error;
   int calls = 0;
 
@@ -217,9 +222,7 @@ void main() {
     });
 
     test('serves kept surah audio when offline', () async {
-      final cache = InMemoryUmmahApiCache(
-        now: () => DateTime(2026),
-      );
+      final cache = InMemoryUmmahApiCache(now: () => DateTime(2026));
       final fetcher = inMemoryFetcher(cache: cache);
       final offlineRepo = QuranHubRepoImpl(remote, fetcher);
       await offlineRepo.getSurahAudio(1, 1);
@@ -258,10 +261,7 @@ void main() {
 
       final result = await repo.getAyahMutashabihat(2, 2);
 
-      expect(
-        (result as ApiSuccess<MutashabihEntry?>).data?.similar.length,
-        1,
-      );
+      expect((result as ApiSuccess<MutashabihEntry?>).data?.similar.length, 1);
     });
   });
 
@@ -345,9 +345,6 @@ void main() {
       UmmahApiClient.create(FakeNetworkInfo()),
     );
 
-    expect(
-      () => remote.surah(115, script: 'uthmani'),
-      throwsArgumentError,
-    );
+    expect(() => remote.mutashabihatOfAyah(115, 1), throwsArgumentError);
   });
 }

@@ -248,7 +248,11 @@ class QuranListenCubit extends Cubit<QuranListenState> {
     );
     final current = state;
     if (current is ListenActive && current.reciter != reciter) {
-      await _begin(current.queue, reciter, fromAyah: current.currentTrack.ayah);
+      await _begin(
+        current.queue,
+        reciter,
+        fromAyah: reciter.supportsAyahAudio ? current.currentTrack.ayah : null,
+      );
     }
     return saved;
   }
@@ -263,7 +267,8 @@ class QuranListenCubit extends Cubit<QuranListenState> {
       await _begin(
         current.queue,
         current.reciter,
-        fromAyah: current.currentTrack.ayah,
+        fromAyah:
+            mode == ListenMode.ayahByAyah ? current.currentTrack.ayah : null,
       );
     }
     return saved;
@@ -361,6 +366,7 @@ class QuranListenCubit extends Cubit<QuranListenState> {
       speed: preferences.speed,
       loopEach: false,
       fromAyah: fromAyah,
+      isCurrent: () => !isClosed && start == _starts,
     );
     if (isClosed || start != _starts) return;
     switch (result) {

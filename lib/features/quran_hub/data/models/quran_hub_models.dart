@@ -55,12 +55,14 @@ class ReciterModel {
   final String name;
   final String nameArabic;
   final String style;
+  final bool supportsAyahAudio;
 
   const ReciterModel({
     required this.id,
     required this.name,
     required this.nameArabic,
     required this.style,
+    required this.supportsAyahAudio,
   });
 
   /// Reads both `{id, name, name_arabic}` and the verse audio's
@@ -71,6 +73,7 @@ class ReciterModel {
     nameArabic:
         json.stringOrNull('name_arabic') ?? json.stringOr('reciter_arabic'),
     style: json.stringOr('style', 'Murattal'),
+    supportsAyahAudio: json['ayah_audio_available'] != false,
   );
 
   static List<ReciterModel> listFrom(Map<String, dynamic> data) => [
@@ -98,6 +101,7 @@ class VerseModel {
   final String verseKey;
   final int ayah;
   final String arabic;
+  final int? page;
   final String? audioUrl;
   final String? surahName;
 
@@ -105,6 +109,7 @@ class VerseModel {
     required this.verseKey,
     required this.ayah,
     required this.arabic,
+    this.page,
     this.audioUrl,
     this.surahName,
   });
@@ -115,6 +120,7 @@ class VerseModel {
     verseKey: json.string('verse_key'),
     ayah: json.intOrNull('ayah') ?? _ayahOf(json.string('verse_key')),
     arabic: json.stringOr('arabic').trim(),
+    page: json.intOrNull('page'),
     audioUrl: json.objectOrNull('audio')?.stringOrNull('ayah_audio'),
     surahName: json.stringOrNull('surah_name'),
   );

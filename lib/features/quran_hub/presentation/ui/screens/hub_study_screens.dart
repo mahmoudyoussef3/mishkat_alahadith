@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
+import 'package:mishkat_almasabih/core/helpers/extensions.dart';
+import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/quran_styles.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
@@ -10,6 +12,8 @@ import 'package:mishkat_almasabih/core/widgets/filter_pill.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_screen.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
+
+import 'package:mishkat_almasabih/features/quran/presentation/ui/models/mushaf_reader_args.dart';
 
 import '../../../domain/entities/hub_reading.dart';
 import '../../../domain/entities/hub_study.dart';
@@ -237,8 +241,7 @@ class _JuzVerse extends StatelessWidget {
   }
 }
 
-/// A Madina mushaf page laid out line by line from its words
-/// (`GET /api/quran/page/{n}`), each rule of tajweed in colour.
+/// A Madina mushaf page shown as flowing verses with colour-coded tajweed.
 ///
 /// Expects [MushafPageCubit], opened on the page, from its route.
 class MushafPageScreen extends StatelessWidget {
@@ -252,9 +255,19 @@ class MushafPageScreen extends StatelessWidget {
       builder: (context, state) {
         final page = cubit.page;
         return UmmahScreen(
+          key: ValueKey(page),
           title: 'صفحة ${toArabicDigits('$page')}',
           subtitle: 'مصحف المدينة · ${toArabicDigits('604')} صفحة',
           actions: [
+            AppIconButton(
+              tooltip: 'فتح الصفحة دون اتصال',
+              icon: Icons.offline_pin_outlined,
+              onPressed:
+                  () => context.pushNamed(
+                    Routes.mushafReader,
+                    arguments: MushafReaderArgs(initialPage: page),
+                  ),
+            ),
             AppIconButton(
               tooltip: 'الصفحة السابقة',
               icon: Icons.chevron_left_rounded,
@@ -269,7 +282,7 @@ class MushafPageScreen extends StatelessWidget {
           ],
           slivers: [
             switch (state.dataOrNull) {
-              final words? => SliverPadding(
+              final words? when words.page == page => SliverPadding(
                 padding: EdgeInsets.all(16.r),
                 sliver: SliverToBoxAdapter(
                   child: GestureDetector(
@@ -301,7 +314,7 @@ class MushafPageScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              null => switch (state) {
+              _ => switch (state) {
                 HubLoadFailed(:final message) => UmmahErrorSliver(
                   message: message,
                   onRetry: cubit.load,
@@ -328,40 +341,37 @@ class _MushafLine extends StatelessWidget {
     final base = QuranTextStyles.mushafText(color: ink, size: 22.sp);
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 2.h),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text.rich(
-          TextSpan(
-            style: base,
-            children: [
-              for (final word in words) ...[
-                if (word.isAyahEnd)
+      child: Text.rich(
+        TextSpan(
+          style: base,
+          children: [
+            for (final word in words) ...[
+              if (word.isAyahEnd)
+                TextSpan(
+                  text: ' ﴿${toArabicDigits(word.text)}﴾',
+                  style: TextStyle(color: palette.primaryGold),
+                )
+              else
+                for (final run in TajweedMarkup.parse(word.tajweedText))
                   TextSpan(
-                    text: '﴿${word.text}﴾',
-                    style: TextStyle(color: palette.primaryGold),
-                  )
-                else
-                  for (final run in TajweedMarkup.parse(word.tajweedText))
-                    TextSpan(
-                      text: run.text,
-                      style:
-                          run.rule == null
-                              ? null
-                              : TextStyle(
-                                color: tajweedColor(
-                                  TajweedMarkup.familyOf(run.rule),
-                                  palette,
-                                  ink,
-                                ),
+                    text: run.text,
+                    style:
+                        run.rule == null
+                            ? null
+                            : TextStyle(
+                              color: tajweedColor(
+                                TajweedMarkup.familyOf(run.rule),
+                                palette,
+                                ink,
                               ),
-                    ),
-                const TextSpan(text: ' '),
-              ],
+                            ),
+                  ),
+              const TextSpan(text: ' '),
             ],
-          ),
-          textDirection: TextDirection.rtl,
-          maxLines: 1,
+          ],
         ),
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.center,
       ),
     );
   }

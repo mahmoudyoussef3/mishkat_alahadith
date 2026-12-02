@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
+import 'package:mishkat_almasabih/core/helpers/arabic_text_fold.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
@@ -24,8 +25,32 @@ import '../widgets/hub_surah_tile.dart';
 import '../widgets/hub_visuals.dart';
 
 /// Every reciter, the listener's marked.
-class RecitersScreen extends StatelessWidget {
+class RecitersScreen extends StatefulWidget {
   const RecitersScreen({super.key});
+
+  @override
+  State<RecitersScreen> createState() => _RecitersScreenState();
+}
+
+class _RecitersScreenState extends State<RecitersScreen> {
+  final _search = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  List<HubReciter> _filter(List<HubReciter> reciters) {
+    if (_query.isEmpty) return reciters;
+    return [
+      for (final reciter in reciters)
+        if (ArabicTextFold.foldSpelling(reciter.nameArabic).contains(_query) ||
+            reciter.name.toLowerCase().contains(_query))
+          reciter,
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,69 +60,89 @@ class RecitersScreen extends StatelessWidget {
       subtitle: 'اختر صوتاً تحبه لتستمع إليه',
       onRefresh: context.read<QuranCatalogCubit>().load,
       slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: UmmahSearchField(
+              controller: _search,
+              hint: 'ابحث عن قارئ',
+              onChanged:
+                  (value) => setState(() {
+                    _query = ArabicTextFold.foldSpelling(
+                      value.trim().toLowerCase(),
+                    );
+                  }),
+            ),
+          ),
+        ),
         BlocBuilder<QuranCatalogCubit, HubLoad<QuranCatalog>>(
           builder:
               (context, state) => switch (state) {
-                HubLoaded(:final data) => SliverPadding(
-                  padding: EdgeInsets.all(16.r),
-                  sliver: SliverGrid.builder(
-                    itemCount: data.reciters.length,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      mainAxisSpacing: 16.h,
-                      crossAxisSpacing: 12.w,
-                      mainAxisExtent: 150.h,
-                    ),
-                    itemBuilder: (context, index) {
-                      final reciter = data.reciters[index];
-                      return BlocSelector<
-                        QuranListenCubit,
-                        QuranListenState,
-                        bool
-                      >(
-                        selector:
-                            (state) =>
-                                state.preferences.reciterId == reciter.id,
-                        builder:
-                            (context, selected) => InkWell(
-                              borderRadius: BorderRadius.circular(16.r),
-                              onTap:
-                                  () => HubNavigation.openReciter(
-                                    context,
-                                    reciter,
-                                  ),
-                              child: Column(
-                                children: [
-                                  ReciterAvatar(
-                                    reciter: reciter,
-                                    size: 88.r,
-                                    ring: selected,
-                                  ),
-                                  SizedBox(height: 8.h),
-                                  Text(
-                                    reciter.displayName,
-                                    maxLines: 2,
-                                    textAlign: TextAlign.center,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyles.labelLarge.copyWith(
-                                      color: palette.primaryText,
-                                      height: 1.3,
+                HubLoaded(:final data) => switch (_filter(data.reciters)) {
+                  [] => const UmmahEmptySliver(
+                    title: 'لا يوجد قارئ بهذا الاسم',
+                  ),
+                  final reciters => SliverPadding(
+                    padding: EdgeInsets.all(16.r),
+                    sliver: SliverGrid.builder(
+                      itemCount: reciters.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 3,
+                        mainAxisSpacing: 16.h,
+                        crossAxisSpacing: 12.w,
+                        mainAxisExtent: 150.h,
+                      ),
+                      itemBuilder: (context, index) {
+                        final reciter = reciters[index];
+                        return BlocSelector<
+                          QuranListenCubit,
+                          QuranListenState,
+                          bool
+                        >(
+                          selector:
+                              (state) =>
+                                  state.preferences.reciterId == reciter.id,
+                          builder:
+                              (context, selected) => InkWell(
+                                borderRadius: BorderRadius.circular(16.r),
+                                onTap:
+                                    () => HubNavigation.openReciter(
+                                      context,
+                                      reciter,
                                     ),
-                                  ),
-                                  if (reciter.style == ReciterStyle.mujawwad)
+                                child: Column(
+                                  children: [
+                                    ReciterAvatar(
+                                      reciter: reciter,
+                                      size: 88.r,
+                                      ring: selected,
+                                    ),
+                                    SizedBox(height: 8.h),
                                     Text(
-                                      'مجوّد',
-                                      style: TextStyles.labelSmall.copyWith(
-                                        color: palette.primaryGold,
+                                      reciter.displayName,
+                                      maxLines: 2,
+                                      textAlign: TextAlign.center,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyles.labelLarge.copyWith(
+                                        color: palette.primaryText,
+                                        height: 1.3,
                                       ),
                                     ),
-                                ],
+                                    if (reciter.style == ReciterStyle.mujawwad)
+                                      Text(
+                                        'مجوّد',
+                                        style: TextStyles.labelSmall.copyWith(
+                                          color: palette.primaryGold,
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
-                            ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
-                ),
+                },
                 HubLoadFailed(:final message) => UmmahErrorSliver(
                   message: message,
                   onRetry: context.read<QuranCatalogCubit>().load,

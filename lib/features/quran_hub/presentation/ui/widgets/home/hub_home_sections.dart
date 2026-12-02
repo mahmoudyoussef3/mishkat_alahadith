@@ -6,10 +6,12 @@ import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
+import 'package:mishkat_almasabih/core/widgets/ummah/ummah_search_field.dart';
 
 import '../../../../domain/entities/hub_catalog.dart';
 import '../../../../domain/entities/hub_listening.dart';
 import '../../../../domain/entities/surah_collection.dart';
+import '../../../../domain/services/surah_filter.dart';
 import '../../../logic/catalog/quran_hub_cubits.dart';
 import '../../../logic/listen/quran_listen_cubit.dart';
 import '../../helpers/hub_navigation.dart';
@@ -30,7 +32,7 @@ class HubHomeSections extends StatelessWidget {
         if (catalog.info case final info?) _LibraryStats(info: info),
         _RecitersCarousel(catalog: catalog),
         _FavoritesStrip(catalog: catalog),
-        _CollectionsCarousel(catalog: catalog),
+        const _CollectionsCarousel(),
         const _StudyTools(),
       ],
     );
@@ -289,9 +291,7 @@ class _FavoritesStrip extends StatelessWidget {
 }
 
 class _CollectionsCarousel extends StatelessWidget {
-  const _CollectionsCarousel({required this.catalog});
-
-  final QuranCatalog catalog;
+  const _CollectionsCarousel();
 
   static const _tints = [
     UmmahTint.ocean,
@@ -392,7 +392,7 @@ class _StudyTools extends StatelessWidget {
         'القراءة دون اتصال',
         Icons.import_contacts_rounded,
         UmmahTint.night,
-        () => Navigator.of(context).pushNamed(Routes.quranScreen),
+        () => Navigator.of(context).pushNamed(Routes.offlineMushaf),
       ),
       (
         'دليل التجويد',
@@ -456,16 +456,61 @@ Future<HubSurah?> showSurahPicker(BuildContext context, List<HubSurah> surahs) {
     builder:
         (context) => Directionality(
           textDirection: TextDirection.rtl,
-          child: DraggableScrollableSheet(
-            expand: false,
-            initialChildSize: 0.75,
-            maxChildSize: 0.92,
-            builder:
-                (context, controller) => ListView.builder(
+          child: _SurahPicker(surahs: surahs),
+        ),
+  );
+}
+
+class _SurahPicker extends StatefulWidget {
+  const _SurahPicker({required this.surahs});
+
+  final List<HubSurah> surahs;
+
+  @override
+  State<_SurahPicker> createState() => _SurahPickerState();
+}
+
+class _SurahPickerState extends State<_SurahPicker> {
+  final _query = TextEditingController();
+  String _filter = '';
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final surahs = filterSurahs(widget.surahs, _filter);
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.75,
+      maxChildSize: 0.92,
+      builder:
+          (context, controller) => Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                child: UmmahSearchField(
+                  controller: _query,
+                  hint: 'ابحث باسم السورة أو رقمها',
+                  onChanged: (value) => setState(() => _filter = value),
+                ),
+              ),
+              Expanded(
+                child: ListView.builder(
                   controller: controller,
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  itemCount: surahs.length,
+                  itemCount: surahs.isEmpty ? 1 : surahs.length,
                   itemBuilder: (context, index) {
+                    if (surahs.isEmpty) {
+                      return const ListTile(
+                        title: Text('لا توجد سورة بهذا الاسم'),
+                      );
+                    }
                     final surah = surahs[index];
                     return UmmahListTile(
                       onTap: () => Navigator.of(context).pop(surah),
@@ -475,7 +520,9 @@ Future<HubSurah?> showSurahPicker(BuildContext context, List<HubSurah> surahs) {
                     );
                   },
                 ),
+              ),
+            ],
           ),
-        ),
-  );
+    );
+  }
 }

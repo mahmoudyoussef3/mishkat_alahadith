@@ -524,8 +524,8 @@ class AppRouter {
                 child: const QiblahFinderScreen(),
               ),
         );
-      case Routes.quranScreen:
-        _logScreenView('QuranScreen');
+      case Routes.offlineMushaf:
+        _logScreenView('OfflineMushaf');
         return MaterialPageRoute(
           builder:
               (_) => MultiBlocProvider(
@@ -705,6 +705,7 @@ class AppRouter {
                 child: const WirdInsightsScreen(),
               ),
         );
+      case Routes.quranScreen:
       case Routes.quranHub:
         _logScreenView('QuranHubScreen');
         return MaterialPageRoute(

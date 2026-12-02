@@ -6,7 +6,7 @@ import '../entities/hub_listening.dart';
 import '../entities/hub_reading.dart';
 import '../entities/hub_study.dart';
 
-/// The Quran as UmmahAPI serves it: the catalogue, verses, and audio from
+/// The Quran as AlQuran Cloud serves it: the catalogue, verses, and audio from
 /// its reciters.
 abstract class QuranHubRepo {
   Future<ApiResult<QuranLibraryInfo>> getLibraryInfo();
@@ -29,8 +29,6 @@ abstract class QuranHubRepo {
     required QuranScript script,
   });
 
-  Future<ApiResult<FeaturedAyah>> getRandomAyah();
-
   Future<ApiResult<JuzReading>> getJuz(int juz);
 
   Future<ApiResult<MushafPageWords>> getMushafPage(int page);
@@ -38,7 +36,7 @@ abstract class QuranHubRepo {
   /// [surah] recited by [reciterId]: one file and ayah by ayah.
   Future<ApiResult<SurahAudio>> getSurahAudio(int surah, int reciterId);
 
-  /// [surah]'s whole-surah file from every reciter.
+  /// Reciters available for [surah].
   Future<ApiResult<SurahRecitations>> getSurahRecitations(int surah);
 
   /// One ayah from every reciter.

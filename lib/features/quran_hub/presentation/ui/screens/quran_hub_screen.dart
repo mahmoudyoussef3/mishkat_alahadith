@@ -6,10 +6,10 @@ import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
+import 'package:mishkat_almasabih/features/quran_wird/presentation/ui/widgets/home_wird_card.dart';
 
 import '../../logic/catalog/quran_hub_cubits.dart';
 import '../../logic/common/hub_load.dart';
-import '../../logic/listen/quran_listen_cubit.dart';
 import '../helpers/hub_navigation.dart';
 import '../widgets/home/hub_featured_ayah_card.dart';
 import '../widgets/home/hub_home_sections.dart';
@@ -44,7 +44,19 @@ class QuranHubScreen extends StatelessWidget {
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
                 const SliverToBoxAdapter(child: _HubHeader()),
+                const SliverToBoxAdapter(child: _HubQuickActions()),
                 const SliverToBoxAdapter(child: HubFeaturedAyahCard()),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 12.h,
+                    ),
+                    child: const HomeWirdCard(
+                      listeningRoute: Routes.quranHubReciters,
+                    ),
+                  ),
+                ),
                 BlocBuilder<QuranCatalogCubit, HubLoad<QuranCatalog>>(
                   builder:
                       (context, state) => switch (state) {
@@ -84,7 +96,7 @@ class _HubHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
+      padding: EdgeInsetsDirectional.fromSTEB(16.w, 8.h, 16.w, 8.h),
       child: Row(
         children: [
           AppIconButton(
@@ -115,21 +127,62 @@ class _HubHeader extends StatelessWidget {
               ],
             ),
           ),
-          BlocSelector<QuranListenCubit, QuranListenState, bool>(
-            selector:
-                (state) => state is ListenActive || state is ListenPreparing,
-            builder:
-                (context, on) => AppIconButton(
-                  tooltip: on ? 'المشغّل' : 'المصحف',
-                  icon: on ? Icons.graphic_eq_rounded : Icons.menu_book_rounded,
-                  variant: AppIconButtonVariant.tonal,
-                  onPressed:
-                      on
-                          ? () => HubNavigation.openPlayer(context)
-                          : () => Navigator.of(
-                            context,
-                          ).pushNamed(Routes.quranScreen),
-                ),
+          AppIconButton(
+            tooltip: 'مشغّل القرآن',
+            icon: Icons.graphic_eq_rounded,
+            variant: AppIconButtonVariant.tonal,
+            onPressed: () => HubNavigation.openPlayer(context),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HubQuickActions extends StatelessWidget {
+  const _HubQuickActions();
+
+  @override
+  Widget build(BuildContext context) {
+    final catalog = context.watch<QuranCatalogCubit>().state.dataOrNull;
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 12.h),
+      child: Row(
+        children: [
+          Expanded(
+            child: FilledButton.icon(
+              onPressed:
+                  catalog == null
+                      ? null
+                      : () async {
+                        final selected = await showSurahPicker(
+                          context,
+                          catalog.surahs,
+                        );
+                        if (context.mounted && selected != null) {
+                          HubNavigation.openReader(context, selected.number);
+                        }
+                      },
+              icon: const Icon(Icons.menu_book_rounded),
+              label: const Text('قراءة السور'),
+            ),
+          ),
+          SizedBox(width: 8.w),
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed:
+                  () =>
+                      Navigator.of(context).pushNamed(Routes.quranHubReciters),
+              icon: const Icon(Icons.headphones_rounded),
+              label: const Text('القرّاء'),
+            ),
+          ),
+          SizedBox(width: 8.w),
+          AppIconButton(
+            tooltip: 'المصحف دون اتصال',
+            icon: Icons.offline_pin_outlined,
+            onPressed:
+                () => Navigator.of(context).pushNamed(Routes.offlineMushaf),
           ),
         ],
       ),

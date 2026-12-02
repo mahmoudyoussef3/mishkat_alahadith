@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
-import 'package:mishkat_almasabih/core/widgets/section_header.dart';
 import 'package:mishkat_almasabih/features/hadith_daily/presentation/logic/daily_hadith_cubit.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/daily_hadith_card.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_header.dart';
@@ -27,10 +26,6 @@ class HomeScreen extends StatelessWidget {
     context.read<GetLibraryStatisticsCubit>().emitGetStatisticsCubit(),
   ]);
 
-  /// A title between two blocks of Home, in the list's own gutters.
-  static Widget _sectionHeader(String title) =>
-      SectionHeader(title: title, padding: EdgeInsets.fromLTRB(0, 22.h, 0, 10.h));
-
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
@@ -53,7 +48,7 @@ class HomeScreen extends StatelessWidget {
                     const HomeWirdCard(),
                     SizedBox(height: 16.h),
                     const HomeQuranSection(),
-                    _sectionHeader('الأحاديث النبوية'),
+                    SizedBox(height: 16.h),
                     const HadithOfTheDayCard(),
                     SizedBox(height: 12.h),
                     const HomeCategoriesTile(),

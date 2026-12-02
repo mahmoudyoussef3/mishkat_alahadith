@@ -7,8 +7,7 @@ enum RevelationPlace {
       value.toLowerCase().startsWith('mad') ? madinah : makkah;
 }
 
-/// A surah as the UmmahAPI catalogue describes it
-/// (`GET /api/quran/surahs`).
+/// A surah in the Quran catalog.
 class HubSurah {
   final int number;
   final String nameArabic;
@@ -65,18 +64,20 @@ enum ReciterStyle {
       value.toLowerCase().startsWith('mujaw') ? mujawwad : murattal;
 }
 
-/// One of the API's reciters (`GET /api/quran/reciters`).
+/// One of the available recitation editions.
 class HubReciter {
   final int id;
   final String name;
   final String nameArabic;
   final ReciterStyle style;
+  final bool supportsAyahAudio;
 
   const HubReciter({
     required this.id,
     required this.name,
     required this.nameArabic,
     required this.style,
+    this.supportsAyahAudio = true,
   });
 
   /// The Arabic name, or the English one when the API has none.
@@ -98,7 +99,7 @@ class HubReciter {
   int get hashCode => id.hashCode;
 }
 
-/// What the Quran service offers (`GET /api/quran`).
+/// What the Quran service offers.
 class QuranLibraryInfo {
   final int totalSurahs;
   final int totalVerses;

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/networking/api_result.dart';
+import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
@@ -17,10 +19,34 @@ import '../../../logic/listen/quran_listen_cubit.dart';
 import '../../helpers/hub_navigation.dart';
 import '../hub_visuals.dart';
 
-/// The hub's hero: an ayah picked at random (`GET /api/quran/random`) on the
-/// night surface, to listen to, study or share.
-class HubFeaturedAyahCard extends StatelessWidget {
+/// The same daily ayah featured in the app's widgets and reminders.
+class HubFeaturedAyahCard extends StatefulWidget {
   const HubFeaturedAyahCard({super.key});
+
+  @override
+  State<HubFeaturedAyahCard> createState() => _HubFeaturedAyahCardState();
+}
+
+class _HubFeaturedAyahCardState extends State<HubFeaturedAyahCard>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      context.read<FeaturedAyahCubit>().load();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +64,6 @@ class HubFeaturedAyahCard extends StatelessWidget {
                 HubLoading(previous: final previous?) => _Card(
                   key: ValueKey(previous.verse.verseKey),
                   ayah: previous,
-                  refreshing: true,
                 ),
                 HubLoading() => const _Placeholder(),
                 HubLoadFailed() => _Unavailable(
@@ -51,11 +76,19 @@ class HubFeaturedAyahCard extends StatelessWidget {
   }
 }
 
-class _Card extends StatelessWidget {
-  const _Card({super.key, required this.ayah, this.refreshing = false});
+class _Card extends StatefulWidget {
+  const _Card({super.key, required this.ayah});
 
   final FeaturedAyah ayah;
-  final bool refreshing;
+
+  @override
+  State<_Card> createState() => _CardState();
+}
+
+class _CardState extends State<_Card> {
+  bool _loadingAudio = false;
+
+  FeaturedAyah get ayah => widget.ayah;
 
   @override
   Widget build(BuildContext context) {
@@ -76,20 +109,12 @@ class _Card extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: Text(
-                  'آية للتدبّر',
+                  'آية اليوم',
                   style: TextStyles.labelSmall.copyWith(
                     color: palette.onGoldBright,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-              ),
-              const Spacer(),
-              IconButton(
-                tooltip: 'آية أخرى',
-                color: Colors.white70,
-                onPressed:
-                    refreshing ? null : context.read<FeaturedAyahCubit>().load,
-                icon: const Icon(Icons.refresh_rounded),
               ),
             ],
           ),
@@ -115,8 +140,14 @@ class _Card extends StatelessWidget {
                     foregroundColor: Colors.black87,
                     shape: const StadiumBorder(),
                   ),
-                  onPressed: () => _listen(context),
-                  icon: const Icon(Icons.play_arrow_rounded),
+                  onPressed: _loadingAudio ? null : _listen,
+                  icon:
+                      _loadingAudio
+                          ? const SizedBox.square(
+                            dimension: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                          : const Icon(Icons.play_arrow_rounded),
                   label: const Text('استمع إليها'),
                 ),
               ),
@@ -149,14 +180,26 @@ class _Card extends StatelessWidget {
   }
 
   /// The ayah alone, in the listener's reciter's voice.
-  void _listen(BuildContext context) {
+  Future<void> _listen() async {
+    setState(() => _loadingAudio = true);
+    final result = await context.read<FeaturedAyahCubit>().audio(ayah);
+    if (!mounted) return;
+    setState(() => _loadingAudio = false);
+    final recordings = switch (result) {
+      ApiSuccess(:final data) => data,
+      ApiFailure() => const <ReciterAyahAudio>[],
+    };
     final listen = context.read<QuranListenCubit>();
     final id = listen.state.preferences.reciterId;
     final audio =
-        ayah.audio.where((a) => a.reciterId == id).firstOrNull ??
-        ayah.audio.firstOrNull;
-    if (audio == null) return;
-    listen.preview(
+        recordings.where((a) => a.reciterId == id).firstOrNull ??
+        recordings.firstOrNull;
+    if (audio == null) {
+      showErrorSnackbar(context, 'تعذر تشغيل آية اليوم، حاول مرة أخرى');
+      return;
+    }
+    HubNavigation.openPlayer(context);
+    await listen.preview(
       ListenTrack(
         surahNumber: ayah.surahNumber,
         surahNameArabic: ayah.surahNameArabic,
@@ -232,7 +275,7 @@ class _Unavailable extends StatelessWidget {
           SizedBox(width: 12.w),
           Expanded(
             child: Text(
-              'تعذر جلب آية التدبّر. اضغط لإعادة المحاولة',
+              'تعذر عرض آية اليوم. اضغط لإعادة المحاولة',
               style: TextStyles.bodyMedium.copyWith(color: Colors.white),
             ),
           ),

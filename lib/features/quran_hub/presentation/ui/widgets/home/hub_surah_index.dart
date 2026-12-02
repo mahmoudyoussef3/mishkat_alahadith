@@ -12,7 +12,7 @@ import '../../helpers/hub_navigation.dart';
 import '../hub_surah_tile.dart';
 
 /// Every surah, filtered as the listener types its name (Arabic or
-/// English) or number. Tapping one plays it, Quranify-style.
+/// English) or number. The main action opens the reader.
 class HubSurahIndex extends StatefulWidget {
   const HubSurahIndex({super.key, required this.catalog});
 
@@ -65,12 +65,8 @@ class _HubSurahIndexState extends State<HubSurahIndex> {
                 final surah = surahs[index];
                 return HubSurahTile(
                   surah: surah,
-                  onTap:
-                      () => HubNavigation.play(
-                        context,
-                        widget.catalog,
-                        surah.number,
-                      ),
+                  onTap: () => HubNavigation.openReader(context, surah.number),
+                  quickAction: SurahAction.play,
                   onAction:
                       (action) => HubNavigation.onSurahAction(
                         context,

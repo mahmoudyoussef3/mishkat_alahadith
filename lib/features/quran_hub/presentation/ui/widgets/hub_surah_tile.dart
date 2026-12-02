@@ -21,11 +21,13 @@ class HubSurahTile extends StatelessWidget {
     required this.surah,
     required this.onTap,
     required this.onAction,
+    this.quickAction,
   });
 
   final HubSurah surah;
   final VoidCallback onTap;
   final ValueChanged<SurahAction> onAction;
+  final SurahAction? quickAction;
 
   @override
   Widget build(BuildContext context) {
@@ -58,13 +60,21 @@ class HubSurahTile extends StatelessWidget {
                 color: palette.primaryGold,
               ),
             ),
+          if (quickAction == SurahAction.play)
+            IconButton(
+              tooltip: 'استماع',
+              color: palette.primaryPurple,
+              onPressed: () => onAction(SurahAction.play),
+              icon: const Icon(Icons.play_circle_outline_rounded),
+            ),
           PopupMenuButton<SurahAction>(
             tooltip: 'خيارات السورة',
             icon: Icon(Icons.more_horiz_rounded, color: palette.secondaryText),
             onSelected: onAction,
             itemBuilder:
                 (_) => [
-                  _item(SurahAction.play, Icons.play_arrow_rounded, 'استماع'),
+                  if (quickAction != SurahAction.play)
+                    _item(SurahAction.play, Icons.play_arrow_rounded, 'استماع'),
                   _item(
                     SurahAction.read,
                     Icons.chrome_reader_mode_rounded,

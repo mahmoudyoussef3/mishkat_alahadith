@@ -27,6 +27,7 @@ extension ReciterModelMapper on ReciterModel {
     name: name,
     nameArabic: nameArabic,
     style: ReciterStyle.parse(style),
+    supportsAyahAudio: supportsAyahAudio,
   );
 }
 
@@ -48,6 +49,7 @@ extension VerseModelMapper on VerseModel {
     surahNumber: surahNumber ?? this.surahNumber,
     ayah: ayah,
     arabic: arabic,
+    page: page,
     audioUrl: audioUrl,
     surahName: surahName,
   );
@@ -130,23 +132,6 @@ abstract final class QuranHubParsers {
       verse: VerseModel.fromJson(
         data.object('verse'),
       ).toEntity(surahNumber: number),
-    );
-  }
-
-  static FeaturedAyah featured(Map<String, dynamic> data) {
-    final surah = data.object('surah');
-    final number = surah.integer('number');
-    return FeaturedAyah(
-      surahNumber: number,
-      surahNameArabic: surah.stringOr('name_arabic'),
-      surahNameEnglish: surah.stringOr('name_english'),
-      verse: VerseModel.fromJson(
-        data.object('verse'),
-      ).toEntity(surahNumber: number),
-      audio: [
-        for (final audio in data.objects('audio'))
-          AyahAudioModel.fromJson(audio).toEntity(),
-      ],
     );
   }
 

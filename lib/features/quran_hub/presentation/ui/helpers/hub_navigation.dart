@@ -16,10 +16,16 @@ abstract final class HubNavigation {
   /// The listener's reciter in [catalog], else the first one.
   static HubReciter? preferredReciter(
     BuildContext context,
-    QuranCatalog catalog,
-  ) {
+    QuranCatalog catalog, {
+    bool ayahAudio = false,
+  }) {
     final id = context.read<QuranListenCubit>().state.preferences.reciterId;
-    return catalog.reciter(id) ?? catalog.reciters.firstOrNull;
+    final available =
+        ayahAudio
+            ? catalog.reciters.where((reciter) => reciter.supportsAyahAudio)
+            : catalog.reciters;
+    return available.where((reciter) => reciter.id == id).firstOrNull ??
+        available.firstOrNull;
   }
 
   /// Plays [surah] — by [reciter], else the listener's — then the rest of

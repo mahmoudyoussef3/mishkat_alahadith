@@ -1,64 +1,11 @@
 import 'package:mishkat_almasabih/core/networking/ummah_api/ummah_api_client.dart';
 import 'package:mishkat_almasabih/core/networking/ummah_api/ummah_api_endpoints.dart';
 
-/// UmmahAPI's Quran, Mutashabihat and Tafsir services, one
-/// method per endpoint. Each returns the answer's raw `data`, which the
-/// repositories read and keep on the device.
-///
-/// Numbers are checked before they are sent: an out-of-range surah would
-/// cost a request only to be refused.
+/// The hub's UmmahAPI study services.
 class QuranHubRemoteDataSource {
   final UmmahApiClient _client;
 
   QuranHubRemoteDataSource(this._client);
-
-  // ── Quran ──────────────────────────────────────────────────────────────
-
-  Future<Map<String, dynamic>> info() =>
-      _client.getData(UmmahApiEndpoints.quranInfo);
-
-  Future<Map<String, dynamic>> surahs() =>
-      _client.getData(UmmahApiEndpoints.quranSurahs);
-
-  Future<Map<String, dynamic>> surah(
-    int number, {
-    required String script,
-    int? reciterId,
-  }) => _client.getData(
-    UmmahApiEndpoints.quranSurah(_surah(number)),
-    query: {'script': _key(script), 'reciter': reciterId},
-  );
-
-  Future<Map<String, dynamic>> ayah(
-    int surah,
-    int ayah, {
-    required String script,
-  }) => _client.getData(
-    UmmahApiEndpoints.quranAyah(_surah(surah), _ayah(ayah)),
-    query: {'script': _key(script)},
-  );
-
-  Future<Map<String, dynamic>> random() =>
-      _client.getData(UmmahApiEndpoints.quranRandom);
-
-  Future<Map<String, dynamic>> juz(int number) =>
-      _client.getData(UmmahApiEndpoints.quranJuz(_inRange(number, 30, 'juz')));
-
-  Future<Map<String, dynamic>> page(int number) => _client.getData(
-    UmmahApiEndpoints.quranPage(_inRange(number, 604, 'page')),
-  );
-
-  Future<Map<String, dynamic>> reciters() =>
-      _client.getData(UmmahApiEndpoints.quranReciters);
-
-  Future<Map<String, dynamic>> surahAudio(int surah, {int? reciterId}) =>
-      _client.getData(
-        UmmahApiEndpoints.quranSurahAudio(_surah(surah)),
-        query: {'reciter': reciterId},
-      );
-
-  Future<Map<String, dynamic>> ayahAudio(int surah, int ayah) => _client
-      .getData(UmmahApiEndpoints.quranAyahAudio(_surah(surah), _ayah(ayah)));
 
   // ── Mutashabihat ───────────────────────────────────────────────────────
 
@@ -108,12 +55,5 @@ class QuranHubRemoteDataSource {
       throw ArgumentError.value(value, name, 'Out of range 1–$max');
     }
     return value;
-  }
-
-  static String _key(String key) {
-    if (!UmmahApiEndpoints.isSafeKey(key)) {
-      throw ArgumentError.value(key, 'key', 'Not an UmmahAPI key');
-    }
-    return key;
   }
 }

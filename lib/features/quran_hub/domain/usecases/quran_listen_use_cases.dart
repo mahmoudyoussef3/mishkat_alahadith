@@ -23,7 +23,9 @@ class ListenTracksOf {
       ayah: ayah,
     );
 
-    if (mode == ListenMode.surah || audio.ayahs.isEmpty) {
+    if (audio.fullSurahUrl.isNotEmpty &&
+        ((mode == ListenMode.surah && fromAyah == null) ||
+            audio.ayahs.isEmpty)) {
       return (tracks: [track(audio.fullSurahUrl)], startIndex: 0);
     }
     final tracks = [
@@ -52,6 +54,7 @@ class StartListeningUseCase {
     required ListenSpeed speed,
     required bool loopEach,
     int? fromAyah,
+    bool Function()? isCurrent,
   }) async {
     final audio = await _repo.getSurahAudio(surah, reciter.id);
     final SurahAudio data;
@@ -61,12 +64,15 @@ class StartListeningUseCase {
       case ApiFailure(:final failure):
         return ApiResult.failure(failure);
     }
-    if (data.fullSurahUrl.isEmpty && data.ayahs.isEmpty) {
+    if ((data.fullSurahUrl.isEmpty || fromAyah != null) && data.ayahs.isEmpty) {
       return const ApiResult.failure(
         UnexpectedFailure(FailureMessages.audioUnavailable),
       );
     }
     final queued = ListenTracksOf.build(data, mode, fromAyah: fromAyah);
+    if (isCurrent != null && !isCurrent()) {
+      return const ApiResult.failure(UnexpectedFailure());
+    }
     final played = await _player.play(
       queued.tracks,
       startIndex: queued.startIndex,

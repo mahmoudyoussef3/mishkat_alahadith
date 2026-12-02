@@ -23,6 +23,7 @@ class HubVerse {
   final String verseKey;
   final int surahNumber;
   final int ayah;
+  final int? page;
 
   /// The Arabic text; in [QuranScript.tajweed], with `<tajweed>` markup.
   final String arabic;
@@ -38,6 +39,7 @@ class HubVerse {
     required this.surahNumber,
     required this.ayah,
     required this.arabic,
+    this.page,
     this.audioUrl,
     this.surahName,
   });
@@ -50,7 +52,7 @@ class HubVerse {
   int get hashCode => Object.hash(verseKey, arabic);
 }
 
-/// A surah opened to read (`GET /api/quran/surah/{n}`).
+/// A surah opened in the text reader.
 class SurahReading {
   final HubSurah surah;
   final List<HubVerse> verses;
@@ -67,7 +69,7 @@ class SurahReading {
   });
 }
 
-/// One ayah studied on its own (`GET /api/quran/surah/{s}/ayah/{a}`).
+/// One ayah studied on its own.
 class AyahDetail {
   final int surahNumber;
   final String surahNameArabic;
@@ -82,22 +84,18 @@ class AyahDetail {
   });
 }
 
-/// A verse picked at random (`GET /api/quran/random`).
+/// The verse featured on the current calendar day.
 class FeaturedAyah {
   final int surahNumber;
   final String surahNameArabic;
   final String surahNameEnglish;
   final HubVerse verse;
 
-  /// The verse from each reciter.
-  final List<ReciterAyahAudio> audio;
-
   const FeaturedAyah({
     required this.surahNumber,
     required this.surahNameArabic,
     required this.surahNameEnglish,
     required this.verse,
-    required this.audio,
   });
 }
 
@@ -121,7 +119,7 @@ class ReciterAyahAudio {
       reciterNameArabic.isNotEmpty ? reciterNameArabic : reciterName;
 }
 
-/// A juz to read (`GET /api/quran/juz/{n}`).
+/// A juz to read.
 class JuzReading {
   final int juzNumber;
   final List<HubVerse> verses;
@@ -129,7 +127,7 @@ class JuzReading {
   const JuzReading({required this.juzNumber, required this.verses});
 }
 
-/// One word on a Madina mushaf page (`GET /api/quran/page/{n}`).
+/// Text and ayah end markers on a Madina mushaf page.
 class MushafWord {
   final int position;
   final String text;

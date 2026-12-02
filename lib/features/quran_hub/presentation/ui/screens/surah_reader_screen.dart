@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
+import 'package:mishkat_almasabih/core/helpers/extensions.dart';
+import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
@@ -19,10 +21,11 @@ import '../../logic/catalog/quran_hub_cubits.dart';
 import '../../logic/listen/quran_listen_cubit.dart';
 import '../../logic/reader/surah_reader_cubit.dart';
 import '../helpers/hub_navigation.dart';
+import '../models/quran_hub_args.dart';
 import '../widgets/hub_visuals.dart';
 import '../widgets/reader/reader_settings_sheet.dart';
 
-/// A surah read verse by verse (`GET /api/quran/surah/{n}`): the Arabic in
+/// A surah read verse by verse: the Arabic in
 /// the chosen script, the ayah being recited lit, and each ayah's actions.
 ///
 /// Expects [SurahReaderCubit] (opened on the surah) and [QuranCatalogCubit]
@@ -167,6 +170,7 @@ class _ReaderBody extends StatelessWidget {
             : verses
                 .indexWhere((v) => v.ayah == startAyah)
                 .clamp(0, verses.length);
+    final initialPage = verses.elementAtOrNull(startIndex)?.page;
     final before = verses.sublist(0, startIndex);
     final after = verses.sublist(startIndex);
 
@@ -176,6 +180,16 @@ class _ReaderBody extends StatelessWidget {
           title: 'سورة ${surah.nameArabic}',
           subtitle: surahSubtitle(surah),
           actions: [
+            if (initialPage != null)
+              AppIconButton(
+                tooltip: 'عرض صفحة المصحف',
+                icon: Icons.chrome_reader_mode_outlined,
+                onPressed:
+                    () => context.pushNamed(
+                      Routes.quranHubPage,
+                      arguments: MushafPageArgs(initialPage),
+                    ),
+              ),
             AppIconButton(
               tooltip: 'استماع للسورة',
               icon: Icons.headphones_rounded,
@@ -241,7 +255,10 @@ class _ReaderBody extends StatelessWidget {
 
   void _listen(BuildContext context) {
     final catalog = context.read<QuranCatalogCubit>().state.dataOrNull;
-    if (catalog == null) return;
+    if (catalog == null) {
+      showErrorSnackbar(context, 'تعذر تحميل القرّاء، حاول مرة أخرى');
+      return;
+    }
     HubNavigation.play(context, catalog, reading.surah.number);
   }
 }
@@ -255,7 +272,7 @@ class _SurahBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     final surah = reading.surah;
-    final showBasmala = surah.number != 1 && surah.number != 9;
+    final showBasmala = surah.bismillahPre;
     final tint =
         surah.revelationPlace == RevelationPlace.makkah
             ? UmmahTint.night
@@ -416,7 +433,7 @@ class _VerseCard extends StatelessWidget {
     final reciter =
         catalog == null
             ? null
-            : HubNavigation.preferredReciter(context, catalog);
+            : HubNavigation.preferredReciter(context, catalog, ayahAudio: true);
     if (reciter == null) {
       showErrorSnackbar(context, 'لا يتوفر قارئ الآن، حاول لاحقاً');
       return;

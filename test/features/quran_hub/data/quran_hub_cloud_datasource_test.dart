@@ -1,0 +1,193 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mishkat_almasabih/features/quran/data/datasources/quran_cloud_remote_datasource.dart';
+import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_hub_cloud_datasource.dart';
+import 'package:mishkat_almasabih/features/quran_hub/data/mappers/quran_hub_mappers.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/entities/hub_listening.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/entities/hub_reading.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/services/tajweed_markup.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_listen_use_cases.dart';
+
+import '../../quran/data/quran_cloud_http_fakes.dart';
+
+const _surah = {
+  'number': 2,
+  'name': 'سُورَةُ البَقَرَةِ',
+  'englishName': 'Al-Baqara',
+  'revelationType': 'Medinan',
+  'numberOfAyahs': 286,
+};
+
+const _whole =
+    'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy-surah/2.mp3';
+
+Map<String, dynamic> _audioEdition(String id, {bool whole = false}) => edition(
+  id,
+  format: 'audio',
+  type: whole ? 'surahbysurah' : 'versebyverse',
+  name: 'قارئ',
+);
+
+void main() {
+  late FakeQuranCloudAdapter adapter;
+  late QuranHubCloudDataSource remote;
+
+  setUp(() {
+    adapter = FakeQuranCloudAdapter(
+      (request) => throw StateError(request.path),
+    );
+    remote = QuranHubCloudDataSource(
+      QuranCloudRemoteDataSource(dioOver(adapter)),
+    );
+  });
+
+  test(
+    'converts the cloud tajweed annotations without altering the verse',
+    () async {
+      adapter.reply =
+          (_) => ok({
+            ..._surah,
+            'edition': edition('quran-tajweed', type: 'quran'),
+            'ayahs': [
+              {'numberInSurah': 1, 'text': 'ا[m[لٓ][m[مٓ]', 'page': 2},
+            ],
+          });
+
+      final reading = QuranHubParsers.surahReading(
+        await remote.surah(2, script: 'tajweed'),
+        script: QuranScript.tajweed,
+      );
+
+      expect(adapter.requests.single.uri.path, '/v1/surah/2/quran-tajweed');
+      expect(reading.surah.nameArabic, 'البَقَرَةِ');
+      expect(reading.surah.bismillahPre, isTrue);
+      final runs = TajweedMarkup.parseVerse(reading.verses.single.arabic);
+      expect(runs.map((run) => run.text).join(), 'الٓمٓ');
+      expect(runs.map((run) => TajweedMarkup.familyOf(run.rule)), [
+        TajweedFamily.none,
+        TajweedFamily.madd,
+        TajweedFamily.madd,
+      ]);
+    },
+  );
+
+  test(
+    'keeps the basmala in the text when the edition already includes it',
+    () async {
+      adapter.reply =
+          (_) => ok({
+            ..._surah,
+            'edition': edition('quran-uthmani', type: 'quran'),
+            'ayahs': [
+              {
+                'numberInSurah': 1,
+                'text': 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ الٓمٓ',
+                'page': 2,
+              },
+            ],
+          });
+      final reading = QuranHubParsers.surahReading(
+        await remote.surah(2, script: 'uthmani'),
+        script: QuranScript.uthmani,
+      );
+
+      expect(reading.surah.bismillahPre, isFalse);
+      expect(reading.verses.single.arabic, startsWith('بِسْمِ'));
+    },
+  );
+
+  test(
+    'combines a reciter’s two audio formats under one catalogue entry',
+    () async {
+      adapter.reply =
+          (request) => switch (request.uri.path) {
+            '/v1/edition' => ok([
+              _audioEdition('ar.alafasy'),
+              _audioEdition('ar.alafasy-surah', whole: true),
+            ]),
+            '/v1/surah/2/ar.alafasy' => ok({
+              ..._surah,
+              'edition': _audioEdition('ar.alafasy'),
+              'ayahs': [
+                {...audioAyah(8), 'numberInSurah': 1},
+              ],
+            }),
+            '/v1/surah/2/ar.alafasy-surah' => ok({
+              ..._surah,
+              'edition': _audioEdition('ar.alafasy-surah', whole: true),
+              'audio': _whole,
+            }),
+            _ => throw StateError(request.path),
+          };
+
+      final reciter = QuranHubParsers.reciters(await remote.reciters()).single;
+      final audio = QuranHubParsers.surahAudio(
+        await remote.surahAudio(2, reciterId: reciter.id),
+      );
+
+      expect(reciter.id, 1);
+      expect(audio.fullSurahUrl, _whole);
+      expect(audio.ayahs.single.url, endsWith('/8.mp3'));
+    },
+  );
+
+  test('loads juz text from the Cloud Uthmani edition', () async {
+    adapter.reply = (_) => ok({
+      'edition': edition('quran-uthmani', type: 'quran'),
+      'ayahs': [
+        {'surah': _surah, 'numberInSurah': 1, 'text': 'الٓمٓ', 'page': 2},
+      ],
+    });
+
+    final reading = QuranHubParsers.juz(await remote.juz(1));
+
+    expect(adapter.requests.single.uri.path, '/v1/juz/1/quran-uthmani');
+    expect(reading.verses.single.surahNumber, 2);
+    expect(reading.verses.single.arabic, 'الٓمٓ');
+  });
+
+  test('loads Mushaf pages from the Cloud tajweed edition', () async {
+    adapter.reply = (_) => ok({
+      'edition': edition('quran-tajweed', type: 'quran'),
+      'ayahs': [
+        {'surah': _surah, 'numberInSurah': 1, 'text': 'ا[m[لٓمٓ]', 'page': 2},
+      ],
+    });
+
+    final reading = QuranHubParsers.page(await remote.page(2));
+
+    expect(adapter.requests.single.uri.path, '/v1/page/2/quran-tajweed');
+    expect(reading.page, 2);
+    expect(
+      TajweedMarkup.parseVerse(reading.words.first.tajweedText)
+          .map((run) => run.text)
+          .join(),
+      'الٓمٓ',
+    );
+    expect(reading.words.last.kind, 'end');
+  });
+
+  test(
+    'plays ayah recordings in surah mode when there is no whole file',
+    () async {
+      adapter.reply =
+          (request) => switch (request.uri.path) {
+            '/v1/edition' => ok([_audioEdition('ar.alafasy')]),
+            '/v1/surah/2/ar.alafasy' => ok({
+              ..._surah,
+              'edition': _audioEdition('ar.alafasy'),
+              'ayahs': [
+                {...audioAyah(8), 'numberInSurah': 1},
+              ],
+            }),
+            _ => throw StateError(request.path),
+          };
+
+      final audio = QuranHubParsers.surahAudio(
+        await remote.surahAudio(2, reciterId: 1),
+      );
+      final queue = ListenTracksOf.build(audio, ListenMode.surah);
+
+      expect(queue.tracks.single.url, endsWith('/8.mp3'));
+    },
+  );
+}

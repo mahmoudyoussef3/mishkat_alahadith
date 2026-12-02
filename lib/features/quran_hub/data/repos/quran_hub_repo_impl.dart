@@ -5,24 +5,24 @@ import '../../domain/entities/hub_audio.dart';
 import '../../domain/entities/hub_catalog.dart';
 import '../../domain/entities/hub_reading.dart';
 import '../../domain/repos/quran_hub_repos.dart';
-import '../datasources/quran_hub_remote_datasource.dart';
+import '../datasources/quran_hub_cloud_datasource.dart';
 import '../mappers/quran_hub_mappers.dart';
 
-/// [QuranHubRepo] over UmmahAPI. The Quran's text and audio links
-/// never change, so they are kept for long and read from the device first;
-/// only the random ayah is always fresh.
+/// [QuranHubRepo] over AlQuran Cloud. The Quran's text and audio links
+/// are kept on the device for offline use.
 class QuranHubRepoImpl implements QuranHubRepo {
   static const Duration _fixed = Duration(days: 90);
   static const Duration _catalog = Duration(days: 14);
 
-  final QuranHubRemoteDataSource _remote;
+  final QuranHubCloudDataSource _remote;
+  // The shared fetcher only handles local caching and error mapping.
   final UmmahApiFetcher _fetcher;
 
   QuranHubRepoImpl(this._remote, this._fetcher);
 
   @override
   Future<ApiResult<QuranLibraryInfo>> getLibraryInfo() => _fetcher.fetch(
-    cacheKey: 'quran/info',
+    cacheKey: 'alquran-cloud/info',
     request: _remote.info,
     parse: QuranHubParsers.info,
     maxAge: _catalog,
@@ -30,7 +30,7 @@ class QuranHubRepoImpl implements QuranHubRepo {
 
   @override
   Future<ApiResult<List<HubSurah>>> getSurahs() => _fetcher.fetch(
-    cacheKey: 'quran/surahs',
+    cacheKey: 'alquran-cloud/surahs',
     request: _remote.surahs,
     parse: QuranHubParsers.surahs,
     maxAge: _fixed,
@@ -38,7 +38,7 @@ class QuranHubRepoImpl implements QuranHubRepo {
 
   @override
   Future<ApiResult<List<HubReciter>>> getReciters() => _fetcher.fetch(
-    cacheKey: 'quran/reciters',
+    cacheKey: 'alquran-cloud/reciters',
     request: _remote.reciters,
     parse: QuranHubParsers.reciters,
     maxAge: _catalog,
@@ -50,7 +50,7 @@ class QuranHubRepoImpl implements QuranHubRepo {
     required QuranScript script,
     int? reciterId,
   }) => _fetcher.fetch(
-    cacheKey: 'quran/surah/$surah?s=${script.key}&r=${reciterId ?? 0}',
+    cacheKey: 'alquran-cloud/surah/$surah?s=${script.key}&r=${reciterId ?? 0}',
     request:
         () => _remote.surah(surah, script: script.key, reciterId: reciterId),
     parse:
@@ -68,24 +68,15 @@ class QuranHubRepoImpl implements QuranHubRepo {
     int ayah, {
     required QuranScript script,
   }) => _fetcher.fetch(
-    cacheKey: 'quran/ayah/$surah/$ayah?s=${script.key}',
+    cacheKey: 'alquran-cloud/ayah/$surah/$ayah?s=${script.key}',
     request: () => _remote.ayah(surah, ayah, script: script.key),
     parse: QuranHubParsers.ayahDetail,
     maxAge: _fixed,
   );
 
   @override
-  Future<ApiResult<FeaturedAyah>> getRandomAyah() => _fetcher.fetch(
-    cacheKey: 'quran/random',
-    request: _remote.random,
-    parse: QuranHubParsers.featured,
-    // Kept only to show something offline: each visit asks for a new one.
-    policy: UmmahCachePolicy.networkFirst,
-  );
-
-  @override
   Future<ApiResult<JuzReading>> getJuz(int juz) => _fetcher.fetch(
-    cacheKey: 'quran/juz/$juz',
+    cacheKey: 'alquran-cloud/juz/$juz',
     request: () => _remote.juz(juz),
     parse: QuranHubParsers.juz,
     maxAge: _fixed,
@@ -93,7 +84,7 @@ class QuranHubRepoImpl implements QuranHubRepo {
 
   @override
   Future<ApiResult<MushafPageWords>> getMushafPage(int page) => _fetcher.fetch(
-    cacheKey: 'quran/page/$page',
+    cacheKey: 'alquran-cloud/page/$page',
     request: () => _remote.page(page),
     parse: QuranHubParsers.page,
     maxAge: _fixed,
@@ -102,7 +93,7 @@ class QuranHubRepoImpl implements QuranHubRepo {
   @override
   Future<ApiResult<SurahAudio>> getSurahAudio(int surah, int reciterId) =>
       _fetcher.fetch(
-        cacheKey: 'quran/audio/$surah?r=$reciterId',
+        cacheKey: 'alquran-cloud/audio/$surah?r=$reciterId',
         request: () => _remote.surahAudio(surah, reciterId: reciterId),
         parse: QuranHubParsers.surahAudio,
         maxAge: _catalog,
@@ -111,7 +102,7 @@ class QuranHubRepoImpl implements QuranHubRepo {
   @override
   Future<ApiResult<SurahRecitations>> getSurahRecitations(int surah) =>
       _fetcher.fetch(
-        cacheKey: 'quran/audio/$surah',
+        cacheKey: 'alquran-cloud/audio/$surah',
         request: () => _remote.surahAudio(surah),
         parse: QuranHubParsers.surahRecitations,
         maxAge: _catalog,
@@ -122,7 +113,7 @@ class QuranHubRepoImpl implements QuranHubRepo {
     int surah,
     int ayah,
   ) => _fetcher.fetch(
-    cacheKey: 'quran/audio/$surah/$ayah',
+    cacheKey: 'alquran-cloud/audio/$surah/$ayah',
     request: () => _remote.ayahAudio(surah, ayah),
     parse: QuranHubParsers.ayahRecitations,
     maxAge: _catalog,

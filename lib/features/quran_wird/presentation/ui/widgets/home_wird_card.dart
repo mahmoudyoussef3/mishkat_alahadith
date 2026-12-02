@@ -6,7 +6,7 @@ import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
-import 'package:mishkat_almasabih/features/quran/presentation/ui/models/mushaf_reader_args.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/models/quran_hub_args.dart';
 
 import '../../../domain/entities/wird_insights.dart';
 import '../../logic/wird_progress_cubit.dart';
@@ -18,7 +18,9 @@ import 'wird_week_strip.dart';
 /// streak, the week, and a way back into each. Tapping the header opens the
 /// insights.
 class HomeWirdCard extends StatefulWidget {
-  const HomeWirdCard({super.key});
+  const HomeWirdCard({super.key, this.listeningRoute = Routes.quranHub});
+
+  final String listeningRoute;
 
   @override
   State<HomeWirdCard> createState() => _HomeWirdCardState();
@@ -57,7 +59,10 @@ class _HomeWirdCardState extends State<HomeWirdCard>
               WirdProgressFailed(:final message) => _WirdCardError(
                 message: message,
               ),
-              final WirdProgressLoaded loaded => _WirdCardBody(state: loaded),
+              final WirdProgressLoaded loaded => _WirdCardBody(
+                state: loaded,
+                listeningRoute: widget.listeningRoute,
+              ),
             },
           ),
     );
@@ -65,7 +70,9 @@ class _HomeWirdCardState extends State<HomeWirdCard>
 }
 
 class _WirdCardBody extends StatelessWidget {
-  const _WirdCardBody({required this.state});
+  const _WirdCardBody({required this.state, required this.listeningRoute});
+
+  final String listeningRoute;
 
   final WirdProgressLoaded state;
 
@@ -100,7 +107,7 @@ class _WirdCardBody extends StatelessWidget {
                   met: today.listeningMet,
                   live: state.isListening,
                   action: state.isListening ? 'يُتلى الآن' : 'استمع',
-                  onTap: () => context.pushNamed(Routes.quranHub),
+                  onTap: () => context.pushNamed(listeningRoute),
                 ),
               ),
               SizedBox(width: 12.w),
@@ -119,10 +126,8 @@ class _WirdCardBody extends StatelessWidget {
                   action: state.lastReadPage == null ? 'ابدأ القراءة' : 'تابع',
                   onTap:
                       () => context.pushNamed(
-                        Routes.mushafReader,
-                        arguments: MushafReaderArgs(
-                          initialPage: state.lastReadPage ?? 1,
-                        ),
+                        Routes.quranHubPage,
+                        arguments: MushafPageArgs(state.lastReadPage ?? 1),
                       ),
                 ),
               ),
@@ -307,7 +312,10 @@ class _TrackTile extends StatelessWidget {
                 ),
                 SizedBox(height: 8.h),
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 5.h,
+                  ),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: live ? 0.32 : 0.18),
                     borderRadius: BorderRadius.circular(20.r),
@@ -316,7 +324,11 @@ class _TrackTile extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (live) ...[
-                        Icon(Icons.graphic_eq_rounded, size: 14.r, color: color),
+                        Icon(
+                          Icons.graphic_eq_rounded,
+                          size: 14.r,
+                          color: color,
+                        ),
                         SizedBox(width: 4.w),
                       ],
                       Flexible(

@@ -35,7 +35,6 @@ class _SettingsBody extends StatelessWidget {
   static const _scripts = {
     QuranScript.tajweed: 'عثماني بالتجويد الملوّن',
     QuranScript.uthmani: 'عثماني',
-    QuranScript.indopak: 'هندي باكستاني',
   };
 
   @override
@@ -69,7 +68,10 @@ class _SettingsBody extends StatelessWidget {
                   for (final entry in _scripts.entries)
                     FilterPill(
                       label: entry.value,
-                      selected: preferences.script == entry.key,
+                      selected:
+                          preferences.script == entry.key ||
+                          (entry.key == QuranScript.uthmani &&
+                              preferences.script == QuranScript.indopak),
                       onTap: () => cubit.setScript(entry.key),
                     ),
                 ],

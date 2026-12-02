@@ -1,5 +1,7 @@
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
 
+import 'package:mishkat_almasabih/features/daily_ayah/domain/usecases/get_daily_ayahs_use_case.dart';
+
 import '../entities/hub_audio.dart';
 import '../entities/hub_catalog.dart';
 import '../entities/hub_reading.dart';
@@ -30,11 +32,33 @@ class GetHubRecitersUseCase {
 }
 
 class GetFeaturedAyahUseCase {
+  final GetDailyAyahsUseCase _getDailyAyahs;
   final QuranHubRepo _repo;
 
-  GetFeaturedAyahUseCase(this._repo);
+  GetFeaturedAyahUseCase(this._getDailyAyahs, this._repo);
 
-  Future<ApiResult<FeaturedAyah>> call() => _repo.getRandomAyah();
+  Future<ApiResult<FeaturedAyah>> call() async {
+    final daily = await _getDailyAyahs(from: DateTime.now(), days: 1);
+    return switch (daily) {
+      ApiFailure(:final failure) => ApiResult.failure(failure),
+      ApiSuccess(:final data) => ApiResult.success(
+        FeaturedAyah(
+          surahNumber: data.single.surah.number,
+          surahNameArabic: data.single.surah.nameArabic,
+          surahNameEnglish: data.single.surah.nameEnglish,
+          verse: HubVerse(
+            verseKey: '${data.single.surah.number}:${data.single.ayah.number}',
+            surahNumber: data.single.surah.number,
+            ayah: data.single.ayah.number,
+            arabic: data.single.ayah.text,
+          ),
+        ),
+      ),
+    };
+  }
+
+  Future<ApiResult<List<ReciterAyahAudio>>> audio(FeaturedAyah ayah) =>
+      _repo.getAyahRecitations(ayah.surahNumber, ayah.verse.ayah);
 }
 
 class GetSurahReadingUseCase {

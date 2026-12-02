@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
+import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 
-import '../../../domain/entities/hub_listening.dart';
 import '../../logic/catalog/quran_hub_cubits.dart';
 import '../../logic/listen/quran_listen_cubit.dart';
 import '../../logic/reader/surah_reader_cubit.dart';
@@ -16,7 +17,7 @@ import '../widgets/player/player_text_view.dart';
 
 /// The full player, as Quranify's: the surah's artwork — or its text,
 /// following the ayah when played ayah by ayah — the reciter, the scrubber,
-/// the transport, and the tools: speed, sleep timer, text, mode, queue and
+/// the transport, and the tools: speed, sleep timer, text, queue and
 /// reciter.
 ///
 /// Expects [QuranCatalogCubit] and [SurahReaderCubit] from its route.
@@ -30,17 +31,6 @@ class ListenPlayerScreen extends StatefulWidget {
 class _ListenPlayerScreenState extends State<ListenPlayerScreen> {
   bool _showText = false;
   int? _textSurah;
-
-  @override
-  void initState() {
-    super.initState();
-    final listen = context.read<QuranListenCubit>();
-    // The player plays whole surahs only; leave a saved ayah-by-ayah mode.
-    if (listen.state.preferences.mode == ListenMode.ayahByAyah) {
-      listen.setMode(ListenMode.surah);
-    }
-    _syncText(listen.state);
-  }
 
   /// Loads the text of the surah playing, once the text is shown.
   void _syncText(QuranListenState state) {
@@ -58,6 +48,9 @@ class _ListenPlayerScreenState extends State<ListenPlayerScreen> {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
+    final idle = context.select<QuranListenCubit, bool>(
+      (cubit) => cubit.state is ListenIdle,
+    );
     return BlocListener<QuranListenCubit, QuranListenState>(
       listenWhen:
           (a, b) =>
@@ -82,19 +75,21 @@ class _ListenPlayerScreenState extends State<ListenPlayerScreen> {
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 250),
                         child:
-                            _showText
+                            _showText && !idle
                                 ? const PlayerTextView(key: ValueKey('text'))
                                 : const _Artwork(key: ValueKey('art')),
                       ),
                     ),
-                    SizedBox(height: 12.h),
-                    const _TrackInfo(),
-                    SizedBox(height: 14.h),
-                    const ListenScrubber(),
-                    SizedBox(height: 10.h),
-                    const ListenTransport(),
-                    SizedBox(height: 14.h),
-                    _ToolRow(showText: _showText, onToggleText: _toggleText),
+                    if (!idle) ...[
+                      SizedBox(height: 12.h),
+                      const _TrackInfo(),
+                      SizedBox(height: 14.h),
+                      const ListenScrubber(),
+                      SizedBox(height: 10.h),
+                      const ListenTransport(),
+                      SizedBox(height: 14.h),
+                      _ToolRow(showText: _showText, onToggleText: _toggleText),
+                    ],
                     SizedBox(height: 8.h),
                   ],
                 ),
@@ -148,6 +143,9 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasQueue = context.select<QuranListenCubit, bool>(
+      (cubit) => cubit.state is ListenActive,
+    );
     return Padding(
       padding: EdgeInsets.only(top: 4.h, bottom: 8.h),
       child: Row(
@@ -163,7 +161,7 @@ class _TopBar extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              'يتم التشغيل الآن',
+              'مشغّل القرآن',
               textAlign: TextAlign.center,
               style: TextStyles.labelLarge.copyWith(
                 color: Colors.white70,
@@ -177,7 +175,7 @@ class _TopBar extends StatelessWidget {
               backgroundColor: Colors.white.withValues(alpha: 0.12),
               foregroundColor: Colors.white,
             ),
-            onPressed: () => showListenQueueSheet(context),
+            onPressed: hasQueue ? () => showListenQueueSheet(context) : null,
             icon: const Icon(Icons.format_list_bulleted_rounded),
           ),
         ],
@@ -205,9 +203,11 @@ class _Artwork extends StatelessWidget {
     };
     if (reciter == null) {
       return Center(
-        child: Text(
-          'لا شيء قيد التشغيل',
-          style: TextStyles.titleMedium.copyWith(color: Colors.white70),
+        child: FilledButton.icon(
+          onPressed:
+              () => Navigator.of(context).pushNamed(Routes.quranHubReciters),
+          icon: const Icon(Icons.headphones_rounded),
+          label: const Text('اختر قارئاً للاستماع'),
         ),
       );
     }
@@ -349,7 +349,7 @@ class _ToolRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<QuranListenCubit>();
-    context.watch<QuranListenCubit>();
+    final state = context.watch<QuranListenCubit>().state;
     final sleeping = cubit.sleepEndsAt != null;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -371,6 +371,19 @@ class _ToolRow extends StatelessWidget {
               fontSize: 22.sp,
               color: showText ? const Color(0xFFE8C77E) : Colors.white70,
             ),
+          ),
+        ),
+        _Tool(
+          tooltip: 'سرعة التلاوة',
+          onTap: () async {
+            final saved = await cubit.cycleSpeed();
+            if (!saved && context.mounted) {
+              showErrorSnackbar(context, 'تعذر حفظ سرعة التلاوة');
+            }
+          },
+          child: Text(
+            '${toArabicDigits(state.preferences.speed.factor.toStringAsFixed(state.preferences.speed.factor == 1 ? 0 : 2))}×',
+            style: TextStyles.labelLarge.copyWith(color: Colors.white70),
           ),
         ),
         _Tool(

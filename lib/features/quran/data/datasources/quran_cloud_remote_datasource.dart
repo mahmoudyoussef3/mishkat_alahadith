@@ -32,13 +32,55 @@ class QuranCloudRemoteDataSource {
   /// no business seeing the user's session token.
   QuranCloudRemoteDataSource(this._dio);
 
+  Future<List<Map<String, dynamic>>> surahCatalog() async {
+    final data = await _get('surah');
+    if (data is! List) throw const FormatException('Surah catalog');
+    return data.cast<Map<String, dynamic>>();
+  }
+
+  Future<Map<String, dynamic>> divisionData(
+    String division,
+    int number,
+    String edition,
+  ) async {
+    _checkEdition(edition);
+    final data = await _get('$division/$number/$edition');
+    if (data is! Map<String, dynamic>) {
+      throw const QuranCloudFormatException('division');
+    }
+    return data;
+  }
+
+  Future<Map<String, dynamic>> ayahData(
+    String reference,
+    String edition,
+  ) async {
+    _checkEdition(edition);
+    return await _get('ayah/$reference/$edition') as Map<String, dynamic>;
+  }
+
+  Future<List<Map<String, dynamic>>> verseEditions(
+    int surah,
+    int ayah,
+    List<String> editions,
+  ) async {
+    editions.forEach(_checkEdition);
+    final data = await _get('ayah/$surah:$ayah/editions/${editions.join(',')}');
+    return data is Map<String, dynamic>
+        ? [data]
+        : (data as List).cast<Map<String, dynamic>>();
+  }
+
   /// Editions in [format] (`text`, `audio`) of [type] (`tafsir`,
   /// `versebyverse`).
   Future<List<QuranEditionModel>> getEditions({
     required String format,
-    required String type,
+    String? type,
   }) async {
-    final data = await _get('edition', query: {'format': format, 'type': type});
+    final data = await _get(
+      'edition',
+      query: {'format': format, if (type != null) 'type': type},
+    );
     if (data is! List) throw const QuranCloudFormatException('editions');
     return [
       for (final entry in data)
@@ -54,8 +96,7 @@ class QuranCloudRemoteDataSource {
     int number,
     String edition,
   ) async {
-    _checkEdition(edition);
-    final data = await _get('$division/$number/$edition');
+    final data = await divisionData(division, number, edition);
     return CloudAyahGroupModel.tryFromJson(data) ??
         (throw const QuranCloudFormatException('division'));
   }
