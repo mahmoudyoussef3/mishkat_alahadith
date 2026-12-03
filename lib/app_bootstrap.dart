@@ -26,6 +26,7 @@ import 'package:mishkat_almasabih/features/daily_ayah/domain/usecases/sync_daily
 import 'package:mishkat_almasabih/features/dashboard_widget/domain/services/dashboard_widget_sync.dart';
 import 'package:mishkat_almasabih/features/hadith_daily/domain/usecases/sync_daily_hadith_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/recitation/quran_recitation_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/collection_reminder_use_cases.dart';
 import 'package:mishkat_almasabih/features/quran_wird/domain/usecases/sync_quran_wird_reminder_use_case.dart';
 import 'package:mishkat_almasabih/features/onboarding/domain/usecases/is_first_launch_use_case.dart';
 import 'package:mishkat_almasabih/features/ramadan_tasks/domain/usecases/initialize_ramadan_config_use_case.dart';
@@ -148,6 +149,10 @@ Future<void> _initializeBackgroundServices() async {
   // the topic sync waits on the network.
   await _runIsolated('SyncDailyAyahUseCase', _syncDailyAyah);
   await _runIsolated('SyncQuranWirdReminderUseCase', _syncQuranWird);
+  await _runIsolated(
+    'SyncCollectionRemindersUseCase',
+    _syncCollectionReminders,
+  );
   await _runIsolated('SyncDailyHadithUseCase', _syncDailyHadith);
 }
 
@@ -164,6 +169,15 @@ Future<void> _syncQuranWird() async {
   final result = await getIt<SyncQuranWirdReminderUseCase>()();
   if (result case ApiFailure(:final failure)) {
     throw StateError('Quran wird reminder sync failed: $failure');
+  }
+}
+
+/// Sets the curated collection reminders again if they are on, in case
+/// they were lost.
+Future<void> _syncCollectionReminders() async {
+  final result = await getIt<SyncCollectionRemindersUseCase>()();
+  if (result case ApiFailure(:final failure)) {
+    throw StateError('Collection reminders sync failed: $failure');
   }
 }
 

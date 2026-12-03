@@ -12,6 +12,7 @@ import 'package:mishkat_almasabih/features/quran_wird/presentation/ui/widgets/ho
 
 import '../../logic/catalog/quran_hub_cubits.dart';
 import '../../logic/common/hub_load.dart';
+import '../../logic/reminders/collection_reminders_cubit.dart';
 import '../helpers/hub_navigation.dart';
 import '../widgets/home/hub_featured_ayah_card.dart';
 import '../widgets/home/hub_home_sections.dart';
@@ -26,6 +27,7 @@ class QuranHubEntry extends StatelessWidget {
     providers: [
       BlocProvider(create: (_) => getIt<QuranCatalogCubit>()..load()),
       BlocProvider(create: (_) => getIt<FeaturedAyahCubit>()..load()),
+      BlocProvider(create: (_) => getIt<CollectionRemindersCubit>()..load()),
     ],
     child: const QuranHubScreen(),
   );
@@ -33,8 +35,9 @@ class QuranHubEntry extends StatelessWidget {
 
 /// Entry point for the offline Mushaf, recitation, and Quran study tools.
 ///
-/// Expects [QuranCatalogCubit] and [FeaturedAyahCubit] from [QuranHubEntry] and
-/// the app-wide [QuranListenCubit].
+/// Expects [QuranCatalogCubit], [FeaturedAyahCubit] and
+/// [CollectionRemindersCubit] from [QuranHubEntry], and the app-wide
+/// [QuranListenCubit].
 class QuranHubScreen extends StatelessWidget {
   const QuranHubScreen({super.key});
 

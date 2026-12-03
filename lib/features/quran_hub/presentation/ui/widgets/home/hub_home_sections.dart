@@ -2,16 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
+import 'package:mishkat_almasabih/core/notification/notification_toggle/notification_toggle_cubit.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 
 import '../../../../domain/entities/hub_listening.dart';
 import '../../../../domain/entities/surah_collection.dart';
 import '../../../logic/catalog/quran_hub_cubits.dart';
 import '../../../logic/listen/quran_listen_cubit.dart';
+import '../../../logic/reminders/collection_reminders_cubit.dart';
 import '../../helpers/hub_navigation.dart';
 import '../../models/quran_hub_args.dart';
 import '../hub_visuals.dart';
@@ -220,164 +223,205 @@ class _FavoritesStrip extends StatelessWidget {
   }
 }
 
-/// The curated collections as a two-column grid.
+/// The curated collections, two to a row; an odd last one spans the row.
+///
+/// Offers to remind the listener of the collections tied to a time while
+/// those reminders are off; they are turned off again in the notification
+/// settings. Expects a [CollectionRemindersCubit].
 class HubCollectionsGrid extends StatelessWidget {
-  const HubCollectionsGrid({super.key});
+  const HubCollectionsGrid({super.key, this.collections = SurahCollection.all});
 
-  static const _icons = [
-    Icons.wb_sunny_outlined,
-    Icons.nightlight_round,
-    Icons.shield_moon_outlined,
-    Icons.light_mode_rounded,
-    Icons.auto_stories_rounded,
-    Icons.layers_rounded,
-    Icons.menu_book_rounded,
-  ];
+  final List<SurahCollection> collections;
 
   @override
   Widget build(BuildContext context) {
-    const collections = SurahCollection.all;
-    final scaler = MediaQuery.textScalerOf(context);
-    // Icon row, title, two lines of subtitle and the padding around them.
-    final extent =
-        32.r +
-        24.h +
-        scaler.scale(TextStyles.titleSmall.fontSize!) * 1.5 +
-        scaler.scale(TextStyles.caption.fontSize!) * 1.5 * 2 +
-        36.h;
-    return UmmahSection(
-      title: 'مجموعات مختارة',
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.symmetric(horizontal: 16.w),
-        itemCount: collections.length,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 12.h,
-          crossAxisSpacing: 12.w,
-          mainAxisExtent: extent,
-        ),
-        itemBuilder: (context, index) {
-          final collection = collections[index];
-          return _CollectionTile(
-            collection: collection,
-            icon: _icons[index % _icons.length],
-          );
-        },
+    if (collections.isEmpty) return const SizedBox.shrink();
+    final gap = AppSpacing.s3;
+    final grid = Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
+      child: Column(
+        children: [
+          for (var i = 0; i < collections.length; i += 2)
+            Padding(
+              padding: EdgeInsets.only(top: i == 0 ? 0 : gap.h),
+              child:
+                  i + 1 < collections.length
+                      // Both tiles of a row take the taller one's height.
+                      ? IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: _CollectionTile(
+                                collection: collections[i],
+                              ),
+                            ),
+                            SizedBox(width: gap.w),
+                            Expanded(
+                              child: _CollectionTile(
+                                collection: collections[i + 1],
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                      : _CollectionTile(collection: collections[i], wide: true),
+            ),
+        ],
       ),
+    );
+    return BlocListener<CollectionRemindersCubit, NotificationToggleState>(
+      listenWhen:
+          (previous, current) =>
+              current.notice != null &&
+              !identical(previous.notice, current.notice),
+      listener: (context, state) {
+        final notice = state.notice!;
+        if (notice.isError) {
+          showErrorSnackbar(context, notice.message);
+        } else {
+          showInfoSnackbar(context, notice.message);
+        }
+      },
+      // Only the header changes with the switch; the grid is built once.
+      child:
+          BlocSelector<CollectionRemindersCubit, NotificationToggleState, bool>(
+            selector: (state) => state.enabled,
+            builder:
+                (context, remindersOn) => UmmahSection(
+                  title: 'مجموعات مختارة',
+                  actionLabel: remindersOn ? null : 'ذكّرني',
+                  onAction:
+                      remindersOn
+                          ? null
+                          : () => context
+                              .read<CollectionRemindersCubit>()
+                              .toggle(true),
+                  child: grid,
+                ),
+          ),
     );
   }
 }
 
+/// The mark of a curated collection, by its id.
+IconData _collectionIcon(String id) => switch (id) {
+  'friday' => Icons.mosque_rounded,
+  'sleep' => Icons.bedtime_rounded,
+  'protection' => Icons.shield_moon_rounded,
+  'morning' => Icons.wb_twilight_rounded,
+  'stories' => Icons.auto_stories_rounded,
+  'long_seven' => Icons.layers_rounded,
+  'juz_amma' => Icons.menu_book_rounded,
+  _ => Icons.queue_music_rounded,
+};
+
+/// A collection on a card: its mark in a Quran-accent well, the surah
+/// count, the title and the surahs it opens with.
+///
+/// Half width it stacks the mark over the text; [wide] lays them in a row.
 class _CollectionTile extends StatelessWidget {
-  const _CollectionTile({required this.collection, required this.icon});
+  const _CollectionTile({required this.collection, this.wide = false});
 
   final SurahCollection collection;
-  final IconData icon;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final radius = BorderRadius.circular(AppRadius.lg.r);
+    final count = arabicCount(collection.surahs.length, ArabicNoun.surah);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.lg.r),
+      side: BorderSide(color: palette.border),
+    );
+
+    final well = Container(
+      width: 40.r,
+      height: 40.r,
+      decoration: BoxDecoration(
+        color: palette.goldSoft,
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
+      ),
+      child: Icon(
+        _collectionIcon(collection.id),
+        size: AppSizes.icon.r,
+        color: palette.goldInk,
+      ),
+    );
+    final countLabel = Text(
+      count,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyles.caption.copyWith(
+        color: palette.gray,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+    final text = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          collection.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyles.titleMedium.copyWith(
+            color: palette.primaryText,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        SizedBox(height: 2.h),
+        Text(
+          collection.subtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyles.caption.copyWith(color: palette.secondaryText),
+        ),
+      ],
+    );
+
     return Semantics(
       button: true,
-      label:
-          '${collection.title}، ${collection.subtitle}، '
-          '${arabicCount(collection.surahs.length, ArabicNoun.surah)}',
+      label: '${collection.title}، ${collection.subtitle}، $count',
       excludeSemantics: true,
       child: Material(
         color: palette.cardBackground,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: palette.border),
-        ),
+        shape: shape,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
+          customBorder: shape,
           onTap:
               () => Navigator.of(context).pushNamed(
                 Routes.quranHubCollection,
                 arguments: SurahCollectionArgs(collection.id),
               ),
-          child: Stack(
-            children: [
-              // The collection's icon, large and faint, as a watermark.
-              PositionedDirectional(
-                end: -14.r,
-                bottom: -14.r,
-                child: Icon(
-                  icon,
-                  size: 88.r,
-                  color: palette.secondaryText.withValues(alpha: 0.08),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.all(12.r),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+          child: Padding(
+            padding: EdgeInsets.all(AppSpacing.s3.r),
+            child:
+                wide
+                    ? Row(
                       children: [
-                        Container(
-                          width: 32.r,
-                          height: 32.r,
-                          decoration: BoxDecoration(
-                            color: palette.lightGray,
-                            borderRadius: BorderRadius.circular(AppRadius.sm.r),
-                          ),
-                          child: Icon(
-                            icon,
-                            color: palette.secondaryText,
-                            size: 18.r,
-                          ),
+                        well,
+                        SizedBox(width: AppSpacing.s3.w),
+                        Expanded(child: text),
+                        SizedBox(width: AppSpacing.s2.w),
+                        countLabel,
+                      ],
+                    )
+                    : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            well,
+                            const Spacer(),
+                            Flexible(child: countLabel),
+                          ],
                         ),
-                        const Spacer(),
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 8.w,
-                            vertical: 2.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: palette.lightGray,
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
-                          ),
-                          child: Text(
-                            arabicCount(
-                              collection.surahs.length,
-                              ArabicNoun.surah,
-                            ),
-                            style: TextStyles.caption.copyWith(
-                              color: palette.secondaryText,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
+                        SizedBox(height: AppSpacing.s3.h),
+                        text,
                       ],
                     ),
-                    const Spacer(),
-                    Text(
-                      collection.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyles.titleSmall.copyWith(
-                        color: palette.primaryText,
-                        fontWeight: FontWeight.w700,
-                        height: 1.5,
-                      ),
-                    ),
-                    Text(
-                      collection.subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyles.caption.copyWith(
-                        color: palette.secondaryText,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
           ),
         ),
       ),

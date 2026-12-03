@@ -117,13 +117,14 @@ class _PageSliderState extends State<_PageSlider> {
         return SliderTheme(
           data: SliderTheme.of(context).copyWith(
             trackHeight: 4,
-            activeTrackColor: palette.primaryPurple,
+            // Sand, like the page's frame, rather than the action colour.
+            activeTrackColor: palette.sand,
             inactiveTrackColor: palette.lightGray,
-            thumbColor: palette.primaryPurple,
+            thumbColor: palette.sandInk,
             disabledActiveTrackColor: palette.lightGray,
             disabledInactiveTrackColor: palette.lightGray,
             disabledThumbColor: palette.gray,
-            overlayColor: palette.primaryPurple.withValues(alpha: 0.12),
+            overlayColor: palette.sandInk.withValues(alpha: 0.12),
             tickMarkShape: SliderTickMarkShape.noTickMark,
             valueIndicatorColor: bubble,
             valueIndicatorTextStyle: TextStyles.chipLabel.copyWith(
@@ -177,7 +178,8 @@ class _PageChip extends StatelessWidget {
             child: Tooltip(
               message: 'الانتقال إلى صفحة',
               child: Material(
-                color: palette.primarySoft,
+                // Sand, to match the scrubber beside it.
+                color: palette.sandSoft,
                 clipBehavior: Clip.antiAlias,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.md.r),
@@ -193,7 +195,7 @@ class _PageChip extends StatelessWidget {
                       toArabicNumerals(page),
                       style: TextStyles.titleSmall.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: palette.purpleText,
+                        color: palette.primaryText,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),

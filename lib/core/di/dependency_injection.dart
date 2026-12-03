@@ -471,6 +471,11 @@ import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_hub_u
 import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_listen_use_cases.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_study_use_cases.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/catalog/quran_hub_cubits.dart';
+import 'package:mishkat_almasabih/features/quran_hub/data/datasources/collection_reminder_datasource.dart';
+import 'package:mishkat_almasabih/features/quran_hub/data/repos/collection_reminder_repo_impl.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/repos/collection_reminder_repo.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/collection_reminder_use_cases.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/reminders/collection_reminders_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/listen/quran_listen_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/ayah_study_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/ayah_mutashabihat_cubit.dart';
@@ -1782,6 +1787,22 @@ void _registerQuranHub() {
   // shown everywhere.
   getIt.registerLazySingleton<ReciterPhotosCubit>(
     () => ReciterPhotosCubit(getIt())..load(),
+  );
+
+  // Suggestions of a curated collection at its time, such as Al-Kahf on
+  // Friday.
+  getIt.registerLazySingleton<CollectionReminderRepo>(
+    () => CollectionReminderRepoImpl(CollectionReminderDataSource()),
+  );
+  getIt.registerLazySingleton(() => SyncCollectionRemindersUseCase(getIt()));
+  getIt.registerLazySingleton(
+    () => GetCollectionRemindersEnabledUseCase(getIt()),
+  );
+  getIt.registerLazySingleton(
+    () => SetCollectionRemindersEnabledUseCase(getIt(), getIt()),
+  );
+  getIt.registerFactory<CollectionRemindersCubit>(
+    () => CollectionRemindersCubit(getIt(), getIt()),
   );
 
   getIt.registerLazySingleton(() => GetQuranLibraryInfoUseCase(getIt()));

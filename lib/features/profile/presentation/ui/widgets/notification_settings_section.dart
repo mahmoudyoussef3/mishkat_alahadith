@@ -16,6 +16,7 @@ import 'package:mishkat_almasabih/features/daily_ayah/presentation/logic/daily_a
 import 'package:mishkat_almasabih/features/hadith_daily/presentation/logic/daily_hadith_notification_cubit.dart';
 import 'package:mishkat_almasabih/features/prayer_times/presentation/logic/notifications/prayer_notifications_cubit.dart';
 import 'package:mishkat_almasabih/features/prayer_times/presentation/logic/notifications/prayer_pre_reminder_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/reminders/collection_reminders_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_wird/domain/usecases/sync_quran_wird_reminder_use_case.dart';
 import 'package:mishkat_almasabih/features/quran_wird/presentation/logic/quran_wird_reminder_cubit.dart';
 
@@ -37,6 +38,7 @@ class NotificationSettingsSection extends StatelessWidget {
         ),
         BlocProvider(create: (_) => getIt<DailyAyahReminderCubit>()..load()),
         BlocProvider(create: (_) => getIt<QuranWirdReminderCubit>()..load()),
+        BlocProvider(create: (_) => getIt<CollectionRemindersCubit>()..load()),
       ],
       child: MultiBlocListener(
         listeners: [
@@ -59,6 +61,7 @@ class NotificationSettingsSection extends StatelessWidget {
           _noticeListener<DailyHadithNotificationCubit>(),
           _noticeListener<DailyAyahReminderCubit>(),
           _noticeListener<QuranWirdReminderCubit>(),
+          _noticeListener<CollectionRemindersCubit>(),
         ],
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -132,6 +135,11 @@ class _NotificationsGroup extends StatelessWidget {
           icon: Icons.auto_stories_rounded,
           title: 'الورد اليومي',
           subtitle: _wirdSubtitle,
+        ),
+        const _ToggleTile<CollectionRemindersCubit>(
+          icon: Icons.queue_music_rounded,
+          title: 'مجموعات مختارة',
+          subtitle: 'سورة الكهف كل جمعة، وسور الصباح وقبل النوم كل يوم',
         ),
       ],
     );

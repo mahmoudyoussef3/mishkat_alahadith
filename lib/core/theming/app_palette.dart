@@ -135,6 +135,17 @@ class AppPalette {
   /// Accent glyphs beside sources and dividers.
   final Color ornamentInk;
 
+  /// `sand`: the mushaf page's illuminated frame and the rule around its
+  /// surah banners, a deeper step of the parchment rather than an accent.
+  final Color sand;
+
+  /// `sand-soft`: ground of the mushaf frame's band and of surah banners.
+  final Color sandSoft;
+
+  /// `sand-ink`: sand at control strength, e.g. the page scrubber's thumb.
+  /// Visible (3:1) on cards.
+  final Color sandInk;
+
   /// `grade-sahih` as text or icon.
   final Color gradeSahih;
 
@@ -210,6 +221,9 @@ class AppPalette {
     required this.featuredGlow,
     required this.ornament,
     required this.ornamentInk,
+    required this.sand,
+    required this.sandSoft,
+    required this.sandInk,
     required this.gradeSahih,
     required this.gradeSahihSoft,
     required this.gradeHasan,
@@ -284,6 +298,9 @@ class AppPalette {
     featuredGlow: Color(0x00000000),
     ornament: Color(0xFFD8C2EA),
     ornamentInk: Color(0xFF7A3E9D),
+    sand: Color(0xFFCDB48A),
+    sandSoft: Color(0xFFEFE5D2),
+    sandInk: Color(0xFF9E8254),
     gradeSahih: Color(0xFF1E6B47),
     gradeSahihSoft: Color(0xFFE3F1E9),
     gradeHasan: Color(0xFF8A5A12),
@@ -346,6 +363,9 @@ class AppPalette {
     featuredGlow: Color(0x00000000),
     ornament: Color(0xFF6B4C86),
     ornamentInk: Color(0xFFD6AEF2),
+    sand: Color(0xFF7E6C4F),
+    sandSoft: Color(0xFF26211B),
+    sandInk: Color(0xFFC4AA7E),
     gradeSahih: Color(0xFF7BC9A0),
     gradeSahihSoft: Color(0xFF1A2E24),
     gradeHasan: Color(0xFFE2B566),

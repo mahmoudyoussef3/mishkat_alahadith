@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:mishkat_almasabih/core/errors/failures.dart';
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/entities/collection_reminder.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/entities/hub_audio.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/entities/hub_catalog.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/entities/hub_listening.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/entities/surah_download.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/repos/collection_reminder_repo.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/repos/quran_hub_repos.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/repos/surah_downloads_repo.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_hub_preferences_use_cases.dart';
@@ -343,4 +345,46 @@ QuranListenCubit listenCubit({
     SetListeningSpeedUseCase(play),
     WatchListeningUseCase(play),
   );
+}
+
+/// Records what reaches the collection reminders.
+class FakeCollectionReminderRepo implements CollectionReminderRepo {
+  bool enabled;
+  bool permissionGranted;
+  bool failEnabledRead;
+  final List<List<CollectionReminder>> scheduled = [];
+  int cancels = 0;
+
+  FakeCollectionReminderRepo({
+    this.enabled = false,
+    this.permissionGranted = true,
+    this.failEnabledRead = false,
+  });
+
+  @override
+  Future<ApiResult<bool>> isEnabled() async =>
+      failEnabledRead
+          ? const ApiResult.failure(CacheFailure('no choice'))
+          : ApiResult.success(enabled);
+
+  @override
+  Future<ApiResult<void>> setEnabled(bool enabled) async {
+    if (enabled && !permissionGranted) {
+      return const ApiResult.failure(UnexpectedFailure('permission'));
+    }
+    this.enabled = enabled;
+    return const ApiResult.success(null);
+  }
+
+  @override
+  Future<ApiResult<void>> schedule(List<CollectionReminder> reminders) async {
+    scheduled.add(reminders);
+    return const ApiResult.success(null);
+  }
+
+  @override
+  Future<ApiResult<void>> cancel() async {
+    cancels++;
+    return const ApiResult.success(null);
+  }
 }
