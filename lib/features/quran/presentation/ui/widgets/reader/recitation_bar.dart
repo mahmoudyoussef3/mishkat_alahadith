@@ -219,6 +219,9 @@ class _Bar extends StatelessWidget {
 
 /// A spinner while loading, a warning after a failure, else an equaliser.
 class _Well extends StatelessWidget {
+  static const _sand = Color(0xFFD8C49F);
+  static const _sandInk = Color(0xFF332817);
+
   final QuranRecitationState state;
 
   const _Well({required this.state});
@@ -236,7 +239,7 @@ class _Well extends StatelessWidget {
       width: 36.r,
       height: 36.r,
       decoration: BoxDecoration(
-        color: failed ? palette.errorSoft : palette.goldBright,
+        color: failed ? palette.errorSoft : _sand,
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
@@ -246,13 +249,13 @@ class _Well extends StatelessWidget {
                 dimension: 16.r,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: palette.onGoldBright,
+                  color: _sandInk,
                 ),
               )
               : Icon(
                 failed ? Icons.wifi_off_rounded : Icons.graphic_eq_rounded,
                 size: 20.r,
-                color: failed ? palette.error : palette.onGoldBright,
+                color: failed ? palette.error : _sandInk,
               ),
     );
   }

@@ -4,12 +4,13 @@ import 'package:flutter/widgets.dart';
 import 'package:mishkat_almasabih/core/deep_links/hadith_link.dart';
 import 'package:mishkat_almasabih/core/notification/firebase_service/notification_handler.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
+import 'package:mishkat_almasabih/features/hadith_explorer/presentation/ui/models/hadith_detail_args.dart';
 
 class DeepLinkRouter {
   static Future<void> handle(Uri uri) async {
-    final action = _parse(uri);
+    final target = HadithLink.parse(uri);
 
-    if (action == null) {
+    if (target == null) {
       if (kDebugMode) debugPrint('❌ Unhandled deep link: $uri');
       return;
     }
@@ -17,19 +18,22 @@ class DeepLinkRouter {
     await _waitForNavigator();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      switch (action) {
-        case _OpenHadithById(:final id):
-          navigatorKey.currentState?.pushNamed(
-            Routes.shareHadithLink,
-            arguments: id,
+      final navigator = navigatorKey.currentState;
+      if (navigator == null) return;
+      switch (target) {
+        case ExplainedHadithLink(:final id):
+          navigator.pushNamed(Routes.shareHadithLink, arguments: id);
+        case BookHadithLink():
+          navigator.pushNamed(Routes.shareBookHadithLink, arguments: target);
+        // The screen loads the hadith itself. Opened over the splash, the
+        // splash puts Home beneath it.
+        case CollectionHadithLink(:final collection, :final number):
+          navigator.pushNamed(
+            Routes.hadithExplorerDetail,
+            arguments: HadithDetailArgs(collection: collection, number: number),
           );
       }
     });
-  }
-
-  static _DeepLinkAction? _parse(Uri uri) {
-    final id = HadithLink.parseId(uri);
-    return id == null ? null : _OpenHadithById(id);
   }
 
   static Future<void> _waitForNavigator() async {
@@ -45,13 +49,4 @@ class DeepLinkRouter {
 
     await Future.delayed(const Duration(milliseconds: 50));
   }
-}
-
-sealed class _DeepLinkAction {
-  const _DeepLinkAction();
-}
-
-final class _OpenHadithById extends _DeepLinkAction {
-  final String id;
-  const _OpenHadithById(this.id);
 }

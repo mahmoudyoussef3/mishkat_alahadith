@@ -89,17 +89,15 @@ Future<void> shareHadithAsImage(
   );
 }
 
-Future<void> shareHadithLink(
-  BuildContext context, {
-  required String? hadithId,
-}) async {
-  final link = hadithId == null ? null : HadithLink.build(hadithId);
-  if (link == null) return;
-  final shareText = "اقرأ هذا الحديث عبر الرابط:\n$link";
-
+/// Shares [link] alone, with no text or image: whoever opens it lands on
+/// the hadith in the app.
+Future<void> shareHadithLink(BuildContext context, Uri link) async {
   try {
     await SharePlus.instance.share(
-      ShareParams(text: shareText, sharePositionOrigin: shareOriginOf(context)),
+      ShareParams(
+        text: link.toString(),
+        sharePositionOrigin: shareOriginOf(context),
+      ),
     );
   } on PlatformException {
     if (context.mounted) showErrorSnackbar(context, 'تعذر مشاركة الرابط');

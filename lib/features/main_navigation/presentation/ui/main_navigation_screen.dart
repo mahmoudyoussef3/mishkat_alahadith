@@ -21,6 +21,7 @@ import 'package:mishkat_almasabih/features/prayer_times/presentation/logic/praye
 import 'package:mishkat_almasabih/features/profile/presentation/logic/profile/profile_cubit.dart';
 import 'package:mishkat_almasabih/features/profile/presentation/logic/user_stats/user_stats_cubit.dart';
 import 'package:mishkat_almasabih/features/profile/presentation/ui/profile_screen.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/screens/quran_hub_screen.dart';
 import 'package:mishkat_almasabih/features/random_ahadith/presentation/logic/random_ahadith_cubit.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 
@@ -179,6 +180,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       create: (_) => getIt<LibraryBooksCubit>(),
       child: const LibraryBooksScreen(),
     ),
+    MainTab.quran => const QuranHubEntry(),
     MainTab.saved => const BookmarkScreen(),
     MainTab.profile => MultiBlocProvider(
       providers: [

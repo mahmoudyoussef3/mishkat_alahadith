@@ -202,7 +202,7 @@ class _CompactWirdBody extends StatelessWidget {
                     Icon(
                       Icons.insights_rounded,
                       size: 20.r,
-                      color: palette.primaryGold,
+                      color: palette.purpleText,
                     ),
                     SizedBox(width: 8.w),
                     Expanded(
@@ -297,14 +297,14 @@ class _GoalRing extends StatelessWidget {
                         value: value,
                         strokeWidth: 3.5,
                         strokeCap: StrokeCap.round,
-                        color: palette.primaryGold,
+                        color: palette.primaryPurple,
                         backgroundColor: palette.mediumGray,
                       ),
                 ),
                 Icon(
                   met ? Icons.check_rounded : icon,
                   size: 16.r,
-                  color: palette.goldInk,
+                  color: palette.purpleText,
                 ),
               ],
             ),
@@ -417,7 +417,7 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// The streak as a badge: gold once a day is kept, neutral before.
+/// Highlights an active streak.
 class _StreakBadge extends StatelessWidget {
   const _StreakBadge({required this.days});
 
@@ -430,13 +430,13 @@ class _StreakBadge extends StatelessWidget {
     return AppBadge(
       icon: Icons.local_fire_department_rounded,
       label: WirdLabels.streak(days),
-      background: active ? palette.goldSoft : palette.lightGray,
-      foreground: active ? palette.goldInk : palette.secondaryText,
+      background: active ? palette.primarySoft : palette.lightGray,
+      foreground: active ? palette.purpleText : palette.secondaryText,
     );
   }
 }
 
-/// One goal: its name, how far today has come, and a gold bar on the
+/// One goal: its name, how far today has come, and a progress bar on the
 /// sunken track. Tapping it does what its action says.
 class _TrackRow extends StatelessWidget {
   const _TrackRow({
@@ -479,7 +479,7 @@ class _TrackRow extends StatelessWidget {
                   Icon(
                     met ? Icons.check_circle_rounded : icon,
                     size: 20.r,
-                    color: palette.primaryGold,
+                    color: palette.purpleText,
                   ),
                   SizedBox(width: 8.w),
                   Expanded(
@@ -518,8 +518,7 @@ class _TrackRow extends StatelessWidget {
   }
 }
 
-/// Today's progress toward a goal: gold on the sunken track, easing to its
-/// value.
+/// Today's progress toward a goal, easing to its value.
 class _WirdBar extends StatelessWidget {
   const _WirdBar({required this.fraction});
 
@@ -538,7 +537,7 @@ class _WirdBar extends StatelessWidget {
             (context, value, _) => LinearProgressIndicator(
               value: value,
               minHeight: 6.h,
-              color: palette.primaryGold,
+              color: palette.primaryPurple,
               backgroundColor: palette.lightGray,
             ),
       ),

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/detail_header.dart';
+import 'package:mishkat_almasabih/core/widgets/screen_title_header.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
 import 'package:mishkat_almasabih/features/quran_wird/presentation/ui/widgets/home_wird_card.dart';
 
@@ -13,10 +15,25 @@ import '../../logic/common/hub_load.dart';
 import '../helpers/hub_navigation.dart';
 import '../widgets/home/hub_featured_ayah_card.dart';
 import '../widgets/home/hub_home_sections.dart';
+import '../widgets/home/hub_reading_actions.dart';
+
+/// Supplies the Quran hub's state for both the tab and the standalone route.
+class QuranHubEntry extends StatelessWidget {
+  const QuranHubEntry({super.key});
+
+  @override
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => getIt<QuranCatalogCubit>()..load()),
+      BlocProvider(create: (_) => getIt<FeaturedAyahCubit>()..load()),
+    ],
+    child: const QuranHubScreen(),
+  );
+}
 
 /// Entry point for the offline Mushaf, recitation, and Quran study tools.
 ///
-/// Expects [QuranCatalogCubit] and [FeaturedAyahCubit] from its route and
+/// Expects [QuranCatalogCubit] and [FeaturedAyahCubit] from [QuranHubEntry] and
 /// the app-wide [QuranListenCubit].
 class QuranHubScreen extends StatelessWidget {
   const QuranHubScreen({super.key});
@@ -38,20 +55,19 @@ class QuranHubScreen extends StatelessWidget {
                   context.read<FeaturedAyahCubit>().load(),
                 ]),
             child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
                 const SliverToBoxAdapter(child: _HubHeader()),
-                const SliverToBoxAdapter(child: _HubQuickActions()),
-                const SliverToBoxAdapter(child: HubFeaturedAyahCard()),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 12.h,
-                    ),
-                    child: const HomeWirdCard(
+                SliverPadding(
+                  padding: EdgeInsetsDirectional.fromSTEB(16.w, 8.h, 16.w, 0),
+                  sliver: const SliverToBoxAdapter(child: HubReadingActions()),
+                ),
+                SliverPadding(
+                  padding: EdgeInsetsDirectional.fromSTEB(16.w, 16.h, 16.w, 0),
+                  sliver: const SliverToBoxAdapter(
+                    child: HomeWirdCard(
                       listeningRoute: Routes.quranHubReciters,
-                      compact: true,
                     ),
                   ),
                 ),
@@ -61,7 +77,7 @@ class QuranHubScreen extends StatelessWidget {
                         HubLoaded(:final data) ||
                         HubLoading(
                           previous: final data?,
-                        ) => HubHomeSections(catalog: data),
+                        ) => HubListeningSections(catalog: data),
                         HubLoading() => const UmmahLoadingSliver(count: 4),
                         HubLoadFailed(:final message) => UmmahErrorSliver(
                           message: message,
@@ -69,7 +85,18 @@ class QuranHubScreen extends StatelessWidget {
                         ),
                       },
                 ),
-                SliverToBoxAdapter(child: SizedBox(height: 32.h)),
+                SliverPadding(
+                  padding: EdgeInsetsDirectional.only(top: 20.h),
+                  sliver: const SliverToBoxAdapter(
+                    child: HubFeaturedAyahCard(),
+                  ),
+                ),
+                const SliverToBoxAdapter(child: HubCollectionsGrid()),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 24.h + MediaQuery.paddingOf(context).bottom,
+                  ),
+                ),
               ],
             ),
           ),
@@ -84,51 +111,20 @@ class _HubHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final player = AppIconButton(
+      tooltip: 'مشغّل القرآن',
+      icon: Icons.graphic_eq_rounded,
+     // icon: Icons.graphic_eq_rounded,
+      variant: AppIconButtonVariant.tonal,
+      onPressed: () => HubNavigation.openPlayer(context),
+    );
+    if (EmbeddedScreenScope.isEmbedded(context)) {
+      return ScreenTitleHeader(title: 'القرآن الكريم', trailing: player);
+    }
     return DetailHeader(
       title: 'القرآن الكريم',
-      subtitle: 'استمع · اقرأ · تدبّر',
       showDivider: false,
-      actions: [
-        AppIconButton(
-          tooltip: 'مشغّل القرآن',
-          icon: Icons.graphic_eq_rounded,
-          variant: AppIconButtonVariant.tonal,
-          onPressed: () => HubNavigation.openPlayer(context),
-        ),
-      ],
-    );
-  }
-}
-
-class _HubQuickActions extends StatelessWidget {
-  const _HubQuickActions();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(16.w, 8.h, 16.w, 12.h),
-      child: Row(
-        children: [
-          Expanded(
-            child: FilledButton.icon(
-              onPressed:
-                  () => Navigator.of(context).pushNamed(Routes.offlineMushaf),
-              icon: const Icon(Icons.menu_book_rounded),
-              label: const Text('المصحف الكامل'),
-            ),
-          ),
-          SizedBox(width: 8.w),
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed:
-                  () =>
-                      Navigator.of(context).pushNamed(Routes.quranHubReciters),
-              icon: const Icon(Icons.headphones_rounded),
-              label: const Text('القرّاء'),
-            ),
-          ),
-        ],
-      ),
+      actions: [player],
     );
   }
 }

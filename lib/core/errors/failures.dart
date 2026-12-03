@@ -50,6 +50,7 @@ abstract final class FailureMessages {
   static const String noConnection = 'لا يوجد اتصال بالإنترنت';
   static const String unauthorized = 'يرجى تسجيل الدخول أولاً';
   static const String unexpected = 'حدث خطأ غير متوقع';
+  static const String hadithNotFound = 'لم نجد هذا الحديث';
   static const String speech = 'تعذر تشغيل القراءة الصوتية، حاول مرة أخرى';
   static const String arabicVoiceUnavailable =
       'لا يتوفر صوت عربي على جهازك. ثبّت اللغة العربية من إعدادات '

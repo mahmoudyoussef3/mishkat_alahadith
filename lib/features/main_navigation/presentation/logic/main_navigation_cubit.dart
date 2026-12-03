@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 enum MainTab {
   home('HomeScreen'),
   library('LibraryScreen'),
+  quran('QuranHubScreen'),
   saved('BookmarkScreen'),
   profile('ProfileScreen');
 

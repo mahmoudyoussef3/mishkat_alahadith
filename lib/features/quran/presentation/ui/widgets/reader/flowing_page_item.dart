@@ -175,7 +175,7 @@ class _FlowingPageText extends StatelessWidget {
           label: 'صفحة ${toArabicNumerals(page.page)} من المصحف',
           child: SingleChildScrollView(
             // Room at the end for the focus bar that floats over the page.
-            padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 96.h),
+            padding: EdgeInsetsDirectional.fromSTEB(4.w, 4.h, 4.w, 96.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

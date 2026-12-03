@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/features/ahadith_categories/presentation/ui/widgets/hadith_categories_entry_card.dart';
 import 'package:mishkat_almasabih/features/hadith_daily/presentation/logic/daily_hadith_cubit.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/daily_hadith_card.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_header.dart';
-import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_search_entry.dart';
-import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_categories_tile.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_prayer_strip.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_quran_section.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_tools_section.dart';
@@ -43,8 +42,6 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     const HomeHeader(),
                     SizedBox(height: 12.h),
-                    const HomeSearchEntry(),
-                    SizedBox(height: 12.h),
                     const HomePrayerStrip(),
                     SizedBox(height: 16.h),
                     // Today's goals first: what the reader came to do.
@@ -54,7 +51,7 @@ class HomeScreen extends StatelessWidget {
                     SizedBox(height: 16.h),
                     const HadithOfTheDayCard(),
                     SizedBox(height: 16.h),
-                    const HomeCategoriesTile(),
+                    const HadithCategoriesEntryCard(),
                     SizedBox(height: 24.h),
                     const HomeToolsSection(),
                   ],

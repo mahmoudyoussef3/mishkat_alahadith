@@ -6,6 +6,7 @@ import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/widgets/filter_pill.dart';
 import 'package:mishkat_almasabih/core/widgets/screen_title_header.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
+import 'package:mishkat_almasabih/features/ahadith_categories/presentation/ui/widgets/hadith_categories_entry_card.dart';
 import 'package:mishkat_almasabih/features/library/domain/entities/library_book.dart';
 import 'package:mishkat_almasabih/features/library/domain/entities/library_statistics.dart';
 import 'package:mishkat_almasabih/features/library/presentation/logic/library_books/library_books_cubit.dart';
@@ -90,7 +91,7 @@ class _LibraryBooksScreenState extends State<LibraryBooksScreen> {
                 (context, state) => Column(
                   children: [
                     ScreenTitleHeader(
-                      title: 'المكتبة',
+                      title: 'مكتبة الأحاديث',
                       subtitle: switch (state) {
                         GetLivraryStatisticsSuccess(:final statistics) =>
                           '${arabicCount(statistics.totalBooks, ArabicNoun.book)}'
@@ -108,44 +109,70 @@ class _LibraryBooksScreenState extends State<LibraryBooksScreen> {
                       child: const LibraryHadithSearch(),
                     ),
                     Expanded(
-                      child: switch (state) {
-                        GetLivraryStatisticsSuccess(:final statistics) =>
-                          RefreshIndicator(
-                            onRefresh: () => _refresh(statistics),
-                            child: CustomScrollView(
-                              keyboardDismissBehavior:
-                                  ScrollViewKeyboardDismissBehavior.onDrag,
-                              slivers: [
-                                SliverToBoxAdapter(
-                                  child: _CategoryFilter(
-                                    categories: statistics.booksByCategory,
-                                    selected: _category,
-                                    onSelected:
-                                        (category) =>
-                                            _select(category, statistics),
+                      child: RefreshIndicator(
+                        onRefresh:
+                            () => switch (state) {
+                              GetLivraryStatisticsSuccess(:final statistics) =>
+                                _refresh(statistics),
+                              _ =>
+                                context
+                                    .read<GetLibraryStatisticsCubit>()
+                                    .emitGetStatisticsCubit(),
+                            },
+                        child: CustomScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          slivers: [
+                            SliverPadding(
+                              padding: EdgeInsetsDirectional.fromSTEB(
+                                16.w,
+                                12.h,
+                                16.w,
+                                4.h,
+                              ),
+                              sliver: const SliverToBoxAdapter(
+                                child: HadithCategoriesEntryCard(),
+                              ),
+                            ),
+                            ...switch (state) {
+                              GetLivraryStatisticsSuccess(:final statistics) =>
+                                [
+                                  SliverToBoxAdapter(
+                                    child: _CategoryFilter(
+                                      categories: statistics.booksByCategory,
+                                      selected: _category,
+                                      onSelected:
+                                          (category) =>
+                                              _select(category, statistics),
+                                    ),
                                   ),
-                                ),
-                                _BooksGrid(
-                                  onRetry: () => _loadBooks(statistics),
-                                ),
-                              ],
-                            ),
-                          ),
-                        GetLivraryStatisticsError(:final errorMessage) =>
-                          Center(
-                            child: StateMessage.error(
-                              message: errorMessage,
-                              onRetry:
-                                  context
-                                      .read<GetLibraryStatisticsCubit>()
-                                      .emitGetStatisticsCubit,
-                            ),
-                          ),
-                        _ => const CustomScrollView(
-                          physics: NeverScrollableScrollPhysics(),
-                          slivers: [_GridShimmer()],
+                                  _BooksGrid(
+                                    onRetry: () => _loadBooks(statistics),
+                                  ),
+                                ],
+                              GetLivraryStatisticsError(:final errorMessage) =>
+                                [
+                                  SliverFillRemaining(
+                                    hasScrollBody: false,
+                                    child: Center(
+                                      child: StateMessage.error(
+                                        message: errorMessage,
+                                        onRetry:
+                                            context
+                                                .read<
+                                                  GetLibraryStatisticsCubit
+                                                >()
+                                                .emitGetStatisticsCubit,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              _ => const [_GridShimmer()],
+                            },
+                          ],
                         ),
-                      },
+                      ),
                     ),
                   ],
                 ),

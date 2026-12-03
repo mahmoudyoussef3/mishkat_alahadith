@@ -16,9 +16,9 @@ import '../../helpers/hub_navigation.dart';
 import '../../models/quran_hub_args.dart';
 import '../hub_visuals.dart';
 
-/// The hub's middle sections, once the catalogue has loaded.
-class HubHomeSections extends StatelessWidget {
-  const HubHomeSections({super.key, required this.catalog});
+/// The hub's listening sections, once the catalogue has loaded.
+class HubListeningSections extends StatelessWidget {
+  const HubListeningSections({super.key, required this.catalog});
 
   final QuranCatalog catalog;
 
@@ -27,9 +27,8 @@ class HubHomeSections extends StatelessWidget {
     return SliverList.list(
       children: [
         _YourReciterCard(catalog: catalog),
-        _RecitersCarousel(catalog: catalog),
         _FavoritesStrip(catalog: catalog),
-        const _CollectionsGrid(),
+        _RecitersCarousel(catalog: catalog),
       ],
     );
   }
@@ -221,9 +220,9 @@ class _FavoritesStrip extends StatelessWidget {
   }
 }
 
-/// The curated collections as a two-column grid of tinted tiles.
-class _CollectionsGrid extends StatelessWidget {
-  const _CollectionsGrid();
+/// The curated collections as a two-column grid.
+class HubCollectionsGrid extends StatelessWidget {
+  const HubCollectionsGrid({super.key});
 
   static const _icons = [
     Icons.wb_sunny_outlined,
@@ -264,8 +263,6 @@ class _CollectionsGrid extends StatelessWidget {
           return _CollectionTile(
             collection: collection,
             icon: _icons[index % _icons.length],
-            // Alternates the brand's two soft tints across the grid.
-            accent: index.isEven,
           );
         },
       ),
@@ -274,23 +271,14 @@ class _CollectionsGrid extends StatelessWidget {
 }
 
 class _CollectionTile extends StatelessWidget {
-  const _CollectionTile({
-    required this.collection,
-    required this.icon,
-    required this.accent,
-  });
+  const _CollectionTile({required this.collection, required this.icon});
 
   final SurahCollection collection;
   final IconData icon;
 
-  /// Drawn in the Quran accent's tint rather than the primary's.
-  final bool accent;
-
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final ground = accent ? palette.goldSoft : palette.primarySoft;
-    final ink = accent ? palette.goldInk : palette.purpleText;
     final radius = BorderRadius.circular(AppRadius.lg.r);
     return Semantics(
       button: true,
@@ -299,7 +287,7 @@ class _CollectionTile extends StatelessWidget {
           '${arabicCount(collection.surahs.length, ArabicNoun.surah)}',
       excludeSemantics: true,
       child: Material(
-        color: ground,
+        color: palette.cardBackground,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(color: palette.border),
@@ -320,7 +308,7 @@ class _CollectionTile extends StatelessWidget {
                 child: Icon(
                   icon,
                   size: 88.r,
-                  color: ink.withValues(alpha: 0.08),
+                  color: palette.secondaryText.withValues(alpha: 0.08),
                 ),
               ),
               Padding(
@@ -334,10 +322,14 @@ class _CollectionTile extends StatelessWidget {
                           width: 32.r,
                           height: 32.r,
                           decoration: BoxDecoration(
-                            color: palette.cardBackground,
+                            color: palette.lightGray,
                             borderRadius: BorderRadius.circular(AppRadius.sm.r),
                           ),
-                          child: Icon(icon, color: ink, size: 18.r),
+                          child: Icon(
+                            icon,
+                            color: palette.secondaryText,
+                            size: 18.r,
+                          ),
                         ),
                         const Spacer(),
                         Container(
@@ -346,7 +338,7 @@ class _CollectionTile extends StatelessWidget {
                             vertical: 2.h,
                           ),
                           decoration: BoxDecoration(
-                            color: palette.cardBackground,
+                            color: palette.lightGray,
                             borderRadius: BorderRadius.circular(AppRadius.pill),
                           ),
                           child: Text(
@@ -355,7 +347,7 @@ class _CollectionTile extends StatelessWidget {
                               ArabicNoun.surah,
                             ),
                             style: TextStyles.caption.copyWith(
-                              color: ink,
+                              color: palette.secondaryText,
                               fontWeight: FontWeight.w600,
                             ),
                           ),

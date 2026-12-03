@@ -148,7 +148,7 @@ class _Content extends StatelessWidget {
           dates: dates,
           values: [for (final day in week) day.listenedMinutes],
           goal: insights.goals.listeningMinutes,
-          color: AppPaletteOverride.of(context).primaryGold,
+          color: AppPaletteOverride.of(context).primaryPurple,
         ),
         SizedBox(height: 12.h),
         WirdWeekChart(
@@ -157,7 +157,7 @@ class _Content extends StatelessWidget {
           dates: dates,
           values: [for (final day in week) day.pagesRead],
           goal: insights.goals.readingPages,
-          color: AppPaletteOverride.of(context).primaryGold,
+          color: AppPaletteOverride.of(context).primaryPurple,
         ),
         SizedBox(height: 24.h),
         _GoalsAndReminder(insights: insights),
@@ -202,7 +202,7 @@ class _TodayCard extends StatelessWidget {
                     Duration(seconds: today.listenedSeconds),
                   ),
                   caption: 'من ${toArabicDigits('${today.goals.listeningMinutes}')} دقيقة',
-                  color: palette.primaryGold,
+                  color: palette.primaryPurple,
                   met: today.listeningMet,
                 ),
               ),
@@ -212,7 +212,7 @@ class _TodayCard extends StatelessWidget {
                   fraction: today.readingFraction,
                   center: toArabicDigits('${today.pagesRead}'),
                   caption: 'من ${toArabicDigits('${today.goals.readingPages}')} صفحة',
-                  color: palette.primaryGold,
+                  color: palette.primaryPurple,
                   met: today.readingMet,
                 ),
               ),
@@ -321,7 +321,7 @@ class _StatsRow extends StatelessWidget {
         Expanded(
           child: _StatTile(
             icon: Icons.local_fire_department_rounded,
-            iconColor: AppPaletteOverride.of(context).primaryGold,
+            iconColor: AppPaletteOverride.of(context).purpleText,
             label: 'السلسلة',
             value: toArabicDigits('${insights.currentStreak}'),
             unit: WirdLabels.dayUnit(insights.currentStreak),
@@ -331,7 +331,7 @@ class _StatsRow extends StatelessWidget {
         Expanded(
           child: _StatTile(
             icon: Icons.date_range_rounded,
-            iconColor: AppPaletteOverride.of(context).primaryGold,
+            iconColor: AppPaletteOverride.of(context).purpleText,
             label: 'استماع هذا الأسبوع',
             value: toArabicDigits('$weekMinutes'),
             unit: 'دقيقة',
@@ -341,7 +341,7 @@ class _StatsRow extends StatelessWidget {
         Expanded(
           child: _StatTile(
             icon: Icons.emoji_events_rounded,
-            iconColor: AppPaletteOverride.of(context).primaryGold,
+            iconColor: AppPaletteOverride.of(context).purpleText,
             label: 'الأفضل',
             value: toArabicDigits('${insights.bestStreak}'),
             unit: WirdLabels.dayUnit(insights.bestStreak),
@@ -458,8 +458,8 @@ class _GoalsAndReminder extends StatelessWidget {
                   state.isBusy ? null : context.read<QuranWirdReminderCubit>().toggle;
               return SettingsTile(
                 icon: Icons.notifications_active_rounded,
-                iconColor: AppPaletteOverride.of(context).primaryGold,
-                iconBackground: AppPaletteOverride.of(context).goldSoft,
+                iconColor: AppPaletteOverride.of(context).purpleText,
+                iconBackground: AppPaletteOverride.of(context).primarySoft,
                 title: 'تذكير الورد',
                 subtitle: _reminderSubtitle,
                 onTap: onChanged == null ? null : () => onChanged(!state.enabled),

@@ -30,6 +30,7 @@ import 'package:mishkat_almasabih/features/quran/presentation/logic/flowing_page
 import 'package:mishkat_almasabih/features/quran/presentation/logic/mushaf_reader/mushaf_reader_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/helpers/quran_ui_helpers.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/screens/mushaf_reader_screen.dart';
+import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/reader/mushaf_reading_frame.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/entities/hub_study.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_study_use_cases.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/ayah_mutashabihat_cubit.dart';
@@ -247,6 +248,25 @@ void main() {
     await cubit.close();
   });
 
+  testWidgets('the printed text is inset inside the reading frame', (
+    tester,
+  ) async {
+    final cubit = await _pumpReader(tester);
+    final page = find.byType(MushafPage).first;
+    final frame = find.ancestor(
+      of: page,
+      matching: find.byType(MushafReadingFrame),
+    );
+
+    final pageBounds = tester.getRect(page);
+    final frameBounds = tester.getRect(frame);
+    expect(pageBounds.left, greaterThan(frameBounds.left));
+    expect(pageBounds.right, lessThan(frameBounds.right));
+    expect(pageBounds.top, greaterThan(frameBounds.top));
+    expect(pageBounds.bottom, lessThan(frameBounds.bottom));
+    await cubit.close();
+  });
+
   testWidgets('follows the app on automatic paper', (tester) async {
     final cubit = await _pumpReader(tester);
 
@@ -448,6 +468,13 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(MushafPage), findsNothing);
       expect(find.text('سُورَةُ الفاتحة'), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: flowingText(hamd.text),
+          matching: find.byType(MushafReadingFrame),
+        ),
+        findsOneWidget,
+      );
       expect(flowingText(hamd.text), findsOneWidget);
       await cubit.close();
     });

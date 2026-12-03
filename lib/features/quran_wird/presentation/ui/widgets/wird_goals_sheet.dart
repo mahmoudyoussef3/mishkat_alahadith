@@ -132,7 +132,7 @@ class _GoalPicker extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(icon, size: 20.r, color: palette.primaryGold),
+            Icon(icon, size: 20.r, color: palette.purpleText),
             SizedBox(width: 8.w),
             Expanded(
               child: Text(

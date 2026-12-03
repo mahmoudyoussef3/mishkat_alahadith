@@ -6,6 +6,8 @@ import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:get_it/get_it.dart';
 
 import 'package:mishkat_almasabih/core/networking/api_service.dart';
+import 'package:mishkat_almasabih/features/hadith_details/domain/usecases/get_book_hadith_use_case.dart';
+import 'package:mishkat_almasabih/features/hadith_details/presentation/logic/book_hadith_link/book_hadith_link_cubit.dart';
 import 'package:mishkat_almasabih/features/hadith_details/presentation/logic/hadith_reader_cubit.dart';
 import 'package:mishkat_almasabih/core/networking/caching_helper.dart';
 import 'package:mishkat_almasabih/core/networking/categories_api_service.dart';
@@ -746,6 +748,13 @@ void _registerNavigation() {
   );
   getIt.registerFactory<HadithReaderCubit>(
     () => HadithReaderCubit(getIt(), getIt(), getIt()),
+  );
+  // Opens a book hadith from a shared link.
+  getIt.registerLazySingleton<GetBookHadithUseCase>(
+    () => GetBookHadithUseCase(getIt(), getIt()),
+  );
+  getIt.registerFactory<BookHadithLinkCubit>(
+    () => BookHadithLinkCubit(getIt()),
   );
 }
 

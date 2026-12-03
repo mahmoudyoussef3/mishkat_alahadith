@@ -87,9 +87,9 @@ class _Card extends StatelessWidget {
     return Container(
       padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 16.h),
       decoration: BoxDecoration(
-        color: palette.goldSoft,
+        color: palette.featuredWash,
         borderRadius: BorderRadius.circular(AppRadius.lg.r),
-        border: Border.all(color: palette.border),
+        border: Border.all(color: palette.featuredBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -98,8 +98,8 @@ class _Card extends StatelessWidget {
             children: [
               AppBadge(
                 label: 'آية اليوم',
-                background: palette.cardBackground,
-                foreground: palette.goldInk,
+                background: palette.lightGray,
+                foreground: palette.primaryText,
               ),
             ],
           ),
@@ -113,7 +113,7 @@ class _Card extends StatelessWidget {
           SizedBox(height: 8.h),
           Text(
             reference,
-            style: TextStyles.caption.copyWith(color: palette.goldInk),
+            style: TextStyles.caption.copyWith(color: palette.secondaryText),
           ),
           SizedBox(height: 12.h),
           Row(

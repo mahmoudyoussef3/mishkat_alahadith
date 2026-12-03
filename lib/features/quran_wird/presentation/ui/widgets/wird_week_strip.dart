@@ -9,7 +9,7 @@ import 'package:mishkat_almasabih/core/theming/styles.dart';
 import '../../../domain/entities/wird_insights.dart';
 
 /// The last seven days as small circles: a check for a day that kept the
-/// wird, a gold one for a day that finished it, a partial ring for one begun.
+/// wird, a primary marker for a day that finished it, a partial ring for one begun.
 /// Drawn on the card surface.
 class WirdWeekStrip extends StatelessWidget {
   const WirdWeekStrip({super.key, required this.week});
@@ -43,8 +43,8 @@ class _Day extends StatelessWidget {
     final Widget marker = switch (status) {
       WirdDayStatus.complete => _filled(
         size,
-        palette.goldBright,
-        Icon(Icons.check_rounded, size: 18.r, color: palette.onGoldBright),
+        palette.primaryPurple,
+        Icon(Icons.check_rounded, size: 18.r, color: ColorsManager.white),
       ),
       WirdDayStatus.kept => _filled(
         size,
@@ -53,12 +53,12 @@ class _Day extends StatelessWidget {
       ),
       WirdDayStatus.started => _ring(
         size,
-        palette.primaryGold,
+        palette.primaryPurple,
         Container(
           width: 8.r,
           height: 8.r,
           decoration: BoxDecoration(
-            color: palette.primaryGold,
+            color: palette.primaryPurple,
             shape: BoxShape.circle,
           ),
         ),

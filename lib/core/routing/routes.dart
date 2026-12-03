@@ -30,6 +30,9 @@ class Routes {
   static const String categoriesScreen = '/categoriesScreen';
   static const String ahadithListScreen = '/ahadithListScreen';
   static const String shareHadithLink = '/api/hadith';
+  // Not under '/api/hadith/': AppRouter reads those names as explained
+  // hadith ids.
+  static const String shareBookHadithLink = '/shareBookHadithLink';
 
   static const String quranScreen = '/quran';
   static const String offlineMushaf = '/quran/offline';

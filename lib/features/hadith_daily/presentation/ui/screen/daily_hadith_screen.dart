@@ -131,6 +131,7 @@ class _ExplainedHadithView extends StatelessWidget {
   Widget build(BuildContext context) {
     final grade = hadith.grade?.trim();
     final id = _id;
+    final link = id == null ? null : HadithLink.build(id);
 
     return BlocListener<
       HadithByCategoryDetailsCubit,
@@ -230,17 +231,12 @@ class _ExplainedHadithView extends StatelessWidget {
                                   label: 'نسخ',
                                   onTap: () => copyHadithText(context, _text),
                                 ),
-                                HadithCardAction(
-                                  icon: Icons.share_rounded,
-                                  label: 'مشاركة',
-                                  onTap:
-                                      () => shareHadithText(
-                                        context,
-                                        text: _text,
-                                        source: _attribution,
-                                        hadithId: id,
-                                      ),
-                                ),
+                                if (link != null)
+                                  HadithCardAction(
+                                    icon: Icons.share_rounded,
+                                    label: 'مشاركة',
+                                    onTap: () => shareHadithLink(context, link),
+                                  ),
                                 HadithCardAction(
                                   icon: Icons.image_outlined,
                                   label: 'بطاقة',
@@ -249,12 +245,7 @@ class _ExplainedHadithView extends StatelessWidget {
                                         context,
                                         text: _text,
                                         source: _attribution,
-                                        deepLink:
-                                            id == null
-                                                ? null
-                                                : HadithLink.build(
-                                                  id,
-                                                )?.toString(),
+                                        deepLink: link?.toString(),
                                       ),
                                 ),
                                 // Read aloud is disabled for now; uncomment

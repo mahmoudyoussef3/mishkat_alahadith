@@ -8,6 +8,8 @@ import 'package:mishkat_almasabih/features/quran/presentation/ui/helpers/quran_u
 import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/reader/flowing_page_item.dart';
 import 'package:mushaf_text/mushaf_text.dart';
 
+import 'mushaf_reading_frame.dart';
+
 typedef _PageView =
     ({
       bool tajweed,
@@ -42,20 +44,26 @@ class MushafPageItem extends StatelessWidget {
                   ? state.settings.layoutMode
                   : MushafLayoutMode.page,
       builder:
-          (context, layout) => switch (layout) {
-            MushafLayoutMode.page => _PrintedPage(
-              page: page,
-              colors: colors,
-              onAyahTap: onAyahTap,
-              onTajweedTap: onTajweedTap,
+          (context, layout) => Padding(
+            padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 4.h),
+            child: MushafReadingFrame(
+              color: colors.gold,
+              child: switch (layout) {
+                MushafLayoutMode.page => _PrintedPage(
+                  page: page,
+                  colors: colors,
+                  onAyahTap: onAyahTap,
+                  onTajweedTap: onTajweedTap,
+                ),
+                MushafLayoutMode.flowing => FlowingPageItem(
+                  page: page,
+                  colors: colors,
+                  onAyahTap: onAyahTap,
+                  onTajweedTap: onTajweedTap,
+                ),
+              },
             ),
-            MushafLayoutMode.flowing => FlowingPageItem(
-              page: page,
-              colors: colors,
-              onAyahTap: onAyahTap,
-              onTajweedTap: onTajweedTap,
-            ),
-          },
+          ),
     );
   }
 }
@@ -114,27 +122,20 @@ class _PrintedPage extends StatelessWidget {
           builder:
               (context, reciting) => Semantics(
                 label: 'صفحة ${toArabicNumerals(page)} من المصحف',
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 10.w,
-                    vertical: 8.h,
-                  ),
-                  child: MushafPage(
-                    page: page,
-                    colors: colors,
-                    tajweed: view.tajweed,
-                    tajweedNaturalMadd: view.naturalMadd,
-                    maxFontSize: _maxFontSize,
-                    focusRule:
-                        focusKey == null ? null : tajweedRuleOf(focusKey),
-                    focusIndex: view.focusIndex,
-                    highlightedAyahs: {
-                      if (selected != null) selected,
-                      if (reciting != null) reciting,
-                    },
-                    onAyahTap: onAyahTap,
-                    onTajweedTap: onTajweedTap,
-                  ),
+                child: MushafPage(
+                  page: page,
+                  colors: colors,
+                  tajweed: view.tajweed,
+                  tajweedNaturalMadd: view.naturalMadd,
+                  maxFontSize: _maxFontSize,
+                  focusRule: focusKey == null ? null : tajweedRuleOf(focusKey),
+                  focusIndex: view.focusIndex,
+                  highlightedAyahs: {
+                    if (selected != null) selected,
+                    if (reciting != null) reciting,
+                  },
+                  onAyahTap: onAyahTap,
+                  onTajweedTap: onTajweedTap,
                 ),
               ),
         );

@@ -85,7 +85,10 @@ import '../../features/onboarding/presentation/ui/onboarding_screen.dart';
 import 'package:mishkat_almasabih/features/onboarding/presentation/logic/onboarding_cubit.dart';
 import '../../features/splash/presentation/ui/splash_screen.dart';
 
+import 'package:mishkat_almasabih/core/deep_links/hadith_link.dart';
 import 'package:mishkat_almasabih/core/deep_links/ui/shared_link_hadith_screen.dart';
+import 'package:mishkat_almasabih/features/hadith_details/presentation/logic/book_hadith_link/book_hadith_link_cubit.dart';
+import 'package:mishkat_almasabih/features/hadith_details/presentation/ui/screens/shared_link_book_hadith_screen.dart';
 import 'package:mishkat_almasabih/features/ahadith_categories/presentation/logic/hadith_details/hadith_by_category_details_cubit.dart';
 import 'package:mishkat_almasabih/features/asma_ul_husna/presentation/logic/asma_daily/asma_daily_cubit.dart';
 import 'package:mishkat_almasabih/features/asma_ul_husna/presentation/logic/asma_home/asma_home_cubit.dart';
@@ -688,6 +691,22 @@ class AppRouter {
                 child: SharedLinkHadithScreen(hadithId: hadithId),
               ),
         );
+      case Routes.shareBookHadithLink:
+        _logScreenView('ShareBookHadithLink');
+        final bookLink = settings.arguments;
+        if (bookLink is! BookHadithLink) return null;
+        return MaterialPageRoute(
+          builder:
+              (_) => BlocProvider(
+                create:
+                    (_) => getIt<BookHadithLinkCubit>()..load(
+                      bookSlug: bookLink.bookSlug,
+                      chapterNumber: bookLink.chapterNumber,
+                      hadithNumber: bookLink.hadithNumber,
+                    ),
+                child: SharedLinkBookHadithScreen(link: bookLink),
+              ),
+        );
 
       // ── UmmahAPI: Quran hub (Quranify-style) ─────────────────────────────
       case Routes.quranWird:
@@ -702,16 +721,7 @@ class AppRouter {
       case Routes.quranScreen:
       case Routes.quranHub:
         _logScreenView('QuranHubScreen');
-        return MaterialPageRoute(
-          builder:
-              (_) => MultiBlocProvider(
-                providers: [
-                  BlocProvider(create: (_) => getIt<QuranCatalogCubit>()..load()),
-                  BlocProvider(create: (_) => getIt<FeaturedAyahCubit>()..load()),
-                ],
-                child: const QuranHubScreen(),
-              ),
-        );
+        return MaterialPageRoute(builder: (_) => const QuranHubEntry());
       case Routes.quranHubReciters:
         _logScreenView('QuranHubRecitersScreen');
         return MaterialPageRoute(
