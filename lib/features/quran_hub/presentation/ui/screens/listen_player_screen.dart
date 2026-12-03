@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
-import 'package:mishkat_almasabih/core/theming/app_palette.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
@@ -13,55 +12,24 @@ import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import '../../../domain/entities/hub_catalog.dart';
 import '../../logic/catalog/quran_hub_cubits.dart';
 import '../../logic/listen/quran_listen_cubit.dart';
+import '../helpers/hub_navigation.dart';
 import '../widgets/hub_visuals.dart';
 import '../widgets/listen_controls.dart';
 import '../widgets/player/player_sheets.dart';
-import '../widgets/player/player_text_view.dart';
 import '../widgets/surah_download_button.dart';
 
-/// The full player with an optional Mushaf reading view.
-class ListenPlayerScreen extends StatefulWidget {
+/// The full player: what plays, its controls, and a way into the mushaf
+/// to read along. Listening is to whole surahs; reading lives in the
+/// mushaf.
+class ListenPlayerScreen extends StatelessWidget {
   const ListenPlayerScreen({super.key});
-
-  @override
-  State<ListenPlayerScreen> createState() => _ListenPlayerScreenState();
-}
-
-class _ListenPlayerScreenState extends State<ListenPlayerScreen> {
-  bool _showText = false;
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final surah = context.select<QuranListenCubit, int?>(
-      (cubit) => cubit.state.surahNumber,
+    final playing = context.select<QuranListenCubit, bool>(
+      (cubit) => cubit.state.surahNumber != null,
     );
-    final paper = _showText && surah != null;
-    final content = SafeArea(
-      child: Column(
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            child: _TopBar(paper: paper),
-          ),
-          Expanded(
-            child:
-                paper
-                    ? PlayerTextView(key: ValueKey(surah), surah: surah)
-                    : Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20.w),
-                      child: const _Artwork(),
-                    ),
-          ),
-          if (surah != null)
-            _PlaybackDock(
-              paper: paper,
-              onToggleText: () => setState(() => _showText = !_showText),
-            ),
-        ],
-      ),
-    );
-
     return BlocListener<QuranListenCubit, QuranListenState>(
       listenWhen: (a, b) => b is ListenFailure && a is! ListenFailure,
       listener: (context, state) {
@@ -71,28 +39,29 @@ class _ListenPlayerScreenState extends State<ListenPlayerScreen> {
         textDirection: TextDirection.rtl,
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value:
-              paper
-                  ? SystemUiOverlayStyle.dark.copyWith(
-                    systemNavigationBarColor:
-                        AppPalette.light.secondaryBackground,
-                    systemNavigationBarIconBrightness: Brightness.dark,
-                  )
-                  : palette.isDark
+              palette.isDark
                   ? SystemUiOverlayStyle.light
                   : SystemUiOverlayStyle.dark,
-          child:
-              paper
-                  ? AppPaletteOverride(
-                    palette: AppPalette.light,
-                    child: Scaffold(
-                      backgroundColor: AppPalette.light.secondaryBackground,
-                      body: content,
-                    ),
-                  )
-                  : Scaffold(
-                    backgroundColor: palette.secondaryBackground,
-                    body: content,
+          child: Scaffold(
+            backgroundColor: palette.secondaryBackground,
+            body: SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: const _TopBar(),
                   ),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20.w),
+                      child: const _Artwork(),
+                    ),
+                  ),
+                  if (playing) const _PlaybackDock(),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -100,37 +69,21 @@ class _ListenPlayerScreenState extends State<ListenPlayerScreen> {
 }
 
 class _PlaybackDock extends StatelessWidget {
-  const _PlaybackDock({required this.paper, required this.onToggleText});
-
-  final bool paper;
-  final VoidCallback onToggleText;
+  const _PlaybackDock();
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    return Container(
-      decoration:
-          paper
-              ? BoxDecoration(
-                color: palette.cardBackground,
-                border: Border(top: BorderSide(color: palette.border)),
-              )
-              : null,
-      padding: EdgeInsetsDirectional.fromSTEB(
-        20.w,
-        paper ? 4.h : 12.h,
-        20.w,
-        paper ? 4.h : 8.h,
-      ),
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(20.w, 12.h, 20.w, 8.h),
       child: Column(
         children: [
-          _TrackInfo(paper: paper),
-          if (!paper) SizedBox(height: 16.h),
-          ListenScrubber(compact: paper),
-          if (!paper) SizedBox(height: 8.h),
-          ListenTransport(paper: paper),
-          if (!paper) SizedBox(height: 16.h),
-          _ToolRow(showText: paper, onToggleText: onToggleText),
+          const _TrackInfo(),
+          SizedBox(height: 16.h),
+          const ListenScrubber(),
+          SizedBox(height: 8.h),
+          const ListenTransport(),
+          SizedBox(height: 16.h),
+          const _ToolRow(),
         ],
       ),
     );
@@ -138,9 +91,7 @@ class _PlaybackDock extends StatelessWidget {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.paper});
-
-  final bool paper;
+  const _TopBar();
 
   @override
   Widget build(BuildContext context) {
@@ -159,7 +110,7 @@ class _TopBar extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              paper ? 'المصحف' : 'مشغّل القرآن',
+              'مشغّل القرآن',
               textAlign: TextAlign.center,
               style: TextStyles.titleSmall.copyWith(
                 color: palette.secondaryText,
@@ -177,7 +128,7 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// The surah's name in large calligraphy on the Quran's gold ground, with
+/// The surah's name in large calligraphy on the Quran's accent ground, with
 /// the reciter's avatar: the "cover" of what plays.
 class _Artwork extends StatelessWidget {
   const _Artwork();
@@ -260,9 +211,7 @@ class _Artwork extends StatelessWidget {
 }
 
 class _TrackInfo extends StatelessWidget {
-  const _TrackInfo({required this.paper});
-
-  final bool paper;
+  const _TrackInfo();
 
   @override
   Widget build(BuildContext context) {
@@ -290,13 +239,10 @@ class _TrackInfo extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: (paper
-                        ? TextStyles.titleMedium
-                        : TextStyles.sectionTitle)
-                    .copyWith(
-                      color: palette.primaryText,
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: TextStyles.sectionTitle.copyWith(
+                  color: palette.primaryText,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               Text(
                 subtitle,
@@ -323,10 +269,7 @@ class _TrackInfo extends StatelessWidget {
 }
 
 class _ToolRow extends StatelessWidget {
-  const _ToolRow({required this.showText, required this.onToggleText});
-
-  final bool showText;
-  final VoidCallback onToggleText;
+  const _ToolRow();
 
   @override
   Widget build(BuildContext context) {
@@ -348,6 +291,9 @@ class _ToolRow extends StatelessWidget {
             ListenIdle() => (null, null),
           },
         );
+    final startPage = context.select<QuranCatalogCubit, int?>(
+      (cubit) => cubit.state.dataOrNull?.surah(surah)?.startPage,
+    );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
@@ -359,14 +305,18 @@ class _ToolRow extends StatelessWidget {
             color: sleeping ? accent : muted,
           ),
         ),
-        _Tool(
-          tooltip: showText ? 'إخفاء نص السورة' : 'عرض نص السورة',
-          onTap: onToggleText,
-          child: Icon(
-            showText ? Icons.menu_book_rounded : Icons.menu_book_outlined,
-            color: showText ? accent : muted,
+        // Only once the catalogue knows where the surah begins.
+        if (startPage != null)
+          _Tool(
+            tooltip: 'قراءة السورة في المصحف',
+            onTap:
+                () => HubNavigation.openReader(
+                  context,
+                  page: startPage,
+                  surah: surah,
+                ),
+            child: Icon(Icons.menu_book_outlined, color: muted),
           ),
-        ),
         _Tool(
           tooltip: 'اختيار القارئ',
           onTap: () => showReciterPickerSheet(context),

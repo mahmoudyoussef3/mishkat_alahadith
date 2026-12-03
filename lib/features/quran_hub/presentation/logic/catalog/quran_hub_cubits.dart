@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
-import 'package:mishkat_almasabih/features/quran/domain/usecases/save_last_read_use_case.dart';
-import 'package:mishkat_almasabih/features/quran_wird/domain/usecases/wird_progress_use_cases.dart';
 
 import '../../../domain/entities/hub_audio.dart';
 import '../../../domain/entities/hub_catalog.dart';
@@ -62,9 +60,6 @@ class FeaturedAyahCubit extends HubLoadCubit<FeaturedAyah> {
 
   @override
   Future<ApiResult<FeaturedAyah>> fetch() => _getFeatured();
-
-  Future<ApiResult<List<ReciterAyahAudio>>> audio(FeaturedAyah ayah) =>
-      _getFeatured.audio(ayah);
 }
 
 /// A juz to read, verse by verse.
@@ -83,54 +78,6 @@ class JuzReaderCubit extends HubLoadCubit<JuzReading> {
 
   @override
   Future<ApiResult<JuzReading>> fetch() => _getJuz(_juz);
-}
-
-/// A Madina mushaf page, word by word, turned page by page.
-class MushafPageCubit extends HubLoadCubit<MushafPageWords> {
-  static const int pageCount = 604;
-
-  final GetMushafPageWordsUseCase _getPage;
-  final SaveLastReadUseCase _saveLastRead;
-  final RecordPageReadUseCase _recordPageRead;
-  Timer? _readTimer;
-  int _requests = 0;
-  int _page = 1;
-
-  MushafPageCubit(this._getPage, this._saveLastRead, this._recordPageRead);
-
-  int get page => _page;
-
-  Future<void> open(int page) {
-    _page = page.clamp(1, pageCount);
-    return load();
-  }
-
-  Future<void> nextPage() =>
-      _page < pageCount ? open(_page + 1) : Future.value();
-
-  Future<void> previousPage() => _page > 1 ? open(_page - 1) : Future.value();
-
-  @override
-  Future<void> load() async {
-    _readTimer?.cancel();
-    final request = ++_requests;
-    final page = _page;
-    await super.load();
-    if (isClosed || request != _requests || state is! HubLoaded) return;
-    unawaited(_saveLastRead(page));
-    _readTimer = Timer(const Duration(seconds: 8), () {
-      unawaited(_recordPageRead(page));
-    });
-  }
-
-  @override
-  Future<void> close() {
-    _readTimer?.cancel();
-    return super.close();
-  }
-
-  @override
-  Future<ApiResult<MushafPageWords>> fetch() => _getPage(_page);
 }
 
 /// A surah's whole-surah file from every reciter, to pick one.

@@ -1,29 +1,25 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
+import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_text_fold.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
-import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
-import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_screen.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_search_field.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
-import 'package:url_launcher/link.dart';
 
 import '../../../domain/entities/hub_catalog.dart';
-import '../../../domain/entities/reciter_portrait.dart';
 import '../../../domain/entities/surah_collection.dart';
 import '../../../domain/services/surah_filter.dart';
 import '../../logic/catalog/quran_hub_cubits.dart';
 import '../../logic/common/hub_load.dart';
 import '../../logic/listen/quran_listen_cubit.dart';
-import '../../logic/reciter_photos/reciter_photos_cubit.dart';
 import '../helpers/hub_navigation.dart';
 import '../widgets/hub_surah_tile.dart';
 import '../widgets/hub_visuals.dart';
@@ -56,9 +52,21 @@ class _RecitersScreenState extends State<RecitersScreen> {
     ];
   }
 
+  double get _avatarSize => 92.r;
+
+  /// A card's height: the portrait, half its badge, and two lines of name
+  /// at the reader's text size.
+  double _cardExtent(BuildContext context) {
+    final lineHeight =
+        MediaQuery.textScalerOf(
+          context,
+        ).scale(TextStyles.labelLarge.fontSize!) *
+        1.3;
+    return _avatarSize + 11.r + 8.h + lineHeight * 2 + 4.h;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
     return UmmahScreen(
       title: 'القرّاء',
       subtitle: 'اختر صوتاً تحبه لتستمع إليه',
@@ -87,14 +95,14 @@ class _RecitersScreenState extends State<RecitersScreen> {
                     title: 'لا يوجد قارئ بهذا الاسم',
                   ),
                   final reciters => SliverPadding(
-                    padding: EdgeInsets.all(16.r),
+                    padding: EdgeInsets.fromLTRB(16.w, 20.h, 16.w, 16.h),
                     sliver: SliverGrid.builder(
                       itemCount: reciters.length,
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 3,
                         mainAxisSpacing: 16.h,
                         crossAxisSpacing: 12.w,
-                        mainAxisExtent: 150.h,
+                        mainAxisExtent: _cardExtent(context),
                       ),
                       itemBuilder: (context, index) {
                         final reciter = reciters[index];
@@ -107,42 +115,15 @@ class _RecitersScreenState extends State<RecitersScreen> {
                               (state) =>
                                   state.preferences.reciterId == reciter.id,
                           builder:
-                              (context, selected) => InkWell(
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.md.r,
-                                ),
+                              (context, selected) => ReciterCircleCard(
+                                reciter: reciter,
+                                selected: selected,
+                                size: _avatarSize,
                                 onTap:
                                     () => HubNavigation.openReciter(
                                       context,
                                       reciter,
                                     ),
-                                child: Column(
-                                  children: [
-                                    ReciterAvatar(
-                                      reciter: reciter,
-                                      size: 88.r,
-                                      ring: selected,
-                                    ),
-                                    SizedBox(height: 8.h),
-                                    Text(
-                                      reciter.displayName,
-                                      maxLines: 2,
-                                      textAlign: TextAlign.center,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyles.labelLarge.copyWith(
-                                        color: palette.primaryText,
-                                        height: 1.3,
-                                      ),
-                                    ),
-                                    if (reciter.style == ReciterStyle.mujawwad)
-                                      Text(
-                                        'مجوّد',
-                                        style: TextStyles.caption.copyWith(
-                                          color: palette.primaryGold,
-                                        ),
-                                      ),
-                                  ],
-                                ),
                               ),
                         );
                       },
@@ -232,113 +213,251 @@ class _ReciterBodyState extends State<_ReciterBody> {
     final palette = AppPaletteOverride.of(context);
     final reciter = widget.reciter;
     final surahs = _surahs;
-    return CustomScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      slivers: [
-        SliverToBoxAdapter(child: _ReciterHeader(reciter: reciter)),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 16.h),
-            child: Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed:
-                        () => HubNavigation.play(
-                          context,
-                          widget.catalog,
-                          1,
-                          reciter: reciter,
-                        ),
-                    icon: const Icon(Icons.play_arrow_rounded),
+    // Room for the mini player, which floats over this page while it plays.
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    // Surahs play from here without opening the full player, and the mini
+    // player stands down on a failure: the reason is told here instead.
+    return BlocListener<QuranListenCubit, QuranListenState>(
+      listenWhen: (a, b) => b is ListenFailure && a is! ListenFailure,
+      listener: (context, state) {
+        if (state is ListenFailure) showErrorSnackbar(context, state.message);
+      },
+      child: CustomScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          _ReciterHero(reciter: reciter),
+          SliverToBoxAdapter(child: _ReciterSubtitle(reciter: reciter)),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 24.h),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  AppIconButton(
+                    tooltip: 'تشغيل عشوائي',
+                    variant: AppIconButtonVariant.outlined,
+                    size: 52.r,
+                    onPressed: _shuffle,
+                    icon: Icons.shuffle_rounded,
+                  ),
+                  SizedBox(width: 16.w),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: Size(148.w, 52.r),
+                      shape: const StadiumBorder(),
+                    ),
+                    onPressed: () => _play(1),
+                    icon: Icon(Icons.play_arrow_rounded, size: 26.r),
                     label: const Text('تشغيل'),
                   ),
-                ),
-                SizedBox(width: 8.w),
-                AppIconButton(
-                  tooltip: 'تشغيل عشوائي',
-                  variant: AppIconButtonVariant.outlined,
-                  size: 48.r,
-                  onPressed: _shuffle,
-                  icon: Icons.shuffle_rounded,
-                ),
-                SizedBox(width: 8.w),
-                _ChooseReciterButton(reciter: reciter),
-              ],
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 10.h),
-          sliver: SliverToBoxAdapter(
-            child: UmmahSearchField(
-              controller: _query,
-              hint: 'ابحث في السور',
-              onChanged: (value) => setState(() => _filter = value),
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 8.h),
-          sliver: SliverToBoxAdapter(
-            child: Text(
-              '${toArabicDigits('${surahs.length}')} سورة متاحة',
-              style: TextStyles.sectionTitle.copyWith(
-                color: palette.primaryText,
+                  SizedBox(width: 16.w),
+                  _ChooseReciterButton(reciter: reciter),
+                ],
               ),
             ),
           ),
-        ),
-        if (surahs.isEmpty)
-          const UmmahEmptySliver(title: 'لا توجد سورة بهذا الاسم')
-        else
           SliverPadding(
-            padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 32.h),
-            sliver: SliverList.builder(
-              itemCount: surahs.length,
-              itemBuilder: (context, index) {
-                final surah = surahs[index];
-                return HubSurahTile(
-                  surah: surah,
-                  reciter: reciter,
-                  onTap:
-                      () => HubNavigation.play(
-                        context,
-                        widget.catalog,
-                        surah.number,
-                        reciter: reciter,
-                      ),
-                  onAction:
-                      (action) => HubNavigation.onSurahAction(
-                        context,
-                        widget.catalog,
-                        surah,
-                        action,
-                        reciter: reciter,
-                      ),
-                );
-              },
+            padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
+            sliver: SliverToBoxAdapter(
+              child: Text(
+                '${arabicCount(surahs.length, ArabicNoun.surah)} '
+                        '${surahs.length > 2 ? 'مسجّلة' : ''}'
+                    .trim(),
+                style: TextStyles.sectionTitle.copyWith(
+                  color: palette.primaryText,
+                ),
+              ),
             ),
           ),
-      ],
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
+            sliver: SliverToBoxAdapter(
+              child: UmmahSearchField(
+                controller: _query,
+                hint: 'ابحث في السور',
+                onChanged: (value) => setState(() => _filter = value),
+              ),
+            ),
+          ),
+          if (surahs.isEmpty)
+            const UmmahEmptySliver(title: 'لا توجد سورة بهذا الاسم')
+          else
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 32.h + bottom),
+              sliver: SliverList.builder(
+                itemCount: surahs.length,
+                itemBuilder: (context, index) {
+                  final surah = surahs[index];
+                  return HubSurahTile(
+                    surah: surah,
+                    reciter: reciter,
+                    onTap: () => _play(surah.number),
+                    onAction:
+                        (action) => HubNavigation.onSurahAction(
+                          context,
+                          widget.catalog,
+                          surah,
+                          action,
+                          reciter: reciter,
+                        ),
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
     );
   }
+
+  /// Plays [surah] and stays on the page: the mini player takes it from
+  /// there, and opens the full player when tapped.
+  void _play(int surah) => HubNavigation.play(
+    context,
+    widget.catalog,
+    surah,
+    reciter: widget.reciter,
+    openPlayer: false,
+  );
 
   void _shuffle() {
     final listen = context.read<QuranListenCubit>();
     if (!listen.state.preferences.shuffle) listen.toggleShuffle();
-    HubNavigation.play(
-      context,
-      widget.catalog,
-      Random().nextInt(114) + 1,
-      reciter: widget.reciter,
+    _play(Random().nextInt(114) + 1);
+  }
+}
+
+/// The reciter's portrait across the top of the page, under the status
+/// bar, fading into the page with their name over it; as the list scrolls
+/// it folds into a bar with their name.
+class _ReciterHero extends StatelessWidget {
+  const _ReciterHero({required this.reciter});
+
+  final HubReciter reciter;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final media = MediaQuery.of(context);
+    final width = media.size.width;
+    final height = min(width * 0.95, media.size.height * 0.55);
+    final collapsedHeight = kToolbarHeight + media.padding.top;
+    final page = palette.secondaryBackground;
+    return SliverAppBar(
+      pinned: true,
+      expandedHeight: height,
+      automaticallyImplyLeading: false,
+      backgroundColor: page,
+      surfaceTintColor: Colors.transparent,
+      foregroundColor: palette.primaryText,
+      flexibleSpace: LayoutBuilder(
+        builder: (context, constraints) {
+          // Over the photo the status bar and the back button are light;
+          // folded onto the page they take the page's ink.
+          final folded = constraints.maxHeight <= collapsedHeight + 24;
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value:
+                folded && !palette.isDark
+                    ? SystemUiOverlayStyle.dark
+                    : SystemUiOverlayStyle.light,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                FlexibleSpaceBar(
+                  centerTitle: true,
+                  expandedTitleScale: 1.5,
+                  titlePadding: EdgeInsetsDirectional.fromSTEB(
+                    64.w,
+                    0,
+                    64.w,
+                    14.h,
+                  ),
+                  title: Text(
+                    reciter.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyles.titleLarge.copyWith(
+                      color: palette.primaryText,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  background: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // Stops just short of the edge, where the fade below
+                      // is already solid page: a photo reaching the very
+                      // edge shows as a seam under the name.
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 2,
+                        child: ColoredBox(
+                          color: palette.heroBackground,
+                          child: ReciterPhoto(
+                            reciter: reciter,
+                            width: width,
+                            height: height - 2,
+                            fallback: _HeroInitial(reciter: reciter),
+                          ),
+                        ),
+                      ),
+                      // A shade under the status bar and the back button.
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            stops: [0, 0.3],
+                            colors: [Color(0x73000000), Color(0x00000000)],
+                          ),
+                        ),
+                      ),
+                      // The photo fading into the page beneath the name.
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            // Solid page well before the edge, so no seam
+                            // of the photo shows under the name.
+                            stops: const [0.45, 0.8, 0.96],
+                            colors: [
+                              page.withValues(alpha: 0),
+                              page.withValues(alpha: 0.82),
+                              page,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                PositionedDirectional(
+                  top: media.padding.top + 6.h,
+                  start: 12.w,
+                  child: AppIconButton(
+                    tooltip: 'رجوع',
+                    icon: Icons.arrow_back_rounded,
+                    variant:
+                        folded
+                            ? AppIconButtonVariant.plain
+                            : AppIconButtonVariant.glass,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
 
-/// The reciter's portrait and name on the header surface.
-class _ReciterHeader extends StatelessWidget {
-  const _ReciterHeader({required this.reciter});
+/// A reciter without a portrait: their initial, large, on the header.
+class _HeroInitial extends StatelessWidget {
+  const _HeroInitial({required this.reciter});
 
   final HubReciter reciter;
 
@@ -346,57 +465,76 @@ class _ReciterHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return DecoratedBox(
-      decoration: AppSurfaces.header(
-        palette,
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(AppRadius.lg.r),
+      // Indigo easing into the soft tint, so the fade into the page below
+      // passes through the brand's hues rather than grey.
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            palette.heroBackground,
+            palette.primaryPurple,
+            palette.primarySoft,
+          ],
         ),
       ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 20.h),
-          child: Column(
-            children: [
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: AppIconButton(
-                  tooltip: 'رجوع',
-                  icon: Icons.arrow_back_rounded,
-                  variant: AppIconButtonVariant.glass,
-                  onPressed: () => Navigator.of(context).maybePop(),
-                ),
-              ),
-              ReciterAvatar(reciter: reciter, size: 112.r, ring: true),
-              _PortraitCredit(reciterId: reciter.id),
-              SizedBox(height: 4.h),
-              Text(
-                reciter.displayName,
-                textAlign: TextAlign.center,
-                style: TextStyles.sectionTitle.copyWith(
-                  color: palette.onHeader,
-                ),
-              ),
-              Text(
-                reciter.name,
-                textDirection: TextDirection.ltr,
-                style: TextStyles.caption.copyWith(
-                  color: palette.onHeaderMuted,
-                ),
-              ),
-              SizedBox(height: 12.h),
-              AppBadge(
-                icon: Icons.mic_rounded,
-                label:
-                    reciter.style == ReciterStyle.mujawwad
-                        ? 'تلاوة مجوّدة'
-                        : 'تلاوة مرتّلة',
-                background: palette.onHeader.withValues(alpha: 0.14),
-                foreground: palette.onHeader,
-              ),
-            ],
+      child: Align(
+        alignment: const Alignment(0, -0.2),
+        child: Text(
+          reciterInitial(reciter),
+          style: TextStyles.arabicTitle.copyWith(
+            fontSize: 140.sp,
+            color: palette.goldBright,
+            height: 1.1,
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// How the reciter recites, under their name.
+class _ReciterSubtitle extends StatelessWidget {
+  const _ReciterSubtitle({required this.reciter});
+
+  final HubReciter reciter;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final style =
+        reciter.style == ReciterStyle.mujawwad
+            ? 'تلاوة مجوّدة'
+            : 'تلاوة مرتّلة';
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.mic_rounded, size: 18.r, color: palette.primaryGold),
+          SizedBox(width: 4.w),
+          Text(
+            style,
+            style: TextStyles.labelLarge.copyWith(color: palette.secondaryText),
+          ),
+          if (reciter.name != reciter.displayName) ...[
+            Text(
+              '  ·  ',
+              style: TextStyles.labelLarge.copyWith(color: palette.gray),
+            ),
+            Flexible(
+              child: Text(
+                reciter.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textDirection: TextDirection.ltr,
+                style: TextStyles.labelLarge.copyWith(
+                  color: palette.secondaryText,
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -417,7 +555,7 @@ class _ChooseReciterButton extends StatelessWidget {
       tooltip: chosen ? 'قارئك المختار' : 'اختياره قارئاً لك',
       variant:
           chosen ? AppIconButtonVariant.tonal : AppIconButtonVariant.outlined,
-      size: 48.r,
+      size: 52.r,
       onPressed:
           chosen
               ? null
@@ -580,53 +718,6 @@ class _CollectionBody extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _PortraitCredit extends StatelessWidget {
-  const _PortraitCredit({required this.reciterId});
-
-  final int reciterId;
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocSelector<ReciterPhotosCubit, ReciterPhotos, ReciterPortrait?>(
-      selector: (state) => state.portraitOf(reciterId),
-      builder: (context, portrait) {
-        if (portrait == null) return const SizedBox.shrink();
-        return TextButton(
-          style: TextButton.styleFrom(
-            foregroundColor: AppPaletteOverride.of(context).onHeaderMuted,
-            textStyle: TextStyles.caption,
-          ),
-          onPressed:
-              () => showDialog<void>(
-                context: context,
-                builder:
-                    (context) => AlertDialog(
-                      title: const Text('مصدر الصورة'),
-                      content: Text('${portrait.artist}\n${portrait.license}'),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: const Text('إغلاق'),
-                        ),
-                        Link(
-                          uri: Uri.parse(portrait.sourceUrl),
-                          target: LinkTarget.blank,
-                          builder:
-                              (context, followLink) => TextButton(
-                                onPressed: followLink,
-                                child: const Text('صفحة الصورة والترخيص'),
-                              ),
-                        ),
-                      ],
-                    ),
-              ),
-          child: const Text('مصدر الصورة'),
-        );
-      },
     );
   }
 }

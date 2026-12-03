@@ -11,6 +11,7 @@ import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/common/
 
 import '../../../domain/entities/hub_audio.dart';
 import '../../../domain/entities/hub_catalog.dart';
+import '../../../domain/entities/hub_listening.dart';
 import '../../logic/catalog/quran_hub_cubits.dart';
 import '../../logic/common/hub_load.dart';
 import '../../logic/listen/quran_listen_cubit.dart';
@@ -39,7 +40,11 @@ Future<void> showSurahRecitationsSheet(
               onPlay: (reciter) {
                 Navigator.of(sheetContext).pop();
                 navigator.pushNamed(Routes.quranHubPlayer);
-                listen.playSurah(surah.number, reciter: reciter);
+                listen.playSurah(
+                  surah.number,
+                  reciter: reciter,
+                  mode: ListenMode.surah,
+                );
               },
             ),
           ),

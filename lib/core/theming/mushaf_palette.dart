@@ -4,8 +4,8 @@ import 'package:mushaf_text/mushaf_text.dart';
 import 'app_palette.dart';
 
 /// The mushaf page in the app's colours: the reading surface as paper, the
-/// app's ink for the text, its gold family for surah banners and ayah
-/// rosettes, and a brand wash behind a selected ayah.
+/// app's ink for the text, its orchid accent family for surah banners and
+/// ayah rosettes, and a brand wash behind a selected ayah.
 abstract final class MushafPalette {
   static final MushafColors light = _from(AppPalette.light);
 
@@ -25,7 +25,7 @@ abstract final class MushafPalette {
   }) {
     final paper = palette.secondaryBackground;
     // Opaque blends: the page paints these over its own paper, and a frame
-    // in full-strength gold would outweigh the text it surrounds.
+    // in the full-strength accent would outweigh the text it surrounds.
     Color over(Color color, double alpha) =>
         Color.alphaBlend(color.withValues(alpha: alpha), paper);
 

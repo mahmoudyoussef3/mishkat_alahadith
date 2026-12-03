@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 
-import '../../../../domain/entities/hub_catalog.dart';
 import '../../../../domain/entities/hub_listening.dart';
 import '../../../../domain/entities/surah_collection.dart';
 import '../../../logic/catalog/quran_hub_cubits.dart';
@@ -29,7 +29,7 @@ class HubHomeSections extends StatelessWidget {
         _YourReciterCard(catalog: catalog),
         _RecitersCarousel(catalog: catalog),
         _FavoritesStrip(catalog: catalog),
-        const _CollectionsList(),
+        const _CollectionsGrid(),
       ],
     );
   }
@@ -115,6 +115,7 @@ class _YourReciterCard extends StatelessWidget {
   }
 }
 
+/// The reciters as round portraits, the listener's marked.
 class _RecitersCarousel extends StatelessWidget {
   const _RecitersCarousel({required this.catalog});
 
@@ -122,83 +123,39 @@ class _RecitersCarousel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
     final selected = context.select<QuranListenCubit, int>(
       (cubit) => cubit.state.preferences.reciterId,
     );
     if (catalog.reciters.isEmpty) return const SizedBox.shrink();
 
-    final avatarSize = 60.r;
-    final nameStyle = TextStyles.labelMedium.copyWith(
-      color: palette.primaryText,
-      fontWeight: FontWeight.w700,
-      height: 1.3,
-    );
-    final recitationStyle = TextStyles.caption.copyWith(
-      color: palette.secondaryText,
-      height: 1.3,
-    );
-    final scaler = MediaQuery.textScalerOf(context);
-    final nameHeight = scaler.scale(nameStyle.fontSize!) * 1.3 * 2;
-    final recitationHeight = scaler.scale(recitationStyle.fontSize!) * 1.3;
+    final avatarSize = 92.r;
+    final nameLine =
+        MediaQuery.textScalerOf(
+          context,
+        ).scale(TextStyles.labelLarge.fontSize!) *
+        1.3;
 
     return UmmahSection(
       title: 'القرّاء',
       actionLabel: 'عرض الكل',
       onAction: () => Navigator.of(context).pushNamed(Routes.quranHubReciters),
       child: SizedBox(
-        height: avatarSize + nameHeight + recitationHeight + 44.r,
+        // The portrait, half its badge, and two lines of name.
+        height: avatarSize + 11.r + 8.h + nameLine * 2 + 8.h,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: EdgeInsets.symmetric(horizontal: 16.w),
           itemCount: catalog.reciters.length,
-          separatorBuilder: (_, __) => SizedBox(width: 8.w),
+          separatorBuilder: (_, __) => SizedBox(width: 12.w),
           itemBuilder: (context, index) {
             final reciter = catalog.reciters[index];
-            final isSelected = reciter.id == selected;
-            final recitation = switch (reciter.style) {
-              ReciterStyle.mujawwad => 'مجوّد',
-              ReciterStyle.murattal => 'مرتّل',
-            };
             return SizedBox(
-              width: 110.w,
-              child: Semantics(
-                button: true,
-                selected: isSelected,
-                child: UmmahCard(
-                  padding: EdgeInsets.all(12.r),
-                  onTap: () => HubNavigation.openReciter(context, reciter),
-                  child: Column(
-                    children: [
-                      ExcludeSemantics(
-                        child: ReciterAvatar(
-                          reciter: reciter,
-                          size: avatarSize,
-                          ring: isSelected,
-                        ),
-                      ),
-                      SizedBox(height: 8.r),
-                      Expanded(
-                        child: Center(
-                          child: Text(
-                            reciter.displayName,
-                            maxLines: 2,
-                            textAlign: TextAlign.center,
-                            overflow: TextOverflow.ellipsis,
-                            style: nameStyle,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 4.r),
-                      Text(
-                        recitation,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: recitationStyle,
-                      ),
-                    ],
-                  ),
-                ),
+              width: avatarSize + 12.w,
+              child: ReciterCircleCard(
+                reciter: reciter,
+                size: avatarSize,
+                selected: reciter.id == selected,
+                onTap: () => HubNavigation.openReciter(context, reciter),
               ),
             );
           },
@@ -264,8 +221,9 @@ class _FavoritesStrip extends StatelessWidget {
   }
 }
 
-class _CollectionsList extends StatelessWidget {
-  const _CollectionsList();
+/// The curated collections as a two-column grid of tinted tiles.
+class _CollectionsGrid extends StatelessWidget {
+  const _CollectionsGrid();
 
   static const _icons = [
     Icons.wb_sunny_outlined,
@@ -279,43 +237,156 @@ class _CollectionsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
     const collections = SurahCollection.all;
+    final scaler = MediaQuery.textScalerOf(context);
+    // Icon row, title, two lines of subtitle and the padding around them.
+    final extent =
+        32.r +
+        24.h +
+        scaler.scale(TextStyles.titleSmall.fontSize!) * 1.5 +
+        scaler.scale(TextStyles.caption.fontSize!) * 1.5 * 2 +
+        36.h;
     return UmmahSection(
       title: 'مجموعات مختارة',
-      child: Padding(
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
         padding: EdgeInsets.symmetric(horizontal: 16.w),
-        child: Column(
-          children: [
-            for (final (index, collection) in collections.indexed)
-              UmmahListTile(
-                title: collection.title,
-                subtitle: collection.subtitle,
-                leading: Container(
-                  width: 40.r,
-                  height: 40.r,
-                  decoration: BoxDecoration(
-                    color: palette.goldSoft,
-                    borderRadius: BorderRadius.circular(AppRadius.md.r),
-                  ),
-                  child: Icon(
-                    _icons[index % _icons.length],
-                    color: palette.goldInk,
-                    size: 20.r,
-                  ),
-                ),
-                trailing: Icon(
-                  Icons.chevron_right_rounded,
-                  color: palette.secondaryText,
-                  size: 20.r,
-                ),
-                onTap:
-                    () => Navigator.of(context).pushNamed(
-                      Routes.quranHubCollection,
-                      arguments: SurahCollectionArgs(collection.id),
-                    ),
+        itemCount: collections.length,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: 12.h,
+          crossAxisSpacing: 12.w,
+          mainAxisExtent: extent,
+        ),
+        itemBuilder: (context, index) {
+          final collection = collections[index];
+          return _CollectionTile(
+            collection: collection,
+            icon: _icons[index % _icons.length],
+            // Alternates the brand's two soft tints across the grid.
+            accent: index.isEven,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _CollectionTile extends StatelessWidget {
+  const _CollectionTile({
+    required this.collection,
+    required this.icon,
+    required this.accent,
+  });
+
+  final SurahCollection collection;
+  final IconData icon;
+
+  /// Drawn in the Quran accent's tint rather than the primary's.
+  final bool accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final ground = accent ? palette.goldSoft : palette.primarySoft;
+    final ink = accent ? palette.goldInk : palette.purpleText;
+    final radius = BorderRadius.circular(AppRadius.lg.r);
+    return Semantics(
+      button: true,
+      label:
+          '${collection.title}، ${collection.subtitle}، '
+          '${arabicCount(collection.surahs.length, ArabicNoun.surah)}',
+      excludeSemantics: true,
+      child: Material(
+        color: ground,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: palette.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap:
+              () => Navigator.of(context).pushNamed(
+                Routes.quranHubCollection,
+                arguments: SurahCollectionArgs(collection.id),
               ),
-          ],
+          child: Stack(
+            children: [
+              // The collection's icon, large and faint, as a watermark.
+              PositionedDirectional(
+                end: -14.r,
+                bottom: -14.r,
+                child: Icon(
+                  icon,
+                  size: 88.r,
+                  color: ink.withValues(alpha: 0.08),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.all(12.r),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 32.r,
+                          height: 32.r,
+                          decoration: BoxDecoration(
+                            color: palette.cardBackground,
+                            borderRadius: BorderRadius.circular(AppRadius.sm.r),
+                          ),
+                          child: Icon(icon, color: ink, size: 18.r),
+                        ),
+                        const Spacer(),
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 2.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: palette.cardBackground,
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                          ),
+                          child: Text(
+                            arabicCount(
+                              collection.surahs.length,
+                              ArabicNoun.surah,
+                            ),
+                            style: TextStyles.caption.copyWith(
+                              color: ink,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    Text(
+                      collection.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyles.titleSmall.copyWith(
+                        color: palette.primaryText,
+                        fontWeight: FontWeight.w700,
+                        height: 1.5,
+                      ),
+                    ),
+                    Text(
+                      collection.subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyles.caption.copyWith(
+                        color: palette.secondaryText,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

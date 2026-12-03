@@ -50,18 +50,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('مكتبة الحديث'), findsOneWidget);
+    expect(find.text('القرآن الكريم'), findsOneWidget);
     await tester.tap(find.text('التالي'));
     await tester.pumpAndSettle();
-    expect(find.text('القرآن الكريم'), findsOneWidget);
+    expect(find.text('مكتبة الحديث'), findsOneWidget);
 
     await tester.tap(find.byTooltip('السابق'));
     await tester.pumpAndSettle();
-    expect(find.text('مكتبة الحديث'), findsOneWidget);
+    expect(find.text('القرآن الكريم'), findsOneWidget);
 
     await tester.drag(find.byType(PageView), const Offset(280, 0));
     await tester.pumpAndSettle();
-    expect(find.text('القرآن الكريم'), findsOneWidget);
+    expect(find.text('مكتبة الحديث'), findsOneWidget);
 
     await tester.tap(find.text('التالي'));
     await tester.pumpAndSettle();

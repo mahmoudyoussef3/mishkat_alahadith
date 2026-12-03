@@ -18,7 +18,7 @@ import '../../logic/reciter_photos/reciter_photos_cubit.dart';
 
 /// A reciter's round avatar: their portrait when one is known, kept on the
 /// device after the first download; otherwise (and while it loads, or when
-/// it cannot) a gold disc with the first letter of their name.
+/// it cannot) an accent disc with the first letter of their name.
 class ReciterAvatar extends StatelessWidget {
   const ReciterAvatar({
     super.key,
@@ -30,7 +30,7 @@ class ReciterAvatar extends StatelessWidget {
   final HubReciter reciter;
   final double? size;
 
-  /// A gold ring, for the selected reciter.
+  /// An accent ring, for the selected reciter.
   final bool ring;
 
   @override
@@ -38,7 +38,8 @@ class ReciterAvatar extends StatelessWidget {
     final palette = AppPaletteOverride.of(context);
     final side = size ?? 64.r;
     final inset = ring ? 3.0 : 0.0;
-    final letters = _LetterDisc(reciter: reciter, side: side);
+    final photoSide = side - inset * 2;
+    final letters = _LetterDisc(reciter: reciter, side: photoSide);
     return Container(
       width: side,
       height: side,
@@ -47,34 +48,170 @@ class ReciterAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         border: ring ? Border.all(color: palette.goldBright, width: 2.5) : null,
       ),
-      child: BlocSelector<ReciterPhotosCubit, ReciterPhotos, ReciterPortrait?>(
-        selector: (photos) => photos.portraitOf(reciter.id),
-        builder: (context, portrait) {
-          if (portrait == null) return letters;
-          final photoSide = side - inset * 2;
-          return ClipOval(
-            child: CachedNetworkImage(
-              imageUrl: portrait.imageUrl,
-              httpHeaders: const {
-                'User-Agent':
-                    'MishkatAlAhadith/1.0 (https://github.com/mahmoudyoussef3/mishkat_alahadith)',
-              },
-              cacheManager: AppImageCache.instance,
-              width: photoSide,
-              height: photoSide,
-              fit: BoxFit.cover,
-              // Portraits are framed head-and-shoulders: keep the face.
-              alignment: Alignment.topCenter,
-              // Decoded at the size it is shown, not the file's.
-              memCacheWidth:
-                  (photoSide * MediaQuery.devicePixelRatioOf(context)).round(),
-              fadeInDuration: const Duration(milliseconds: 200),
-              fadeOutDuration: Duration.zero,
-              placeholder: (_, _) => letters,
-              errorWidget: (_, _, _) => letters,
+      child: ClipOval(
+        child: ReciterPhoto(
+          reciter: reciter,
+          width: photoSide,
+          height: photoSide,
+          fallback: letters,
+        ),
+      ),
+    );
+  }
+}
+
+/// [reciter]'s portrait filling [width] × [height], or [fallback] while it
+/// loads, when it cannot, and for a reciter without one.
+///
+/// The portrait is looked up on every build rather than once: the same
+/// widget is handed another reciter when the listener picks one, and must
+/// then show theirs, not keep the last one's.
+class ReciterPhoto extends StatelessWidget {
+  const ReciterPhoto({
+    super.key,
+    required this.reciter,
+    required this.width,
+    required this.height,
+    required this.fallback,
+  });
+
+  final HubReciter reciter;
+  final double width;
+  final double height;
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context) {
+    final portrait = context.select<ReciterPhotosCubit, ReciterPortrait?>(
+      (cubit) => cubit.state.portraitOf(reciter.id),
+    );
+    if (portrait == null) return fallback;
+    return CachedNetworkImage(
+      // A new reciter is a new image: nothing of the last one is kept.
+      key: ValueKey(portrait.imageUrl),
+      imageUrl: portrait.imageUrl,
+      httpHeaders: const {
+        'User-Agent':
+            'MishkatAlAhadith/1.0 (https://github.com/mahmoudyoussef3/mishkat_alahadith)',
+      },
+      cacheManager: AppImageCache.instance,
+      width: width,
+      height: height,
+      fit: BoxFit.cover,
+      // Portraits are framed head-and-shoulders: keep the face.
+      alignment: Alignment.topCenter,
+      // Decoded at the size it is shown, not the file's.
+      memCacheWidth: (width * MediaQuery.devicePixelRatioOf(context)).round(),
+      fadeInDuration: const Duration(milliseconds: 200),
+      fadeOutDuration: Duration.zero,
+      placeholder: (_, _) => fallback,
+      errorWidget: (_, _, _) => fallback,
+    );
+  }
+}
+
+/// A reciter as a large round portrait with their name beneath, and a
+/// small pill over the top of the circle: «قارئك» for the listener's
+/// reciter, «مجوّد» for a mujawwad recitation.
+class ReciterCircleCard extends StatelessWidget {
+  const ReciterCircleCard({
+    super.key,
+    required this.reciter,
+    required this.onTap,
+    this.selected = false,
+    this.size,
+  });
+
+  final HubReciter reciter;
+  final VoidCallback onTap;
+  final bool selected;
+
+  /// The portrait's diameter; 92 by default.
+  final double? size;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final side = size ?? 92.r;
+    final badgeHeight = 22.r;
+    final (badge, badgeFill, badgeInk) = switch ((selected, reciter.style)) {
+      (true, _) => ('قارئك', palette.primaryPurple, ColorsManager.white),
+      (false, ReciterStyle.mujawwad) => (
+        'مجوّد',
+        palette.goldSoft,
+        palette.goldInk,
+      ),
+      (false, ReciterStyle.murattal) => (null, null, null),
+    };
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: [reciter.displayName, if (badge != null) badge].join('، '),
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
+        child: Column(
+          children: [
+            SizedBox(
+              height: side + badgeHeight / 2,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.topCenter,
+                children: [
+                  Positioned(
+                    top: badgeHeight / 2,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: AppShadows.card(palette),
+                      ),
+                      child: ReciterAvatar(
+                        reciter: reciter,
+                        size: side,
+                        ring: selected,
+                      ),
+                    ),
+                  ),
+                  if (badge != null)
+                    Container(
+                      height: badgeHeight,
+                      padding: EdgeInsets.symmetric(horizontal: 10.w),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: badgeFill,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        border: Border.all(
+                          color: palette.cardBackground,
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Text(
+                        badge,
+                        style: TextStyles.caption.copyWith(
+                          color: badgeInk,
+                          fontWeight: FontWeight.w700,
+                          height: 1.1,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          );
-        },
+            SizedBox(height: 8.h),
+            Text(
+              reciter.displayName,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyles.labelLarge.copyWith(
+                color: palette.primaryText,
+                fontWeight: FontWeight.w600,
+                height: 1.3,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -100,7 +237,7 @@ class _LetterDisc extends StatelessWidget {
         border: Border.all(color: palette.border),
       ),
       child: Text(
-        _initial(reciter),
+        reciterInitial(reciter),
         style: TextStyles.arabicTitle.copyWith(
           fontSize: side * 0.38,
           color: palette.goldInk,
@@ -109,15 +246,15 @@ class _LetterDisc extends StatelessWidget {
       ),
     );
   }
+}
 
-  /// The first letter of the name proper, past «عبد» and «أبو» prefixes
-  /// that would make half the avatars alike.
-  static String _initial(HubReciter reciter) {
-    final words = reciter.displayName.split(RegExp(r'\s+'));
-    final name = words.firstOrNull ?? '';
-    if (name.isEmpty) return '؟';
-    return name.characters.first;
-  }
+/// The letter a reciter without a portrait is drawn as: the first of their
+/// name.
+String reciterInitial(HubReciter reciter) {
+  final words = reciter.displayName.split(RegExp(r'\s+'));
+  final name = words.firstOrNull ?? '';
+  if (name.isEmpty) return '؟';
+  return name.characters.first;
 }
 
 /// A surah or ayah number in a gold pill, the leading mark of a Quran row;

@@ -3,7 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 
+import 'package:mishkat_almasabih/features/quran/presentation/ui/models/mushaf_reader_args.dart';
+
 import '../../../domain/entities/hub_catalog.dart';
+import '../../../domain/entities/hub_listening.dart';
 import '../../logic/catalog/quran_hub_cubits.dart';
 import '../../logic/listen/quran_listen_cubit.dart';
 import '../models/quran_hub_args.dart';
@@ -28,8 +31,13 @@ abstract final class HubNavigation {
         available.firstOrNull;
   }
 
-  /// Plays [surah] — by [reciter], else the listener's — then the rest of
-  /// [queue], and opens the full player.
+  /// Plays the whole of [surah] — by [reciter], else the listener's — then
+  /// the rest of [queue], and opens the full player unless not
+  /// [openPlayer].
+  ///
+  /// Listening is always to whole surahs: reading ayah by ayah, and hearing
+  /// one ayah, belong to the mushaf. A listener left on ayah by ayah by an
+  /// earlier version is moved back to whole surahs here.
   static Future<void> play(
     BuildContext context,
     QuranCatalog catalog,
@@ -45,17 +53,26 @@ abstract final class HubNavigation {
     }
     final cubit = context.read<QuranListenCubit>();
     if (openPlayer) Navigator.of(context).pushNamed(Routes.quranHubPlayer);
-    await cubit.playSurah(surah, reciter: chosen, queue: queue);
+    await cubit.playSurah(
+      surah,
+      reciter: chosen,
+      queue: queue,
+      mode: ListenMode.surah,
+    );
   }
 
   static void openPlayer(BuildContext context) =>
       Navigator.of(context).pushNamed(Routes.quranHubPlayer);
 
-  static void openReader(BuildContext context, int surah, {int? ayah}) =>
-      Navigator.of(context).pushNamed(
-        Routes.quranHubSurah,
-        arguments: SurahReaderArgs(surah, startAyah: ayah),
-      );
+  /// Opens the mushaf — the app's reading mode — at [page], in [surah].
+  static void openReader(
+    BuildContext context, {
+    required int page,
+    int? surah,
+  }) => Navigator.of(context).pushNamed(
+    Routes.mushafReader,
+    arguments: MushafReaderArgs(initialPage: page, surahNumber: surah),
+  );
 
   static void openAyah(BuildContext context, int surah, int ayah) =>
       Navigator.of(
@@ -87,7 +104,7 @@ abstract final class HubNavigation {
           queue: queue,
         );
       case SurahAction.read:
-        openReader(context, surah.number);
+        openReader(context, page: surah.startPage, surah: surah.number);
       case SurahAction.tafsir:
         navigator.pushNamed(
           Routes.quranHubTafsir,

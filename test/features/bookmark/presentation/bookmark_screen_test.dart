@@ -162,7 +162,13 @@ void main() {
     expect(find.text('احفظ كتابًا من صفحة أبوابه.'), findsOneWidget);
   });
 
-  testWidgets('ayah bookmarks open the exact saved location', (tester) async {
+  testWidgets('saved ayahs are searchable and open at the exact location', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 720);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
     final session = _GuestSession();
     final account = _UnusedAccountBookmarks();
     MushafReaderArgs? opened;
@@ -207,6 +213,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('علامة صفحة'), findsOneWidget);
     expect(find.textContaining('علامة آية'), findsNothing);
+
+    final search = find.byType(TextField);
+    await tester.tap(find.widgetWithText(FilterPill, 'الكل'));
+    await tester.enterText(search, '٦، البَقَرة');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('علامة آية'), findsOneWidget);
+    expect(find.textContaining('علامة صفحة'), findsNothing);
+
+    await tester.tap(find.widgetWithText(FilterPill, 'المصحف'));
+    await tester.pumpAndSettle();
+    expect(find.text('لا توجد نتائج مطابقة'), findsOneWidget);
+    await tester.tap(find.text('مسح البحث'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('علامة صفحة'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(FilterPill, 'الآيات'));
     await tester.pumpAndSettle();

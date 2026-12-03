@@ -144,7 +144,6 @@ import 'package:mishkat_almasabih/features/prayer_timetable/presentation/ui/scre
 import 'package:mishkat_almasabih/features/prayer_timetable/presentation/ui/screens/prayer_timetable_home_screen.dart';
 import 'package:mishkat_almasabih/features/prayer_timetable/presentation/ui/screens/ramadan_timetable_screen.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/catalog/quran_hub_cubits.dart';
-import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/reader/surah_reader_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/ayah_study_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/mutashabihat_cubits.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/surah_tafsir_reader_cubit.dart';
@@ -155,7 +154,6 @@ import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/screens/lis
 import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/screens/mutashabihat_screens.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/screens/quran_hub_screen.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/screens/reciters_screens.dart';
-import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/screens/surah_reader_screen.dart';
 import 'package:mishkat_almasabih/features/ummah_api_status/presentation/logic/ummah_api_status_cubit.dart';
 import 'package:mishkat_almasabih/features/ummah_api_status/presentation/ui/ummah_api_status_screen.dart';
 import 'package:mishkat_almasabih/features/zakat/presentation/logic/agriculture_zakat/agriculture_zakat_cubit.dart';
@@ -749,29 +747,6 @@ class AppRouter {
                 child: const ListenPlayerScreen(),
               ),
         );
-      case Routes.quranHubSurah:
-        _logScreenView('QuranHubSurahReaderScreen');
-        final surah = switch (settings.arguments) {
-          final SurahReaderArgs args => args,
-          _ => const SurahReaderArgs(1),
-        };
-        return MaterialPageRoute(
-          builder:
-              (_) => MultiBlocProvider(
-                providers: [
-                  BlocProvider(create: (_) => getIt<QuranCatalogCubit>()..load()),
-                  BlocProvider(
-                    create:
-                        (_) =>
-                            getIt<SurahReaderCubit>()..open(surah.surahNumber),
-                  ),
-                ],
-                child: SurahReaderScreen(
-                  surahNumber: surah.surahNumber,
-                  startAyah: surah.startAyah,
-                ),
-              ),
-        );
       case Routes.quranHubAyah:
         _logScreenView('QuranHubAyahStudyScreen');
         final ayah = switch (settings.arguments) {
@@ -815,19 +790,6 @@ class AppRouter {
               (_) => BlocProvider(
                 create: (_) => getIt<JuzReaderCubit>()..open(juz),
                 child: const JuzScreen(),
-              ),
-        );
-      case Routes.quranHubPage:
-        _logScreenView('QuranHubMushafPageScreen');
-        final page = switch (settings.arguments) {
-          final MushafPageArgs args => args.page,
-          _ => 1,
-        };
-        return MaterialPageRoute(
-          builder:
-              (_) => BlocProvider(
-                create: (_) => getIt<MushafPageCubit>()..open(page),
-                child: const MushafPageScreen(),
               ),
         );
       case Routes.quranHubTafsir:

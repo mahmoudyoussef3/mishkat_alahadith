@@ -11,8 +11,6 @@ import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
-import 'package:mishkat_almasabih/core/widgets/state_message.dart';
-import 'package:mishkat_almasabih/features/ahadith/presentation/ui/widgets/chapter_hadith_tile.dart';
 import 'package:mishkat_almasabih/features/bookmark/domain/entities/user_bookmark.dart';
 import 'package:mishkat_almasabih/features/bookmark/presentation/logic/get_bookmarks/user_bookmarks_cubit.dart';
 import 'package:mishkat_almasabih/features/chapters/domain/entities/book_chapter.dart';
@@ -21,115 +19,32 @@ import 'package:mishkat_almasabih/features/chapters/presentation/ui/models/book_
 import 'package:mishkat_almasabih/features/hadith_details/presentation/ui/screens/hadith_details_screen.dart';
 import 'package:mishkat_almasabih/features/reading_preferences/presentation/ui/hadith_text.dart';
 
-/// Saved hadiths (filtered by collection and text) or saved chapters, as a
-/// sliver.
+/// Displays the saved items selected by the screen.
 class BookmarkList extends StatelessWidget {
-  /// Collection to show; null shows every collection.
-  final String? selectedCollection;
-  final String query;
-  final bool showHadiths;
-
   const BookmarkList({
     super.key,
-    required this.selectedCollection,
-    required this.query,
+    required this.bookmarks,
     required this.showHadiths,
   });
 
-  List<UserBookmark> _visibleHadiths(List<UserBookmark> bookmarks) {
-    final normalizedQuery = normalizeArabic(query).toLowerCase();
-    return [
-      for (final bookmark in bookmarks)
-        if (bookmark.type == 'hadith' &&
-            (selectedCollection == null ||
-                bookmark.collection == selectedCollection) &&
-            (normalizedQuery.isEmpty ||
-                normalizeArabic(
-                  '${bookmark.hadithText ?? ''} ${bookmark.notes ?? ''}',
-                ).toLowerCase().contains(normalizedQuery)))
-          bookmark,
-    ];
-  }
+  final List<UserBookmark> bookmarks;
+  final bool showHadiths;
 
   @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<GetBookmarksCubit, GetBookmarksState>(
-      builder: (context, state) {
-        switch (state) {
-          case UserBookmarksSuccess(:final bookmarks):
-            return showHadiths
-                ? _hadiths(_visibleHadiths(bookmarks))
-                : _chapters([
-                  for (final bookmark in bookmarks)
-                    if (bookmark.type == 'chapter') bookmark,
-                ]);
-          case GetBookmarksFailure(:final message):
-            return SliverToBoxAdapter(
-              child: StateMessage.error(
-                message: message,
-                onRetry:
-                    () => context.read<GetBookmarksCubit>().getUserBookmarks(),
-              ),
-            );
-          default:
-            return SliverList.builder(
-              itemCount: 4,
-              itemBuilder: (_, _) => const ChapterHadithTileShimmer(),
-            );
-        }
+  Widget build(BuildContext context) => SliverPadding(
+    padding: EdgeInsetsDirectional.fromSTEB(16.w, 4.h, 16.w, 12.h),
+    sliver: SliverList.separated(
+      itemCount: bookmarks.length,
+      separatorBuilder: (_, _) => SizedBox(height: 10.h),
+      itemBuilder: (context, index) {
+        final bookmark = bookmarks[index];
+        final key = bookmark.id == null ? null : ValueKey(bookmark.id);
+        return showHadiths
+            ? _SavedHadithTile(bookmark, key: key)
+            : _SavedChapterTile(bookmark, key: key);
       },
-    );
-  }
-
-  Widget _hadiths(List<UserBookmark> hadiths) {
-    if (hadiths.isEmpty) {
-      return SliverToBoxAdapter(
-        child:
-            query.isNotEmpty
-                ? const StateMessage(
-                  icon: Icons.search_off_rounded,
-                  title: 'لا توجد نتائج مطابقة',
-                )
-                : StateMessage.empty(
-                  title:
-                      selectedCollection != null
-                          ? 'لا توجد أحاديث في هذه المجموعة'
-                          : 'لم تحفظ أي حديث بعد',
-                  subtitle:
-                      selectedCollection == null
-                          ? 'اضغط على أيقونة الحفظ في أي حديث ليظهر هنا'
-                          : null,
-                ),
-      );
-    }
-    return SliverPadding(
-      padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 24.h),
-      sliver: SliverList.separated(
-        itemCount: hadiths.length,
-        separatorBuilder: (_, _) => SizedBox(height: 12.h),
-        itemBuilder: (context, index) => _SavedHadithTile(hadiths[index]),
-      ),
-    );
-  }
-
-  Widget _chapters(List<UserBookmark> chapters) {
-    if (chapters.isEmpty) {
-      return SliverToBoxAdapter(
-        child: StateMessage.empty(
-          title: 'لم تحفظ أي باب بعد',
-          subtitle: 'احفظ الأبواب من صفحة الباب للرجوع إليها بسرعة',
-        ),
-      );
-    }
-    return SliverPadding(
-      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
-      sliver: SliverList.separated(
-        itemCount: chapters.length,
-        separatorBuilder: (_, _) => SizedBox(height: 8.h),
-        itemBuilder: (context, index) => _SavedChapterTile(chapters[index]),
-      ),
-    );
-  }
+    ),
+  );
 }
 
 /// Asks before removing [bookmark], then removes it.
@@ -166,7 +81,7 @@ Future<void> _confirmRemove(BuildContext context, UserBookmark bookmark) async {
 }
 
 class _SavedHadithTile extends StatelessWidget {
-  const _SavedHadithTile(this.bookmark);
+  const _SavedHadithTile(this.bookmark, {super.key});
 
   final UserBookmark bookmark;
 
@@ -223,50 +138,44 @@ class _SavedHadithTile extends StatelessWidget {
           onTap: () => _open(context),
           borderRadius: BorderRadius.circular(AppRadius.lg.r),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 8.h),
+            padding: EdgeInsetsDirectional.fromSTEB(16.w, 14.h, 16.w, 4.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (collection.isNotEmpty || savedWhen != null) ...[
+                if (source.isNotEmpty || savedWhen != null) ...[
                   Row(
                     children: [
-                      if (collection.isNotEmpty) ...[
-                        Flexible(
-                          child: AppBadge(
-                            label: collection,
-                            icon: Icons.folder_rounded,
-                            background: palette.primarySoft,
-                            foreground: palette.purpleText,
+                      Expanded(
+                        child: Text(
+                          source,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyles.titleSmall.copyWith(
+                            color: palette.purpleText,
                           ),
                         ),
+                      ),
+                      if (savedWhen != null) ...[
                         SizedBox(width: 8.w),
-                      ],
-                      if (savedWhen != null)
                         Text(
                           savedWhen,
                           style: TextStyles.caption.copyWith(
                             color: palette.gray,
                           ),
                         ),
+                      ],
                     ],
                   ),
-                  SizedBox(height: 12.h),
+                  SizedBox(height: 10.h),
                 ],
                 HadithText(
                   HadithTextParts.split(text).matn,
-                  maxLines: 3,
+                  maxLines: 4,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyles.readingMedium.copyWith(
                     color: palette.primaryText,
                   ),
                 ),
-                if (source.isNotEmpty) ...[
-                  SizedBox(height: 8.h),
-                  Text(
-                    source,
-                    style: TextStyles.caption.copyWith(color: palette.gray),
-                  ),
-                ],
                 if (notes.isNotEmpty) ...[
                   SizedBox(height: 12.h),
                   _Notes(notes),
@@ -279,16 +188,24 @@ class _SavedHadithTile extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.only(top: 4.h),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        AppIconButton(
-                          tooltip: 'إزالة من المحفوظات',
-                          variant: AppIconButtonVariant.ghost,
-                          onPressed: () => _confirmRemove(context, bookmark),
-                          child: Icon(
-                            Icons.bookmark_rounded,
-                            color: palette.purpleText,
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child:
+                                collection.isEmpty
+                                    ? null
+                                    : AppBadge(
+                                      label: collection,
+                                      icon: Icons.folder_outlined,
+                                      background: palette.primarySoft,
+                                      foreground: palette.purpleText,
+                                    ),
                           ),
+                        ),
+                        TextButton(
+                          onPressed: () => _open(context),
+                          child: const Text('قراءة الحديث'),
                         ),
                         PopupMenuButton<VoidCallback>(
                           tooltip: 'المزيد',
@@ -300,10 +217,6 @@ class _SavedHadithTile extends StatelessWidget {
                           onSelected: (action) => action(),
                           itemBuilder:
                               (menuContext) => [
-                                PopupMenuItem(
-                                  value: () => _open(context),
-                                  child: const Text('فتح الحديث'),
-                                ),
                                 PopupMenuItem(
                                   value:
                                       () => copyHadithText(
@@ -345,7 +258,7 @@ class _SavedHadithTile extends StatelessWidget {
 }
 
 class _SavedChapterTile extends StatelessWidget {
-  const _SavedChapterTile(this.bookmark);
+  const _SavedChapterTile(this.bookmark, {super.key});
 
   final UserBookmark bookmark;
 

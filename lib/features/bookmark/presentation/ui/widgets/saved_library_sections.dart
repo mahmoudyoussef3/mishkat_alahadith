@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -16,7 +18,6 @@ import 'package:mishkat_almasabih/features/chapters/presentation/ui/models/book_
 import 'package:mishkat_almasabih/features/quran/domain/entities/quran_bookmark.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/models/mushaf_reader_args.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/index/quran_bookmark_tile.dart';
-import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/index/quran_index_row.dart';
 
 import '../../logic/saved_library/saved_library_cubit.dart';
 
@@ -38,17 +39,35 @@ enum SavedCategory {
 List<Widget> savedLibrarySections(
   BuildContext context,
   SavedLibrary data,
-  SavedCategory selected,
-) {
+  SavedCategory selected, {
+  required bool searching,
+  required VoidCallback onClear,
+  required ValueChanged<SavedCategory> onSelect,
+}) {
   final cubit = context.read<SavedLibraryCubit>();
   final showAll = selected == SavedCategory.all;
+  Widget section<T>(
+    SavedCategory category,
+    ApiResult<List<T>> result, {
+    required String emptyHint,
+    required Widget Function(BuildContext, T, int, int) tile,
+  }) => _section(
+    category,
+    result,
+    showAll: showAll,
+    searching: searching,
+    retry: cubit.load,
+    onClear: onClear,
+    onSelect: () => onSelect(category),
+    emptyHint: emptyHint,
+    tile: tile,
+  );
+
   return [
     if (showAll || selected == SavedCategory.books)
-      _section(
+      section(
         SavedCategory.books,
         data.books,
-        showAll: showAll,
-        retry: cubit.load,
         emptyHint: 'احفظ كتابًا من صفحة أبوابه.',
         tile:
             (context, book, _, _) => _SavedTile(
@@ -72,7 +91,7 @@ List<Widget> savedLibrarySections(
     ])
       if (selected == category ||
           (showAll && (isPage || data.quran is ApiSuccess)))
-        _section<QuranBookmark>(
+        section<QuranBookmark>(
           category,
           data.quran.when(
             success:
@@ -83,8 +102,6 @@ List<Widget> savedLibrarySections(
                 ),
             failure: ApiResult.failure,
           ),
-          showAll: showAll,
-          retry: cubit.load,
           emptyHint:
               isPage
                   ? 'احفظ صفحة من شريط القراءة في المصحف.'
@@ -108,11 +125,9 @@ List<Widget> savedLibrarySections(
               ),
         ),
     if (showAll || selected == SavedCategory.surahs)
-      _section(
+      section(
         SavedCategory.surahs,
         data.surahs,
-        showAll: showAll,
-        retry: cubit.load,
         emptyHint: 'أضف سورة إلى المفضلة من قسم القرآن.',
         tile:
             (context, surah, _, _) => _SavedTile(
@@ -130,11 +145,9 @@ List<Widget> savedLibrarySections(
             ),
       ),
     if (showAll || selected == SavedCategory.azkar)
-      _section(
+      section(
         SavedCategory.azkar,
         data.azkar,
-        showAll: showAll,
-        retry: cubit.load,
         emptyHint: 'أضف بابًا إلى المفضلة من قارئ الأذكار.',
         tile:
             (context, category, _, _) => _SavedTile(
@@ -164,7 +177,9 @@ Widget _section<T>(
   required VoidCallback retry,
   required String emptyHint,
   required Widget Function(BuildContext, T, int, int) tile,
-  bool grouped = false,
+  required bool searching,
+  required VoidCallback onClear,
+  required VoidCallback onSelect,
 }) {
   return switch (result) {
     ApiFailure(:final failure) => SliverMainAxisGroup(
@@ -178,7 +193,14 @@ Widget _section<T>(
     ApiSuccess(data: final items) when items.isEmpty => SliverToBoxAdapter(
       child:
           showAll
-              ? const SizedBox.shrink()
+              ? null
+              : searching
+              ? StateMessage(
+                icon: Icons.search_off_rounded,
+                title: 'لا توجد نتائج مطابقة',
+                actionLabel: 'مسح البحث',
+                onAction: onClear,
+              )
               : StateMessage.empty(
                 title: 'لا توجد محفوظات هنا بعد',
                 subtitle: emptyHint,
@@ -186,41 +208,30 @@ Widget _section<T>(
     ),
     ApiSuccess(data: final items) => SliverMainAxisGroup(
       slivers: [
-        if (showAll)
-          SliverToBoxAdapter(
-            child: SectionHeader(
-              title: '${category.label} · ${toArabicDigits('${items.length}')}',
-            ),
+        SliverToBoxAdapter(
+          child: SectionHeader(
+            title: '${category.label} · ${toArabicDigits('${items.length}')}',
+            actionLabel: showAll && items.length > 2 ? 'عرض الكل' : null,
+            onAction: onSelect,
           ),
+        ),
         SliverPadding(
-          padding: EdgeInsetsDirectional.fromSTEB(16.w, 8.h, 16.w, 8.h),
-          sliver: _itemList(items, tile, grouped: grouped),
+          padding: EdgeInsetsDirectional.fromSTEB(16.w, 4.h, 16.w, 8.h),
+          sliver: SliverList.separated(
+            itemCount: showAll ? math.min(2, items.length) : items.length,
+            itemBuilder:
+                (context, index) => tile(
+                  context,
+                  items[index],
+                  index,
+                  showAll ? math.min(2, items.length) : items.length,
+                ),
+            separatorBuilder: (_, _) => SizedBox(height: 8.h),
+          ),
         ),
       ],
     ),
   };
-}
-
-Widget _itemList<T>(
-  List<T> items,
-  Widget Function(BuildContext, T, int, int) tile, {
-  required bool grouped,
-}) {
-  Widget buildTile(BuildContext context, int index) =>
-      tile(context, items[index], index, items.length);
-
-  return grouped
-      ? QuranIndexCard(
-        sliver: SliverList.builder(
-          itemCount: items.length,
-          itemBuilder: buildTile,
-        ),
-      )
-      : SliverList.separated(
-        itemCount: items.length,
-        itemBuilder: buildTile,
-        separatorBuilder: (_, _) => SizedBox(height: 8.h),
-      );
 }
 
 class _SavedTile extends StatelessWidget {
@@ -265,7 +276,7 @@ class _SavedTile extends StatelessWidget {
           onTap: onOpen,
           trailing:
               onRemove == null
-                  ? Icon(Icons.chevron_right_rounded, color: palette.gray)
+                  ? Icon(Icons.chevron_left_rounded, color: palette.gray)
                   : AppIconButton(
                     tooltip: 'إزالة من المحفوظات',
                     variant: AppIconButtonVariant.ghost,

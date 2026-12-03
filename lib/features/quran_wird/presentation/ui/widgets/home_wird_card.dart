@@ -7,7 +7,7 @@ import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
-import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/models/quran_hub_args.dart';
+import 'package:mishkat_almasabih/features/quran/presentation/ui/models/mushaf_reader_args.dart';
 
 import '../../../domain/entities/wird_insights.dart';
 import '../../logic/wird_progress_cubit.dart';
@@ -15,13 +15,22 @@ import '../helpers/wird_labels.dart';
 import 'wird_week_strip.dart';
 
 /// Home's daily wird on the card surface: today's listening and reading
-/// against the goals as gold bars, the streak, the week, and a way back
+/// against the goals as accent bars, the streak, the week, and a way back
 /// into each (reading is the primary action). Tapping the header opens the
 /// insights.
+///
+/// [compact] draws only the figures — the streak and today's two goals —
+/// in a short card that opens the insights, for screens where the wird is
+/// a glance rather than the point.
 class HomeWirdCard extends StatefulWidget {
-  const HomeWirdCard({super.key, this.listeningRoute = Routes.quranHub});
+  const HomeWirdCard({
+    super.key,
+    this.listeningRoute = Routes.quranHub,
+    this.compact = false,
+  });
 
   final String listeningRoute;
+  final bool compact;
 
   @override
   State<HomeWirdCard> createState() => _HomeWirdCardState();
@@ -56,10 +65,14 @@ class _HomeWirdCardState extends State<HomeWirdCard>
           (context, state) => AnimatedSwitcher(
             duration: AppMotion.base,
             child: switch (state) {
-              WirdProgressLoading() => const _WirdCardPlaceholder(),
+              WirdProgressLoading() => _WirdCardPlaceholder(
+                compact: widget.compact,
+              ),
               WirdProgressFailed(:final message) => _WirdCardError(
                 message: message,
               ),
+              final WirdProgressLoaded loaded when widget.compact =>
+                _CompactWirdBody(state: loaded),
               final WirdProgressLoaded loaded => _WirdCardBody(
                 state: loaded,
                 listeningRoute: widget.listeningRoute,
@@ -83,8 +96,8 @@ class _WirdCardBody extends StatelessWidget {
     final today = insights.today;
     void listen() => context.pushNamed(listeningRoute);
     void read() => context.pushNamed(
-      Routes.quranHubPage,
-      arguments: MushafPageArgs(state.lastReadPage ?? 1),
+      Routes.mushafReader,
+      arguments: MushafReaderArgs(initialPage: state.lastReadPage ?? 1),
     );
     final listenAction = state.isListening ? 'يُتلى الآن' : 'استمع';
     final readAction = state.lastReadPage == null ? 'ابدأ القراءة' : 'تابع';
@@ -144,6 +157,194 @@ class _WirdCardBody extends StatelessWidget {
           ),
           SizedBox(height: 12.h),
           WirdWeekStrip(week: insights.week),
+        ],
+      ),
+    );
+  }
+}
+
+/// The wird at a glance: the streak and today's two goals as rings, the
+/// whole card opening the insights.
+class _CompactWirdBody extends StatelessWidget {
+  const _CompactWirdBody({required this.state});
+
+  final WirdProgressLoaded state;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final insights = state.insights;
+    final today = insights.today;
+    final listening = WirdLabels.ratio(
+      today.listenedMinutes,
+      today.goals.listeningMinutes,
+    );
+    final reading = WirdLabels.ratio(today.pagesRead, today.goals.readingPages);
+    return Semantics(
+      button: true,
+      label:
+          'وردك اليوم: الاستماع $listening دقيقة، القراءة $reading صفحة، '
+          '${WirdLabels.streak(insights.currentStreak)}. عرض التفاصيل',
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
+          onTap: () => context.pushNamed(Routes.quranWird),
+          child: Ink(
+            padding: EdgeInsets.all(AppSpacing.s3.r),
+            decoration: AppSurfaces.card(palette, radius: AppRadius.lg.r),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.insights_rounded,
+                      size: 20.r,
+                      color: palette.primaryGold,
+                    ),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: Text(
+                        'وردك اليوم',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyles.titleMedium.copyWith(
+                          color: palette.primaryText,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    _StreakBadge(days: insights.currentStreak),
+                    Icon(Icons.chevron_right_rounded, color: palette.gray),
+                  ],
+                ),
+                SizedBox(height: 10.h),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _GoalRing(
+                        icon: Icons.headphones_rounded,
+                        label: 'الاستماع',
+                        value: listening,
+                        unit: 'دقيقة',
+                        fraction: today.listeningFraction,
+                        met: today.listeningMet,
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: _GoalRing(
+                        icon: Icons.menu_book_rounded,
+                        label: 'القراءة',
+                        value: reading,
+                        unit: 'صفحة',
+                        fraction: today.readingFraction,
+                        met: today.readingMet,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One goal at a glance: a small ring around its icon, its name, and how
+/// far today has come, on a sunken tile.
+class _GoalRing extends StatelessWidget {
+  const _GoalRing({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.unit,
+    required this.fraction,
+    required this.met,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final String unit;
+  final double fraction;
+  final bool met;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final ring = 36.r;
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+      decoration: AppSurfaces.sunken(palette, radius: AppRadius.md.r),
+      child: Row(
+        children: [
+          SizedBox.square(
+            dimension: ring,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                TweenAnimationBuilder<double>(
+                  tween: Tween(end: fraction.clamp(0.0, 1.0)),
+                  duration: AppMotion.base,
+                  curve: AppMotion.curve,
+                  builder:
+                      (context, value, _) => CircularProgressIndicator(
+                        value: value,
+                        strokeWidth: 3.5,
+                        strokeCap: StrokeCap.round,
+                        color: palette.primaryGold,
+                        backgroundColor: palette.mediumGray,
+                      ),
+                ),
+                Icon(
+                  met ? Icons.check_rounded : icon,
+                  size: 16.r,
+                  color: palette.goldInk,
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: 8.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyles.caption.copyWith(color: palette.gray),
+                ),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: value,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      TextSpan(
+                        text: ' $unit',
+                        style: TextStyles.caption.copyWith(color: palette.gray),
+                      ),
+                    ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyles.titleSmall.copyWith(
+                    color: palette.primaryText,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -347,7 +548,9 @@ class _WirdBar extends StatelessWidget {
 
 /// Holds the card's place while the progress loads, so Home does not jump.
 class _WirdCardPlaceholder extends StatelessWidget {
-  const _WirdCardPlaceholder();
+  const _WirdCardPlaceholder({this.compact = false});
+
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -360,6 +563,27 @@ class _WirdCardPlaceholder extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.sm.r),
       ),
     );
+    if (compact) {
+      return Semantics(
+        label: 'جارٍ التحميل',
+        child: _WirdCardSurface(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              block(20.h, width: 120.w),
+              SizedBox(height: 10.h),
+              Row(
+                children: [
+                  Expanded(child: block(52.h)),
+                  SizedBox(width: 8.w),
+                  Expanded(child: block(52.h)),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Semantics(
       label: 'جارٍ التحميل',
       child: _WirdCardSurface(

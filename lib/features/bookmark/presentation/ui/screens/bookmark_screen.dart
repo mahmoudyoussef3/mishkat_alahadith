@@ -5,6 +5,10 @@ import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
+import 'package:mishkat_almasabih/features/bookmark/domain/entities/user_bookmark.dart';
+import 'package:mishkat_almasabih/features/bookmark/presentation/ui/widgets/saved_search.dart';
 import 'package:mishkat_almasabih/core/widgets/filter_pill.dart';
 import 'package:mishkat_almasabih/core/widgets/screen_title_header.dart';
 import 'package:mishkat_almasabih/core/widgets/search_bar_widget.dart';
@@ -114,10 +118,7 @@ class _BookmarkViewState extends State<_BookmarkView> {
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     slivers: [
-                      const SliverToBoxAdapter(
-                        child: ScreenTitleHeader(title: 'المحفوظات'),
-                      ),
-                      SliverToBoxAdapter(child: _filters()),
+                      SliverToBoxAdapter(child: _toolbar(context)),
                       ..._sections(context),
                       SliverToBoxAdapter(child: SizedBox(height: 24.h)),
                     ],
@@ -136,31 +137,70 @@ class _BookmarkViewState extends State<_BookmarkView> {
     );
   }
 
-  Widget _filters() {
+  void _selectCategory(SavedCategory category) {
+    if (_selected == category) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
+    setState(() => _selected = category);
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() => _query = '');
+  }
+
+  Widget _toolbar(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(16.w, 12.h, 16.w, 8.h),
-      child: Wrap(
-        spacing: 8.w,
-        runSpacing: 8.h,
-        children: [
-          for (final category in SavedCategory.values)
-            FilterPill(
-              label: category.label,
-              selected: _selected == category,
-              onTap: () {
-                if (_selected == category) return;
-                FocusManager.instance.primaryFocus?.unfocus();
-                if (_scrollController.hasClients) _scrollController.jumpTo(0);
-                setState(() => _selected = category);
-              },
+      padding: EdgeInsetsDirectional.fromSTEB(12.w, 8.h, 12.w, 4.h),
+      child: DecoratedBox(
+        decoration: AppSurfaces.card(palette),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ScreenTitleHeader(
+              title: 'المحفوظات',
+              trailing: Icon(
+                Icons.bookmarks_outlined,
+                color: palette.purpleText,
+                size: 26.r,
+              ),
             ),
-        ],
+            Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(14.w, 12.h, 14.w, 12.h),
+              child: SearchBarWidget(
+                hintText: 'ابحث في المحفوظات',
+                controller: _searchController,
+                onChanged: (value) => setState(() => _query = value),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(14.w, 0, 14.w, 14.h),
+              child: Wrap(
+                spacing: 6.w,
+                runSpacing: 6.h,
+                children: [
+                  for (final category in SavedCategory.values)
+                    IntrinsicWidth(
+                      child: FilterPill(
+                        label: category.label,
+                        selected: _selected == category,
+                        onTap: () => _selectCategory(category),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   List<Widget> _sections(BuildContext context) {
-    final local = context.watch<SavedLibraryCubit>().state;
+    final search = SavedSearch(_query);
+    final library = context.watch<SavedLibraryCubit>().state;
+    final local = library == null ? null : search.filterLibrary(library);
     final session = context.watch<SessionCubit>().state;
     final showHadith = _showAll || _selected == SavedCategory.hadith;
     final showChapters = _showAll || _selected == SavedCategory.chapters;
@@ -168,10 +208,24 @@ class _BookmarkViewState extends State<_BookmarkView> {
         session is SessionSignedIn && (showHadith || showChapters)
             ? context.watch<GetBookmarksCubit>().state
             : null;
-    final hadithCount =
-        account is UserBookmarksSuccess ? account.hadithCount : null;
-    final chapterCount =
-        account is UserBookmarksSuccess ? account.chapterCount : null;
+
+    final hadiths = <UserBookmark>[];
+    final chapters = <UserBookmark>[];
+    if (account is UserBookmarksSuccess) {
+      for (final bookmark in account.bookmarks) {
+        switch (bookmark.type) {
+          case 'hadith'
+              when showHadith &&
+                  (_showAll ||
+                      _collection == null ||
+                      bookmark.collection == _collection):
+            if (search.matchesBookmark(bookmark)) hadiths.add(bookmark);
+          case 'chapter' when showChapters:
+            if (search.matchesBookmark(bookmark)) chapters.add(bookmark);
+        }
+      }
+    }
+
     final hasLocalItemsOrErrors =
         local != null &&
         [local.books, local.quran, local.surahs, local.azkar].any(
@@ -180,86 +234,142 @@ class _BookmarkViewState extends State<_BookmarkView> {
             failure: (_) => true,
           ),
         );
+    final showEmptyOverview =
+        _showAll &&
+        (account is UserBookmarksSuccess ||
+            (session is SessionSignedOut && search.isActive)) &&
+        hadiths.isEmpty &&
+        chapters.isEmpty &&
+        local != null &&
+        !hasLocalItemsOrErrors;
 
     return [
       if (showHadith || showChapters)
         ...switch (session) {
           SessionUnknown() => [const _LoadingSliver()],
           SessionSignedOut() => [
-            if (!_showAll || (local != null && !hasLocalItemsOrErrors))
+            if (!_showAll ||
+                (!search.isActive && local != null && !hasLocalItemsOrErrors))
               const SliverToBoxAdapter(child: _SignInPrompt()),
           ],
-          SessionSignedIn() => [
-            if (!_showAll || hadithCount == null || hadithCount > 0)
-              if (showHadith) ..._hadiths(hadithCount),
-            if (showChapters && (!_showAll || (chapterCount ?? 0) > 0)) ...[
-              if (_showAll)
-                SliverToBoxAdapter(
-                  child: SectionHeader(
-                    title:
-                        '${SavedCategory.chapters.label} · ${toArabicDigits('$chapterCount')}',
-                  ),
+          SessionSignedIn() => switch (account) {
+            GetBookmarksFailure(:final message) => [
+              SliverToBoxAdapter(
+                child: StateMessage.error(
+                  message: message,
+                  onRetry: context.read<GetBookmarksCubit>().getUserBookmarks,
                 ),
-              const BookmarkList(
-                selectedCollection: null,
-                query: '',
-                showHadiths: false,
               ),
             ],
-          ],
+            UserBookmarksSuccess() => [
+              if (_selected == SavedCategory.hadith && account.hadithCount > 0)
+                SliverToBoxAdapter(
+                  child: BookmarkCollectionsRow(
+                    selectedCollection: _collection,
+                    onCollectionSelected:
+                        (collection) =>
+                            setState(() => _collection = collection),
+                  ),
+                ),
+              if (showHadith)
+                ..._accountSection(
+                  SavedCategory.hadith,
+                  hadiths,
+                  search.isActive,
+                ),
+              if (showChapters)
+                ..._accountSection(
+                  SavedCategory.chapters,
+                  chapters,
+                  search.isActive,
+                ),
+            ],
+            _ => [const _LoadingSliver()],
+          },
         },
       if (_showAll || (!showHadith && !showChapters))
         if (local == null)
           const _LoadingSliver()
         else
-          ...savedLibrarySections(context, local, _selected),
-      if (_showAll &&
-          session is SessionSignedIn &&
-          hadithCount == 0 &&
-          chapterCount == 0 &&
-          local != null &&
-          !hasLocalItemsOrErrors)
-        SliverToBoxAdapter(
-          child: StateMessage.empty(
-            title: 'لا توجد محفوظات بعد',
-            subtitle: 'اضغط على علامة الحفظ في المحتوى الذي تريد الرجوع إليه.',
+          ...savedLibrarySections(
+            context,
+            local,
+            _selected,
+            searching: search.isActive,
+            onClear: _clearSearch,
+            onSelect: _selectCategory,
           ),
+      if (showEmptyOverview)
+        SliverToBoxAdapter(
+          child:
+              search.isActive
+                  ? _noResults()
+                  : StateMessage.empty(
+                    title: 'لا توجد محفوظات بعد',
+                    subtitle:
+                        'اضغط على علامة الحفظ في المحتوى الذي تريد الرجوع إليه.',
+                  ),
         ),
     ];
   }
 
-  List<Widget> _hadiths(int? count) => [
-    if (_showAll && count != null && count > 0)
+  Widget _noResults() => StateMessage(
+    icon: Icons.search_off_rounded,
+    title: 'لا توجد نتائج مطابقة',
+    actionLabel: 'مسح البحث',
+    onAction: _clearSearch,
+  );
+
+  List<Widget> _accountSection(
+    SavedCategory category,
+    List<UserBookmark> bookmarks,
+    bool searching,
+  ) {
+    final isHadith = category == SavedCategory.hadith;
+    if (bookmarks.isEmpty) {
+      if (_showAll) return [];
+      return [
+        SliverToBoxAdapter(
+          child:
+              searching
+                  ? _noResults()
+                  : StateMessage.empty(
+                    title: switch (category) {
+                      SavedCategory.hadith when _collection != null =>
+                        'لا توجد أحاديث في هذه المجموعة',
+                      SavedCategory.hadith => 'لم تحفظ أي حديث بعد',
+                      _ => 'لم تحفظ أي باب بعد',
+                    },
+                    subtitle:
+                        isHadith
+                            ? null
+                            : 'احفظ الأبواب من صفحة الباب للرجوع إليها بسرعة',
+                    actionLabel:
+                        isHadith && _collection != null
+                            ? 'عرض كل المجموعات'
+                            : null,
+                    onAction: () => setState(() => _collection = null),
+                  ),
+        ),
+      ];
+    }
+    return [
       SliverToBoxAdapter(
         child: SectionHeader(
-          title: '${SavedCategory.hadith.label} · ${toArabicDigits('$count')}',
+          title: '${category.label} · ${toArabicDigits('${bookmarks.length}')}',
+          actionLabel: _showAll && bookmarks.length > 2 ? 'عرض الكل' : null,
+          onAction: () {
+            if (isHadith) _collection = null;
+            _selectCategory(category);
+          },
         ),
       ),
-    if (!_showAll && (count ?? 0) > 0) ...[
-      SliverToBoxAdapter(
-        child: BookmarkCollectionsRow(
-          selectedCollection: _collection,
-          onCollectionSelected:
-              (collection) => setState(() => _collection = collection),
-        ),
+      BookmarkList(
+        bookmarks: _showAll ? bookmarks.take(2).toList() : bookmarks,
+        showHadiths: isHadith,
       ),
-      SliverToBoxAdapter(
-        child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(16.w, 12.h, 16.w, 8.h),
-          child: SearchBarWidget(
-            hintText: 'ابحث في نص الحديث أو ملاحظاتك',
-            controller: _searchController,
-            onChanged: (value) => setState(() => _query = value.trim()),
-          ),
-        ),
-      ),
-    ],
-    BookmarkList(
-      selectedCollection: _showAll ? null : _collection,
-      query: _showAll ? '' : _query,
-      showHadiths: true,
-    ),
-  ];
+    ];
+  }
 }
 
 class _LoadingSliver extends StatelessWidget {

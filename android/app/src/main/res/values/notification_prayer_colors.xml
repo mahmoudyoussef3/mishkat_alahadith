@@ -15,7 +15,7 @@
     <color name="notification_prayer_text_primary">#FFFFFFFF</color>
     <color name="notification_prayer_text_secondary">#D9C7F5</color>
     <color name="notification_prayer_text_muted">#D9C7F5</color>
-    <color name="notification_prayer_accent">#D9B26A</color>
-    <color name="notification_prayer_accent_deep">#D9B26A</color>
-    <color name="notification_prayer_on_accent">#2B1F05</color>
+    <color name="notification_prayer_accent">#E0B4F5</color>
+    <color name="notification_prayer_accent_deep">#E0B4F5</color>
+    <color name="notification_prayer_on_accent">#2A1240</color>
 </resources>

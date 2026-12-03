@@ -8,8 +8,9 @@ import 'package:mishkat_almasabih/core/helpers/hadith_grade.dart';
 /// is reserved for meaning:
 /// * indigo ([primaryPurple], [purpleText]) acts: buttons, links, the
 ///   active tab;
-/// * gold ([primaryGold], [goldSoft]) means Quran and the lamp motif, and
-///   stays off buttons;
+/// * orchid ([primaryGold], [goldSoft]), a warmer step of the same purple
+///   family, means Quran and the lamp motif, and stays off buttons. The
+///   `gold` field names are kept from before the accent was changed;
 /// * grade colours appear only inside a grade badge.
 ///
 /// Field names predate the design system and are kept so the 1,700+ call
@@ -31,8 +32,8 @@ class AppPalette {
   /// `grade-hasan` text, kept under its legacy name.
   final Color hadithGood;
 
-  /// `gold`: Quran entry points, the lamp, ayah markers. Text-safe on cards
-  /// and on [goldSoft].
+  /// `accent` (orchid): Quran entry points, the lamp, ayah markers.
+  /// Text-safe on cards and on [goldSoft].
   final Color primaryGold;
   final Color success;
   final Color warning;
@@ -79,7 +80,8 @@ class AppPalette {
   /// `primary-soft`: icon tiles, selected chips, the nav indicator.
   final Color primarySoft;
 
-  /// `gold-soft`: Mushaf card ground, gold icon tiles, "today" highlights.
+  /// `accent-soft`: Mushaf card ground, accent icon tiles, "today"
+  /// highlights.
   final Color goldSoft;
 
   /// The header surface. Both stops are the same solid colour: the design
@@ -97,7 +99,7 @@ class AppPalette {
   /// [onHeader] text.
   final Color heroBackground;
 
-  /// The lamp's gold as drawn on [heroBackground].
+  /// The lamp's orchid as drawn on [heroBackground].
   final Color goldBright;
 
   /// Text on [goldBright]; dark in both themes.
@@ -130,7 +132,7 @@ class AppPalette {
   /// The arch motif drawn as a watermark.
   final Color ornament;
 
-  /// Gold glyphs beside sources and dividers.
+  /// Accent glyphs beside sources and dividers.
   final Color ornamentInk;
 
   /// `grade-sahih` as text or icon.
@@ -139,8 +141,8 @@ class AppPalette {
   /// `grade-sahih-soft`.
   final Color gradeSahihSoft;
 
-  /// `grade-hasan` as text or icon; darker than [primaryGold] so a grade
-  /// never reads as a Quran accent.
+  /// `grade-hasan` as text or icon; amber, so a grade never reads as the
+  /// Quran accent.
   final Color gradeHasan;
 
   /// `grade-hasan-soft`.
@@ -244,7 +246,7 @@ class AppPalette {
     darkPurpleText: Color(0xFF2E2566),
     purpleText: Color(0xFF3B2F7A),
     hadithGood: Color(0xFF8A5A12),
-    primaryGold: Color(0xFF8A6528),
+    primaryGold: Color(0xFF7A3E9D),
     success: Color(0xFF1E6B47),
     warning: Color(0xFFA35F0F),
     error: Color(0xFFA33A2C),
@@ -264,15 +266,15 @@ class AppPalette {
     shimmerBase: Color(0xFFEFE9DC),
     shimmerHighlight: Color(0xFFF8F4EC),
     primarySoft: Color(0xFFECE8F7),
-    goldSoft: Color(0xFFF5EDDC),
+    goldSoft: Color(0xFFF4ECF8),
     headerStart: Color(0xFF2E2566),
     headerEnd: Color(0xFF2E2566),
     shadow: Color(0x141F1A2E),
     border: Color(0xFFE2DACA),
     heroBackground: Color(0xFF2E2566),
-    goldBright: Color(0xFFD9B26A),
-    onGoldBright: Color(0xFF2B1F05),
-    goldInk: Color(0xFF6B4E1E),
+    goldBright: Color(0xFFE0B4F5),
+    onGoldBright: Color(0xFF2A1240),
+    goldInk: Color(0xFF5B2A78),
     successSoft: Color(0xFFE3F1E9),
     errorSoft: Color(0xFFF7E3DF),
     coverShadow: Color(0x661F1A2E),
@@ -280,8 +282,8 @@ class AppPalette {
     featuredInnerBorder: Color(0xFFE2DACA),
     featuredWash: Color(0xFFFFFDF8),
     featuredGlow: Color(0x00000000),
-    ornament: Color(0xFFD9C08A),
-    ornamentInk: Color(0xFF8A6528),
+    ornament: Color(0xFFD8C2EA),
+    ornamentInk: Color(0xFF7A3E9D),
     gradeSahih: Color(0xFF1E6B47),
     gradeSahihSoft: Color(0xFFE3F1E9),
     gradeHasan: Color(0xFF8A5A12),
@@ -306,7 +308,7 @@ class AppPalette {
     darkPurpleText: Color(0xFFD2C8F7),
     purpleText: Color(0xFFB7A8F0),
     hadithGood: Color(0xFFE2B566),
-    primaryGold: Color(0xFFD9B26A),
+    primaryGold: Color(0xFFD6AEF2),
     success: Color(0xFF7BC9A0),
     warning: Color(0xFFD9A05A),
     error: Color(0xFFE47F74),
@@ -326,15 +328,15 @@ class AppPalette {
     shimmerBase: Color(0xFF232030),
     shimmerHighlight: Color(0xFF2C2839),
     primarySoft: Color(0xFF2A2445),
-    goldSoft: Color(0xFF2E2618),
+    goldSoft: Color(0xFF2C2238),
     headerStart: Color(0xFF1C1930),
     headerEnd: Color(0xFF1C1930),
     shadow: Color(0x33000000),
     border: Color(0xFF363146),
     heroBackground: Color(0xFF1C1930),
-    goldBright: Color(0xFFD9B26A),
-    onGoldBright: Color(0xFF2B1F05),
-    goldInk: Color(0xFFE3C987),
+    goldBright: Color(0xFFE0B4F5),
+    onGoldBright: Color(0xFF2A1240),
+    goldInk: Color(0xFFEBD3FA),
     successSoft: Color(0xFF1A2E24),
     errorSoft: Color(0xFF33201D),
     coverShadow: Color(0x99000000),
@@ -342,8 +344,8 @@ class AppPalette {
     featuredInnerBorder: Color(0xFF363146),
     featuredWash: Color(0xFF1E1B29),
     featuredGlow: Color(0x00000000),
-    ornament: Color(0xFF8C6F3A),
-    ornamentInk: Color(0xFFD9B26A),
+    ornament: Color(0xFF6B4C86),
+    ornamentInk: Color(0xFFD6AEF2),
     gradeSahih: Color(0xFF7BC9A0),
     gradeSahihSoft: Color(0xFF1A2E24),
     gradeHasan: Color(0xFFE2B566),

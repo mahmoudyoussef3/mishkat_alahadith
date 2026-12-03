@@ -48,11 +48,9 @@ class Routes {
   static const String quranHubReciters = '/quranHub/reciters';
   static const String quranHubReciter = '/quranHub/reciter';
   static const String quranHubPlayer = '/quranHub/player';
-  static const String quranHubSurah = '/quranHub/surah';
   static const String quranHubAyah = '/quranHub/ayah';
   static const String quranHubCollection = '/quranHub/collection';
   static const String quranHubJuz = '/quranHub/juz';
-  static const String quranHubPage = '/quranHub/page';
   static const String quranHubTafsir = '/quranHub/tafsir';
   static const String quranHubMutashabihat = '/quranHub/mutashabihat';
   static const String quranHubSurahMutashabihat =

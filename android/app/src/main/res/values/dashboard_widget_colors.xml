@@ -16,10 +16,10 @@
     <color name="dashboard_hero_border">#40FFFFFF</color>
     <color name="dashboard_chip">#14FFFFFF</color>
     <color name="dashboard_chip_border">#1FFFFFFF</color>
-    <color name="dashboard_chip_next">#2ED9B26A</color>
+    <color name="dashboard_chip_next">#2EE0B4F5</color>
     <color name="dashboard_badge">#26FFFFFF</color>
-    <color name="dashboard_badge_gold">#2ED9B26A</color>
-    <color name="dashboard_tab_border">#99D9B26A</color>
+    <color name="dashboard_badge_gold">#2EE0B4F5</color>
+    <color name="dashboard_tab_border">#99E0B4F5</color>
     <color name="dashboard_track">#26FFFFFF</color>
 
     <!-- Text and accents -->
@@ -27,9 +27,9 @@
     <color name="dashboard_text_secondary">#B9AEDC</color>
     <color name="dashboard_text_muted">#958DA3</color>
     <color name="dashboard_text_on_hero">#D9C7F5</color>
-    <color name="dashboard_accent">#D9B26A</color>
-    <color name="dashboard_accent_soft">#D9B26A</color>
-    <color name="dashboard_accent_deep">#D9B26A</color>
-    <color name="dashboard_on_accent">#2B1F05</color>
+    <color name="dashboard_accent">#E0B4F5</color>
+    <color name="dashboard_accent_soft">#E0B4F5</color>
+    <color name="dashboard_accent_deep">#E0B4F5</color>
+    <color name="dashboard_on_accent">#2A1240</color>
     <color name="dashboard_listening">#B7A8F0</color>
 </resources>

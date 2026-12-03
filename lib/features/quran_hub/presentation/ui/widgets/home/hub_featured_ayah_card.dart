@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/networking/api_result.dart';
-import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
@@ -12,13 +10,10 @@ import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_search_field.dart';
 import 'package:shimmer/shimmer.dart';
 
-import '../../../../domain/entities/hub_catalog.dart';
-import '../../../../domain/entities/hub_listening.dart';
 import '../../../../domain/entities/hub_reading.dart';
 import '../../../../domain/services/tajweed_markup.dart';
 import '../../../logic/catalog/quran_hub_cubits.dart';
 import '../../../logic/common/hub_load.dart';
-import '../../../logic/listen/quran_listen_cubit.dart';
 import '../../helpers/hub_navigation.dart';
 import '../hub_visuals.dart';
 
@@ -79,19 +74,10 @@ class _HubFeaturedAyahCardState extends State<HubFeaturedAyahCard>
   }
 }
 
-class _Card extends StatefulWidget {
+class _Card extends StatelessWidget {
   const _Card({super.key, required this.ayah});
 
   final FeaturedAyah ayah;
-
-  @override
-  State<_Card> createState() => _CardState();
-}
-
-class _CardState extends State<_Card> {
-  bool _loadingAudio = false;
-
-  FeaturedAyah get ayah => widget.ayah;
 
   @override
   Widget build(BuildContext context) {
@@ -133,33 +119,16 @@ class _CardState extends State<_Card> {
           Row(
             children: [
               Expanded(
-                child: FilledButton.icon(
-                  onPressed: _loadingAudio ? null : _listen,
-                  icon:
-                      _loadingAudio
-                          ? SizedBox.square(
-                            dimension: 16.r,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: palette.disabledText,
-                            ),
-                          )
-                          : const Icon(Icons.play_arrow_rounded),
-                  label: const Text('استمع إليها'),
+                child: OutlinedButton.icon(
+                  onPressed:
+                      () => HubNavigation.openAyah(
+                        context,
+                        ayah.surahNumber,
+                        ayah.verse.ayah,
+                      ),
+                  icon: const Icon(Icons.auto_stories_rounded),
+                  label: const Text('تدبّر الآية'),
                 ),
-              ),
-              SizedBox(width: 8.w),
-              AppIconButton(
-                icon: Icons.auto_stories_rounded,
-                tooltip: 'تدبّر الآية',
-                variant: AppIconButtonVariant.outlined,
-                size: 48.r,
-                onPressed:
-                    () => HubNavigation.openAyah(
-                      context,
-                      ayah.surahNumber,
-                      ayah.verse.ayah,
-                    ),
               ),
               SizedBox(width: 8.w),
               AppIconButton(
@@ -176,43 +145,6 @@ class _CardState extends State<_Card> {
             ],
           ),
         ],
-      ),
-    );
-  }
-
-  /// The ayah alone, in the listener's reciter's voice.
-  Future<void> _listen() async {
-    setState(() => _loadingAudio = true);
-    final result = await context.read<FeaturedAyahCubit>().audio(ayah);
-    if (!mounted) return;
-    setState(() => _loadingAudio = false);
-    final recordings = switch (result) {
-      ApiSuccess(:final data) => data,
-      ApiFailure() => const <ReciterAyahAudio>[],
-    };
-    final listen = context.read<QuranListenCubit>();
-    final id = listen.state.preferences.reciterId;
-    final audio =
-        recordings.where((a) => a.reciterId == id).firstOrNull ??
-        recordings.firstOrNull;
-    if (audio == null) {
-      showErrorSnackbar(context, 'تعذر تشغيل آية اليوم، حاول مرة أخرى');
-      return;
-    }
-    HubNavigation.openPlayer(context);
-    await listen.preview(
-      ListenTrack(
-        surahNumber: ayah.surahNumber,
-        surahNameArabic: ayah.surahNameArabic,
-        surahNameEnglish: ayah.surahNameEnglish,
-        reciter: HubReciter(
-          id: audio.reciterId,
-          name: audio.reciterName,
-          nameArabic: audio.reciterNameArabic,
-          style: audio.style,
-        ),
-        url: audio.url,
-        ayah: ayah.verse.ayah,
       ),
     );
   }

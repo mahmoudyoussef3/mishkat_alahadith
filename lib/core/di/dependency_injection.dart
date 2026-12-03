@@ -470,8 +470,6 @@ import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_liste
 import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_study_use_cases.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/catalog/quran_hub_cubits.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/listen/quran_listen_cubit.dart';
-import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/player/player_mushaf_cubit.dart';
-import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/reader/surah_reader_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/ayah_study_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/ayah_mutashabihat_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/study/mutashabihat_cubits.dart';
@@ -1842,10 +1840,7 @@ void _registerQuranHub() {
   getIt.registerFactory(() => QuranCatalogCubit(getIt(), getIt(), getIt()));
   getIt.registerFactory(() => FeaturedAyahCubit(getIt()));
   getIt.registerFactory(() => JuzReaderCubit(getIt()));
-  getIt.registerFactory(() => MushafPageCubit(getIt(), getIt(), getIt()));
   getIt.registerFactory(() => SurahRecitationsCubit(getIt()));
-  getIt.registerFactory(() => PlayerMushafCubit(getIt(), getIt(), getIt()));
-  getIt.registerFactory(() => SurahReaderCubit(getIt(), getIt(), getIt()));
   getIt.registerFactory(
     () => AyahStudyCubit(getIt(), getIt(), getIt(), getIt()),
   );

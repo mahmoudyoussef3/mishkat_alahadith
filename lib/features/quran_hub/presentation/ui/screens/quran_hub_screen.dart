@@ -51,6 +51,7 @@ class QuranHubScreen extends StatelessWidget {
                     ),
                     child: const HomeWirdCard(
                       listeningRoute: Routes.quranHubReciters,
+                      compact: true,
                     ),
                   ),
                 ),

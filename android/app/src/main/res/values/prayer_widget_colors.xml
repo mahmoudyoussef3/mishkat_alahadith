@@ -7,8 +7,8 @@
     <color name="prayer_widget_surface_border">#363146</color>
     <color name="prayer_widget_surface_active_start">#6E5ED8</color>
     <color name="prayer_widget_surface_active_end">#6E5ED8</color>
-    <color name="prayer_widget_surface_active_border">#D9B26A</color>
+    <color name="prayer_widget_surface_active_border">#E0B4F5</color>
     <color name="prayer_widget_text_primary">#F2EDE3</color>
     <color name="prayer_widget_text_secondary">#B9AEDC</color>
-    <color name="prayer_widget_accent">#D9B26A</color>
+    <color name="prayer_widget_accent">#E0B4F5</color>
 </resources>

@@ -193,16 +193,17 @@ class _AyahHeader extends StatelessWidget {
                     ),
                   ),
                 ),
-                IconButton(
-                  tooltip: 'فتح في السورة',
-                  onPressed:
-                      () => HubNavigation.openReader(
-                        context,
-                        detail.surahNumber,
-                        ayah: detail.verse.ayah,
-                      ),
-                  icon: const Icon(Icons.open_in_new_rounded),
-                ),
+                if (detail.verse.page case final page?)
+                  IconButton(
+                    tooltip: 'فتح في المصحف',
+                    onPressed:
+                        () => HubNavigation.openReader(
+                          context,
+                          page: page,
+                          surah: detail.surahNumber,
+                        ),
+                    icon: const Icon(Icons.open_in_new_rounded),
+                  ),
               ],
             ),
             SizedBox(height: 8.h),
