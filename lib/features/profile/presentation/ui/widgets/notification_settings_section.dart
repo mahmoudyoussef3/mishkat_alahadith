@@ -6,6 +6,7 @@ import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/notification/notification_toggle/notification_toggle_cubit.dart';
 import 'package:mishkat_almasabih/core/prayer/prayer_defaults.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/widgets/app_switch.dart';
 import 'package:mishkat_almasabih/core/widgets/settings_group.dart';
@@ -156,7 +157,10 @@ class _PrayerTile extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<PrayerNotificationsCubit>();
         final busy = state.isBusy;
+        final palette = AppPaletteOverride.of(context);
         return SettingsTile(
+          iconBackground: palette.primaryPurple,
+          iconColor: Colors.white,
           icon: Icons.notifications_rounded,
           title: 'إشعارات الصلاة',
           subtitle: 'الفجر · الظهر · العصر · المغرب · العشاء',
@@ -223,7 +227,10 @@ class _ToggleTile<C extends NotificationToggleCubit> extends StatelessWidget {
       builder: (context, state) {
         final onChanged =
             state.isBusy || !available ? null : context.read<C>().toggle;
+        final palette = AppPaletteOverride.of(context);
         return SettingsTile(
+          iconBackground: palette.primaryPurple,
+          iconColor: Colors.white,
           icon: icon,
           title: title,
           subtitle: subtitle,

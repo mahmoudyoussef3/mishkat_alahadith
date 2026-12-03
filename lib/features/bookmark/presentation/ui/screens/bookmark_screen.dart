@@ -396,6 +396,7 @@ class _SignInPrompt extends StatelessWidget {
   Widget build(BuildContext context) => StateMessage(
     icon: Icons.bookmark_border_rounded,
     title: 'الأحاديث والأبواب المحفوظة',
+    tone: StateTone.primary,
     subtitle: 'سجّل الدخول لعرض محفوظات حسابك ومجموعات الأحاديث.',
     actionLabel: 'تسجيل الدخول',
     actionIcon: Icons.login_rounded,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mishkat_almasabih/core/widgets/app_switch.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/widgets/settings_group.dart';
 import 'package:mishkat_almasabih/features/reading_preferences/domain/entities/hadith_font_scale.dart';
 import 'package:mishkat_almasabih/features/reading_preferences/presentation/logic/hadith_font_scale_cubit.dart';
@@ -14,6 +15,7 @@ class AppearanceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return SettingsGroup(
       title: 'المظهر',
       children: [
@@ -21,6 +23,8 @@ class AppearanceSection extends StatelessWidget {
           builder: (context, mode) {
             final toggle = context.read<ThemeCubit>().toggle;
             return SettingsTile(
+              iconBackground: palette.primaryPurple,
+              iconColor: Colors.white,
               icon: Icons.dark_mode_rounded,
               title: 'الوضع الليلي',
               subtitle: mode.isDark ? 'مفعّل' : 'معطّل',
@@ -36,6 +40,8 @@ class AppearanceSection extends StatelessWidget {
         BlocBuilder<HadithFontScaleCubit, HadithFontScale>(
           builder:
               (context, scale) => SettingsTile(
+                iconBackground: palette.primaryPurple,
+                iconColor: Colors.white,
                 icon: Icons.format_size_rounded,
                 title: 'حجم خط الحديث',
                 value: scale.label,

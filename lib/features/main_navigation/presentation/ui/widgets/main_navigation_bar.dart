@@ -121,13 +121,14 @@ class _TabButton extends StatelessWidget {
                   width: 38,
                   height: 30,
                   decoration: ShapeDecoration(
-                    color: selected ? palette.primarySoft : Colors.transparent,
+                    color:
+                        selected ? palette.primaryPurple : Colors.transparent,
                     shape: const StadiumBorder(),
                   ),
                   child: Icon(
                     selected ? activeIcon : icon,
                     size: AppSizes.icon,
-                    color: color,
+                    color: selected ? Colors.white : color,
                   ),
                 ),
                 const SizedBox(height: 3),

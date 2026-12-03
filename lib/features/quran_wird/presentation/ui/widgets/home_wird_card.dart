@@ -430,8 +430,8 @@ class _StreakBadge extends StatelessWidget {
     return AppBadge(
       icon: Icons.local_fire_department_rounded,
       label: WirdLabels.streak(days),
-      background: active ? palette.primarySoft : palette.lightGray,
-      foreground: active ? palette.purpleText : palette.secondaryText,
+      background: active ? palette.primaryPurple : palette.lightGray,
+      foreground: active ? palette.offWhite : palette.secondaryText,
     );
   }
 }

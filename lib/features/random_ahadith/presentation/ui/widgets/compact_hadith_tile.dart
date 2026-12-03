@@ -61,7 +61,11 @@ class CompactHadithTile extends StatelessWidget {
                                 ? const SizedBox.shrink()
                                 : Align(
                                   alignment: AlignmentDirectional.centerStart,
-                                  child: AppBadge.tag(category),
+                                  child: AppBadge(
+                                    label: category,
+                                    background: palette.primaryPurple,
+                                    foreground: Colors.white,
+                                  ),
                                 ),
                       ),
                       if (grade != null) ...[

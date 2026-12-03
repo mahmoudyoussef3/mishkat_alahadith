@@ -12,8 +12,9 @@ https://claude.ai/artifact/4Ztp7XvZqjM3DQV84gvw4Z (private until shared).
 2. **Trust is visible.** Grade and source are always shown, never truncated.
    Grades are told apart by word + icon + lightness (`GradeBadge`).
 3. **One accent per job.** Indigo acts (buttons, links, the active tab).
-   Orchid, a warmer step of the same purple family, means Quran (Mushaf,
-   wird, ayah markers, the lamp) and stays off buttons. Grade colours appear only inside a grade badge. Everything else
+   Bronze, a warm ramp from cream `#F4EEDB` to deep bronze `#64512B`,
+   means Quran (Mushaf, wird, ayah markers, the lamp), carries the soft
+   tints and stays off buttons. Grade colours appear only inside a grade badge. Everything else
    is a step on the parchment ramp.
 4. **RTL first.** `EdgeInsetsDirectional`, `AlignmentDirectional`,
    `PositionedDirectional`; Eastern Arabic numerals with their counted noun.
@@ -44,7 +45,7 @@ https://claude.ai/artifact/4Ztp7XvZqjM3DQV84gvw4Z (private until shared).
 | `primarySoft` | primary-soft | icon tiles, selected chips, nav indicator |
 | `heroBackground` | header | the hadith of the day, featured header cards |
 | `onHeader` / `onHeaderMuted` | on-header | text on the header surface |
-| `primaryGold` / `goldSoft` / `goldInk` | accent (orchid; field names predate the change from gold) | Quran only |
+| `primaryGold` / `goldSoft` / `goldInk` | accent (bronze) | Quran only |
 | `gradeAccent(g)` / `gradeSoft(g)` | grade-* | grade badges only |
 | `error` / `errorSoft`, `success` / `successSoft` | — | status |
 | `focus` | focus | 2px focus ring |

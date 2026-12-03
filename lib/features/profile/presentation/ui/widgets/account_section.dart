@@ -24,11 +24,15 @@ class AccountSection extends StatelessWidget {
           title: 'التطبيق',
           children: [
             SettingsTile(
+              iconBackground: palette.primaryPurple,
+              iconColor: Colors.white,
               icon: Icons.info_outline_rounded,
               title: 'عن التطبيق',
               onTap: () => context.pushNamed(Routes.aboutUs),
             ),
             SettingsTile(
+              iconBackground: palette.primaryPurple,
+              iconColor: Colors.white,
               icon: Icons.rate_review_outlined,
               title: 'أرسل اقتراحاً',
               subtitle: 'ساعدنا في تحسين مشكاة',

@@ -9,6 +9,9 @@ enum StateTone {
   /// The icon in a soft indigo circle: informational and "no results".
   neutral,
 
+  /// A white icon on a solid primary circle.
+  primary,
+
   /// The icon in a soft red circle: something failed.
   error,
 
@@ -81,26 +84,22 @@ class StateMessage extends StatelessWidget {
     final actionLabel = this.actionLabel;
     final actionIcon = this.actionIcon;
 
+    Widget iconBadge(Color background, Color foreground) => Container(
+      width: 56.r,
+      height: 56.r,
+      decoration: BoxDecoration(color: background, shape: BoxShape.circle),
+      child: Icon(icon, size: 26.r, color: foreground),
+    );
+
     final Widget picture = switch (tone) {
       StateTone.niche => MishkatArch(
         color: palette.primaryGold,
         width: 52.r,
         strokeWidth: 1.4,
       ),
-      StateTone.neutral || StateTone.error => Container(
-        width: 56.r,
-        height: 56.r,
-        decoration: BoxDecoration(
-          color:
-              tone == StateTone.error ? palette.errorSoft : palette.primarySoft,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          icon,
-          size: 26.r,
-          color: tone == StateTone.error ? palette.error : palette.purpleText,
-        ),
-      ),
+      StateTone.neutral => iconBadge(palette.primarySoft, palette.purpleText),
+      StateTone.primary => iconBadge(palette.primaryPurple, Colors.white),
+      StateTone.error => iconBadge(palette.errorSoft, palette.error),
     };
 
     return Padding(

@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
@@ -49,6 +50,7 @@ class _PrayerSettings extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<PrayerNotificationsCubit>();
     final busy = state.isBusy;
+    final palette = AppPaletteOverride.of(context);
 
     return SettingsGroup(
       title: 'مواقيت الصلاة',
@@ -58,6 +60,8 @@ class _PrayerSettings extends StatelessWidget {
               : null,
       children: [
         SettingsTile(
+          iconBackground: palette.primaryPurple,
+          iconColor: Colors.white,
           icon: Icons.sync_rounded,
           title: 'مزامنة الإشعارات',
           subtitle: _syncSubtitle,
@@ -67,6 +71,8 @@ class _PrayerSettings extends StatelessWidget {
           ),
         ),
         SettingsTile(
+          iconBackground: palette.primaryPurple,
+          iconColor: Colors.white,
           icon: Icons.location_on_rounded,
           title: 'الموقع',
           subtitle: state.locationName ?? '…',

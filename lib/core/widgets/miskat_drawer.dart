@@ -10,7 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mishkat_almasabih/features/authentication/session/presentation/logic/session_cubit.dart';
 import 'package:mishkat_almasabih/features/main_navigation/presentation/logic/main_navigation_cubit.dart';
 import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
-import 'package:mishkat_almasabih/core/widgets/mishkat_arch.dart';
+import 'package:mishkat_almasabih/core/widgets/welcome_artwork.dart';
 
 class MishkatDrawer extends StatefulWidget {
   const MishkatDrawer({super.key});
@@ -33,7 +33,7 @@ class _MishkatDrawerState extends State<MishkatDrawer> {
       backgroundColor: palette.secondaryBackground,
       child: Column(
         children: [
-          // Solid header surface with the lamp mark: the drawer's one moment.
+          // Drawer branding.
           Container(
             width: double.infinity,
             color: palette.heroBackground,
@@ -45,7 +45,13 @@ class _MishkatDrawerState extends State<MishkatDrawer> {
             ),
             child: Row(
               children: [
-                MishkatArch(color: palette.goldBright, width: 28.r),
+                Image.asset(
+                  WelcomeArtwork.logoAsset,
+                  width: 28.r,
+                  height: 36.r,
+                  fit: BoxFit.contain,
+                  excludeFromSemantics: true,
+                ),
                 SizedBox(width: 14.w),
                 Expanded(
                   child: Column(

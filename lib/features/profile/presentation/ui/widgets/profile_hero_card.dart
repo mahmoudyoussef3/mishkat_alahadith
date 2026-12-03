@@ -72,11 +72,11 @@ class GuestHeroCard extends StatelessWidget {
           Row(
             children: [
               _AvatarFrame(
-                color: palette.primarySoft,
+                color: palette.primaryPurple,
                 child: Icon(
                   Icons.person_rounded,
                   size: 28.r,
-                  color: palette.purpleText,
+                  color: Colors.white,
                 ),
               ),
               SizedBox(width: AppSpacing.s4.w),

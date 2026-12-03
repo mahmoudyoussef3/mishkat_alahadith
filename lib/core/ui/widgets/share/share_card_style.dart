@@ -57,8 +57,8 @@ class ShareTemplate {
 /// exported image must look the same whether the app is light or dark.
 abstract final class ShareColors {
   static const paper = Color(0xFFFFFDF9);
-  static const sand = Color(0xFFF7F4EE);
-  static const gold = Color(0xFFF5ECD8);
+  static const lightGray = Color(0xFFF7F7F8);
+  static const whitePaper = Colors.white;
   static const meadow = Color(0xFFE3EFE7);
   static const lilac = Color(0xFFEEEAF7);
   static const night = Color(0xFF1D1638);
@@ -66,22 +66,22 @@ abstract final class ShareColors {
   static const forest = Color(0xFF0F2A20);
   static const white = Color(0xFFFFFDF9);
   static const purple = Color(0xFF4E3BA8);
-  static const goldInk = Color(0xFFA2741C);
-  static const goldBright = Color(0xFFE8C77E);
+  static const indigoInk = Color(0xFF3B2F7A);
+  static const lightAccent = Colors.white;
   static const green = Color(0xFF2E7D55);
   static const muted = Color(0xFF6A6373);
 
   static const backgrounds = [
     paper,
-    sand,
-    gold,
+    lightGray,
+    whitePaper,
     meadow,
     lilac,
     night,
     ink,
     forest,
   ];
-  static const inks = [ink, white, purple, goldInk, green, muted];
+  static const inks = [ink, white, purple, indigoInk, green, muted];
 
   static bool isDark(Color color) =>
       color == night || color == ink || color == forest;
@@ -100,22 +100,22 @@ const shareTemplates = [
     label: 'ليل',
     background: ShareColors.night,
     ink: ShareColors.white,
-    accent: ShareColors.goldBright,
+    accent: ShareColors.lightAccent,
   ),
   ShareTemplate(
     id: 'mosque',
     label: 'مسجد',
     background: ShareColors.night,
     ink: ShareColors.white,
-    accent: ShareColors.goldBright,
+    accent: ShareColors.lightAccent,
     mosqueImage: true,
   ),
   ShareTemplate(
     id: 'sand',
-    label: 'رمل',
-    background: ShareColors.gold,
-    ink: Color(0xFF3A2A0A),
-    accent: ShareColors.goldInk,
+    label: 'أبيض',
+    background: ShareColors.whitePaper,
+    ink: ShareColors.ink,
+    accent: ShareColors.indigoInk,
   ),
   ShareTemplate(
     id: 'meadow',
@@ -182,7 +182,7 @@ class ShareCardStyle {
       clearTemplate: true,
       background: color,
       ink: dark ? ShareColors.white : ShareColors.ink,
-      accent: dark ? ShareColors.goldBright : ShareColors.purple,
+      accent: dark ? ShareColors.lightAccent : ShareColors.purple,
       mosqueImage: false,
       clearPhoto: true,
     );
@@ -194,7 +194,7 @@ class ShareCardStyle {
     mosqueImage: false,
     background: ShareColors.night,
     ink: ShareColors.white,
-    accent: ShareColors.goldBright,
+    accent: ShareColors.lightAccent,
   );
 
   ShareCardStyle copyWith({

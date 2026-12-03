@@ -6,7 +6,6 @@ import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette.dart';
 import 'package:mishkat_almasabih/core/theming/app_theme.dart';
 import 'package:mishkat_almasabih/core/theming/splash_decorations.dart';
-import 'package:mishkat_almasabih/core/widgets/mishkat_arch.dart';
 import 'package:mishkat_almasabih/core/widgets/welcome_artwork.dart';
 import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 
@@ -57,7 +56,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     // The splash always shows the night header surface, whatever the theme.
-    const palette = AppPalette.light;
+    final palette = AppPalette.light;
     final gold = palette.goldBright;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -76,8 +75,14 @@ class _SplashScreenState extends State<SplashScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // The mishkat: the lamp niche is the brand's one motif.
-                      MishkatArch(color: gold, width: 72, strokeWidth: 1.8),
+                      // Keep the original niche height above the title.
+                      Image.asset(
+                        WelcomeArtwork.logoAsset,
+                        width: 72,
+                        height: 72 * 36 / 28,
+                        fit: BoxFit.contain,
+                        excludeFromSemantics: true,
+                      ),
                       const SizedBox(height: AppSpacing.s6),
                       Semantics(
                         header: true,
