@@ -41,7 +41,7 @@ class RamadanYearStepper extends StatelessWidget {
                     toArabicDigits('$year'),
                     style: TextStyles.titleMedium.copyWith(
                       color: palette.primaryText,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],

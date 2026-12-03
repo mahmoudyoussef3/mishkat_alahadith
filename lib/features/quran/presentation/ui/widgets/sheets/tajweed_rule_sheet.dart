@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/mushaf_palette.dart';
 import 'package:mishkat_almasabih/core/theming/quran_styles.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/helpers/quran_ui_helpers.dart';
@@ -61,13 +62,13 @@ class _TajweedRuleSheetContent extends StatelessWidget {
     final word = this.word;
     final card = BoxDecoration(
       color: palette.cardBackground,
-      borderRadius: BorderRadius.circular(20.r),
+      borderRadius: BorderRadius.circular(AppRadius.lg.r),
       border: Border.all(color: palette.border),
     );
 
     return ListView(
       controller: controller,
-      padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 24.h),
+      padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24.h),
       children: [
         const QuranSheetHandle(),
         Row(

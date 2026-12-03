@@ -6,6 +6,8 @@ import 'package:mishkat_almasabih/core/theming/app_palette.dart';
 import 'package:mishkat_almasabih/core/widgets/welcome_artwork.dart';
 import 'package:mishkat_almasabih/features/onboarding/presentation/logic/onboarding_cubit.dart';
 
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
+
 import 'onboarding_illustration.dart';
 
 const _pages = [
@@ -60,8 +62,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     } else {
       _controller.animateToPage(
         page,
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
+        duration: AppMotion.base,
+        curve: AppMotion.curve,
       );
     }
   }
@@ -110,10 +112,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   children: [
                     Padding(
                       padding: const EdgeInsetsDirectional.fromSTEB(
-                        24,
-                        4,
-                        16,
-                        4,
+                        AppSpacing.s6,
+                        AppSpacing.s1,
+                        AppSpacing.s4,
+                        AppSpacing.s1,
                       ),
                       child: Row(
                         children: [
@@ -122,27 +124,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             width: 32,
                             height: 32,
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpacing.s2),
                           Expanded(
                             child: Text(
                               'مشكاة الأحاديث',
                               style: theme.textTheme.titleMedium?.copyWith(
                                 color: palette.primaryText,
-                                fontWeight: FontWeight.w800,
                               ),
                             ),
                           ),
                           TextButton(
                             onPressed: _completing ? null : _complete,
-                            child: Text(
-                              'تخطّي',
-                              style: TextStyle(
-                                color:
-                                    _completing
-                                        ? palette.disabledText
-                                        : palette.purpleText,
-                              ),
+                            style: TextButton.styleFrom(
+                              foregroundColor: palette.purpleText,
+                              disabledForegroundColor: palette.disabledText,
                             ),
+                            child: const Text('تخطّي'),
                           ),
                         ],
                       ),
@@ -162,10 +159,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             builder:
                                 (context, constraints) => SingleChildScrollView(
                                   padding: const EdgeInsetsDirectional.fromSTEB(
-                                    24,
-                                    8,
-                                    24,
-                                    12,
+                                    AppSpacing.s6,
+                                    AppSpacing.s2,
+                                    AppSpacing.s6,
+                                    AppSpacing.s3,
                                   ),
                                   child: Column(
                                     crossAxisAlignment:
@@ -176,33 +173,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                         height: (constraints.maxHeight * 0.53)
                                             .clamp(168.0, 300.0),
                                       ),
-                                      const SizedBox(height: 24),
+                                      const SizedBox(height: AppSpacing.s6),
                                       Text(
                                         page.section,
                                         textAlign: TextAlign.center,
                                         style: theme.textTheme.labelLarge
                                             ?.copyWith(
                                               color: palette.purpleText,
-                                              fontWeight: FontWeight.w700,
                                             ),
                                       ),
-                                      const SizedBox(height: 6),
+                                      const SizedBox(height: AppSpacing.s1),
                                       Semantics(
                                         header: true,
                                         child: Text(
                                           page.title,
                                           textAlign: TextAlign.center,
-                                          style: theme.textTheme.headlineMedium
+                                          style: theme.textTheme.displayMedium
                                               ?.copyWith(
-                                                fontFamily: 'Cairo',
                                                 color: palette.primaryText,
-                                                fontSize: 29,
-                                                fontWeight: FontWeight.w800,
-                                                height: 1.35,
                                               ),
                                         ),
                                       ),
-                                      const SizedBox(height: 8),
+                                      const SizedBox(height: AppSpacing.s2),
                                       Text(
                                         page.description,
                                         textAlign: TextAlign.center,
@@ -221,10 +213,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     Padding(
                       padding: const EdgeInsetsDirectional.fromSTEB(
-                        24,
-                        8,
-                        24,
-                        12,
+                        AppSpacing.s6,
+                        AppSpacing.s2,
+                        AppSpacing.s6,
+                        AppSpacing.s3,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -244,18 +236,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     duration:
                                         MediaQuery.disableAnimationsOf(context)
                                             ? Duration.zero
-                                            : const Duration(milliseconds: 200),
+                                            : AppMotion.base,
+                                    curve: AppMotion.curve,
                                     margin: const EdgeInsetsDirectional.only(
-                                      end: 5,
+                                      end: AppSpacing.s1,
                                     ),
-                                    width: index == _page ? 24 : 7,
-                                    height: 6,
+                                    width: index == _page ? 24 : 8,
+                                    height: 8,
                                     decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(5),
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.pill,
+                                      ),
                                       color:
                                           index == _page
-                                              ? palette.purpleText
-                                              : palette.gray,
+                                              ? palette.primaryPurple
+                                              : palette.mediumGray,
                                     ),
                                   ),
                               ],
@@ -265,17 +260,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             Semantics(
                               liveRegion: true,
                               child: Padding(
-                                padding: const EdgeInsets.only(top: 8),
+                                padding: const EdgeInsets.only(
+                                  top: AppSpacing.s2,
+                                ),
                                 child: Text(
                                   'تعذّر حفظ التقدّم. حاول مرة أخرى.',
-                                  style: TextStyle(color: palette.error),
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    fontSize: 13,
+                                    color: palette.error,
+                                  ),
                                 ),
                               ),
                             ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppSpacing.s3),
                           Row(
                             children: [
                               if (_page > 0) ...[
+                                // Not AppIconButton: this screen is laid
+                                // out without ScreenUtil.
                                 IconButton.outlined(
                                   onPressed:
                                       _completing
@@ -283,29 +286,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                           : () => _goToPage(_page - 1),
                                   tooltip: 'السابق',
                                   style: IconButton.styleFrom(
-                                    minimumSize: const Size(52, 52),
-                                    foregroundColor: palette.purpleText,
+                                    minimumSize: const Size.square(
+                                      AppSizes.button,
+                                    ),
+                                    foregroundColor: palette.primaryText,
+                                    backgroundColor: palette.cardBackground,
                                     side: BorderSide(color: palette.border),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.md,
+                                      ),
+                                    ),
                                   ),
                                   icon: const BackButtonIcon(),
                                 ),
-                                const SizedBox(width: 10),
+                                const SizedBox(width: AppSpacing.s2),
                               ],
                               Expanded(
                                 child: FilledButton(
                                   style: FilledButton.styleFrom(
-                                    minimumSize: const Size(0, 52),
-                                    backgroundColor:
-                                        palette.isDark
-                                            ? palette.darkPurpleText
-                                            : palette.primaryPurple,
-                                    foregroundColor:
-                                        palette.isDark
-                                            ? palette.heroBackground
-                                            : Colors.white,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
+                                    minimumSize: const Size(0, AppSizes.button),
                                   ),
                                   onPressed:
                                       _completing

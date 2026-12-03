@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:mishkat_almasabih/core/theming/bookmark_decorations.dart';
 import 'package:mishkat_almasabih/core/theming/bookmark_styles.dart';
+import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 
 class DialogHeader extends StatelessWidget {
   final String title;
@@ -11,12 +13,17 @@ class DialogHeader extends StatelessWidget {
     return Row(
       children: [
         Container(
-          padding: const EdgeInsets.all(8),
+          width: 40,
+          height: 40,
           decoration: BookmarkDecorations.iconCircleGradient(),
-          child: const Icon(Icons.bookmark, color: Colors.white, size: 20),
+          child: Icon(
+            Icons.bookmark_rounded,
+            color: ColorsManager.purpleText,
+            size: AppSizes.icon,
+          ),
         ),
-        const SizedBox(width: 8),
-        Text(title, style: BookmarkTextStyles.dialogTitle),
+        const SizedBox(width: AppSpacing.s3),
+        Expanded(child: Text(title, style: BookmarkTextStyles.dialogTitle)),
       ],
     );
   }

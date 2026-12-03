@@ -6,7 +6,9 @@ import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/helpers/functions.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/detail_header.dart';
 import 'package:mishkat_almasabih/core/widgets/filter_pill.dart';
@@ -75,7 +77,10 @@ class _AhadithListScreenState extends State<AhadithListScreen> {
 
     return BlocProvider(
       create: (_) => getIt<HadithByCategoryDetailsCubit>(),
-      child: BlocListener<HadithByCategoryDetailsCubit, HadithByCategoryDetailsState>(
+      child: BlocListener<
+        HadithByCategoryDetailsCubit,
+        HadithByCategoryDetailsState
+      >(
         listener: (context, state) {
           if (state is HadithByCategoryDetailsLoaded) {
             setState(() => _openingId = null);
@@ -114,20 +119,24 @@ class _AhadithListScreenState extends State<AhadithListScreen> {
                                 ? null
                                 : arabicCount(total, ArabicNoun.hadith),
                         leading: Container(
-                          width: 42.r,
-                          height: 42.r,
+                          width: 40.r,
+                          height: 40.r,
                           decoration: BoxDecoration(
                             color: style.background,
-                            borderRadius: BorderRadius.circular(14.r),
+                            borderRadius: BorderRadius.circular(AppRadius.md.r),
                           ),
-                          child: Icon(style.icon, size: 22.r, color: style.foreground),
+                          child: Icon(
+                            style.icon,
+                            size: AppSizes.icon.r,
+                            color: style.foreground,
+                          ),
                         ),
                         bottom: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             SearchBarWidget(
                               controller: _searchController,
-                              hintText: 'ابحث داخل ${args.title}…',
+                              hintText: 'ابحث داخل ${args.title}',
                               onChanged:
                                   (value) => setState(
                                     () => _query = normalizeArabic(value),
@@ -149,7 +158,10 @@ class _AhadithListScreenState extends State<AhadithListScreen> {
                           onRefresh:
                               () => context
                                   .read<HadithByCategoryCubit>()
-                                  .getAhadithByCategory(_selectedId, refresh: true),
+                                  .getAhadithByCategory(
+                                    _selectedId,
+                                    refresh: true,
+                                  ),
                           child: CustomScrollView(
                             controller: _scrollController,
                             keyboardDismissBehavior:
@@ -182,7 +194,8 @@ class _AhadithListScreenState extends State<AhadithListScreen> {
           SliverToBoxAdapter(
             child: StateMessage.error(
               message: message,
-              onRetry: () => cubit.getAhadithByCategory(_selectedId, refresh: true),
+              onRetry:
+                  () => cubit.getAhadithByCategory(_selectedId, refresh: true),
             ),
           ),
         ];
@@ -212,7 +225,9 @@ class _AhadithListScreenState extends State<AhadithListScreen> {
               ),
             ),
             if (_query.isNotEmpty && state.hasMore)
-              SliverToBoxAdapter(child: _Footer(state: state, onLoadMore: cubit.loadMore)),
+              SliverToBoxAdapter(
+                child: _Footer(state: state, onLoadMore: cubit.loadMore),
+              ),
           ];
         }
         return [
@@ -234,7 +249,9 @@ class _AhadithListScreenState extends State<AhadithListScreen> {
                           },
                 ),
           ),
-          SliverToBoxAdapter(child: _Footer(state: state, onLoadMore: cubit.loadMore)),
+          SliverToBoxAdapter(
+            child: _Footer(state: state, onLoadMore: cubit.loadMore),
+          ),
         ];
       default:
         return [
@@ -272,7 +289,7 @@ class _SubcategoryChips extends StatelessWidget {
           ),
           for (final child in parent.subcategories)
             Padding(
-              padding: EdgeInsetsDirectional.only(start: 6.w),
+              padding: EdgeInsetsDirectional.only(start: 8.w),
               child: FilterPill(
                 label: child.title,
                 selected: selectedId == child.id,
@@ -300,78 +317,68 @@ class _CategoryHadithTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 5.h),
-      child: Material(
-        color: ColorsManager.cardBackground,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20.r),
-          side: BorderSide(color: ColorsManager.border),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 12.h),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  constraints: BoxConstraints(minWidth: 30.r),
-                  height: 30.r,
-                  padding: EdgeInsets.symmetric(horizontal: 6.w),
-                  decoration: BoxDecoration(
-                    color: ColorsManager.primarySoft,
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                  child: Center(
-                    widthFactor: 1,
-                    child: Text(
-                      toArabicDigits('$number'),
-                      style: TextStyles.chipLabel.copyWith(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w800,
-                        color: ColorsManager.purpleText,
-                      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.gutter.w,
+        vertical: 6.h,
+      ),
+      child: DecoratedBox(
+        decoration: AppSurfaces.card(palette),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppRadius.lg.r),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    toArabicDigits('$number'),
+                    style: TextStyles.chipLabel.copyWith(
+                      color: palette.gray,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                ),
-                SizedBox(width: 12.w),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                  SizedBox(height: 8.h),
+                  HadithText(
+                    hadith.title,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyles.readingMedium.copyWith(
+                      color: palette.primaryText,
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      HadithText(
-                        hadith.title,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyles.readingMedium.copyWith(
-                          fontWeight: FontWeight.w700,
+                      if (opening)
+                        SizedBox.square(
+                          dimension: 18.r,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                          ),
+                        )
+                      else ...[
+                        Text(
+                          'اقرأ مع الشرح',
+                          style: TextStyles.actionLabel.copyWith(
+                            color: palette.purpleText,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 6.h),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          if (opening)
-                            SizedBox.square(
-                              dimension: 16.r,
-                              child: const CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          else ...[
-                            Text('اقرأ مع الشرح', style: TextStyles.actionLabel),
-                            Icon(
-                              Icons.chevron_right_rounded,
-                              size: 18.r,
-                              color: ColorsManager.purpleText,
-                            ),
-                          ],
-                        ],
-                      ),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 18.r,
+                          color: palette.purpleText,
+                        ),
+                      ],
                     ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -394,12 +401,12 @@ class _Footer extends StatelessWidget {
     final error = state.paginationError;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 0),
+      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
       child: Column(
         children: [
           Text(
             toArabicDigits('عرض $shown من $total'),
-            style: TextStyles.caption,
+            style: TextStyles.caption.copyWith(color: ColorsManager.gray),
           ),
           SizedBox(height: 8.h),
           ClipRRect(
@@ -412,7 +419,10 @@ class _Footer extends StatelessWidget {
           ),
           SizedBox(height: 12.h),
           if (state.isLoadingMore)
-            const CircularProgressIndicator()
+            SizedBox.square(
+              dimension: 24.r,
+              child: const CircularProgressIndicator(strokeWidth: 2.5),
+            )
           else if (error != null)
             TextButton.icon(
               onPressed: onLoadMore,

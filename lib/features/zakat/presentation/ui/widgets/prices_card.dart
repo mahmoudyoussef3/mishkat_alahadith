@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
@@ -18,7 +18,12 @@ class PricesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.gutter.w,
+        AppSpacing.s4.h,
+        AppSpacing.gutter.w,
+        0,
+      ),
       child: BlocSelector<
         ZakatHomeCubit,
         ZakatHomeState,
@@ -56,56 +61,57 @@ class _PricesContent extends StatelessWidget {
     final asOf = prices.asOf;
     final currency = prices.currency;
     return HeroSurface(
-      showImage: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.trending_up_rounded, color: palette.goldBright),
-              SizedBox(width: 8.w),
+              Icon(
+                Icons.trending_up_rounded,
+                size: AppSizes.icon.r,
+                color: palette.onHeaderMuted,
+              ),
+              SizedBox(width: AppSpacing.s2.w),
               Expanded(
                 child: Text(
                   'أسعار الذهب والفضة اليوم',
                   style: TextStyles.titleSmall.copyWith(
-                    color: ColorsManager.white,
-                    fontWeight: FontWeight.w800,
+                    color: palette.onHeader,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
               Text(
                 ZakatCurrencyNames.name(currency),
                 style: TextStyles.caption.copyWith(
-                  color: ColorsManager.white.withValues(alpha: 0.72),
+                  color: palette.onHeaderMuted,
                 ),
               ),
             ],
           ),
-          SizedBox(height: 14.h),
+          SizedBox(height: AppSpacing.s4.h),
           Row(
             children: [
               Expanded(
                 child: _Figure(
                   label: 'غرام الذهب',
                   value: ZakatFormat.money(prices.goldPricePerGram, currency),
-                  accent: palette.goldBright,
                 ),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: AppSpacing.s3.w),
               Expanded(
                 child: _Figure(
                   label: 'غرام الفضة',
                   value: ZakatFormat.money(prices.silverPricePerGram, currency),
-                  accent: ColorsManager.white,
                 ),
               ),
             ],
           ),
           Padding(
-            padding: EdgeInsets.symmetric(vertical: 12.h),
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.s3.h),
             child: Divider(
               height: 1,
-              color: ColorsManager.white.withValues(alpha: 0.14),
+              color: palette.onHeader.withValues(alpha: 0.24),
             ),
           ),
           Row(
@@ -115,29 +121,25 @@ class _PricesContent extends StatelessWidget {
                   label:
                       'نصاب الذهب (${ZakatFormat.grams(prices.nisabGoldGrams)})',
                   value: ZakatFormat.money(prices.nisabGoldValue, currency),
-                  accent: palette.goldBright,
                   small: true,
                 ),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: AppSpacing.s3.w),
               Expanded(
                 child: _Figure(
                   label:
                       'نصاب الفضة (${ZakatFormat.grams(prices.nisabSilverGrams)})',
                   value: ZakatFormat.money(prices.nisabSilverValue, currency),
-                  accent: ColorsManager.white,
                   small: true,
                 ),
               ),
             ],
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: AppSpacing.s3.h),
           if (asOf != null)
             Text(
               'آخر تحديث: ${ZakatFormat.asOf(asOf)}',
-              style: TextStyles.caption.copyWith(
-                color: ColorsManager.white.withValues(alpha: 0.72),
-              ),
+              style: TextStyles.caption.copyWith(color: palette.onHeaderMuted),
             ),
           if (prices.isFallback)
             const _Warning(
@@ -155,20 +157,15 @@ class _PricesContent extends StatelessWidget {
 }
 
 class _Figure extends StatelessWidget {
-  const _Figure({
-    required this.label,
-    required this.value,
-    required this.accent,
-    this.small = false,
-  });
+  const _Figure({required this.label, required this.value, this.small = false});
 
   final String label;
   final String value;
-  final Color accent;
   final bool small;
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Semantics(
       label: '$label: $value',
       excludeSemantics: true,
@@ -179,9 +176,7 @@ class _Figure extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyles.caption.copyWith(
-              color: ColorsManager.white.withValues(alpha: 0.72),
-            ),
+            style: TextStyles.caption.copyWith(color: palette.onHeaderMuted),
           ),
           SizedBox(height: 2.h),
           FittedBox(
@@ -190,7 +185,11 @@ class _Figure extends StatelessWidget {
             child: Text(
               value,
               style: (small ? TextStyles.titleSmall : TextStyles.titleLarge)
-                  .copyWith(color: accent, fontWeight: FontWeight.w800),
+                  .copyWith(
+                    color: palette.onHeader,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
             ),
           ),
         ],
@@ -208,11 +207,11 @@ class _Warning extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Container(
-      margin: EdgeInsets.only(top: 10.h),
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+      margin: EdgeInsets.only(top: AppSpacing.s3.h),
+      padding: EdgeInsets.all(AppSpacing.s3.r),
       decoration: BoxDecoration(
-        color: palette.goldBright.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
+        border: Border.all(color: palette.onHeader.withValues(alpha: 0.24)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,13 +219,13 @@ class _Warning extends StatelessWidget {
           Icon(
             Icons.warning_amber_rounded,
             size: 18.r,
-            color: palette.goldBright,
+            color: palette.onHeaderMuted,
           ),
-          SizedBox(width: 8.w),
+          SizedBox(width: AppSpacing.s2.w),
           Expanded(
             child: Text(
               text,
-              style: TextStyles.caption.copyWith(color: ColorsManager.white),
+              style: TextStyles.caption.copyWith(color: palette.onHeader),
             ),
           ),
         ],

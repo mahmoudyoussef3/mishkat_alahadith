@@ -142,7 +142,14 @@ void main() {
       _usePhone(tester);
       await tester.pumpWidget(_host(cubit, const SingleChildScrollView(child: HomeWirdCard())));
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics && widget.properties.label == 'جارٍ التحميل',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('وردك اليوم'), findsNothing);
     });
 
     testWidgets('offers a retry when the first load fails', (tester) async {

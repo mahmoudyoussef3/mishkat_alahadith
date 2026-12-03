@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 
@@ -17,7 +18,7 @@ class HijriYearStepper extends StatelessWidget {
     final palette = AppPaletteOverride.of(context);
     final cubit = context.read<HijriMonthsCubit>();
     return Padding(
-      padding: EdgeInsets.only(top: 12.h),
+      padding: EdgeInsets.only(top: AppSpacing.s3.h),
       child: BlocSelector<
         HijriMonthsCubit,
         HijriMonthsState,
@@ -47,15 +48,23 @@ class HijriYearStepper extends StatelessWidget {
                       year == null ? '…' : '${toArabicDigits('$year')} هـ',
                       style: TextStyles.sectionTitle.copyWith(
                         color: palette.primaryText,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                     if (currentYear != null && year != currentYear)
-                      GestureDetector(
-                        onTap: () => cubit.showYear(currentYear),
+                      TextButton(
+                        onPressed: () => cubit.showYear(currentYear),
+                        style: TextButton.styleFrom(
+                          minimumSize: Size(0, 32.h),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppSpacing.s3.w,
+                          ),
+                          tapTargetSize: MaterialTapTargetSize.padded,
+                        ),
                         child: Text(
                           'العودة إلى السنة الحالية',
                           style: TextStyles.actionLabel.copyWith(
-                            fontSize: 12.sp,
+                            fontSize: 13.sp,
                             color: palette.purpleText,
                           ),
                         ),

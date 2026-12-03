@@ -2,11 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 
 /// Compass face that turns with the phone: the top always points where the
-/// phone points, a gold arc and needle run to the Qibla, and the Kaaba
-/// marker sits on the rim at the Qibla's bearing.
+/// phone points, an indigo arc and needle run to the Qibla (green once
+/// aligned), and the Kaaba marker sits on the rim at the Qibla's bearing.
 class QiblaDial extends StatelessWidget {
   const QiblaDial({
     super.key,
@@ -26,6 +27,7 @@ class QiblaDial extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final ring = 8.0;
     final face = size - 2 * ring;
     final relative = _normalize(qiblaBearing - heading);
@@ -42,7 +44,7 @@ class QiblaDial extends StatelessWidget {
           // Fixed pointer: where the top of the phone points.
           CustomPaint(
             size: const Size(18, 14),
-            painter: _PointerPainter(ColorsManager.primaryText),
+            painter: _PointerPainter(palette.primaryText),
           ),
           Positioned(
             top: 20,
@@ -53,15 +55,15 @@ class QiblaDial extends StatelessWidget {
                 relative: relative,
                 ring: ring,
                 aligned: aligned,
-                arc: aligned ? ColorsManager.success : ColorsManager.goldBright,
-                face: ColorsManager.cardBackground,
-                border: ColorsManager.border,
-                majorTick: ColorsManager.gray,
-                minorTick: ColorsManager.mediumGray,
-                north: ColorsManager.purpleText,
-                cardinal: ColorsManager.secondaryText,
-                needle: aligned ? ColorsManager.success : ColorsManager.primaryGold,
-                hub: ColorsManager.primaryText,
+                arc: aligned ? palette.success : palette.primaryPurple,
+                face: palette.cardBackground,
+                border: palette.border,
+                majorTick: palette.gray,
+                minorTick: palette.mediumGray,
+                north: palette.purpleText,
+                cardinal: palette.secondaryText,
+                needle: aligned ? palette.success : palette.primaryPurple,
+                hub: palette.primaryText,
               ),
             ),
           ),
@@ -72,21 +74,13 @@ class QiblaDial extends StatelessWidget {
               width: marker,
               height: marker,
               decoration: BoxDecoration(
-                color: ColorsManager.heroBackground,
-                borderRadius: BorderRadius.circular(15.r),
-                boxShadow: [
-                  BoxShadow(
-                    color: ColorsManager.heroBackground.withValues(alpha: 0.5),
-                    blurRadius: 14,
-                    spreadRadius: -4,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
+                color: palette.heroBackground,
+                borderRadius: BorderRadius.circular(AppRadius.md.r),
               ),
               child: Icon(
-                Icons.mosque_rounded,
-                size: 24.r,
-                color: ColorsManager.goldBright,
+                Icons.mosque_outlined,
+                size: AppSizes.icon.r,
+                color: palette.onHeader,
               ),
             ),
           ),
@@ -212,9 +206,9 @@ class _DialPainter extends CustomPainter {
         text: TextSpan(
           text: label,
           style: TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: AppFonts.ui,
             fontSize: 16,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: degree == 0 ? north : cardinal,
           ),
         ),

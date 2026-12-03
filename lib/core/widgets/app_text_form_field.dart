@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../theming/colors.dart';
+import '../theming/app_palette_override.dart';
+import '../theming/mishkat_tokens.dart';
 import '../theming/styles.dart';
 
+/// The app's text field: an optional label above a 52-tall field drawn by
+/// the theme (hairline border, 14 radius, 2px focus ring), with the
+/// validation message below it.
+///
+/// The border, fill and text overrides are kept for callers that need
+/// them; leave them null to get the design system's field.
 class AppTextFormField extends StatelessWidget {
   final EdgeInsetsGeometry? contentPadding;
   final InputBorder? focusedBorder;
@@ -11,10 +18,14 @@ class AppTextFormField extends StatelessWidget {
   final TextStyle? inputTextStyle;
   final TextStyle? hintStyle;
   final String hintText;
+
+  /// Shown above the field. Without it, [hintText] is the only label.
+  final String? label;
   final bool? isObscureText;
   final Widget? suffixIcon;
   final Color? backgroundColor;
   final TextEditingController? controller;
+  final TextInputType? keyboardType;
   final Function(String?) validator;
   const AppTextFormField({
     super.key,
@@ -24,61 +35,59 @@ class AppTextFormField extends StatelessWidget {
     this.inputTextStyle,
     this.hintStyle,
     required this.hintText,
+    this.label,
     this.isObscureText,
     this.suffixIcon,
     this.backgroundColor,
     this.controller,
+    this.keyboardType,
     required this.validator,
   });
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(16.r);
-    return TextFormField(
+    final palette = AppPaletteOverride.of(context);
+    final label = this.label;
+
+    final field = TextFormField(
       controller: controller,
+      keyboardType: keyboardType,
       decoration: InputDecoration(
-        isDense: true,
         contentPadding:
             contentPadding ??
-            EdgeInsets.symmetric(horizontal: 20.w, vertical: 18.h),
-        focusedBorder:
-            focusedBorder ??
-            OutlineInputBorder(
-              borderSide: BorderSide(
-                color: ColorsManager.primaryPurple,
-                width: 1.5,
-              ),
-              borderRadius: radius,
-            ),
-        enabledBorder:
-            enabledBorder ??
-            OutlineInputBorder(
-              borderSide: BorderSide(color: ColorsManager.mediumGray),
-              borderRadius: radius,
-            ),
-        errorBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: ColorsManager.error, width: 1.3),
-          borderRadius: radius,
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: ColorsManager.error, width: 1.5),
-          borderRadius: radius,
-        ),
-        hintStyle:
-            hintStyle ??
-            TextStyles.bodyMedium.copyWith(color: ColorsManager.secondaryText),
+            EdgeInsets.symmetric(horizontal: AppSpacing.s4.w, vertical: 13.h),
+        focusedBorder: focusedBorder,
+        enabledBorder: enabledBorder,
+        hintStyle: hintStyle,
         hintText: hintText,
         suffixIcon: suffixIcon,
-        fillColor: backgroundColor ?? ColorsManager.lightGray,
-        filled: true,
+        fillColor: backgroundColor,
+        errorMaxLines: 2,
       ),
       obscureText: isObscureText ?? false,
       style:
           inputTextStyle ??
-          TextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w500),
+          TextStyles.bodyLarge.copyWith(
+            fontSize: 15.sp,
+            color: palette.primaryText,
+          ),
       validator: (value) {
         return validator(value);
       },
+    );
+
+    if (label == null) return field;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          label,
+          style: TextStyles.labelLarge.copyWith(color: palette.primaryText),
+        ),
+        SizedBox(height: 6.h),
+        field,
+      ],
     );
   }
 }

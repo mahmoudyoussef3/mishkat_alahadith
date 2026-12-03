@@ -11,32 +11,34 @@ class CategoryStyle {
   final Color foreground;
 
   /// Recognises the main topics by the words in their title; anything else
-  /// gets a neutral tag.
+  /// gets a neutral tag. Topics are told apart by icon on the indigo tile;
+  /// only the Quran topic takes gold, which means Quran across the app.
   factory CategoryStyle.of(String title) {
-    final purple = (ColorsManager.primarySoft, ColorsManager.purpleText);
-    final gold = (ColorsManager.goldSoft, ColorsManager.primaryGold);
-    final green = (ColorsManager.successSoft, ColorsManager.success);
+    final primary = (ColorsManager.primarySoft, ColorsManager.purpleText);
     final (icon, tone) = switch (title) {
-      _ when title.contains('فقه') => (Icons.balance_rounded, purple),
-      _ when title.contains('عقيدة') => (Icons.brightness_5_rounded, purple),
+      _ when title.contains('فقه') => (Icons.balance_rounded, primary),
+      _ when title.contains('عقيدة') => (Icons.brightness_5_rounded, primary),
       _ when title.contains('فضائل') || title.contains('آداب') => (
         Icons.volunteer_activism_rounded,
-        gold,
+        primary,
       ),
       _ when title.contains('سيرة') || title.contains('تاريخ') => (
         Icons.history_edu_rounded,
-        green,
+        primary,
       ),
-      _ when title.contains('قرآن') => (Icons.menu_book_rounded, gold),
+      _ when title.contains('قرآن') => (
+        Icons.menu_book_rounded,
+        (ColorsManager.goldSoft, ColorsManager.goldInk),
+      ),
       _ when title.contains('دعوة') || title.contains('حسبة') => (
         Icons.campaign_rounded,
-        purple,
+        primary,
       ),
       _ when title.contains('أخرى') => (
         Icons.more_horiz_rounded,
         (ColorsManager.lightGray, ColorsManager.secondaryText),
       ),
-      _ => (Icons.sell_rounded, purple),
+      _ => (Icons.sell_rounded, primary),
     };
     return CategoryStyle(icon, tone.$1, tone.$2);
   }

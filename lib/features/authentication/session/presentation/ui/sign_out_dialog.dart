@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/features/authentication/session/presentation/logic/session_cubit.dart';
 
@@ -20,16 +20,30 @@ Future<void> confirmSignOut(BuildContext context) async {
               'هل تريد تسجيل الخروج؟ ستبقى أحاديثك ومجموعاتك محفوظة في حسابك.',
             ),
             actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: const Text('إلغاء'),
-              ),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: ColorsManager.error,
-                ),
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: const Text('تسجيل الخروج'),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor:
+                            AppPaletteOverride.of(dialogContext).error,
+                      ),
+                      onPressed: () => Navigator.of(dialogContext).pop(true),
+                      child: const Text('تسجيل الخروج'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor:
+                            AppPaletteOverride.of(dialogContext).primaryText,
+                      ),
+                      onPressed: () => Navigator.of(dialogContext).pop(false),
+                      child: const Text('إلغاء'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

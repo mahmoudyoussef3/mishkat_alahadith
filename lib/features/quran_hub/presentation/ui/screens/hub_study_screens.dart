@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
@@ -93,7 +95,7 @@ class HubSurahTafsirScreen extends StatelessWidget {
                     }
                     final verse = data.verses[index - 1];
                     return Padding(
-                      padding: EdgeInsets.only(bottom: 10.h),
+                      padding: EdgeInsets.only(bottom: 12.h),
                       child: UmmahCard(
                         onTap:
                             () => HubNavigation.openAyah(
@@ -106,10 +108,7 @@ class HubSurahTafsirScreen extends StatelessWidget {
                           children: [
                             Row(
                               children: [
-                                UmmahNumberBadge(
-                                  number: verse.ayah,
-                                  size: 32.r,
-                                ),
+                                HubNumberBadge(number: verse.ayah),
                                 SizedBox(width: 8.w),
                                 Text(
                                   ayahLabel(verse.ayah),
@@ -198,9 +197,16 @@ class JuzScreen extends StatelessWidget {
                         if (startsSurah)
                           Padding(
                             padding: EdgeInsets.symmetric(vertical: 8.h),
-                            child: UmmahChip(
-                              icon: Icons.bookmark_rounded,
-                              label: verse.surahName ?? 'سورة',
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: AppBadge(
+                                icon: Icons.bookmark_rounded,
+                                label: verse.surahName ?? 'سورة',
+                                background:
+                                    AppPaletteOverride.of(context).goldSoft,
+                                foreground:
+                                    AppPaletteOverride.of(context).goldInk,
+                              ),
                             ),
                           ),
                         _JuzVerse(verse: verse),
@@ -295,11 +301,11 @@ class MushafPageScreen extends StatelessWidget {
                     child: Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: 12.w,
-                        vertical: 18.h,
+                        vertical: 20.h,
                       ),
                       decoration: BoxDecoration(
                         color: palette.cardBackground,
-                        borderRadius: BorderRadius.circular(20.r),
+                        borderRadius: BorderRadius.circular(AppRadius.lg.r),
                         border: Border.all(color: palette.featuredBorder),
                       ),
                       child: Column(

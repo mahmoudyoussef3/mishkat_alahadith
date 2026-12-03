@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import '../../../../../domain/entities/ramadan_task_entity.dart';
 import '../../../../logic/ramadan_tasks_cubit.dart';
@@ -36,16 +37,19 @@ class GridHeaderCell extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 20.sp, color: ColorsManager.white),
+                Icon(icon, size: 18.r, color: ColorsManager.secondaryText),
                 SizedBox(height: 2.h),
                 Text(
                   _shortLabel(title),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: TextStyles.labelSmall.copyWith(
-                    fontSize: 10.sp,
-                    color: ColorsManager.white.withValues(alpha: 0.85),
+                  // Two lines must fit the header row, so this stays under
+                  // the 12pt caption floor.
+                  style: TextStyles.caption.copyWith(
+                    fontSize: 11.sp,
+                    height: 1.3,
+                    color: ColorsManager.primaryText,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -60,70 +64,48 @@ class GridHeaderCell extends StatelessWidget {
   void _showContextMenu(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent,
+      showDragHandle: true,
       builder:
           (sheetCtx) => Directionality(
             textDirection: TextDirection.rtl,
-            child: Container(
-              decoration: BoxDecoration(
-                color: ColorsManager.secondaryBackground,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-              ),
+            child: Padding(
               padding: EdgeInsetsDirectional.only(
-                start: 16.w,
-                end: 16.w,
-                top: 12.h,
-                bottom: 16.h,
+                start: AppSpacing.s4.w,
+                end: AppSpacing.s4.w,
+                bottom: AppSpacing.s4.h,
               ),
               child: SafeArea(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Container(
-                      width: 40.w,
-                      height: 4.h,
-                      decoration: BoxDecoration(
-                        color: ColorsManager.mediumGray,
-                        borderRadius: BorderRadius.circular(2.r),
-                      ),
-                    ),
-                    SizedBox(height: 12.h),
                     Text(
                       title,
-                      style: TextStyles.titleMedium,
+                      style: TextStyles.titleLarge,
                       textAlign: TextAlign.center,
                     ),
-                    SizedBox(height: 16.h),
+                    SizedBox(height: AppSpacing.s3.h),
                     ListTile(
                       leading: Icon(
                         Icons.edit_rounded,
                         color: ColorsManager.purpleText,
-                        size: 22.sp,
+                        size: AppSizes.icon.r,
                       ),
-                      title: Text('تعديل المهمة', style: TextStyles.titleSmall),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
+                      title: const Text('تعديل المهمة'),
                       onTap: () {
                         Navigator.pop(sheetCtx);
                         showEditTaskSheet(context, task);
                       },
                     ),
-                    SizedBox(height: 4.h),
                     ListTile(
                       leading: Icon(
                         Icons.delete_outline_rounded,
                         color: ColorsManager.error,
-                        size: 22.sp,
+                        size: AppSizes.icon.r,
                       ),
                       title: Text(
                         'حذف المهمة',
-                        style: TextStyles.titleSmall.copyWith(
-                          color: ColorsManager.error,
-                        ),
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.r),
+                        style: TextStyle(color: ColorsManager.error),
                       ),
                       onTap: () {
                         Navigator.pop(sheetCtx);
@@ -145,35 +127,31 @@ class GridHeaderCell extends StatelessWidget {
           (dialogCtx) => Directionality(
             textDirection: TextDirection.rtl,
             child: AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16.r),
-              ),
-              title: Text('حذف المهمة', style: TextStyles.headlineSmall),
-              content: Text(
-                'هل أنت متأكد من حذف "$title"؟',
-                style: TextStyles.bodyMedium,
-              ),
+              title: const Text('حذف المهمة'),
+              content: Text('هل أنت متأكد من حذف "$title"؟'),
               actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogCtx),
-                  child: Text(
-                    'إلغاء',
-                    style: TextStyles.titleSmall.copyWith(
-                      color: ColorsManager.secondaryText,
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: ColorsManager.error,
+                        ),
+                        onPressed: () {
+                          Navigator.pop(dialogCtx);
+                          context.read<RamadanTasksCubit>().deleteById(task.id);
+                        },
+                        child: const Text('حذف'),
+                      ),
                     ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () {
-                    Navigator.pop(dialogCtx);
-                    context.read<RamadanTasksCubit>().deleteById(task.id);
-                  },
-                  child: Text(
-                    'حذف',
-                    style: TextStyles.titleSmall.copyWith(
-                      color: ColorsManager.error,
+                    SizedBox(width: AppSpacing.s2.w),
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(dialogCtx),
+                        child: const Text('إلغاء'),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ],
             ),

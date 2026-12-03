@@ -5,7 +5,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 
 import '../../../domain/entities/hub_catalog.dart';
@@ -75,7 +77,9 @@ class _ListenPlayerScreenState extends State<ListenPlayerScreen> {
                         AppPalette.light.secondaryBackground,
                     systemNavigationBarIconBrightness: Brightness.dark,
                   )
-                  : SystemUiOverlayStyle.light,
+                  : palette.isDark
+                  ? SystemUiOverlayStyle.light
+                  : SystemUiOverlayStyle.dark,
           child:
               paper
                   ? AppPaletteOverride(
@@ -86,8 +90,8 @@ class _ListenPlayerScreenState extends State<ListenPlayerScreen> {
                     ),
                   )
                   : Scaffold(
-                    backgroundColor: palette.heroBackground,
-                    body: _Backdrop(child: content),
+                    backgroundColor: palette.secondaryBackground,
+                    body: content,
                   ),
         ),
       ),
@@ -116,55 +120,19 @@ class _PlaybackDock extends StatelessWidget {
         20.w,
         paper ? 4.h : 12.h,
         20.w,
-        paper ? 2.h : 8.h,
+        paper ? 4.h : 8.h,
       ),
       child: Column(
         children: [
           _TrackInfo(paper: paper),
-          if (!paper) SizedBox(height: 14.h),
-          ListenScrubber(light: !paper, compact: paper),
-          if (!paper) SizedBox(height: 10.h),
+          if (!paper) SizedBox(height: 16.h),
+          ListenScrubber(compact: paper),
+          if (!paper) SizedBox(height: 8.h),
           ListenTransport(paper: paper),
-          if (!paper) SizedBox(height: 14.h),
+          if (!paper) SizedBox(height: 16.h),
           _ToolRow(showText: paper, onToggleText: onToggleText),
         ],
       ),
-    );
-  }
-}
-
-/// The night gradient behind the player, tinted by the reciter.
-class _Backdrop extends StatelessWidget {
-  const _Backdrop({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    final reciterId = context.select<QuranListenCubit, int?>(
-      (cubit) => switch (cubit.state) {
-        ListenActive(:final reciter) ||
-        ListenPreparing(:final reciter) ||
-        ListenFailure(:final reciter) => reciter.id,
-        ListenIdle() => null,
-      },
-    );
-    final (start, _) =
-        reciterId == null
-            ? (palette.headerStart, palette.heroBackground)
-            : tintOfReciter(reciterId).colors(palette);
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 400),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [start, palette.heroBackground, const Color(0xFF07060D)],
-          stops: const [0, 0.55, 1],
-        ),
-      ),
-      child: child,
     );
   }
 }
@@ -177,9 +145,6 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final foreground = paper ? palette.primaryText : Colors.white;
-    final fill =
-        paper ? palette.goldSoft : Colors.white.withValues(alpha: 0.12);
     final hasQueue = context.select<QuranListenCubit, bool>(
       (cubit) => cubit.state is ListenActive,
     );
@@ -187,32 +152,24 @@ class _TopBar extends StatelessWidget {
       padding: EdgeInsets.only(top: 4.h, bottom: 8.h),
       child: Row(
         children: [
-          IconButton.filled(
+          AppIconButton(
             tooltip: 'إغلاق',
-            style: IconButton.styleFrom(
-              backgroundColor: fill,
-              foregroundColor: foreground,
-            ),
+            icon: Icons.keyboard_arrow_down_rounded,
             onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Icon(Icons.keyboard_arrow_down_rounded),
           ),
           Expanded(
             child: Text(
               paper ? 'المصحف' : 'مشغّل القرآن',
               textAlign: TextAlign.center,
-              style: TextStyles.labelLarge.copyWith(
-                color: paper ? palette.secondaryText : Colors.white70,
+              style: TextStyles.titleSmall.copyWith(
+                color: palette.secondaryText,
               ),
             ),
           ),
-          IconButton.filled(
+          AppIconButton(
             tooltip: 'قائمة السور',
-            style: IconButton.styleFrom(
-              backgroundColor: fill,
-              foregroundColor: foreground,
-            ),
+            icon: Icons.format_list_bulleted_rounded,
             onPressed: hasQueue ? () => showListenQueueSheet(context) : null,
-            icon: const Icon(Icons.format_list_bulleted_rounded),
           ),
         ],
       ),
@@ -220,8 +177,8 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// The surah's name in large calligraphy on the reciter's gradient, with
-/// their avatar — the "cover" of what plays.
+/// The surah's name in large calligraphy on the Quran's gold ground, with
+/// the reciter's avatar: the "cover" of what plays.
 class _Artwork extends StatelessWidget {
   const _Artwork();
 
@@ -247,7 +204,6 @@ class _Artwork extends StatelessWidget {
         ),
       );
     }
-    final (start, end) = tintOfReciter(reciter.id).colors(palette);
     final name =
         surah?.nameArabic ??
         (state is ListenActive ? state.currentTrack.surahNameArabic : '');
@@ -257,29 +213,12 @@ class _Artwork extends StatelessWidget {
         child: Container(
           margin: EdgeInsets.all(8.r),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(32.r),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [start, end],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.45),
-                blurRadius: 40,
-                offset: const Offset(0, 20),
-              ),
-            ],
+            color: palette.goldSoft,
+            borderRadius: BorderRadius.circular(AppRadius.lg.r),
+            border: Border.all(color: palette.border),
           ),
           child: Stack(
             children: [
-              Positioned.fill(
-                child: Icon(
-                  Icons.blur_circular_rounded,
-                  size: 320.r,
-                  color: Colors.white.withValues(alpha: 0.05),
-                ),
-              ),
               Center(
                 child: Padding(
                   padding: EdgeInsets.all(20.r),
@@ -289,7 +228,7 @@ class _Artwork extends StatelessWidget {
                       Text(
                         'سورة',
                         style: TextStyles.titleMedium.copyWith(
-                          color: palette.goldBright,
+                          color: palette.goldInk,
                         ),
                       ),
                       FittedBox(
@@ -298,7 +237,7 @@ class _Artwork extends StatelessWidget {
                           name,
                           style: TextStyles.arabicTitle.copyWith(
                             fontSize: 64.sp,
-                            color: Colors.white,
+                            color: palette.goldInk,
                             height: 1.4,
                           ),
                         ),
@@ -308,8 +247,8 @@ class _Artwork extends StatelessWidget {
                 ),
               ),
               PositionedDirectional(
-                bottom: 14.r,
-                start: 14.r,
+                bottom: 16.r,
+                start: 16.r,
                 child: ReciterAvatar(reciter: reciter, size: 52.r, ring: true),
               ),
             ],
@@ -353,10 +292,10 @@ class _TrackInfo extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: (paper
                         ? TextStyles.titleMedium
-                        : TextStyles.headlineSmall)
+                        : TextStyles.sectionTitle)
                     .copyWith(
-                      color: paper ? palette.primaryText : Colors.white,
-                      fontWeight: FontWeight.w800,
+                      color: palette.primaryText,
+                      fontWeight: FontWeight.w700,
                     ),
               ),
               Text(
@@ -364,7 +303,7 @@ class _TrackInfo extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyles.bodyMedium.copyWith(
-                  color: paper ? palette.secondaryText : Colors.white70,
+                  color: palette.secondaryText,
                 ),
               ),
             ],
@@ -372,10 +311,7 @@ class _TrackInfo extends StatelessWidget {
         ),
         IconButton(
           tooltip: favorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة',
-          color:
-              favorite
-                  ? (paper ? palette.goldInk : palette.goldBright)
-                  : (paper ? palette.secondaryText : Colors.white70),
+          color: favorite ? palette.primaryGold : palette.secondaryText,
           onPressed: surah == null ? null : () => cubit.toggleFavorite(surah),
           icon: Icon(
             favorite ? Icons.star_rounded : Icons.star_outline_rounded,
@@ -395,8 +331,8 @@ class _ToolRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final muted = showText ? palette.secondaryText : Colors.white70;
-    final accent = showText ? palette.goldInk : palette.goldBright;
+    final muted = palette.secondaryText;
+    final accent = palette.purpleText;
     final sleeping = context.select<QuranListenCubit, bool>(
       (cubit) => cubit.sleepEndsAt != null,
     );

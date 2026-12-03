@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_screen.dart';
@@ -42,7 +43,7 @@ class HijriMonthsScreen extends StatelessWidget {
                     when overview.months.isEmpty =>
                   const UmmahEmptySliver(
                     title: 'لا توجد بيانات لهذه السنة',
-                    icon: Icons.calendar_month_rounded,
+                    icon: Icons.calendar_month_outlined,
                   ),
                 HijriMonthsLoaded(:final overview) => _MonthsList(
                   overview: overview,
@@ -65,7 +66,12 @@ class _MonthsList extends StatelessWidget {
   Widget build(BuildContext context) {
     final months = overview.months;
     return SliverPadding(
-      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.gutter.w,
+        AppSpacing.s4.h,
+        AppSpacing.gutter.w,
+        0,
+      ),
       sliver: SliverList.builder(
         itemCount: months.length + 1,
         itemBuilder:
@@ -94,16 +100,20 @@ class _YearSummary extends StatelessWidget {
     final sacred = overview.months.where((month) => month.isSacred).length;
 
     return Container(
-      margin: EdgeInsets.only(bottom: 14.h),
-      padding: EdgeInsets.all(16.r),
+      margin: EdgeInsets.only(bottom: AppSpacing.s4.h),
+      padding: EdgeInsets.all(AppSpacing.s4.r),
       decoration: BoxDecoration(
-        color: palette.goldSoft,
-        borderRadius: BorderRadius.circular(20.r),
+        color: palette.primarySoft,
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
       ),
       child: Row(
         children: [
-          Icon(Icons.event_note_rounded, size: 28.r, color: palette.goldInk),
-          SizedBox(width: 12.w),
+          Icon(
+            Icons.event_note_outlined,
+            size: AppSizes.icon.r,
+            color: palette.purpleText,
+          ),
+          SizedBox(width: AppSpacing.s3.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,8 +122,7 @@ class _YearSummary extends StatelessWidget {
                   'سنة ${toArabicDigits('${overview.hijriYear}')} هـ: '
                   '${formatDayCount(overview.totalDays)}',
                   style: TextStyles.titleMedium.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: palette.goldInk,
+                    color: palette.primaryText,
                   ),
                 ),
                 SizedBox(height: 2.h),
@@ -121,7 +130,9 @@ class _YearSummary extends StatelessWidget {
                   'التامة (٣٠ يوماً): ${toArabicDigits('$full')} · '
                   'الناقصة (٢٩ يوماً): ${toArabicDigits('$short')} · '
                   'الحُرُم: ${toArabicDigits('$sacred')}',
-                  style: TextStyles.caption.copyWith(color: palette.goldInk),
+                  style: TextStyles.caption.copyWith(
+                    color: palette.secondaryText,
+                  ),
                 ),
               ],
             ),

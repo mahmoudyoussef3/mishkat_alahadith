@@ -62,7 +62,7 @@ class _ShareActions extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             AppIconButton(
-              icon: Icons.copy_rounded,
+              icon: Icons.copy_outlined,
               tooltip: 'نسخ',
               variant: AppIconButtonVariant.ghost,
               onPressed:
@@ -72,7 +72,7 @@ class _ShareActions extends StatelessWidget {
                           UmmahShare.copy(context, NameLabels.shareText(name)),
             ),
             AppIconButton(
-              icon: Icons.share_rounded,
+              icon: Icons.share_outlined,
               tooltip: 'مشاركة',
               variant: AppIconButtonVariant.ghost,
               onPressed:

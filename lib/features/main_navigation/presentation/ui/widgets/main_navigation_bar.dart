@@ -47,7 +47,7 @@ class MainNavigationBar extends StatelessWidget {
 
   static String _label(MainTab tab) => switch (tab) {
     MainTab.home => 'الرئيسية',
-    MainTab.library => 'الاحاديث',
+    MainTab.library => 'الأحاديث',
     MainTab.saved => 'المحفوظات',
     MainTab.profile => 'حسابي',
   };

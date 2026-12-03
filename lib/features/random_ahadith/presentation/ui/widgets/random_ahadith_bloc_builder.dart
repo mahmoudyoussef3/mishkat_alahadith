@@ -6,6 +6,7 @@ import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_grade.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_text.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/widgets/section_header.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
@@ -85,7 +86,7 @@ class RandomAhadithBlocBuilder extends StatelessWidget {
                           when hadiths.isEmpty =>
                         const StateMessage(
                           key: ValueKey('empty'),
-                          icon: Icons.menu_book_rounded,
+                          icon: Icons.menu_book_outlined,
                           title: 'لا توجد أحاديث لعرضها الآن',
                         ),
                       RandomAhadithSuccess(:final hadiths) => _HadithList(
@@ -145,7 +146,7 @@ class _HadithList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Column(
         children: [
           for (final (index, hadith) in hadiths.indexed) ...[
@@ -172,7 +173,7 @@ class _HadithListShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Column(
         children: [
           for (var index = 0; index < _cards; index++) ...[
@@ -210,12 +211,8 @@ class _SkeletonCard extends StatelessWidget {
     );
 
     return Container(
-      padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 14.h),
-      decoration: BoxDecoration(
-        color: palette.cardBackground,
-        borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: palette.border),
-      ),
+      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
+      decoration: AppSurfaces.card(palette, shadow: false),
       // Only the blocks shimmer; the card itself stays put.
       child: Shimmer.fromColors(
         baseColor: palette.shimmerBase,

@@ -8,7 +8,6 @@ import 'package:mishkat_almasabih/features/hadith_explorer/domain/entities/ummah
 import '../hadith_collection_labels.dart';
 import '../hadith_share_text.dart';
 import 'hadith_grade_chip.dart';
-import 'hadith_number_badge.dart';
 
 /// A hadith in a list: its number, the start of its Arabic text and of its
 /// English translation, and its grade.
@@ -41,44 +40,41 @@ class HadithPreviewTile extends StatelessWidget {
             : 'الحديث ${arabicHadithNumber(hadith.number)}';
 
     return Padding(
-      padding: EdgeInsets.only(bottom: 10.h),
+      padding: EdgeInsets.only(bottom: 12.h),
       child: UmmahCard(
         onTap: onTap,
-        padding: EdgeInsets.all(14.r),
+        padding: EdgeInsets.all(20.r),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                HadithNumberBadge(number: hadith.number, size: 38.r),
-                SizedBox(width: 10.w),
                 Expanded(
                   child: Text(
-                    heading,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyles.caption.copyWith(
-                      color: palette.secondaryText,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    showCollection
+                        ? '$heading · ${arabicHadithNumber(hadith.number)}'
+                        : heading,
+                    style: TextStyles.chipLabel.copyWith(color: palette.gray),
                   ),
                 ),
-                if (grade != null) HadithGradeChip(grade: grade),
+                if (grade != null) ...[
+                  SizedBox(width: 8.w),
+                  HadithGradeChip(grade: grade),
+                ],
               ],
             ),
-            SizedBox(height: 10.h),
+            SizedBox(height: 12.h),
             if (arabic != null)
               Text(
                 arabic,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyles.readingMedium.copyWith(
-                  fontSize: 16.sp,
                   color: palette.primaryText,
                 ),
               ),
             if (english != null) ...[
-              if (arabic != null) SizedBox(height: 6.h),
+              if (arabic != null) SizedBox(height: 8.h),
               Text(
                 english,
                 maxLines: 2,

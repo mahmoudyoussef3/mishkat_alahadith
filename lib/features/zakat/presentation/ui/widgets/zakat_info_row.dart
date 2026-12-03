@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 /// A label and its value on one line of a result.
@@ -21,9 +22,9 @@ class ZakatInfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final weight = emphasized ? FontWeight.w800 : FontWeight.w500;
+    final weight = emphasized ? FontWeight.w700 : FontWeight.w500;
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 6.h),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.s2.h),
       child: Row(
         children: [
           Expanded(
@@ -40,7 +41,8 @@ class ZakatInfoRow extends StatelessWidget {
             value,
             style: TextStyles.bodyMedium.copyWith(
               color: palette.primaryText,
-              fontWeight: emphasized ? FontWeight.w800 : FontWeight.w700,
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -68,15 +70,17 @@ class ZakatApiNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final background = warning ? palette.goldSoft : palette.primarySoft;
-    final foreground = warning ? palette.goldInk : palette.purpleText;
+    // A warning keeps the neutral ground and says so with its icon; colour
+    // stays for meaning, and gold is the Quran's.
+    final background = warning ? palette.lightGray : palette.primarySoft;
+    final foreground = warning ? palette.primaryText : palette.purpleText;
     return Container(
       width: double.infinity,
-      margin: EdgeInsets.only(top: 10.h),
-      padding: EdgeInsets.all(12.r),
+      margin: EdgeInsets.only(top: AppSpacing.s3.h),
+      padding: EdgeInsets.all(AppSpacing.s3.r),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(14.r),
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,9 +88,9 @@ class ZakatApiNote extends StatelessWidget {
           Icon(
             warning ? Icons.warning_amber_rounded : Icons.info_outline_rounded,
             size: 18.r,
-            color: foreground,
+            color: warning ? palette.warning : foreground,
           ),
-          SizedBox(width: 8.w),
+          SizedBox(width: AppSpacing.s2.w),
           Expanded(
             child: Text(
               text,

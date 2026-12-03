@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import '../../../logic/ramadan_tasks_cubit.dart';
 import 'ramadan_table_view.dart';
 
@@ -15,8 +17,8 @@ class FullscreenTableOverlay extends StatefulWidget {
     return Navigator.of(context).push(
       PageRouteBuilder(
         opaque: true,
-        transitionDuration: const Duration(milliseconds: 350),
-        reverseTransitionDuration: const Duration(milliseconds: 250),
+        transitionDuration: AppMotion.base,
+        reverseTransitionDuration: AppMotion.base,
         pageBuilder:
             (ctx, animation, secondaryAnimation) => BlocProvider.value(
               value: cubit,
@@ -25,7 +27,7 @@ class FullscreenTableOverlay extends StatefulWidget {
         transitionsBuilder: (ctx, animation, secondaryAnimation, child) {
           final curved = CurvedAnimation(
             parent: animation,
-            curve: Curves.easeOutCubic,
+            curve: AppMotion.curve,
           );
           return FadeTransition(
             opacity: curved,
@@ -66,7 +68,7 @@ class _FullscreenTableOverlayState extends State<FullscreenTableOverlay> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: ColorsManager.secondaryBackground,
+        backgroundColor: AppPaletteOverride.of(context).secondaryBackground,
         body: SafeArea(
           child: Column(
             children: [
@@ -82,11 +84,7 @@ class _FullscreenTableOverlayState extends State<FullscreenTableOverlay> {
                         isFullscreen: true,
                       );
                     }
-                    return Center(
-                      child: CircularProgressIndicator(
-                        color: ColorsManager.primaryPurple,
-                      ),
-                    );
+                    return const Center(child: CircularProgressIndicator());
                   },
                 ),
               ),
@@ -105,69 +103,36 @@ class _FullscreenControlBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Container(
-      padding: EdgeInsetsDirectional.symmetric(horizontal: 12.w, vertical: 8.h),
+      padding: EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpacing.s1.w,
+        vertical: AppSpacing.s1.h,
+      ),
       decoration: BoxDecoration(
-        color: ColorsManager.cardBackground,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border(bottom: BorderSide(color: palette.border)),
       ),
       child: Row(
         children: [
-          _ControlButton(
+          AppIconButton(
             icon: Icons.close_fullscreen_rounded,
             tooltip: 'إغلاق العرض الكامل',
-            onTap: onClose,
+            onPressed: onClose,
           ),
-          const Spacer(),
-          Text(
-            'عرض الجدول الكامل',
-            style: TextStyles.titleSmall.copyWith(
-              color: ColorsManager.primaryText,
-              fontWeight: FontWeight.w700,
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                'عرض الجدول الكامل',
+                textAlign: TextAlign.center,
+                style: TextStyles.titleLarge.copyWith(
+                  color: palette.primaryText,
+                ),
+              ),
             ),
           ),
-          const Spacer(),
-          const SizedBox(width: 38),
+          SizedBox(width: 44.r),
         ],
-      ),
-    );
-  }
-}
-
-class _ControlButton extends StatelessWidget {
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onTap;
-
-  const _ControlButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: ColorsManager.primaryPurple.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10.r),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(10.r),
-          child: Container(
-            width: 38.w,
-            height: 38.w,
-            alignment: Alignment.center,
-            child: Icon(icon, size: 20.sp, color: ColorsManager.primaryPurple),
-          ),
-        ),
       ),
     );
   }

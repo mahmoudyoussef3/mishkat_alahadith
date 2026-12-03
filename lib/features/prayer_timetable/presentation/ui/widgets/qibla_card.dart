@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
@@ -74,16 +75,16 @@ class QiblaCard extends StatelessWidget {
                       ring: palette.border,
                       ticks: palette.secondaryText,
                       labels: palette.purpleText,
-                      needle: palette.primaryGold,
-                      kaaba: palette.heroBackground,
+                      needle: palette.purpleText,
+                      kaaba: palette.primaryText,
                       labelStyle: TextStyles.labelSmall.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                 ),
               ),
-              SizedBox(width: 16.w),
+              SizedBox(width: AppSpacing.s4.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,7 +94,8 @@ class QiblaCard extends StatelessWidget {
                       textDirection: TextDirection.ltr,
                       style: TextStyles.headlineSmall.copyWith(
                         color: palette.primaryText,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                     Text(
@@ -102,9 +104,12 @@ class QiblaCard extends StatelessWidget {
                         color: palette.secondaryText,
                       ),
                     ),
-                    SizedBox(height: 8.h),
-                    UmmahChip(label: 'نحو $point', icon: Icons.explore_rounded),
-                    SizedBox(height: 10.h),
+                    SizedBox(height: AppSpacing.s2.h),
+                    UmmahChip(
+                      label: 'نحو $point',
+                      icon: Icons.explore_outlined,
+                    ),
+                    SizedBox(height: AppSpacing.s3.h),
                     Text(
                       'المسافة إلى الكعبة',
                       style: TextStyles.caption.copyWith(
@@ -123,7 +128,7 @@ class QiblaCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: AppSpacing.s3.h),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -132,7 +137,7 @@ class QiblaCard extends StatelessWidget {
                 size: 16.r,
                 color: palette.secondaryText,
               ),
-              SizedBox(width: 6.w),
+              SizedBox(width: AppSpacing.s2.w),
               Expanded(
                 child: Text(
                   _trueNorthNote,
@@ -149,13 +154,10 @@ class QiblaCard extends StatelessWidget {
             Text(
               direction.note,
               textDirection: TextDirection.ltr,
-              style: TextStyles.caption.copyWith(
-                color: palette.secondaryText.withValues(alpha: 0.8),
-                fontSize: 11.sp,
-              ),
+              style: TextStyles.caption.copyWith(color: palette.gray),
             ),
           ],
-          SizedBox(height: 12.h),
+          SizedBox(height: AppSpacing.s4.h),
           FilledButton.icon(
             onPressed: () => Navigator.pushNamed(context, Routes.qiblahFinder),
             icon: const Icon(Icons.explore_rounded),

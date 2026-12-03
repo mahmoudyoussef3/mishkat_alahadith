@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 import '../../../domain/entities/moon.dart';
@@ -28,30 +29,26 @@ class NewMoonTile extends StatelessWidget {
     );
 
     return Container(
-      margin: EdgeInsets.only(bottom: 10.h),
-      padding: EdgeInsets.all(14.r),
-      decoration: BoxDecoration(
-        color: palette.cardBackground,
-        borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: palette.border),
-      ),
+      margin: EdgeInsets.only(bottom: AppSpacing.s3.h),
+      padding: EdgeInsets.all(AppSpacing.s4.r),
+      decoration: AppSurfaces.card(palette, shadow: false),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 46.r,
-            height: 46.r,
+            width: 40.r,
+            height: 40.r,
             decoration: BoxDecoration(
-              color: palette.heroBackground,
-              borderRadius: BorderRadius.circular(15.r),
+              color: palette.primarySoft,
+              borderRadius: BorderRadius.circular(AppRadius.md.r),
             ),
             child: Icon(
-              Icons.brightness_3_rounded,
-              size: 22.r,
-              color: palette.goldBright,
+              Icons.brightness_3_outlined,
+              size: 20.r,
+              color: palette.purpleText,
             ),
           ),
-          SizedBox(width: 12.w),
+          SizedBox(width: AppSpacing.s3.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,11 +56,10 @@ class NewMoonTile extends StatelessWidget {
                 Text(
                   'هلال $month ${toArabicDigits('${newMoon.startingHijriYear}')} هـ',
                   style: TextStyles.titleMedium.copyWith(
-                    fontWeight: FontWeight.w800,
                     color: palette.primaryText,
                   ),
                 ),
-                SizedBox(height: 4.h),
+                SizedBox(height: AppSpacing.s1.h),
                 Text(
                   'الاقتران: ${formatGregorianArabic(conjunction)} · '
                   '${formatUtcClock(conjunction)}',
@@ -80,21 +76,21 @@ class NewMoonTile extends StatelessWidget {
                   style: caption,
                 ),
                 if (crescent != null) ...[
-                  SizedBox(height: 6.h),
+                  SizedBox(height: AppSpacing.s2.h),
                   Row(
                     children: [
                       Icon(
-                        Icons.visibility_rounded,
-                        size: 15.r,
-                        color: palette.goldInk,
+                        Icons.visibility_outlined,
+                        size: 16.r,
+                        color: palette.purpleText,
                       ),
                       SizedBox(width: 4.w),
                       Expanded(
                         child: Text(
                           'الرؤية المتوقعة: ${formatGregorianArabic(crescent)}',
                           style: TextStyles.caption.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: palette.goldInk,
+                            fontWeight: FontWeight.w600,
+                            color: palette.purpleText,
                           ),
                         ),
                       ),

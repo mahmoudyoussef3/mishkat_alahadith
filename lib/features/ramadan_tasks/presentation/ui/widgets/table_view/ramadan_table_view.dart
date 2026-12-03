@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
-import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
+import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 import '../../../../domain/entities/ramadan_task_entity.dart';
 import '../../../logic/ramadan_tasks_cubit.dart';
@@ -16,14 +18,14 @@ import 'table_utils.dart';
 
 const int _kDays = 30;
 
-Color get _headerBg => ColorsManager.primaryPurple;
-const Color _headerBorderBottom = ColorsManager.darkPurple;
+Color get _headerBg => ColorsManager.lightGray;
+Color get _headerBorderBottom => ColorsManager.border;
 Color get _oddRowBg => ColorsManager.offWhite;
 Color get _evenRowBg => ColorsManager.cardBackground;
-Color get _todayRowBg => ColorsManager.goldSoft;
-Color get _todayBorder => ColorsManager.primaryGold;
-Color get _gridLine => ColorsManager.lightGray;
-Color get _pinnedColLine => ColorsManager.mediumGray;
+Color get _todayRowBg => ColorsManager.primarySoft;
+Color get _todayBorder => ColorsManager.primaryPurple;
+Color get _gridLine => ColorsManager.border;
+Color get _pinnedColLine => ColorsManager.border;
 
 class RamadanTableView extends StatefulWidget {
   final List<RamadanTaskEntity> allTasks;
@@ -136,26 +138,12 @@ class _RamadanTableViewState extends State<RamadanTableView> {
                     bottom: vPad,
                   ),
                   child: Container(
-                    decoration: BoxDecoration(
-                      color: ColorsManager.cardBackground,
-                      borderRadius: BorderRadius.circular(16.r),
-                      boxShadow: [
-                        BoxShadow(
-                          color: ColorsManager.primaryPurple.withValues(
-                            alpha: 0.10,
-                          ),
-                          blurRadius: 20,
-                          offset: const Offset(0, 4),
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 6,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
+                    decoration: AppSurfaces.card(
+                      AppPaletteOverride.of(context),
+                      radius: AppRadius.lg.r,
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16.r),
+                      borderRadius: BorderRadius.circular(AppRadius.lg.r),
                       child: Stack(
                         children: [
                           Directionality(
@@ -289,8 +277,8 @@ class _RamadanTableViewState extends State<RamadanTableView> {
         child: Center(
           child: Icon(
             Icons.pie_chart_rounded,
-            size: 18.sp,
-            color: ColorsManager.white.withValues(alpha: 0.85),
+            size: 18.r,
+            color: ColorsManager.secondaryText,
           ),
         ),
       );
@@ -344,39 +332,11 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 72.w,
-            height: 72.w,
-            decoration: BoxDecoration(
-              color: ColorsManager.primaryPurple.withValues(alpha: 0.08),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.grid_on_rounded,
-              size: 36.sp,
-              color: ColorsManager.primaryPurple.withValues(alpha: 0.4),
-            ),
-          ),
-          SizedBox(height: 16.h),
-          Text(
-            'لا توجد مهام بعد',
-            style: TextStyles.titleMedium.copyWith(
-              color: ColorsManager.primaryText,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          SizedBox(height: 6.h),
-          Text(
-            'أضف عباداتك لترى الجدول',
-            style: TextStyles.bodySmall.copyWith(
-              color: ColorsManager.secondaryText,
-            ),
-          ),
-        ],
+    return const Center(
+      child: StateMessage(
+        icon: Icons.grid_on_rounded,
+        title: 'لا توجد مهام بعد',
+        subtitle: 'أضف عباداتك لترى الجدول',
       ),
     );
   }
@@ -390,7 +350,10 @@ class _TableActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsetsDirectional.only(start: 12.w, end: 12.w, bottom: 4.h),
+      padding: EdgeInsetsDirectional.only(
+        start: AppSpacing.s2.w,
+        end: AppSpacing.s2.w,
+      ),
       child: Row(
         children: [
           _ActionChip(
@@ -417,34 +380,14 @@ class _ActionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: ColorsManager.primaryPurple.withValues(alpha: 0.07),
-      borderRadius: BorderRadius.circular(10.r),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10.r),
-        child: Padding(
-          padding: EdgeInsetsDirectional.symmetric(
-            horizontal: 10.w,
-            vertical: 6.h,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 16.sp, color: ColorsManager.primaryPurple),
-              SizedBox(width: 5.w),
-              Text(
-                label,
-                style: TextStyles.labelSmall.copyWith(
-                  color: ColorsManager.purpleText,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 11.sp,
-                ),
-              ),
-            ],
-          ),
-        ),
+    return TextButton.icon(
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        minimumSize: Size(0, AppSizes.touchTarget.h),
+        padding: EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.s2.w),
       ),
+      icon: Icon(icon, size: 18.r),
+      label: Text(label),
     );
   }
 }

@@ -5,9 +5,12 @@ import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
 import 'package:mishkat_almasabih/core/helpers/functions.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_text.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/features/ahadith/presentation/ui/widgets/chapter_hadith_tile.dart';
 import 'package:mishkat_almasabih/features/bookmark/domain/entities/user_bookmark.dart';
@@ -81,23 +84,26 @@ class BookmarkList extends StatelessWidget {
   Widget _hadiths(List<UserBookmark> hadiths) {
     if (hadiths.isEmpty) {
       return SliverToBoxAdapter(
-        child: StateMessage(
-          icon: Icons.bookmark_border_rounded,
-          title:
-              query.isNotEmpty
-                  ? 'لا توجد نتائج مطابقة'
-                  : selectedCollection != null
-                  ? 'لا توجد أحاديث في هذه المجموعة'
-                  : 'لم تحفظ أي حديث بعد',
-          subtitle:
-              query.isEmpty && selectedCollection == null
-                  ? 'اضغط على أيقونة الحفظ في أي حديث ليظهر هنا'
-                  : null,
-        ),
+        child:
+            query.isNotEmpty
+                ? const StateMessage(
+                  icon: Icons.search_off_rounded,
+                  title: 'لا توجد نتائج مطابقة',
+                )
+                : StateMessage.empty(
+                  title:
+                      selectedCollection != null
+                          ? 'لا توجد أحاديث في هذه المجموعة'
+                          : 'لم تحفظ أي حديث بعد',
+                  subtitle:
+                      selectedCollection == null
+                          ? 'اضغط على أيقونة الحفظ في أي حديث ليظهر هنا'
+                          : null,
+                ),
       );
     }
     return SliverPadding(
-      padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 24.h),
+      padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 24.h),
       sliver: SliverList.separated(
         itemCount: hadiths.length,
         separatorBuilder: (_, _) => SizedBox(height: 12.h),
@@ -108,19 +114,18 @@ class BookmarkList extends StatelessWidget {
 
   Widget _chapters(List<UserBookmark> chapters) {
     if (chapters.isEmpty) {
-      return const SliverToBoxAdapter(
-        child: StateMessage(
-          icon: Icons.bookmarks_outlined,
+      return SliverToBoxAdapter(
+        child: StateMessage.empty(
           title: 'لم تحفظ أي باب بعد',
           subtitle: 'احفظ الأبواب من صفحة الباب للرجوع إليها بسرعة',
         ),
       );
     }
     return SliverPadding(
-      padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
+      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
       sliver: SliverList.separated(
         itemCount: chapters.length,
-        separatorBuilder: (_, _) => SizedBox(height: 10.h),
+        separatorBuilder: (_, _) => SizedBox(height: 8.h),
         itemBuilder: (context, index) => _SavedChapterTile(chapters[index]),
       ),
     );
@@ -148,6 +153,7 @@ Future<void> _confirmRemove(BuildContext context, UserBookmark bookmark) async {
               FilledButton(
                 style: FilledButton.styleFrom(
                   backgroundColor: ColorsManager.error,
+                  foregroundColor: ColorsManager.white,
                 ),
                 onPressed: () => Navigator.pop(dialogContext, true),
                 child: const Text('إزالة'),
@@ -202,125 +208,135 @@ class _SavedHadithTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final source = _source;
     final notes = bookmark.notes?.trim() ?? '';
     final collection = bookmark.collection?.trim() ?? '';
     final savedWhen = _savedWhen;
     final text = bookmark.hadithText ?? '';
 
-    return Material(
-      color: ColorsManager.cardBackground,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22.r),
-        side: BorderSide(color: ColorsManager.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => _open(context),
-        child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(16.w, 8.h, 6.w, 14.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  if (collection.isNotEmpty) ...[
-                    Flexible(
-                      child: AppBadge(
-                        label: collection,
-                        icon: Icons.folder_rounded,
-                        background: ColorsManager.primarySoft,
-                        foreground: ColorsManager.purpleText,
-                      ),
-                    ),
-                    SizedBox(width: 6.w),
-                  ],
-                  if (savedWhen != null)
-                    Text(
-                      savedWhen,
-                      style: TextStyles.labelSmall.copyWith(color: ColorsManager.gray),
-                    ),
-                  const Spacer(),
-                  IconButton(
-                    tooltip: 'إزالة من المحفوظات',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => _confirmRemove(context, bookmark),
-                    icon: Icon(
-                      Icons.bookmark_rounded,
-                      size: 21.r,
-                      color: ColorsManager.purpleText,
-                    ),
+    return DecoratedBox(
+      decoration: AppSurfaces.card(palette),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: () => _open(context),
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 8.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (collection.isNotEmpty || savedWhen != null) ...[
+                  Row(
+                    children: [
+                      if (collection.isNotEmpty) ...[
+                        Flexible(
+                          child: AppBadge(
+                            label: collection,
+                            icon: Icons.folder_rounded,
+                            background: palette.primarySoft,
+                            foreground: palette.purpleText,
+                          ),
+                        ),
+                        SizedBox(width: 8.w),
+                      ],
+                      if (savedWhen != null)
+                        Text(
+                          savedWhen,
+                          style: TextStyles.caption.copyWith(
+                            color: palette.gray,
+                          ),
+                        ),
+                    ],
                   ),
-                  PopupMenuButton<VoidCallback>(
-                    tooltip: 'المزيد',
-                    icon: Icon(
-                      Icons.more_vert_rounded,
-                      size: 21.r,
-                      color: ColorsManager.gray,
-                    ),
-                    onSelected: (action) => action(),
-                    itemBuilder:
-                        (menuContext) => [
-                          PopupMenuItem(
-                            value: () => _open(context),
-                            child: const Text('فتح الحديث'),
-                          ),
-                          PopupMenuItem(
-                            value: () => copyHadithText(context, HadithTextParts.typeset(text)),
-                            child: const Text('نسخ النص'),
-                          ),
-                          PopupMenuItem(
-                            value:
-                                () => shareHadithText(
-                                  context,
-                                  text: HadithTextParts.typeset(text),
-                                  source: source,
-                                ),
-                            child: const Text('مشاركة'),
-                          ),
-                          PopupMenuItem(
-                            value: () => _confirmRemove(context, bookmark),
-                            child: Text(
-                              'إزالة من المحفوظات',
-                              style: TextStyle(color: ColorsManager.error),
-                            ),
-                          ),
-                        ],
+                  SizedBox(height: 12.h),
+                ],
+                HadithText(
+                  HadithTextParts.split(text).matn,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyles.readingMedium.copyWith(
+                    color: palette.primaryText,
+                  ),
+                ),
+                if (source.isNotEmpty) ...[
+                  SizedBox(height: 8.h),
+                  Text(
+                    source,
+                    style: TextStyles.caption.copyWith(color: palette.gray),
                   ),
                 ],
-              ),
-              Padding(
-                padding: EdgeInsetsDirectional.only(end: 10.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    HadithText(
-                      HadithTextParts.split(text).matn,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyles.readingMedium.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (source.isNotEmpty) ...[
-                      SizedBox(height: 4.h),
-                      Text(
-                        source,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyles.caption.copyWith(
-                          fontWeight: FontWeight.w600,
+                if (notes.isNotEmpty) ...[
+                  SizedBox(height: 12.h),
+                  _Notes(notes),
+                ],
+                SizedBox(height: 12.h),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(top: BorderSide(color: palette.border)),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.only(top: 4.h),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        AppIconButton(
+                          tooltip: 'إزالة من المحفوظات',
+                          variant: AppIconButtonVariant.ghost,
+                          onPressed: () => _confirmRemove(context, bookmark),
+                          child: Icon(
+                            Icons.bookmark_rounded,
+                            color: palette.purpleText,
+                          ),
                         ),
-                      ),
-                    ],
-                    if (notes.isNotEmpty) ...[
-                      SizedBox(height: 10.h),
-                      _Notes(notes),
-                    ],
-                  ],
+                        PopupMenuButton<VoidCallback>(
+                          tooltip: 'المزيد',
+                          icon: Icon(
+                            Icons.more_vert_rounded,
+                            size: AppSizes.icon.r,
+                            color: palette.secondaryText,
+                          ),
+                          onSelected: (action) => action(),
+                          itemBuilder:
+                              (menuContext) => [
+                                PopupMenuItem(
+                                  value: () => _open(context),
+                                  child: const Text('فتح الحديث'),
+                                ),
+                                PopupMenuItem(
+                                  value:
+                                      () => copyHadithText(
+                                        context,
+                                        HadithTextParts.typeset(text),
+                                      ),
+                                  child: const Text('نسخ النص'),
+                                ),
+                                PopupMenuItem(
+                                  value:
+                                      () => shareHadithText(
+                                        context,
+                                        text: HadithTextParts.typeset(text),
+                                        source: source,
+                                      ),
+                                  child: const Text('مشاركة'),
+                                ),
+                                PopupMenuItem(
+                                  value:
+                                      () => _confirmRemove(context, bookmark),
+                                  child: Text(
+                                    'إزالة من المحفوظات',
+                                    style: TextStyle(color: palette.error),
+                                  ),
+                                ),
+                              ],
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -347,65 +363,71 @@ class _SavedChapterTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final number = bookmark.chapterNumber;
-    return Material(
-      color: ColorsManager.cardBackground,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18.r),
-        side: BorderSide(color: ColorsManager.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => _open(context),
-        child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(14.w, 12.h, 4.w, 12.h),
-          child: Row(
-            children: [
-              Container(
-                width: 38.r,
-                height: 38.r,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: ColorsManager.primarySoft,
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                child: Text(
-                  number == null ? '' : toArabicDigits('$number'),
-                  style: TextStyles.titleSmall.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: ColorsManager.purpleText,
+    return DecoratedBox(
+      decoration: AppSurfaces.card(palette),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: () => _open(context),
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(16.w, 12.h, 4.w, 12.h),
+            child: Row(
+              children: [
+                Container(
+                  width: 40.r,
+                  height: 40.r,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: palette.primarySoft,
+                    borderRadius: BorderRadius.circular(AppRadius.md.r),
                   ),
-                ),
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      bookmark.chapterName ?? '',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyles.titleMedium.copyWith(
-                        fontWeight: FontWeight.w700,
-                        height: 1.5,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      number == null ? '' : toArabicDigits('$number'),
+                      style: TextStyles.chipLabel.copyWith(
+                        color: palette.purpleText,
                       ),
                     ),
-                    if ((bookmark.bookName ?? '').isNotEmpty)
-                      Text(bookmark.bookName!, style: TextStyles.caption),
-                  ],
+                  ),
                 ),
-              ),
-              IconButton(
-                tooltip: 'إزالة من المحفوظات',
-                onPressed: () => _confirmRemove(context, bookmark),
-                icon: Icon(
-                  Icons.bookmark_rounded,
-                  size: 21.r,
-                  color: ColorsManager.purpleText,
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        bookmark.chapterName ?? '',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyles.titleMedium.copyWith(
+                          color: palette.primaryText,
+                        ),
+                      ),
+                      if ((bookmark.bookName ?? '').isNotEmpty)
+                        Text(
+                          bookmark.bookName!,
+                          style: TextStyles.caption.copyWith(
+                            color: palette.gray,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                AppIconButton(
+                  tooltip: 'إزالة من المحفوظات',
+                  variant: AppIconButtonVariant.ghost,
+                  onPressed: () => _confirmRemove(context, bookmark),
+                  child: Icon(
+                    Icons.bookmark_rounded,
+                    color: palette.purpleText,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -420,29 +442,26 @@ class _Notes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-      decoration: BoxDecoration(
-        color: ColorsManager.goldSoft,
-        borderRadius: BorderRadius.circular(14.r),
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+      decoration: AppSurfaces.sunken(palette),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
             Icons.edit_note_rounded,
             size: 18.r,
-            color: ColorsManager.primaryGold,
+            color: palette.secondaryText,
           ),
           SizedBox(width: 8.w),
           Expanded(
             child: Text(
               notes,
-              style: TextStyles.caption.copyWith(
+              style: TextStyles.bodyMedium.copyWith(
                 fontSize: 13.sp,
-                color: ColorsManager.goldInk,
-                height: 1.7,
+                color: palette.secondaryText,
               ),
             ),
           ),

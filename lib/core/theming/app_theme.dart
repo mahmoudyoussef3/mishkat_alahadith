@@ -2,16 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app_palette.dart';
+import 'mishkat_tokens.dart';
 
 class AppTheme {
   AppTheme._();
 
-  static const String _fontFamily = 'Cairo';
+  static const String _fontFamily = AppFonts.ui;
 
-  static const double radiusSm = 10;
-  static const double radiusMd = 14;
-  static const double radiusLg = 20;
-  static const double radiusXl = 24;
+  static const double radiusSm = AppRadius.sm;
+  static const double radiusMd = AppRadius.md;
+  static const double radiusLg = AppRadius.lg;
+
+  /// Sheets and dialogs share the card radius in the design system.
+  static const double radiusXl = AppRadius.lg;
 
   static ThemeData get lightTheme => _build(AppPalette.light);
 
@@ -45,7 +48,7 @@ class AppTheme {
       onSecondary: isDark ? const Color(0xFF261A00) : Colors.white,
       secondaryContainer: palette.goldSoft,
       onSecondaryContainer:
-          isDark ? palette.primaryGold : const Color(0xFF5C4210),
+          isDark ? palette.primaryGold : palette.goldInk,
       surface: palette.cardBackground,
       onSurface: palette.primaryText,
       onSurfaceVariant: palette.secondaryText,
@@ -76,7 +79,8 @@ class AppTheme {
     const buttonText = TextStyle(
       fontFamily: _fontFamily,
       fontSize: 15,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0,
     );
 
     return ThemeData(
@@ -91,14 +95,15 @@ class AppTheme {
       dividerColor: palette.mediumGray,
       hintColor: palette.gray,
       disabledColor: palette.disabledText,
-      iconTheme: IconThemeData(color: palette.darkGray),
+      iconTheme: IconThemeData(color: palette.darkGray, size: AppSizes.icon),
       appBarTheme: AppBarTheme(
         backgroundColor: palette.secondaryBackground,
         foregroundColor: palette.primaryText,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        centerTitle: true,
+        centerTitle: false,
+        titleSpacing: 0,
         // No titleTextStyle here: AppBar then styles its title with
         // textTheme.titleLarge in its own foregroundColor.
       ),
@@ -118,8 +123,8 @@ class AppTheme {
           disabledBackgroundColor: palette.lightGray,
           disabledForegroundColor: palette.disabledText,
           elevation: 0,
-          minimumSize: const Size(64, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+          minimumSize: const Size(64, AppSizes.button),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           shape: buttonShape,
           textStyle: buttonText,
         ),
@@ -128,8 +133,8 @@ class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: palette.primaryPurple,
           foregroundColor: Colors.white,
-          minimumSize: const Size(64, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+          minimumSize: const Size(64, AppSizes.button),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           shape: buttonShape,
           textStyle: buttonText,
         ),
@@ -137,9 +142,10 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: palette.purpleText,
-          side: BorderSide(color: palette.primaryPurple.withValues(alpha: 0.4)),
-          minimumSize: const Size(64, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+          side: BorderSide(color: palette.border),
+          backgroundColor: palette.cardBackground,
+          minimumSize: const Size(64, AppSizes.button),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           shape: buttonShape,
           textStyle: buttonText,
         ),
@@ -157,18 +163,27 @@ class AppTheme {
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: palette.primaryPurple,
         foregroundColor: Colors.white,
-        elevation: 2,
-        highlightElevation: 4,
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radiusLg),
+          borderRadius: BorderRadius.circular(radiusMd),
         ),
         extendedTextStyle: buttonText,
       ),
       inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: palette.cardBackground,
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s4,
+          vertical: 14,
+        ),
         hintStyle: TextStyle(
           fontFamily: _fontFamily,
-          color: palette.secondaryText,
-          fontSize: 14,
+          color: palette.gray,
+          fontSize: 15,
         ),
         labelStyle: TextStyle(
           fontFamily: _fontFamily,
@@ -180,8 +195,13 @@ class AppTheme {
         ),
         prefixIconColor: palette.gray,
         suffixIconColor: palette.gray,
-        fillColor: palette.lightGray,
         errorStyle: TextStyle(fontFamily: _fontFamily, color: palette.error),
+        border: _fieldBorder(palette.border),
+        enabledBorder: _fieldBorder(palette.border),
+        disabledBorder: _fieldBorder(palette.lightGray),
+        focusedBorder: _fieldBorder(palette.focus, width: 2),
+        errorBorder: _fieldBorder(palette.error),
+        focusedErrorBorder: _fieldBorder(palette.error, width: 2),
       ),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: palette.primaryPurple,
@@ -189,21 +209,21 @@ class AppTheme {
         selectionHandleColor: palette.primaryPurple,
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: palette.lightGray,
+        backgroundColor: palette.cardBackground,
         selectedColor: palette.primarySoft,
         disabledColor: palette.lightGray,
-        side: BorderSide.none,
+        side: BorderSide(color: palette.border),
         shape: const StadiumBorder(),
         labelStyle: TextStyle(
           fontFamily: _fontFamily,
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: FontWeight.w600,
           color: palette.primaryText,
         ),
         secondaryLabelStyle: TextStyle(
           fontFamily: _fontFamily,
-          fontSize: 13,
-          fontWeight: FontWeight.w700,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
           color: palette.purpleText,
         ),
         checkmarkColor: palette.purpleText,
@@ -218,7 +238,8 @@ class AppTheme {
         ),
         titleTextStyle: TextStyle(
           fontFamily: _fontFamily,
-          fontSize: 18,
+          fontSize: 20,
+          height: 1.4,
           fontWeight: FontWeight.w700,
           color: palette.primaryText,
         ),
@@ -233,22 +254,33 @@ class AppTheme {
         backgroundColor: palette.elevatedSurface,
         modalBackgroundColor: palette.elevatedSurface,
         surfaceTintColor: Colors.transparent,
-        dragHandleColor: palette.mediumGray,
+        dragHandleColor: palette.border,
+        dragHandleSize: const Size(36, 4),
+        modalBarrierColor: palette.scrim,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(radiusXl)),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isDark ? const Color(0xFF34313D) : palette.primaryText,
+        // An ink surface in light mode; one step above the sheets in dark.
+        backgroundColor:
+            isDark ? const Color(0xFF332E44) : palette.primaryText,
         contentTextStyle: TextStyle(
           fontFamily: _fontFamily,
           fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: isDark ? palette.primaryText : palette.cardBackground,
+          height: 1.5,
+          fontWeight: FontWeight.w500,
+          color: isDark ? palette.primaryText : palette.secondaryBackground,
         ),
-        actionTextColor: isDark ? palette.purpleText : palette.primarySoft,
+        actionTextColor: isDark ? palette.purpleText : const Color(0xFFC9BDF7),
         elevation: 0,
+        insetPadding: const EdgeInsets.fromLTRB(
+          AppSpacing.s4,
+          0,
+          AppSpacing.s4,
+          AppSpacing.s4,
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusMd),
         ),
@@ -256,11 +288,11 @@ class AppTheme {
       popupMenuTheme: PopupMenuThemeData(
         color: palette.elevatedSurface,
         surfaceTintColor: Colors.transparent,
-        elevation: 3,
+        elevation: 2,
         shadowColor: palette.shadow,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusMd),
-          side: BorderSide(color: palette.mediumGray),
+          side: BorderSide(color: palette.border),
         ),
         textStyle: TextStyle(
           fontFamily: _fontFamily,
@@ -280,21 +312,23 @@ class AppTheme {
         ),
       ),
       drawerTheme: DrawerThemeData(
-        backgroundColor: palette.primaryBackground,
+        backgroundColor: palette.secondaryBackground,
         surfaceTintColor: Colors.transparent,
+        scrimColor: palette.scrim,
+        shape: const RoundedRectangleBorder(),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: palette.cardBackground,
         surfaceTintColor: Colors.transparent,
         shadowColor: Colors.transparent,
         elevation: 0,
-        height: 68,
+        height: 72,
         indicatorColor: palette.primarySoft,
         indicatorShape: const StadiumBorder(),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            size: 23,
+            size: AppSizes.icon,
             color:
                 states.contains(WidgetState.selected)
                     ? palette.purpleText
@@ -305,8 +339,8 @@ class AppTheme {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontFamily: _fontFamily,
-            fontSize: 11,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
             color: selected ? palette.purpleText : palette.secondaryText,
           );
         }),
@@ -330,13 +364,14 @@ class AppTheme {
         ),
       ),
       dividerTheme: DividerThemeData(
-        color: palette.mediumGray,
+        color: palette.border,
         thickness: 1,
         space: 1,
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: palette.primaryPurple,
-        linearTrackColor: palette.primarySoft,
+        linearTrackColor: palette.lightGray,
+        linearMinHeight: 4,
         circularTrackColor: Colors.transparent,
         refreshBackgroundColor: palette.elevatedSurface,
       ),
@@ -387,7 +422,7 @@ class AppTheme {
         labelStyle: const TextStyle(
           fontFamily: _fontFamily,
           fontSize: 14,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
         unselectedLabelStyle: const TextStyle(
           fontFamily: _fontFamily,
@@ -402,35 +437,47 @@ class AppTheme {
     );
   }
 
-  /// Cairo for interface text. Line heights come from Material's type scale;
-  /// letter spacing is zeroed because any spacing pulls apart joined Arabic
-  /// letters.
+  /// IBM Plex Sans Arabic for interface text, on the design system's scale
+  /// (display 28, title 20, heading 17, body 15, label 14, caption 12).
+  /// Letter spacing is zeroed because any spacing pulls apart joined Arabic
+  /// letters; line heights leave room for dots and marks.
   static TextTheme _textTheme(AppPalette palette) {
-    TextStyle style(double size, FontWeight weight, [Color? color]) =>
-        TextStyle(
-          fontFamily: _fontFamily,
-          fontSize: size,
-          fontWeight: weight,
-          letterSpacing: 0,
-          color: color ?? palette.primaryText,
-        );
+    TextStyle style(
+      double size,
+      FontWeight weight,
+      double height, [
+      Color? color,
+    ]) => TextStyle(
+      fontFamily: _fontFamily,
+      fontSize: size,
+      fontWeight: weight,
+      height: height,
+      letterSpacing: 0,
+      color: color ?? palette.primaryText,
+    );
 
     return TextTheme(
-      displayLarge: style(32, FontWeight.w700),
-      displayMedium: style(28, FontWeight.w700),
-      displaySmall: style(24, FontWeight.w700),
-      headlineLarge: style(22, FontWeight.w700),
-      headlineMedium: style(20, FontWeight.w700),
-      headlineSmall: style(18, FontWeight.w700),
-      titleLarge: style(17, FontWeight.w700),
-      titleMedium: style(15, FontWeight.w600),
-      titleSmall: style(14, FontWeight.w600),
-      bodyLarge: style(16, FontWeight.w400),
-      bodyMedium: style(14, FontWeight.w400),
-      bodySmall: style(12, FontWeight.w400, palette.secondaryText),
-      labelLarge: style(14, FontWeight.w600),
-      labelMedium: style(12, FontWeight.w600),
-      labelSmall: style(11, FontWeight.w500, palette.secondaryText),
+      displayLarge: style(32, FontWeight.w700, 1.3),
+      displayMedium: style(28, FontWeight.w700, 1.3),
+      displaySmall: style(24, FontWeight.w700, 1.35),
+      headlineLarge: style(22, FontWeight.w700, 1.35),
+      headlineMedium: style(20, FontWeight.w700, 1.4),
+      headlineSmall: style(18, FontWeight.w600, 1.4),
+      titleLarge: style(17, FontWeight.w600, 1.5),
+      titleMedium: style(15, FontWeight.w600, 1.5),
+      titleSmall: style(14, FontWeight.w600, 1.45),
+      bodyLarge: style(16, FontWeight.w400, 1.6),
+      bodyMedium: style(15, FontWeight.w400, 1.6),
+      bodySmall: style(12, FontWeight.w500, 1.5, palette.gray),
+      labelLarge: style(14, FontWeight.w600, 1.45),
+      labelMedium: style(12, FontWeight.w600, 1.5),
+      labelSmall: style(12, FontWeight.w500, 1.5, palette.secondaryText),
     );
   }
+
+  static OutlineInputBorder _fieldBorder(Color color, {double width = 1}) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(radiusMd),
+        borderSide: BorderSide(color: color, width: width),
+      );
 }

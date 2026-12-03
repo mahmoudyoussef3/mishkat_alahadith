@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import '../../../domain/entities/ramadan_task_entity.dart';
 import '../../logic/ramadan_tasks_cubit.dart';
@@ -14,20 +15,16 @@ void showAddTaskSheet(BuildContext parentContext) {
   showModalBottomSheet(
     context: parentContext,
     isScrollControlled: true,
-    backgroundColor: Colors.transparent,
+    showDragHandle: true,
     builder: (sheetContext) {
       return Directionality(
         textDirection: TextDirection.rtl,
-        child: Container(
-          decoration: BoxDecoration(
-            color: ColorsManager.secondaryBackground,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-          ),
+        child: Padding(
           padding: EdgeInsetsDirectional.only(
-            start: 20.w,
-            end: 20.w,
-            top: 12.h,
-            bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 20.h,
+            start: AppSpacing.s4.w,
+            end: AppSpacing.s4.w,
+            bottom:
+                MediaQuery.of(sheetContext).viewInsets.bottom + AppSpacing.s5.h,
           ),
           child: _AddTaskSheetBody(
             titleController: titleController,
@@ -72,83 +69,33 @@ class _AddTaskSheetBodyState extends State<_AddTaskSheetBody> {
     return SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 40.w,
-            height: 4.h,
-            decoration: BoxDecoration(
-              color: ColorsManager.mediumGray,
-              borderRadius: BorderRadius.circular(2.r),
-            ),
-          ),
-          SizedBox(height: 12.h),
-          Text('إضافة عبادة', style: TextStyles.headlineSmall),
-          SizedBox(height: 12.h),
+          Text('إضافة عبادة', style: TextStyles.sectionTitle),
+          SizedBox(height: AppSpacing.s4.h),
 
           TextField(
             controller: widget.titleController,
             textDirection: TextDirection.rtl,
             style: TextStyles.bodyLarge,
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               hintText: 'مثال: قراءة جزء من القرآن',
-              hintStyle: TextStyles.bodyMedium.copyWith(
-                color: ColorsManager.secondaryText,
-              ),
-              filled: true,
-              fillColor: ColorsManager.lightGray,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12.r),
-                borderSide: BorderSide.none,
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12.r),
-                borderSide: BorderSide(
-                  color: ColorsManager.primaryPurple,
-                  width: 1.5,
-                ),
-              ),
-              contentPadding: EdgeInsetsDirectional.symmetric(
-                horizontal: 16.w,
-                vertical: 12.h,
-              ),
             ),
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: AppSpacing.s3.h),
 
           TextField(
             controller: widget.descriptionController,
             textDirection: TextDirection.rtl,
-            style: TextStyles.bodyMedium,
+            style: TextStyles.bodyLarge,
             maxLines: 3,
             minLines: 1,
-            decoration: InputDecoration(
-              hintText: 'وصف المهمة (اختياري)',
-              hintStyle: TextStyles.bodyMedium.copyWith(
-                color: ColorsManager.secondaryText,
-              ),
-              filled: true,
-              fillColor: ColorsManager.lightGray,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12.r),
-                borderSide: BorderSide.none,
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12.r),
-                borderSide: BorderSide(
-                  color: ColorsManager.primaryPurple,
-                  width: 1.5,
-                ),
-              ),
-              contentPadding: EdgeInsetsDirectional.symmetric(
-                horizontal: 16.w,
-                vertical: 12.h,
-              ),
-            ),
+            decoration: const InputDecoration(hintText: 'وصف المهمة (اختياري)'),
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: AppSpacing.s4.h),
 
-          Text('نوع المهمة', style: TextStyles.titleMedium),
-          SizedBox(height: 8.h),
+          Text('نوع المهمة', style: TextStyles.titleSmall),
+          SizedBox(height: AppSpacing.s2.h),
           Row(
             children: [
               Expanded(
@@ -160,7 +107,7 @@ class _AddTaskSheetBodyState extends State<_AddTaskSheetBody> {
                   onTap: () => setState(() => _selectedType = TaskType.daily),
                 ),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: AppSpacing.s3.w),
               Expanded(
                 child: _TypePill(
                   label: 'اليوم فقط',
@@ -173,33 +120,16 @@ class _AddTaskSheetBodyState extends State<_AddTaskSheetBody> {
               ),
             ],
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: AppSpacing.s6.h),
 
-          SizedBox(
-            width: double.infinity,
-            height: 48.h,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: ColorsManager.primaryPurple,
-                foregroundColor: ColorsManager.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14.r),
+          FilledButton(
+            onPressed:
+                () => widget.onAdd(
+                  widget.titleController.text,
+                  widget.descriptionController.text,
+                  _selectedType,
                 ),
-                elevation: 0,
-              ),
-              onPressed:
-                  () => widget.onAdd(
-                    widget.titleController.text,
-                    widget.descriptionController.text,
-                    _selectedType,
-                  ),
-              child: Text(
-                'إضافة',
-                style: TextStyles.titleMedium.copyWith(
-                  color: ColorsManager.white,
-                ),
-              ),
-            ),
+            child: const Text('إضافة'),
           ),
         ],
       ),
@@ -224,61 +154,48 @@ class _TypePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-        padding: EdgeInsetsDirectional.symmetric(
-          horizontal: 12.w,
-          vertical: 10.h,
-        ),
-        decoration: BoxDecoration(
-          color:
-              isSelected
-                  ? ColorsManager.primaryPurple.withOpacity(0.1)
-                  : ColorsManager.lightGray,
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(
-            color:
-                isSelected
-                    ? ColorsManager.primaryPurple
-                    : ColorsManager.mediumGray,
-            width: isSelected ? 1.5 : 1,
+    final palette = AppPaletteOverride.of(context);
+    return Semantics(
+      selected: isSelected,
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.curve,
+          padding: EdgeInsetsDirectional.symmetric(
+            horizontal: AppSpacing.s3.w,
+            vertical: AppSpacing.s3.h,
           ),
-        ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              color:
-                  isSelected
-                      ? ColorsManager.primaryPurple
-                      : ColorsManager.secondaryText,
-              size: 22.sp,
+          decoration: BoxDecoration(
+            color: isSelected ? palette.primarySoft : palette.cardBackground,
+            borderRadius: BorderRadius.circular(AppRadius.md.r),
+            border: Border.all(
+              color: isSelected ? palette.primaryPurple : palette.border,
             ),
-            SizedBox(height: 5.h),
-            Text(
-              label,
-              style: TextStyles.titleSmall.copyWith(
-                color:
-                    isSelected
-                        ? ColorsManager.primaryPurple
-                        : ColorsManager.primaryText,
-                fontWeight: FontWeight.w600,
+          ),
+          child: Column(
+            children: [
+              Icon(
+                icon,
+                color: isSelected ? palette.purpleText : palette.secondaryText,
+                size: AppSizes.icon.r,
               ),
-            ),
-            SizedBox(height: 3.h),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: TextStyles.bodySmall.copyWith(
-                color: ColorsManager.secondaryText,
-                fontSize: 10.sp,
-                height: 1.2,
+              SizedBox(height: AppSpacing.s1.h),
+              Text(
+                label,
+                style: TextStyles.titleSmall.copyWith(
+                  color: isSelected ? palette.purpleText : palette.primaryText,
+                ),
               ),
-            ),
-          ],
+              SizedBox(height: AppSpacing.s1.h),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: TextStyles.caption.copyWith(color: palette.gray),
+              ),
+            ],
+          ),
         ),
       ),
     );

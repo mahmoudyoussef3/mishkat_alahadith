@@ -21,7 +21,7 @@ Future<bool> openTimetableSettings(BuildContext context) async {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: Colors.transparent,
+    showDragHandle: true,
     builder:
         (_) => BlocProvider(
           create: (_) => getIt<TimetableSettingsCubit>()..load(),

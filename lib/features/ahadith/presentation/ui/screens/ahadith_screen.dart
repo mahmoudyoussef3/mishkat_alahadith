@@ -131,7 +131,8 @@ class _ChapterAhadithScreenState extends State<ChapterAhadithScreen> {
                         subtitle: _subtitle(count),
                         actions: [
                           AppIconButton(
-                            tooltip: _searching ? 'إغلاق البحث' : 'بحث في الباب',
+                            tooltip:
+                                _searching ? 'إغلاق البحث' : 'بحث في الباب',
                             icon:
                                 _searching
                                     ? Icons.search_off_rounded
@@ -139,7 +140,7 @@ class _ChapterAhadithScreenState extends State<ChapterAhadithScreen> {
                             variant:
                                 _searching
                                     ? AppIconButtonVariant.tonal
-                                    : AppIconButtonVariant.outlined,
+                                    : AppIconButtonVariant.plain,
                             onPressed: _toggleSearch,
                           ),
                           AppIconButton(
@@ -158,7 +159,7 @@ class _ChapterAhadithScreenState extends State<ChapterAhadithScreen> {
                             _searching
                                 ? SearchBarWidget(
                                   controller: _searchController,
-                                  hintText: 'ابحث في أحاديث الباب…',
+                                  hintText: 'ابحث في أحاديث الباب',
                                   onChanged: _cubit.filterAhadith,
                                 )
                                 : null,
@@ -181,7 +182,7 @@ class _ChapterAhadithScreenState extends State<ChapterAhadithScreen> {
                                 (value) => setState(() => _matnOnly = value),
                           ),
                         ),
-                        SliverToBoxAdapter(child: SizedBox(height: 6.h)),
+                        SliverToBoxAdapter(child: SizedBox(height: 8.h)),
                         ChapterHadithList(
                           bookSlug: widget.bookSlug,
                           arabicBookName: widget.arabicBookName,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/monthly_timetable/monthly_timetable_cubit.dart';
@@ -36,13 +37,13 @@ class MonthNavigator extends StatelessWidget {
                     TimetableLabels.month(shown.year, shown.month),
                     style: TextStyles.titleMedium.copyWith(
                       color: palette.primaryText,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   if (!cubit.isOnCurrentMonth)
                     InkWell(
                       onTap: cubit.showCurrentMonth,
-                      borderRadius: BorderRadius.circular(8.r),
+                      borderRadius: BorderRadius.circular(AppRadius.sm.r),
                       child: Padding(
                         padding: EdgeInsets.symmetric(
                           horizontal: 8.w,

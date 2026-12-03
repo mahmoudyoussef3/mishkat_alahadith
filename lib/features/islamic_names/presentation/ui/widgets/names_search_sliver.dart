@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
+import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
 import 'package:mishkat_almasabih/features/islamic_names/domain/entities/islamic_name.dart';
 import 'package:mishkat_almasabih/features/islamic_names/presentation/logic/names_search/names_search_cubit.dart';
+import 'package:mishkat_almasabih/features/islamic_names/presentation/ui/helpers/name_labels.dart';
 import 'package:mishkat_almasabih/features/islamic_names/presentation/ui/widgets/islamic_name_tile.dart';
 
 /// What the names search found, in place of the browsable list.
@@ -38,7 +41,7 @@ class NamesSearchSliver extends StatelessWidget {
                 'جرّب كلمة أخرى، أو اكتب الاسم بالحروف اللاتينية أو بتشكيله',
           ),
           NamesSearchSuccess(:final result) => SliverPadding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
             sliver: SliverList.builder(
               itemCount: result.names.length + 1,
               itemBuilder:
@@ -72,12 +75,12 @@ class _ResultsCount extends StatelessWidget {
     final label =
         shown < total
             ? 'أول ${toArabicDigits('$shown')} من ${toArabicDigits('$total')} نتيجة'
-            : '${toArabicDigits('$total')} نتيجة';
+            : arabicCount(total, resultNoun);
     return Padding(
-      padding: EdgeInsets.only(top: 12.h, bottom: 8.h),
+      padding: EdgeInsets.only(top: AppSpacing.s4.h, bottom: AppSpacing.s2.h),
       child: Text(
         label,
-        style: TextStyles.caption.copyWith(color: palette.secondaryText),
+        style: TextStyles.caption.copyWith(color: palette.gray),
       ),
     );
   }

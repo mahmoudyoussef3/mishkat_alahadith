@@ -6,7 +6,8 @@ import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/functions.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_grade.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_text.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/detail_header.dart';
 import 'package:mishkat_almasabih/features/bookmark/presentation/logic/add_bookmark/add_cubit_cubit.dart';
@@ -138,7 +139,7 @@ class _HadithDetailView extends StatelessWidget {
     final narrator = _nonEmpty(screen.narrator);
 
     return Scaffold(
-      backgroundColor: ColorsManager.secondaryBackground,
+      backgroundColor: AppPaletteOverride.of(context).secondaryBackground,
       // Read aloud is disabled for now; uncomment to bring it back.
       // bottomNavigationBar: ReadAloudBottomBar(
       //   below: withNavigation ? const HadithReaderBar() : null,
@@ -188,10 +189,10 @@ class _HadithDetailView extends StatelessWidget {
                 ),
                 Expanded(
                   child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
+                    duration: AppMotion.base,
                     child: ListView(
                       key: ValueKey(hadithId),
-                      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 24.h),
+                      padding: EdgeInsets.fromLTRB(16.w, 20.h, 16.w, 24.h),
                       children: [
                         HadithReadingCard(
                           text: text.isEmpty ? 'نص الحديث غير متوفر' : text,

@@ -5,6 +5,7 @@ import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/widgets/filter_pill.dart';
 import 'package:mishkat_almasabih/core/widgets/screen_title_header.dart';
 import 'package:mishkat_almasabih/core/widgets/search_bar_widget.dart';
 import 'package:mishkat_almasabih/core/widgets/section_header.dart';
@@ -137,19 +138,17 @@ class _BookmarkViewState extends State<_BookmarkView> {
 
   Widget _filters() {
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(20.w, 14.h, 20.w, 10.h),
+      padding: EdgeInsetsDirectional.fromSTEB(16.w, 12.h, 16.w, 8.h),
       child: Wrap(
         spacing: 8.w,
-        runSpacing: 4.h,
+        runSpacing: 8.h,
         children: [
           for (final category in SavedCategory.values)
-            ChoiceChip(
-              avatar: Icon(category.icon, size: 17.r),
-              showCheckmark: false,
-              label: Text(category.label),
+            FilterPill(
+              label: category.label,
               selected: _selected == category,
-              onSelected: (selected) {
-                if (!selected) return;
+              onTap: () {
+                if (_selected == category) return;
                 FocusManager.instance.primaryFocus?.unfocus();
                 if (_scrollController.hasClients) _scrollController.jumpTo(0);
                 setState(() => _selected = category);
@@ -220,9 +219,8 @@ class _BookmarkViewState extends State<_BookmarkView> {
           chapterCount == 0 &&
           local != null &&
           !hasLocalItemsOrErrors)
-        const SliverToBoxAdapter(
-          child: StateMessage(
-            icon: Icons.bookmark_border_rounded,
+        SliverToBoxAdapter(
+          child: StateMessage.empty(
             title: 'لا توجد محفوظات بعد',
             subtitle: 'اضغط على علامة الحفظ في المحتوى الذي تريد الرجوع إليه.',
           ),
@@ -247,9 +245,9 @@ class _BookmarkViewState extends State<_BookmarkView> {
       ),
       SliverToBoxAdapter(
         child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(20.w, 12.h, 20.w, 10.h),
+          padding: EdgeInsetsDirectional.fromSTEB(16.w, 12.h, 16.w, 8.h),
           child: SearchBarWidget(
-            hintText: 'ابحث في نص الحديث أو ملاحظاتك…',
+            hintText: 'ابحث في نص الحديث أو ملاحظاتك',
             controller: _searchController,
             onChanged: (value) => setState(() => _query = value.trim()),
           ),
@@ -271,7 +269,12 @@ class _LoadingSliver extends StatelessWidget {
   Widget build(BuildContext context) => SliverToBoxAdapter(
     child: Padding(
       padding: EdgeInsets.symmetric(vertical: 24.h),
-      child: const Center(child: CircularProgressIndicator()),
+      child: Center(
+        child: SizedBox.square(
+          dimension: 28.r,
+          child: const CircularProgressIndicator(strokeWidth: 2.5),
+        ),
+      ),
     ),
   );
 }

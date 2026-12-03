@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/filter_pill.dart';
+import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/common/quran_sheet.dart';
 
 import '../../../domain/entities/wird_goals.dart';
 
@@ -16,7 +19,6 @@ Future<WirdGoals?> showWirdGoalsSheet(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
-  backgroundColor: ColorsManager.cardBackground,
   builder: (_) => _WirdGoalsSheet(current: current),
 );
 
@@ -38,17 +40,16 @@ class _WirdGoalsSheetState extends State<_WirdGoalsSheet> {
       textDirection: TextDirection.rtl,
       child: SafeArea(
         child: Padding(
-          padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 16.h),
+          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('أهدافي اليومية', style: TextStyles.sectionTitle),
-                SizedBox(height: 4.h),
-                Text(
-                  'اختر قدراً يمكنك المداومة عليه؛ أحب العمل إلى الله أدومه وإن قلّ.',
-                  style: TextStyles.caption,
+                const QuranSheetHeader(
+                  title: 'أهدافي اليومية',
+                  subtitle:
+                      'اختر قدراً يمكنك المداومة عليه؛ أحب العمل إلى الله أدومه وإن قلّ.',
                 ),
                 SizedBox(height: 20.h),
                 _GoalPicker(
@@ -84,20 +85,10 @@ class _WirdGoalsSheetState extends State<_WirdGoalsSheet> {
                 SizedBox(height: 24.h),
                 FilledButton(
                   style: FilledButton.styleFrom(
-                    backgroundColor: ColorsManager.primaryPurple,
-                    foregroundColor: ColorsManager.white,
-                    minimumSize: Size.fromHeight(48.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16.r),
-                    ),
+                    minimumSize: Size.fromHeight(AppSizes.button.h),
                   ),
                   onPressed: () => Navigator.of(context).pop(_goals),
-                  child: Text(
-                    'حفظ الأهداف',
-                    style: TextStyles.buttonText.copyWith(
-                      color: ColorsManager.white,
-                    ),
-                  ),
+                  child: const Text('حفظ الأهداف'),
                 ),
               ],
             ),
@@ -135,14 +126,22 @@ class _GoalPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            Icon(icon, size: 20.r, color: ColorsManager.purpleText),
+            Icon(icon, size: 20.r, color: palette.primaryGold),
             SizedBox(width: 8.w),
-            Expanded(child: Text(title, style: TextStyles.titleSmall)),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyles.titleSmall.copyWith(
+                  color: palette.primaryText,
+                ),
+              ),
+            ),
             _StepButton(
               icon: Icons.remove_rounded,
               tooltip: 'إنقاص',
@@ -155,7 +154,9 @@ class _GoalPicker extends StatelessWidget {
                 '${toArabicDigits('$value')} $unit',
                 textAlign: TextAlign.center,
                 style: TextStyles.titleSmall.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
+                  color: palette.primaryText,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ),
@@ -167,7 +168,7 @@ class _GoalPicker extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: 10.h),
+        SizedBox(height: 12.h),
         Wrap(
           spacing: 8.w,
           runSpacing: 8.h,
@@ -181,8 +182,11 @@ class _GoalPicker extends StatelessWidget {
           ],
         ),
         if (hint != null) ...[
-          SizedBox(height: 6.h),
-          Text(hint!, style: TextStyles.caption),
+          SizedBox(height: 8.h),
+          Text(
+            hint!,
+            style: TextStyles.caption.copyWith(color: palette.gray),
+          ),
         ],
       ],
     );
@@ -201,10 +205,10 @@ class _StepButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => IconButton.filledTonal(
+  Widget build(BuildContext context) => AppIconButton(
     tooltip: tooltip,
     onPressed: onPressed,
-    icon: Icon(icon),
-    visualDensity: VisualDensity.compact,
+    icon: icon,
+    variant: AppIconButtonVariant.outlined,
   );
 }

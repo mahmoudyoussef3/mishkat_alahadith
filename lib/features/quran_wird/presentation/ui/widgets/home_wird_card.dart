@@ -3,19 +3,20 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
-import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
+import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/models/quran_hub_args.dart';
 
 import '../../../domain/entities/wird_insights.dart';
 import '../../logic/wird_progress_cubit.dart';
 import '../helpers/wird_labels.dart';
-import 'wird_ring.dart';
 import 'wird_week_strip.dart';
 
-/// Home's daily wird: today's listening and reading against the goals, the
-/// streak, the week, and a way back into each. Tapping the header opens the
+/// Home's daily wird on the card surface: today's listening and reading
+/// against the goals as gold bars, the streak, the week, and a way back
+/// into each (reading is the primary action). Tapping the header opens the
 /// insights.
 class HomeWirdCard extends StatefulWidget {
   const HomeWirdCard({super.key, this.listeningRoute = Routes.quranHub});
@@ -53,7 +54,7 @@ class _HomeWirdCardState extends State<HomeWirdCard>
     return BlocBuilder<WirdProgressCubit, WirdProgressState>(
       builder:
           (context, state) => AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
+            duration: AppMotion.base,
             child: switch (state) {
               WirdProgressLoading() => const _WirdCardPlaceholder(),
               WirdProgressFailed(:final message) => _WirdCardError(
@@ -80,63 +81,88 @@ class _WirdCardBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final insights = state.insights;
     final today = insights.today;
+    void listen() => context.pushNamed(listeningRoute);
+    void read() => context.pushNamed(
+      Routes.quranHubPage,
+      arguments: MushafPageArgs(state.lastReadPage ?? 1),
+    );
+    final listenAction = state.isListening ? 'يُتلى الآن' : 'استمع';
+    final readAction = state.lastReadPage == null ? 'ابدأ القراءة' : 'تابع';
 
-    return HeroSurface(
-      showImage: false,
-      radius: 24.r,
-      padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 10.h),
+    return _WirdCardSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Header(insights: insights),
-          SizedBox(height: 14.h),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _TrackTile(
-                  title: 'الاستماع',
-                  unit: 'دقيقة',
-                  icon: Icons.headphones_rounded,
-                  color: ColorsManager.lightPurple,
-                  fraction: today.listeningFraction,
-                  value: WirdLabels.ratio(
-                    today.listenedMinutes,
-                    today.goals.listeningMinutes,
+          SizedBox(height: 12.h),
+          _TrackRow(
+            title: 'الاستماع',
+            unit: 'دقيقة',
+            icon: Icons.headphones_rounded,
+            fraction: today.listeningFraction,
+            value: WirdLabels.ratio(
+              today.listenedMinutes,
+              today.goals.listeningMinutes,
+            ),
+            met: today.listeningMet,
+            action: listenAction,
+            onTap: listen,
+          ),
+          SizedBox(height: 12.h),
+          _TrackRow(
+            title: 'القراءة',
+            unit: 'صفحة',
+            icon: Icons.menu_book_rounded,
+            fraction: today.readingFraction,
+            value: WirdLabels.ratio(today.pagesRead, today.goals.readingPages),
+            met: today.readingMet,
+            action: readAction,
+            onTap: read,
+          ),
+          SizedBox(height: 12.h),
+          // The rows above carry these actions for screen readers.
+          ExcludeSemantics(
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: listen,
+                    icon: Icon(
+                      state.isListening
+                          ? Icons.graphic_eq_rounded
+                          : Icons.headphones_rounded,
+                    ),
+                    label: Text(listenAction),
                   ),
-                  met: today.listeningMet,
-                  live: state.isListening,
-                  action: state.isListening ? 'يُتلى الآن' : 'استمع',
-                  onTap: () => context.pushNamed(listeningRoute),
                 ),
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: _TrackTile(
-                  title: 'القراءة',
-                  unit: 'صفحة',
-                  icon: Icons.menu_book_rounded,
-                  color: ColorsManager.goldBright,
-                  fraction: today.readingFraction,
-                  value: WirdLabels.ratio(
-                    today.pagesRead,
-                    today.goals.readingPages,
-                  ),
-                  met: today.readingMet,
-                  action: state.lastReadPage == null ? 'ابدأ القراءة' : 'تابع',
-                  onTap:
-                      () => context.pushNamed(
-                        Routes.quranHubPage,
-                        arguments: MushafPageArgs(state.lastReadPage ?? 1),
-                      ),
+                SizedBox(width: 8.w),
+                Expanded(
+                  child: FilledButton(onPressed: read, child: Text(readAction)),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           SizedBox(height: 12.h),
           WirdWeekStrip(week: insights.week),
         ],
       ),
+    );
+  }
+}
+
+/// The card surface the wird is drawn on, in every state.
+class _WirdCardSurface extends StatelessWidget {
+  const _WirdCardSurface({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    return Container(
+      padding: EdgeInsets.all(AppSpacing.s4.r),
+      decoration: AppSurfaces.card(palette, radius: AppRadius.lg.r),
+      child: child,
     );
   }
 }
@@ -148,7 +174,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final white = ColorsManager.white;
+    final palette = AppPaletteOverride.of(context);
     final remaining = WirdLabels.remaining(insights.today);
 
     return Semantics(
@@ -156,7 +182,7 @@ class _Header extends StatelessWidget {
       label: 'الورد اليومي، عرض التفاصيل',
       excludeSemantics: true,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
         onTap: () => context.pushNamed(Routes.quranWird),
         child: Row(
           children: [
@@ -166,30 +192,23 @@ class _Header extends StatelessWidget {
                 children: [
                   Text(
                     'وردك اليوم',
-                    style: TextStyles.titleMedium.copyWith(
-                      color: white,
-                      fontWeight: FontWeight.w800,
+                    style: TextStyles.titleLarge.copyWith(
+                      color: palette.primaryText,
                     ),
                   ),
-                  SizedBox(height: 2.h),
                   Text(
                     remaining ?? WirdLabels.headline(insights.today),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyles.caption.copyWith(
-                      color: white.withValues(alpha: 0.72),
-                    ),
+                    style: TextStyles.caption.copyWith(color: palette.gray),
                   ),
                 ],
               ),
             ),
             SizedBox(width: 8.w),
-            _StreakChip(days: insights.currentStreak),
+            _StreakBadge(days: insights.currentStreak),
             SizedBox(width: 4.w),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: white.withValues(alpha: 0.6),
-            ),
+            Icon(Icons.chevron_right_rounded, color: palette.gray),
           ],
         ),
       ),
@@ -197,158 +216,130 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _StreakChip extends StatelessWidget {
-  const _StreakChip({required this.days});
+/// The streak as a badge: gold once a day is kept, neutral before.
+class _StreakBadge extends StatelessWidget {
+  const _StreakBadge({required this.days});
 
   final int days;
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final active = days > 0;
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-      decoration: BoxDecoration(
-        color: ColorsManager.white.withValues(alpha: active ? 0.14 : 0.08),
-        borderRadius: BorderRadius.circular(20.r),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.local_fire_department_rounded,
-            size: 16.r,
-            color:
-                active
-                    ? ColorsManager.goldBright
-                    : ColorsManager.white.withValues(alpha: 0.5),
-          ),
-          SizedBox(width: 4.w),
-          Text(
-            WirdLabels.streak(days),
-            style: TextStyles.chipLabel.copyWith(
-              color: ColorsManager.white,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
+    return AppBadge(
+      icon: Icons.local_fire_department_rounded,
+      label: WirdLabels.streak(days),
+      background: active ? palette.goldSoft : palette.lightGray,
+      foreground: active ? palette.goldInk : palette.secondaryText,
     );
   }
 }
 
-class _TrackTile extends StatelessWidget {
-  const _TrackTile({
+/// One goal: its name, how far today has come, and a gold bar on the
+/// sunken track. Tapping it does what its action says.
+class _TrackRow extends StatelessWidget {
+  const _TrackRow({
     required this.title,
     required this.unit,
     required this.icon,
-    required this.color,
     required this.fraction,
     required this.value,
     required this.met,
     required this.action,
     required this.onTap,
-    this.live = false,
   });
 
   final String title;
   final String unit;
   final IconData icon;
-  final Color color;
   final double fraction;
   final String value;
   final bool met;
-  final bool live;
   final String action;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final white = ColorsManager.white;
+    final palette = AppPaletteOverride.of(context);
     return Semantics(
       button: true,
       label: '$title: $value $unit، $action',
       excludeSemantics: true,
-      child: Material(
-        color: white.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(18.r),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18.r),
-          onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 12.h),
-            child: Column(
-              children: [
-                WirdRing(
-                  progress: fraction,
-                  size: 76.r,
-                  strokeWidth: 7.r,
-                  color: color,
-                  trackColor: white.withValues(alpha: 0.12),
-                  child:
-                      met
-                          ? Icon(Icons.check_rounded, size: 30.r, color: color)
-                          : Icon(icon, size: 24.r, color: color),
-                ),
-                SizedBox(height: 8.h),
-                Text(
-                  title,
-                  style: TextStyles.chipLabel.copyWith(
-                    color: white.withValues(alpha: 0.8),
-                    fontWeight: FontWeight.w600,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.sm.r),
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 4.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    met ? Icons.check_circle_rounded : icon,
+                    size: 20.r,
+                    color: palette.primaryGold,
                   ),
-                ),
-                Text(
-                  value,
-                  style: TextStyles.titleMedium.copyWith(
-                    color: white,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  unit,
-                  style: TextStyles.caption.copyWith(
-                    color: white.withValues(alpha: 0.6),
-                  ),
-                ),
-                SizedBox(height: 8.h),
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 10.w,
-                    vertical: 5.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: live ? 0.32 : 0.18),
-                    borderRadius: BorderRadius.circular(20.r),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (live) ...[
-                        Icon(
-                          Icons.graphic_eq_rounded,
-                          size: 14.r,
-                          color: color,
-                        ),
-                        SizedBox(width: 4.w),
-                      ],
-                      Flexible(
-                        child: Text(
-                          action,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyles.chipLabel.copyWith(
-                            color: color,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyles.titleSmall.copyWith(
+                        color: palette.primaryText,
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
-            ),
+                  SizedBox(width: 8.w),
+                  Text(
+                    value,
+                    style: TextStyles.titleSmall.copyWith(
+                      color: palette.primaryText,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  SizedBox(width: 4.w),
+                  Text(
+                    unit,
+                    style: TextStyles.caption.copyWith(color: palette.gray),
+                  ),
+                ],
+              ),
+              SizedBox(height: 8.h),
+              _WirdBar(fraction: fraction),
+            ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Today's progress toward a goal: gold on the sunken track, easing to its
+/// value.
+class _WirdBar extends StatelessWidget {
+  const _WirdBar({required this.fraction});
+
+  final double fraction;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: fraction.clamp(0.0, 1.0)),
+        duration: AppMotion.base,
+        curve: AppMotion.curve,
+        builder:
+            (context, value, _) => LinearProgressIndicator(
+              value: value,
+              minHeight: 6.h,
+              color: palette.primaryGold,
+              backgroundColor: palette.lightGray,
+            ),
       ),
     );
   }
@@ -359,22 +350,38 @@ class _WirdCardPlaceholder extends StatelessWidget {
   const _WirdCardPlaceholder();
 
   @override
-  Widget build(BuildContext context) => HeroSurface(
-    showImage: false,
-    radius: 24.r,
-    child: SizedBox(
-      height: 250.h,
-      child: Center(
-        child: SizedBox.square(
-          dimension: 22.r,
-          child: CircularProgressIndicator(
-            strokeWidth: 2.5,
-            color: ColorsManager.white.withValues(alpha: 0.7),
-          ),
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    Widget block(double height, {double? width}) => Container(
+      height: height,
+      width: width,
+      decoration: BoxDecoration(
+        color: palette.shimmerBase,
+        borderRadius: BorderRadius.circular(AppRadius.sm.r),
+      ),
+    );
+    return Semantics(
+      label: 'جارٍ التحميل',
+      child: _WirdCardSurface(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            block(20.h, width: 120.w),
+            SizedBox(height: 8.h),
+            block(12.h, width: 180.w),
+            SizedBox(height: 20.h),
+            block(6.h),
+            SizedBox(height: 24.h),
+            block(6.h),
+            SizedBox(height: 20.h),
+            block(AppSizes.button.h),
+            SizedBox(height: 16.h),
+            block(44.h),
+          ],
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _WirdCardError extends StatelessWidget {
@@ -383,31 +390,27 @@ class _WirdCardError extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) => HeroSurface(
-    showImage: false,
-    radius: 24.r,
-    padding: EdgeInsets.all(16.r),
-    child: Row(
-      children: [
-        Icon(Icons.error_outline_rounded, color: ColorsManager.goldBright),
-        SizedBox(width: 12.w),
-        Expanded(
-          child: Text(
-            message,
-            style: TextStyles.caption.copyWith(color: ColorsManager.white),
-          ),
-        ),
-        TextButton(
-          onPressed: context.read<WirdProgressCubit>().load,
-          child: Text(
-            'أعد المحاولة',
-            style: TextStyles.chipLabel.copyWith(
-              color: ColorsManager.goldBright,
-              fontWeight: FontWeight.w800,
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    return _WirdCardSurface(
+      child: Row(
+        children: [
+          Icon(Icons.error_outline_rounded, color: palette.error),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyles.bodyMedium.copyWith(
+                color: palette.secondaryText,
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+          TextButton(
+            onPressed: context.read<WirdProgressCubit>().load,
+            child: const Text('أعد المحاولة'),
+          ),
+        ],
+      ),
+    );
+  }
 }

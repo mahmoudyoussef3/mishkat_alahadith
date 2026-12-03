@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/features/quran/domain/entities/quran_commentary.dart';
@@ -35,7 +36,7 @@ class AyahCommentarySection extends StatelessWidget {
               chipLabel: commentary?.tafsir?.edition.name ?? 'اختيار التفسير',
               onChip: () => _pickTafsir(context, state.settings.tafsirId),
             ),
-            SizedBox(height: 10.h),
+            SizedBox(height: 12.h),
             switch (state) {
               AyahCommentaryLoading() => const _LoadingCard(),
               AyahCommentaryFailure(:final message) => _FailureCard(
@@ -47,7 +48,7 @@ class AyahCommentarySection extends StatelessWidget {
                 emptyMessage: 'لا يتوفر تفسير لهذه الآية في هذا الإصدار',
               ),
             },
-            SizedBox(height: 14.h),
+            SizedBox(height: 16.h),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(
@@ -93,10 +94,7 @@ class _SectionTitle extends StatelessWidget {
           header: true,
           child: Text(
             title,
-            style: TextStyles.sectionTitle.copyWith(
-              fontSize: 16.sp,
-              color: palette.primaryText,
-            ),
+            style: TextStyles.titleLarge.copyWith(color: palette.primaryText),
           ),
         ),
         SizedBox(width: 12.w),
@@ -109,11 +107,9 @@ class _SectionTitle extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: onChip,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 6.h,
-                  ),
+                child: Container(
+                  constraints: BoxConstraints(minHeight: AppSizes.chip.h),
+                  padding: EdgeInsets.symmetric(horizontal: 14.w),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -122,14 +118,13 @@ class _SectionTitle extends StatelessWidget {
                         size: 16.r,
                         color: palette.purpleText,
                       ),
-                      SizedBox(width: 6.w),
+                      SizedBox(width: 4.w),
                       Flexible(
                         child: Text(
                           chipLabel,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyles.chipLabel.copyWith(
-                            fontSize: 12.5.sp,
                             color: palette.purpleText,
                           ),
                         ),
@@ -176,10 +171,10 @@ class _PassageCardState extends State<_PassageCard> {
     final foldable = passage.text.length > _PassageCard._foldThreshold;
     final folded = foldable && !_expanded;
     return Container(
-      padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 6.h),
+      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 4.h),
       decoration: BoxDecoration(
         color: palette.cardBackground,
-        borderRadius: BorderRadius.circular(18.r),
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
         border: Border.all(color: palette.border),
       ),
       child: Column(
@@ -191,8 +186,6 @@ class _PassageCardState extends State<_PassageCard> {
             maxLines: folded ? _PassageCard._foldedLines : null,
             overflow: folded ? TextOverflow.fade : TextOverflow.visible,
             style: TextStyles.explanationBody.copyWith(
-              fontSize: 15.sp,
-              height: 1.9,
               color: palette.primaryText,
             ),
           ),
@@ -248,12 +241,12 @@ class _LoadingCard extends StatelessWidget {
               Container(
                 height: 12.h,
                 margin: EdgeInsetsDirectional.only(
-                  bottom: 10.h,
+                  bottom: 12.h,
                   end: i == _lines - 1 ? 80.w : 0,
                 ),
                 decoration: BoxDecoration(
                   color: palette.shimmerBase,
-                  borderRadius: BorderRadius.circular(6.r),
+                  borderRadius: BorderRadius.circular(AppRadius.sm.r),
                 ),
               ),
           ],
@@ -273,22 +266,19 @@ class _FailureCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Container(
-      padding: EdgeInsetsDirectional.fromSTEB(14.w, 10.h, 6.w, 10.h),
+      padding: EdgeInsetsDirectional.fromSTEB(16.w, 8.h, 8.w, 8.h),
       decoration: BoxDecoration(
         color: palette.secondaryBackground,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
       ),
       child: Row(
         children: [
           Icon(Icons.cloud_off_rounded, size: 20.r, color: palette.gray),
-          SizedBox(width: 10.w),
+          SizedBox(width: 12.w),
           Expanded(
             child: Text(
               message,
-              style: TextStyles.caption.copyWith(
-                fontSize: 13.sp,
-                color: palette.secondaryText,
-              ),
+              style: TextStyles.caption.copyWith(color: palette.secondaryText),
             ),
           ),
           TextButton(onPressed: onRetry, child: const Text('إعادة المحاولة')),
@@ -307,17 +297,14 @@ class _Note extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       decoration: BoxDecoration(
         color: palette.secondaryBackground,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
       ),
       child: Text(
         text,
-        style: TextStyles.caption.copyWith(
-          fontSize: 13.sp,
-          color: palette.secondaryText,
-        ),
+        style: TextStyles.caption.copyWith(color: palette.secondaryText),
       ),
     );
   }

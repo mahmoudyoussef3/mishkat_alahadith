@@ -3,11 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
-import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_search_field.dart';
+import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
+import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/common/quran_sheet.dart';
 
 import '../../../../domain/entities/hub_catalog.dart';
 import '../../../../domain/services/surah_filter.dart';
@@ -23,7 +24,6 @@ Future<void> _sheet(BuildContext context, WidgetBuilder builder) {
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: AppPaletteOverride.of(context).secondaryBackground,
     builder:
         (sheetContext) => MultiBlocProvider(
           providers: [
@@ -97,19 +97,10 @@ class _QueueSheetState extends State<_QueueSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'سور القرآن الكريم',
-                      style: TextStyles.titleLarge.copyWith(
-                        color: palette.primaryText,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    SizedBox(height: 2.h),
-                    Text(
-                      '${toArabicDigits('${queue.surahs.length}')} سورة · اختر سورة لتشغيلها',
-                      style: TextStyles.caption.copyWith(
-                        color: palette.secondaryText,
-                      ),
+                    QuranSheetHeader(
+                      title: 'سور القرآن الكريم',
+                      subtitle:
+                          '${toArabicDigits('${queue.surahs.length}')} سورة · اختر سورة لتشغيلها',
                     ),
                     if (catalog != null) ...[
                       SizedBox(height: 12.h),
@@ -146,7 +137,7 @@ class _QueueSheetState extends State<_QueueSheet> {
                                 Navigator.of(context).pop();
                                 context.read<QuranListenCubit>().jumpTo(number);
                               },
-                              leading: UmmahNumberBadge(
+                              leading: HubNumberBadge(
                                 number: number,
                                 active: current,
                               ),
@@ -162,7 +153,7 @@ class _QueueSheetState extends State<_QueueSheet> {
                                         state.isPlaying
                                             ? Icons.graphic_eq_rounded
                                             : Icons.play_arrow_rounded,
-                                        color: palette.primaryPurple,
+                                        color: palette.purpleText,
                                       )
                                       : null,
                             );
@@ -186,7 +177,6 @@ class _SleepSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
     final cubit = context.read<QuranListenCubit>();
     final endsAt = cubit.sleepEndsAt;
     return SafeArea(
@@ -196,20 +186,14 @@ class _SleepSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'مؤقت النوم',
-              style: TextStyles.titleLarge.copyWith(
-                color: palette.primaryText,
-                fontWeight: FontWeight.w800,
-              ),
+            QuranSheetHeader(
+              title: 'مؤقت النوم',
+              subtitle:
+                  endsAt == null
+                      ? 'يوقف التلاوة تلقائياً بعد المدة التي تختارها'
+                      : 'تتوقف التلاوة بعد ${toArabicDigits('${endsAt.difference(DateTime.now()).inMinutes + 1}')} دقيقة تقريباً',
             ),
-            Text(
-              endsAt == null
-                  ? 'يوقف التلاوة تلقائياً بعد المدة التي تختارها'
-                  : 'تتوقف التلاوة بعد ${toArabicDigits('${endsAt.difference(DateTime.now()).inMinutes + 1}')} دقيقة تقريباً',
-              style: TextStyles.caption.copyWith(color: palette.secondaryText),
-            ),
-            SizedBox(height: 14.h),
+            SizedBox(height: 16.h),
             Wrap(
               spacing: 8.w,
               runSpacing: 8.h,
@@ -282,7 +266,7 @@ class _ReciterSheet extends StatelessWidget {
                       reciter.id == selected
                           ? Icon(
                             Icons.check_circle_rounded,
-                            color: palette.primaryPurple,
+                            color: palette.purpleText,
                           )
                           : null,
                 );
@@ -292,7 +276,10 @@ class _ReciterSheet extends StatelessWidget {
               message: message,
               onRetry: context.read<QuranCatalogCubit>().load,
             ),
-            HubLoading() => const Center(child: CircularProgressIndicator()),
+            HubLoading() => SingleChildScrollView(
+              controller: controller,
+              child: const UmmahLoadingList(),
+            ),
           },
     );
   }

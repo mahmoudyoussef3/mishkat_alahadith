@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 
@@ -65,7 +66,7 @@ class _YourReciterCard extends StatelessWidget {
           child: Row(
             children: [
               ReciterAvatar(reciter: reciter, size: 84.r, ring: true),
-              SizedBox(width: 14.w),
+              SizedBox(width: 16.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,7 +77,7 @@ class _YourReciterCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyles.titleLarge.copyWith(
                         color: palette.primaryText,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
@@ -89,14 +90,8 @@ class _YourReciterCard extends StatelessWidget {
                         color: palette.secondaryText,
                       ),
                     ),
-                    SizedBox(height: 10.h),
+                    SizedBox(height: 12.h),
                     FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: palette.primaryPurple,
-                        foregroundColor: Colors.white,
-                        shape: const StadiumBorder(),
-                        visualDensity: VisualDensity.compact,
-                      ),
                       onPressed:
                           () => HubNavigation.play(
                             context,
@@ -152,12 +147,12 @@ class _RecitersCarousel extends StatelessWidget {
       actionLabel: 'عرض الكل',
       onAction: () => Navigator.of(context).pushNamed(Routes.quranHubReciters),
       child: SizedBox(
-        height: avatarSize + nameHeight + recitationHeight + 40.r,
+        height: avatarSize + nameHeight + recitationHeight + 44.r,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: EdgeInsets.symmetric(horizontal: 16.w),
           itemCount: catalog.reciters.length,
-          separatorBuilder: (_, __) => SizedBox(width: 10.w),
+          separatorBuilder: (_, __) => SizedBox(width: 8.w),
           itemBuilder: (context, index) {
             final reciter = catalog.reciters[index];
             final isSelected = reciter.id == selected;
@@ -171,7 +166,7 @@ class _RecitersCarousel extends StatelessWidget {
                 button: true,
                 selected: isSelected,
                 child: UmmahCard(
-                  padding: EdgeInsets.all(10.r),
+                  padding: EdgeInsets.all(12.r),
                   onTap: () => HubNavigation.openReciter(context, reciter),
                   child: Column(
                     children: [
@@ -244,7 +239,7 @@ class _FavoritesStrip extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           padding: EdgeInsets.symmetric(horizontal: 16.w),
           itemCount: surahs.length,
-          separatorBuilder: (_, __) => SizedBox(width: 10.w),
+          separatorBuilder: (_, __) => SizedBox(width: 8.w),
           itemBuilder: (context, index) {
             final surah = surahs[index];
             return UmmahGradientTile(
@@ -300,12 +295,12 @@ class _CollectionsList extends StatelessWidget {
                   width: 40.r,
                   height: 40.r,
                   decoration: BoxDecoration(
-                    color: palette.primarySoft,
-                    borderRadius: BorderRadius.circular(12.r),
+                    color: palette.goldSoft,
+                    borderRadius: BorderRadius.circular(AppRadius.md.r),
                   ),
                   child: Icon(
                     _icons[index % _icons.length],
-                    color: palette.purpleText,
+                    color: palette.goldInk,
                     size: 20.r,
                   ),
                 ),

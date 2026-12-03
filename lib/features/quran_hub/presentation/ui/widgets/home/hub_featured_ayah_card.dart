@@ -4,8 +4,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
-import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
+import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
+import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_search_field.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -55,7 +58,7 @@ class _HubFeaturedAyahCardState extends State<HubFeaturedAyahCard>
       child: BlocBuilder<FeaturedAyahCubit, HubLoad<FeaturedAyah>>(
         builder:
             (context, state) => AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
+              duration: AppMotion.base,
               child: switch (state) {
                 HubLoaded(:final data) => _Card(
                   key: ValueKey(data.verse.verseKey),
@@ -95,67 +98,63 @@ class _CardState extends State<_Card> {
     final palette = AppPaletteOverride.of(context);
     final reference =
         'سورة ${ayah.surahNameArabic} · ${ayahLabel(ayah.verse.ayah)}';
-    return HeroSurface(
-      padding: EdgeInsets.fromLTRB(18.w, 16.h, 18.w, 14.h),
+    return Container(
+      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 16.h),
+      decoration: BoxDecoration(
+        color: palette.goldSoft,
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
+        border: Border.all(color: palette.border),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 3.h),
-                decoration: BoxDecoration(
-                  color: palette.goldBright,
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
-                child: Text(
-                  'آية اليوم',
-                  style: TextStyles.labelSmall.copyWith(
-                    color: palette.onGoldBright,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
+              AppBadge(
+                label: 'آية اليوم',
+                background: palette.cardBackground,
+                foreground: palette.goldInk,
               ),
             ],
           ),
-          SizedBox(height: 6.h),
+          SizedBox(height: 8.h),
           QuranVerseText(
             text: ayah.verse.arabic,
-            color: Colors.white,
+            color: palette.primaryText,
             size: 22.sp,
             textAlign: TextAlign.center,
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: 8.h),
           Text(
             reference,
-            style: TextStyles.caption.copyWith(color: palette.goldBright),
+            style: TextStyles.caption.copyWith(color: palette.goldInk),
           ),
           SizedBox(height: 12.h),
           Row(
             children: [
               Expanded(
                 child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: Colors.black87,
-                    shape: const StadiumBorder(),
-                  ),
                   onPressed: _loadingAudio ? null : _listen,
                   icon:
                       _loadingAudio
-                          ? const SizedBox.square(
-                            dimension: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ? SizedBox.square(
+                            dimension: 16.r,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: palette.disabledText,
+                            ),
                           )
                           : const Icon(Icons.play_arrow_rounded),
                   label: const Text('استمع إليها'),
                 ),
               ),
               SizedBox(width: 8.w),
-              _RoundAction(
+              AppIconButton(
                 icon: Icons.auto_stories_rounded,
                 tooltip: 'تدبّر الآية',
-                onTap:
+                variant: AppIconButtonVariant.outlined,
+                size: 48.r,
+                onPressed:
                     () => HubNavigation.openAyah(
                       context,
                       ayah.surahNumber,
@@ -163,10 +162,12 @@ class _CardState extends State<_Card> {
                     ),
               ),
               SizedBox(width: 8.w),
-              _RoundAction(
+              AppIconButton(
                 icon: Icons.share_rounded,
                 tooltip: 'مشاركة',
-                onTap:
+                variant: AppIconButtonVariant.outlined,
+                size: 48.r,
+                onPressed:
                     () => UmmahShare.share(
                       '${TajweedMarkup.strip(ayah.verse.arabic)}\n\n'
                       '﴿$reference﴾',
@@ -217,29 +218,6 @@ class _CardState extends State<_Card> {
   }
 }
 
-class _RoundAction extends StatelessWidget {
-  const _RoundAction({
-    required this.icon,
-    required this.tooltip,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => IconButton.filled(
-    tooltip: tooltip,
-    style: IconButton.styleFrom(
-      backgroundColor: Colors.white.withValues(alpha: 0.14),
-      foregroundColor: Colors.white,
-    ),
-    onPressed: onTap,
-    icon: Icon(icon),
-  );
-}
-
 class _Placeholder extends StatelessWidget {
   const _Placeholder();
 
@@ -252,8 +230,8 @@ class _Placeholder extends StatelessWidget {
       child: Container(
         height: 240.h,
         decoration: BoxDecoration(
-          color: palette.cardBackground,
-          borderRadius: BorderRadius.circular(24.r),
+          color: palette.shimmerBase,
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
         ),
       ),
     );
@@ -267,16 +245,17 @@ class _Unavailable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return HeroSurface(
+    final palette = AppPaletteOverride.of(context);
+    return UmmahCard(
       onTap: onRetry,
       child: Row(
         children: [
-          const Icon(Icons.cloud_off_rounded, color: Colors.white70),
+          Icon(Icons.cloud_off_rounded, color: palette.secondaryText),
           SizedBox(width: 12.w),
           Expanded(
             child: Text(
               'تعذر عرض آية اليوم. اضغط لإعادة المحاولة',
-              style: TextStyles.bodyMedium.copyWith(color: Colors.white),
+              style: TextStyles.bodyMedium.copyWith(color: palette.primaryText),
             ),
           ),
         ],

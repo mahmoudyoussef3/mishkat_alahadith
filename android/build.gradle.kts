@@ -31,6 +31,20 @@ subprojects {
     }
 }
 subprojects {
+    if (name in listOf("app", "home_widget")) {
+        // Keep the widget plugin on the app's Glance version. Newer previews require API 37.
+        configurations.configureEach {
+            resolutionStrategy.force("androidx.glance:glance-appwidget:1.1.1")
+        }
+    }
+    if (name in listOf("flutter_compass_v2", "fluttertoast")) {
+        // These plugins hardcode API 33, but their AndroidX dependencies require API 34 or newer.
+        pluginManager.withPlugin("com.android.library") {
+            extensions.getByType<com.android.build.api.variant.LibraryAndroidComponentsExtension>().finalizeDsl {
+                it.compileSdk = 36
+            }
+        }
+    }
     project.evaluationDependsOn(":app")
 }
 

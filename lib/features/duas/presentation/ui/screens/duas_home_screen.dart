@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_screen.dart';
 import 'package:mishkat_almasabih/features/duas/domain/entities/dua_category.dart';
@@ -36,9 +37,16 @@ class DuasHomeScreen extends StatelessWidget {
       onRefresh: () => _refresh(context),
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.gutter.w,
+            AppSpacing.s4.h,
+            AppSpacing.gutter.w,
+            0,
+          ),
           sliver: SliverToBoxAdapter(
-            child: DuaOfMomentCard(onOpen: (detail) => _openDua(context, detail)),
+            child: DuaOfMomentCard(
+              onOpen: (detail) => _openDua(context, detail),
+            ),
           ),
         ),
         DuaCategoriesSlivers(
@@ -68,6 +76,9 @@ class DuasHomeScreen extends StatelessWidget {
   void _openCategory(BuildContext context, DuaCategory category) =>
       Navigator.of(context).pushNamed(
         DuasRoutes.category,
-        arguments: DuaCategoryArgs(categoryId: category.id, name: category.name),
+        arguments: DuaCategoryArgs(
+          categoryId: category.id,
+          name: category.name,
+        ),
       );
 }

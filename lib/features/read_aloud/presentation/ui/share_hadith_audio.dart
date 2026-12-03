@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/functions.dart';
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/features/read_aloud/domain/entities/hadith_speech_request.dart';
@@ -64,12 +64,8 @@ class _RecordingDialog extends StatelessWidget {
     return PopScope(
       canPop: false,
       child: Dialog(
-        backgroundColor: ColorsManager.elevatedSurface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20.r),
-        ),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 22.h),
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
           child: Directionality(
             textDirection: TextDirection.rtl,
             child: Row(
@@ -77,8 +73,8 @@ class _RecordingDialog extends StatelessWidget {
                 SizedBox.square(
                   dimension: 26.r,
                   child: CircularProgressIndicator(
-                    strokeWidth: 2.6,
-                    color: ColorsManager.primaryPurple,
+                    strokeWidth: 2.5,
+                    color: AppPaletteOverride.of(context).primaryPurple,
                   ),
                 ),
                 SizedBox(width: 16.w),
@@ -90,7 +86,7 @@ class _RecordingDialog extends StatelessWidget {
                       Text(
                         'جارٍ تجهيز المقطع الصوتي',
                         style: TextStyles.titleMedium.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       Text(

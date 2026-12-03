@@ -38,7 +38,7 @@ class AppearanceSection extends StatelessWidget {
               (context, scale) => SettingsTile(
                 icon: Icons.format_size_rounded,
                 title: 'حجم خط الحديث',
-                subtitle: scale.label,
+                value: scale.label,
                 onTap: () => showHadithFontSizeSheet(context),
               ),
         ),

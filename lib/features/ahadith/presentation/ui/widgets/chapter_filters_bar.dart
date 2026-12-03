@@ -24,19 +24,23 @@ class ChapterFiltersBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<AhadithsCubit, AhadithsState>(
       buildWhen:
-          (previous, current) =>
-              _signature(previous) != _signature(current),
+          (previous, current) => _signature(previous) != _signature(current),
       builder: (context, state) {
         final (texts, grades, total, selected) = switch (state) {
-          AhadithsSuccess(:final allAhadith, :final totalCount, :final gradeFilter) => (
-            allAhadith.map((h) => h.hadithArabic ?? ''),
-            {
-              for (final h in allAhadith)
-                if (HadithGrade.tryParse(h.status) case final grade?) grade,
-            },
-            totalCount ?? allAhadith.length,
-            gradeFilter,
-          ),
+          AhadithsSuccess(
+            :final allAhadith,
+            :final totalCount,
+            :final gradeFilter,
+          ) =>
+            (
+              allAhadith.map((h) => h.hadithArabic ?? ''),
+              {
+                for (final h in allAhadith)
+                  if (HadithGrade.tryParse(h.status) case final grade?) grade,
+              },
+              totalCount ?? allAhadith.length,
+              gradeFilter,
+            ),
           LocalAhadithsSuccess(:final hadiths) => (
             hadiths.map((h) => h.arabic ?? ''),
             const <HadithGrade>{},
@@ -56,7 +60,7 @@ class ChapterFiltersBar extends StatelessWidget {
           height: 38.h,
           child: ListView(
             scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
             children: [
               FilterPill(
                 label: toArabicDigits('الكل · $total'),
@@ -66,7 +70,7 @@ class ChapterFiltersBar extends StatelessWidget {
               if (showGrades)
                 for (final grade in HadithGrade.values.where(grades.contains))
                   Padding(
-                    padding: EdgeInsetsDirectional.only(start: 6.w),
+                    padding: EdgeInsetsDirectional.only(start: 8.w),
                     child: FilterPill(
                       label: grade.arabicLabel,
                       selected: selected == grade,
@@ -78,7 +82,7 @@ class ChapterFiltersBar extends StatelessWidget {
                   ),
               if (hasIsnad)
                 Padding(
-                  padding: EdgeInsetsDirectional.only(start: 6.w),
+                  padding: EdgeInsetsDirectional.only(start: 8.w),
                   child: FilterPill(
                     label: 'المتن فقط',
                     selected: matnOnly,

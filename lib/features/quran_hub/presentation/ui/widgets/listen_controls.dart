@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 
@@ -9,18 +10,20 @@ import '../../../domain/entities/hub_listening.dart';
 import '../../logic/listen/quran_listen_cubit.dart';
 
 /// The transport row of the full player: shuffle, previous, play, next,
-/// repeat — drawn light on the player's night backdrop.
+/// repeat. The play button is the one filled action; the rest are plain
+/// icons in ink, and a toggle that is on is drawn in the action colour.
 class ListenTransport extends StatelessWidget {
   const ListenTransport({super.key, this.paper = false});
 
+  /// Compact, for the dock under the Mushaf text.
   final bool paper;
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final ink = paper ? palette.primaryText : Colors.white;
-    final muted = paper ? palette.secondaryText : Colors.white70;
-    final accent = paper ? palette.goldInk : palette.goldBright;
+    final ink = palette.primaryText;
+    final muted = palette.secondaryText;
+    final accent = palette.purpleText;
     final cubit = context.read<QuranListenCubit>();
     return BlocBuilder<QuranListenCubit, QuranListenState>(
       buildWhen:
@@ -53,17 +56,17 @@ class ListenTransport extends StatelessWidget {
             ),
             IconButton(
               tooltip: 'السابق',
-              iconSize: paper ? 30.r : 38.r,
+              iconSize: paper ? 30.r : 36.r,
               color: ink,
-              disabledColor: ink.withValues(alpha: 0.24),
+              disabledColor: palette.disabledText,
               onPressed: active == null ? null : cubit.previous,
               icon: const Icon(Icons.skip_next_rounded),
             ),
             _PlayButton(
               busy: busy,
-              size: paper ? 54.r : 72.r,
-              background: paper ? palette.goldInk : Colors.white,
-              foreground: paper ? palette.goldSoft : Colors.black87,
+              size: paper ? 56.r : 64.r,
+              background: palette.primaryPurple,
+              foreground: ColorsManager.white,
               playing: playing,
               onPressed:
                   state is ListenIdle || state is ListenPreparing
@@ -72,9 +75,9 @@ class ListenTransport extends StatelessWidget {
             ),
             IconButton(
               tooltip: 'التالي',
-              iconSize: paper ? 30.r : 38.r,
+              iconSize: paper ? 30.r : 36.r,
               color: ink,
-              disabledColor: ink.withValues(alpha: 0.24),
+              disabledColor: palette.disabledText,
               onPressed: active != null && active.hasNext ? cubit.next : null,
               icon: const Icon(Icons.skip_previous_rounded),
             ),
@@ -118,12 +121,14 @@ class _PlayButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final enabled = onPressed != null || busy;
     return Semantics(
       button: true,
       label: playing ? 'إيقاف مؤقت' : 'تشغيل',
       excludeSemantics: true,
       child: Material(
-        color: background,
+        color: enabled ? background : palette.lightGray,
         shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),
@@ -135,8 +140,8 @@ class _PlayButton extends StatelessWidget {
               child:
                   busy
                       ? SizedBox(
-                        width: 28.r,
-                        height: 28.r,
+                        width: 24.r,
+                        height: 24.r,
                         child: CircularProgressIndicator(
                           strokeWidth: 3,
                           color: foreground,
@@ -147,7 +152,7 @@ class _PlayButton extends StatelessWidget {
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded,
                         size: size * 0.56,
-                        color: foreground,
+                        color: enabled ? foreground : palette.disabledText,
                       ),
             ),
           ),
@@ -193,12 +198,10 @@ class _Toggle extends StatelessWidget {
 /// The surah's progress bar with elapsed and remaining time, polled from
 /// the player while this widget is on screen.
 class ListenScrubber extends StatefulWidget {
-  const ListenScrubber({super.key, this.light = true, this.compact = false});
+  const ListenScrubber({super.key, this.compact = false});
 
+  /// A thinner track, for the dock under the Mushaf text.
   final bool compact;
-
-  /// Drawn light, for the player's night backdrop.
-  final bool light;
 
   @override
   State<ListenScrubber> createState() => _ListenScrubberState();
@@ -222,13 +225,10 @@ class _ListenScrubberState extends State<ListenScrubber> {
 
   @override
   Widget build(BuildContext context) {
-    final fg =
-        widget.light ? Colors.white : AppPaletteOverride.of(context).goldInk;
+    final palette = AppPaletteOverride.of(context);
     final caption = TextStyles.caption.copyWith(
-      color:
-          widget.light
-              ? Colors.white70
-              : AppPaletteOverride.of(context).secondaryText,
+      color: palette.secondaryText,
+      fontFeatures: const [FontFeature.tabularFigures()],
     );
     return StreamBuilder<ListenProgress?>(
       stream: _progress,
@@ -249,9 +249,9 @@ class _ListenScrubberState extends State<ListenScrubber> {
               child: SliderTheme(
                 data: SliderTheme.of(context).copyWith(
                   trackHeight: widget.compact ? 3 : 4,
-                  activeTrackColor: fg,
-                  inactiveTrackColor: fg.withValues(alpha: 0.24),
-                  thumbColor: fg,
+                  activeTrackColor: palette.primaryPurple,
+                  inactiveTrackColor: palette.lightGray,
+                  thumbColor: palette.primaryPurple,
                   overlayShape: SliderComponentShape.noOverlay,
                   thumbShape: const RoundSliderThumbShape(
                     enabledThumbRadius: 6,
@@ -274,7 +274,7 @@ class _ListenScrubberState extends State<ListenScrubber> {
                 ),
               ),
             ),
-            SizedBox(height: 6.h),
+            SizedBox(height: 4.h),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               textDirection: TextDirection.ltr,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_text.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/features/serag/presentation/ui/widgets/siraj_mark.dart';
 
@@ -46,15 +47,15 @@ class SirajWelcome extends StatelessWidget {
       icon: Icons.lightbulb_outline_rounded,
       title: 'ما فوائد هذا الحديث؟',
       subtitle: 'دروس عملية من الحديث',
-      background: ColorsManager.goldSoft,
-      foreground: ColorsManager.primaryGold,
+      background: ColorsManager.primarySoft,
+      foreground: ColorsManager.purpleText,
     ),
     SirajStarter(
       icon: Icons.translate_rounded,
       title: 'ما معاني الكلمات الغريبة فيه؟',
       subtitle: 'غريب الحديث',
-      background: ColorsManager.successSoft,
-      foreground: ColorsManager.success,
+      background: ColorsManager.primarySoft,
+      foreground: ColorsManager.purpleText,
     ),
     SirajStarter(
       icon: Icons.manage_search_rounded,
@@ -70,66 +71,51 @@ class SirajWelcome extends StatelessWidget {
     final matn = HadithTextParts.split(hadithText).matn;
 
     return ListView(
-      padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 16.h),
+      padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 16.h),
       children: [
-        Center(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24.r),
-              boxShadow: [
-                BoxShadow(
-                  color: ColorsManager.heroBackground.withValues(alpha: 0.45),
-                  blurRadius: 30,
-                  spreadRadius: -14,
-                  offset: const Offset(0, 16),
-                ),
-              ],
-            ),
-            child: SirajMark(size: 72.r, onLight: true),
-          ),
-        ),
+        Center(child: SirajMark(size: 72.r, onLight: true)),
         SizedBox(height: 12.h),
         Text(
           'السلام عليكم، كيف أعينك؟',
           textAlign: TextAlign.center,
-          style: TextStyles.headlineLarge.copyWith(
-            fontWeight: FontWeight.w800,
-            height: 1.4,
+          style: TextStyles.sectionTitle.copyWith(
+            color: ColorsManager.primaryText,
           ),
         ),
         SizedBox(height: 4.h),
         Text(
           'اسألني عن معنى هذا الحديث وفوائده وغريب ألفاظه، وسأجيبك مع ذكر المصادر.',
           textAlign: TextAlign.center,
-          style: TextStyles.caption.copyWith(fontSize: 14.sp, height: 1.8),
+          style: TextStyles.bodyMedium.copyWith(
+            color: ColorsManager.secondaryText,
+          ),
         ),
         if (matn.isNotEmpty) ...[
           SizedBox(height: 16.h),
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-            decoration: BoxDecoration(
-              color: ColorsManager.lightGray,
-              borderRadius: BorderRadius.circular(18.r),
+            decoration: AppSurfaces.sunken(
+              ColorsManager.palette,
+              radius: AppRadius.md.r,
             ),
             child: Text(
               matn,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyles.readingMedium.copyWith(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w700,
+                color: ColorsManager.secondaryText,
               ),
             ),
           ),
         ],
-        SizedBox(height: 22.h),
+        SizedBox(height: 24.h),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 4.w),
           child: Text(
             'جرّب أن تسأل',
             style: TextStyles.caption.copyWith(
-              fontSize: 13.sp,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
+              color: ColorsManager.gray,
             ),
           ),
         ),
@@ -154,24 +140,28 @@ class _StarterTile extends StatelessWidget {
     return Material(
       color: ColorsManager.cardBackground,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18.r),
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
         side: BorderSide(color: ColorsManager.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
           child: Row(
             children: [
               Container(
-                width: 38.r,
-                height: 38.r,
+                width: 40.r,
+                height: 40.r,
                 decoration: BoxDecoration(
                   color: starter.background,
-                  borderRadius: BorderRadius.circular(12.r),
+                  borderRadius: BorderRadius.circular(AppRadius.md.r),
                 ),
-                child: Icon(starter.icon, size: 20.r, color: starter.foreground),
+                child: Icon(
+                  starter.icon,
+                  size: AppSizes.icon.r,
+                  color: starter.foreground,
+                ),
               ),
               SizedBox(width: 12.w),
               Expanded(
@@ -181,11 +171,16 @@ class _StarterTile extends StatelessWidget {
                     Text(
                       starter.title,
                       style: TextStyles.titleSmall.copyWith(
-                        fontWeight: FontWeight.w700,
                         height: 1.5,
+                        color: ColorsManager.primaryText,
                       ),
                     ),
-                    Text(starter.subtitle, style: TextStyles.caption),
+                    Text(
+                      starter.subtitle,
+                      style: TextStyles.caption.copyWith(
+                        color: ColorsManager.gray,
+                      ),
+                    ),
                   ],
                 ),
               ),

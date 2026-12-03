@@ -124,7 +124,7 @@ void main() {
     TextSpan? found;
     rich.text.visitChildren((span) {
       if (span is TextSpan &&
-          span.style?.backgroundColor == ColorsManager.goldSoft) {
+          span.style?.backgroundColor == ColorsManager.primarySoft) {
         found = span;
         return false;
       }

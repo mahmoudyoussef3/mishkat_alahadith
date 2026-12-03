@@ -41,7 +41,7 @@ class ScreenTitleHeader extends StatelessWidget {
     final subtitle = this.subtitle;
 
     return Padding(
-      padding: padding ?? EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 0),
+      padding: padding ?? EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
       child: Row(
         children: [
           if (canPop) ...[
@@ -50,7 +50,7 @@ class ScreenTitleHeader extends StatelessWidget {
               icon: Icons.arrow_back_rounded,
               onPressed: () => Navigator.of(context).maybePop(),
             ),
-            SizedBox(width: 12.w),
+            SizedBox(width: 4.w),
           ],
           Expanded(
             child: Column(
@@ -63,7 +63,7 @@ class ScreenTitleHeader extends StatelessWidget {
                 if (subtitle != null && subtitle.isNotEmpty)
                   Text(
                     subtitle,
-                    style: TextStyles.caption.copyWith(fontSize: 13.sp),
+                    style: TextStyles.caption.copyWith(fontSize: 14.sp),
                   ),
               ],
             ),

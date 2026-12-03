@@ -21,7 +21,10 @@ class _SharedLinkHadithScreenState extends State<SharedLinkHadithScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<HadithByCategoryDetailsCubit, HadithByCategoryDetailsState>(
+    return BlocConsumer<
+      HadithByCategoryDetailsCubit,
+      HadithByCategoryDetailsState
+    >(
       listener: (context, state) {
         if (_navigated) return;
 
@@ -83,9 +86,19 @@ class _SharedLinkHadithScreenState extends State<SharedLinkHadithScreen> {
                         : Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const CircularProgressIndicator(),
+                            const SizedBox.square(
+                              dimension: 32,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                              ),
+                            ),
                             const SizedBox(height: 16),
-                            Text('جاري فتح الحديث…', style: TextStyles.caption),
+                            Text(
+                              'جاري فتح الحديث…',
+                              style: TextStyles.caption.copyWith(
+                                color: ColorsManager.gray,
+                              ),
+                            ),
                           ],
                         ),
               ),

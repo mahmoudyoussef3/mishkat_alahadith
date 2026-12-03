@@ -5,6 +5,7 @@ import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/features/prayer_times/presentation/logic/prayer_times_cubit.dart';
 
@@ -16,7 +17,8 @@ Future<void> openPrayerTimesFromHome(BuildContext context) async {
   if (!cubit.isClosed) await cubit.init();
 }
 
-/// Gold strip with the next prayer countdown and today's Hijri date.
+/// Quiet row with the next prayer countdown and today's Hijri date. Not
+/// gold: gold is reserved for the Quran.
 class HomePrayerStrip extends StatelessWidget {
   const HomePrayerStrip({super.key});
 
@@ -38,42 +40,48 @@ class HomePrayerStrip extends StatelessWidget {
           label: '$label، $hijriDate',
           excludeSemantics: true,
           child: Material(
-            color: ColorsManager.goldSoft,
-            borderRadius: BorderRadius.circular(16.r),
+            color: ColorsManager.cardBackground,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.md.r),
+              side: BorderSide(color: ColorsManager.border),
+            ),
             child: InkWell(
-              borderRadius: BorderRadius.circular(16.r),
+              borderRadius: BorderRadius.circular(AppRadius.md.r),
               onTap: () => openPrayerTimesFromHome(context),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.wb_twilight_rounded,
-                      size: 20.r,
-                      color: ColorsManager.primaryGold,
-                    ),
-                    SizedBox(width: 10.w),
-                    Expanded(
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyles.chipLabel.copyWith(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w600,
-                          color: ColorsManager.goldInk,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: 48.h),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 8.h,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.schedule_rounded,
+                        size: 20.r,
+                        color: ColorsManager.purpleText,
+                      ),
+                      SizedBox(width: 8.w),
+                      Expanded(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyles.titleSmall.copyWith(
+                            color: ColorsManager.primaryText,
+                          ),
                         ),
                       ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Text(
-                      hijriDate,
-                      style: TextStyles.chipLabel.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: ColorsManager.hadithGood,
+                      SizedBox(width: 8.w),
+                      Text(
+                        hijriDate,
+                        style: TextStyles.caption.copyWith(
+                          color: ColorsManager.gray,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

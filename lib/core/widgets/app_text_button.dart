@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../theming/colors.dart';
+import '../theming/app_palette_override.dart';
+import '../theming/mishkat_tokens.dart';
 
+/// The primary button: indigo fill, 48 tall, radius 14, full width unless
+/// [buttonWidth] is given.
 class AppTextButton extends StatelessWidget {
   final double? borderRadius;
   final Color? backgroundColor;
@@ -28,30 +31,25 @@ class AppTextButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextButton(
-      style: ButtonStyle(
-        shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(borderRadius ?? 16.0),
+    final palette = AppPaletteOverride.of(context);
+    return SizedBox(
+      width: buttonWidth?.w ?? double.infinity,
+      height: buttonHeight ?? AppSizes.button.h,
+      child: FilledButton(
+        style: FilledButton.styleFrom(
+          backgroundColor: backgroundColor ?? palette.primaryPurple,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(
+              (borderRadius ?? AppRadius.md).r,
+            ),
+          ),
+          padding: EdgeInsets.symmetric(
+            horizontal: horizontalPadding?.w ?? AppSpacing.s5.w,
+            vertical: verticalPadding?.h ?? AppSpacing.s3.h,
           ),
         ),
-        backgroundColor: MaterialStatePropertyAll(
-          backgroundColor ?? ColorsManager.mainBlue,
-        ),
-        padding: MaterialStateProperty.all<EdgeInsets>(
-          EdgeInsets.symmetric(
-            horizontal: horizontalPadding?.w ?? 12.w,
-            vertical: verticalPadding?.h ?? 14.h,
-          ),
-        ),
-        fixedSize: MaterialStateProperty.all(
-          Size(buttonWidth?.w ?? double.maxFinite, buttonHeight ?? 50.h),
-        ),
-      ),
-      onPressed: onPressed,
-      child: Text(
-        buttonText,
-        style: textStyle,
+        onPressed: onPressed,
+        child: Text(buttonText, style: textStyle),
       ),
     );
   }

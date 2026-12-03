@@ -1,14 +1,16 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mishkat_almasabih/core/theming/app_theme.dart';
+import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
-import 'package:mishkat_almasabih/core/theming/profile_styles.dart';
-import 'package:mishkat_almasabih/core/theming/profile_decorations.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
+import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/app_text_form_field.dart';
+import 'package:mishkat_almasabih/core/widgets/detail_header.dart';
+import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/features/profile/domain/entities/user_profile.dart';
 import 'package:mishkat_almasabih/features/profile/presentation/logic/edit_profile/edit_profile_cubit.dart';
 
@@ -64,130 +66,91 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      // Light status bar icons over the violet header.
-      value: AppTheme.systemBarsStyle(Brightness.dark),
-      child: Directionality(
-        textDirection: TextDirection.rtl,
-        child: Scaffold(
-          body: Container(
-            width: double.infinity,
-            height: double.infinity,
-            decoration: ProfileDecorations.editProfileBackground,
-            child: BlocConsumer<EditProfileCubit, EditProfileState>(
-              listener: (context, state) {
-                if (state is EditProfileSuccess) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      behavior: ProfileDecorations.successSnackbarBehavior,
-                      backgroundColor:
-                          ProfileDecorations.successSnackbarBackground,
-                      content: Text(
-                        "تم تحديث الملف الشخصي بنجاح",
-                        style: ProfileTextStyles.successSnackbarText,
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: ColorsManager.secondaryBackground,
+        body: SafeArea(
+          child: Column(
+            children: [
+              const DetailHeader(title: "تعديل الملف الشخصي"),
+              Expanded(
+                child: BlocConsumer<EditProfileCubit, EditProfileState>(
+                  listener: (context, state) {
+                    if (state is EditProfileSuccess) {
+                      showInfoSnackbar(context, "تم تحديث الملف الشخصي بنجاح");
+                      Navigator.pop(context, state.updatedUser);
+                    } else if (state is EditProfileFailure) {
+                      showErrorSnackbar(
+                        context,
+                        "فشل التحديث: ${state.errorMessage}",
+                      );
+                    }
+                  },
+                  builder: (context, state) {
+                    final saving = state is EditProfileLoading;
+                    return SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.gutter.w,
+                        AppSpacing.s6.h,
+                        AppSpacing.gutter.w,
+                        AppSpacing.s8.h,
                       ),
-                    ),
-                  );
-                  Navigator.pop(context, state.updatedUser);
-                } else if (state is EditProfileFailure) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text("فشل التحديث: ${state.errorMessage}"),
-                      backgroundColor:
-                          ProfileDecorations.errorSnackbarBackground,
-                    ),
-                  );
-                }
-              },
-              builder: (context, state) {
-                return SingleChildScrollView(
-                  padding: EdgeInsets.all(20.w),
-                  child: Column(
-                    children: [
-                      Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          IconButton(
-                            onPressed: () => Navigator.pop(context),
-                            icon: Icon(
-                              Icons.arrow_back,
-                              color: Colors.white,
-                              size: 24.sp,
-                            ),
+                          AvatarSection(
+                            selectedImageFile: _selectedImageFile,
+                            avatarUrl: getAvatarUrl(widget.userData),
+                            onPickImage: _pickImage,
                           ),
-                          Expanded(
-                            child: Text(
-                              "تعديل الملف الشخصي",
-                              textAlign: TextAlign.center,
-                              style: ProfileTextStyles.editProfileTitle,
-                            ),
+                          SizedBox(height: AppSpacing.s6.h),
+
+                          UsernameSection(controller: _usernameController),
+                          SizedBox(height: AppSpacing.s6.h),
+
+                          InfoCard(
+                            email: widget.userData.email,
+                            createdAt: _formatDate(widget.userData.createdAt),
+                            achievements:
+                                widget.userData.weeklyAchievementCount ?? 0,
                           ),
-                          SizedBox(width: 48.w),
+                          SizedBox(height: AppSpacing.s8.h),
+
+                          FilledButton(
+                            style: FilledButton.styleFrom(
+                              minimumSize: Size.fromHeight(AppSizes.button.h),
+                            ),
+                            onPressed:
+                                saving
+                                    ? null
+                                    : () {
+                                      context
+                                          .read<EditProfileCubit>()
+                                          .updateProfile(
+                                            username:
+                                                _usernameController.text.trim(),
+                                            avatarFile: _selectedImageFile,
+                                          );
+                                    },
+                            child:
+                                saving
+                                    ? SizedBox.square(
+                                      dimension: 20.r,
+                                      child: CircularProgressIndicator(
+                                        color: ColorsManager.primaryPurple,
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                    : const Text("حفظ"),
+                          ),
                         ],
                       ),
-                      SizedBox(height: 30.h),
-
-                      AvatarSection(
-                        selectedImageFile: _selectedImageFile,
-                        avatarUrl: getAvatarUrl(widget.userData),
-                        onPickImage: _pickImage,
-                      ),
-                      SizedBox(height: 32.h),
-
-                      UsernameSection(controller: _usernameController),
-                      SizedBox(height: 24.h),
-
-                      InfoCard(
-                        email: widget.userData.email,
-                        createdAt: _formatDate(widget.userData.createdAt),
-                        achievements:
-                            widget.userData.weeklyAchievementCount ?? 0,
-                      ),
-                      SizedBox(height: 40.h),
-
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: ColorsManager.primaryPurple,
-                            padding: EdgeInsets.symmetric(vertical: 14.h),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                            elevation: 6,
-                          ),
-                          onPressed:
-                              state is EditProfileLoading
-                                  ? null
-                                  : () {
-                                    context
-                                        .read<EditProfileCubit>()
-                                        .updateProfile(
-                                          username:
-                                              _usernameController.text.trim(),
-                                          avatarFile: _selectedImageFile,
-                                        );
-                                  },
-                          child:
-                              state is EditProfileLoading
-                                  ? SizedBox(
-                                    width: 20.w,
-                                    height: 20.w,
-                                    child: const CircularProgressIndicator(
-                                      color: Colors.white,
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                  : Text(
-                                    "حفظ",
-                                    style: ProfileTextStyles.saveButtonText,
-                                  ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -231,13 +194,14 @@ class AvatarSection extends StatelessWidget {
   void _openPicker(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent,
+      showDragHandle: true,
       builder: (_) => AvatarPickerSheet(onPickImage: onPickImage),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     ImageProvider? imageProvider;
     if (selectedImageFile != null) {
       imageProvider = FileImage(selectedImageFile!);
@@ -248,26 +212,26 @@ class AvatarSection extends StatelessWidget {
     return Column(
       children: [
         Container(
+          padding: EdgeInsets.all(2.r),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            boxShadow: ProfileDecorations.avatarShadow(),
+            border: Border.all(color: palette.border),
           ),
           child: CircleAvatar(
-            radius: 60.r,
+            radius: 48.r,
             backgroundImage: imageProvider,
-            backgroundColor: ColorsManager.lightGray,
+            backgroundColor: palette.lightGray,
             child:
                 imageProvider == null
-                    ? Icon(Icons.person, size: 60.r, color: ColorsManager.gray)
+                    ? Icon(Icons.person, size: 48.r, color: palette.gray)
                     : null,
           ),
         ),
-        SizedBox(height: 12.h),
-        IconButton(
+        SizedBox(height: AppSpacing.s2.h),
+        TextButton.icon(
           onPressed: () => _openPicker(context),
-          icon: const Icon(Icons.camera_alt),
-          color: Colors.white,
-          iconSize: 26.sp,
+          icon: Icon(Icons.photo_camera_outlined, size: 20.r),
+          label: const Text('تغيير الصورة'),
         ),
       ],
     );
@@ -281,25 +245,31 @@ class AvatarPickerSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(20.w),
-      decoration: ProfileDecorations.avatarPickerSheet(),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _buildOption(
-            context,
-            FontAwesomeIcons.camera,
-            "التقاط صورة",
-            () => onPickImage(ImageSource.camera),
-          ),
-          _buildOption(
-            context,
-            FontAwesomeIcons.image,
-            "من المعرض",
-            () => onPickImage(ImageSource.gallery),
-          ),
-        ],
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.s2.w,
+          0,
+          AppSpacing.s2.w,
+          AppSpacing.s4.h,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildOption(
+              context,
+              Icons.photo_camera_outlined,
+              "التقاط صورة",
+              () => onPickImage(ImageSource.camera),
+            ),
+            _buildOption(
+              context,
+              Icons.photo_library_outlined,
+              "من المعرض",
+              () => onPickImage(ImageSource.gallery),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -310,19 +280,23 @@ class AvatarPickerSheet extends StatelessWidget {
     String text,
     VoidCallback onTap,
   ) {
-    return GestureDetector(
+    final palette = AppPaletteOverride.of(context);
+    return ListTile(
       onTap: () {
         Navigator.pop(context);
         onTap();
       },
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: ColorsManager.purpleText, size: 28.sp),
-          SizedBox(height: 8.h),
-          Text(text, style: ProfileTextStyles.avatarPickerOption),
-        ],
+      minTileHeight: 56.h,
+      leading: Container(
+        width: 36.r,
+        height: 36.r,
+        decoration: BoxDecoration(
+          color: palette.primarySoft,
+          borderRadius: BorderRadius.circular(10.r),
+        ),
+        child: Icon(icon, size: 20.r, color: palette.purpleText),
       ),
+      title: Text(text),
     );
   }
 }
@@ -334,10 +308,11 @@ class UsernameSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
+    return AppTextFormField(
       controller: controller,
-      style: ProfileTextStyles.usernameFieldText,
-      decoration: ProfileDecorations.usernameFieldDecoration(),
+      label: "اسم المستخدم",
+      hintText: "أدخل اسم المستخدم",
+      validator: (_) => null,
     );
   }
 }
@@ -356,34 +331,72 @@ class InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+    final palette = AppPaletteOverride.of(context);
+    return DecoratedBox(
+      decoration: AppSurfaces.card(
+        palette,
+        radius: AppRadius.lg.r,
+        shadow: false,
+      ),
       child: Padding(
-        padding: EdgeInsets.all(16.w),
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.s4.w),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildInfoRow("البريد الإلكتروني", email ?? "غير محدد"),
-            Divider(height: 20.h),
-            _buildInfoRow("تاريخ الإنشاء", createdAt),
-            Divider(height: 20.h),
-            _buildInfoRow("الإنجازات الأسبوعية", achievements.toString()),
+            _buildInfoRow(
+              palette.secondaryText,
+              palette.primaryText,
+              "البريد الإلكتروني",
+              email ?? "غير محدد",
+              ltr: email != null,
+            ),
+            Divider(height: 1, color: palette.border),
+            _buildInfoRow(
+              palette.secondaryText,
+              palette.primaryText,
+              "تاريخ الإنشاء",
+              toArabicDigits(createdAt),
+            ),
+            Divider(height: 1, color: palette.border),
+            _buildInfoRow(
+              palette.secondaryText,
+              palette.primaryText,
+              "الإنجازات الأسبوعية",
+              toArabicDigits(achievements.toString()),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildInfoRow(String title, String value) {
-    return Row(
-      children: [
-        Icon(Icons.info, size: 18.sp, color: ColorsManager.primaryPurple),
-        SizedBox(width: 8.w),
-        Expanded(
-          child: Text("$title: $value", style: ProfileTextStyles.infoCardText),
-        ),
-      ],
+  Widget _buildInfoRow(
+    Color labelColor,
+    Color valueColor,
+    String title,
+    String value, {
+    bool ltr = false,
+  }) {
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: 52.h),
+      child: Row(
+        children: [
+          Text(title, style: TextStyles.bodyMedium.copyWith(color: labelColor)),
+          SizedBox(width: AppSpacing.s3.w),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              textDirection: ltr ? TextDirection.ltr : null,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyles.bodyMedium.copyWith(
+                fontWeight: FontWeight.w500,
+                color: valueColor,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

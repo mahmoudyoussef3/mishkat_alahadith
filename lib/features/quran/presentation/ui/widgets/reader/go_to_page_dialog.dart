@@ -66,13 +66,6 @@ class _GoToPageDialogState extends State<_GoToPageDialog> {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final fieldBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14.r),
-      borderSide: BorderSide.none,
-    );
-    OutlineInputBorder ring(Color color) => fieldBorder.copyWith(
-      borderSide: BorderSide(color: color, width: 1.5),
-    );
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -84,12 +77,11 @@ class _GoToPageDialogState extends State<_GoToPageDialog> {
           children: [
             Text(
               'أدخل رقم صفحة $_range',
-              style: TextStyles.caption.copyWith(
-                fontSize: 13.sp,
+              style: TextStyles.bodyMedium.copyWith(
                 color: palette.secondaryText,
               ),
             ),
-            SizedBox(height: 14.h),
+            SizedBox(height: 16.h),
             TextField(
               controller: _controller,
               autofocus: true,
@@ -100,21 +92,11 @@ class _GoToPageDialogState extends State<_GoToPageDialog> {
                 FilteringTextInputFormatter.allow(RegExp('[0-9٠-٩۰-۹]')),
                 LengthLimitingTextInputFormatter(3),
               ],
-              style: TextStyles.headlineMedium.copyWith(
-                fontWeight: FontWeight.w800,
+              style: TextStyles.sectionTitle.copyWith(
                 color: palette.primaryText,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
-              decoration: InputDecoration(
-                errorText: _error,
-                filled: true,
-                fillColor: palette.lightGray,
-                contentPadding: EdgeInsets.symmetric(vertical: 12.h),
-                border: fieldBorder,
-                enabledBorder: fieldBorder,
-                focusedBorder: ring(palette.primaryPurple),
-                errorBorder: ring(palette.error),
-                focusedErrorBorder: ring(palette.error),
-              ),
+              decoration: InputDecoration(errorText: _error),
               onChanged: (_) {
                 if (_error != null) setState(() => _error = null);
               },

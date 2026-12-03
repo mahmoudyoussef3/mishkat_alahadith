@@ -58,7 +58,7 @@ class RamadanCardView extends StatelessWidget {
               (w) => context.read<RamadanTasksCubit>().setSelectedWeek(w),
         );
       }
-      if (currentIndex == 1) return SizedBox(height: 10.h);
+      if (currentIndex == 1) return SizedBox(height: 12.h);
       if (currentIndex == 2) {
         return DaySelector(
           selectedDay: s.selectedDay,

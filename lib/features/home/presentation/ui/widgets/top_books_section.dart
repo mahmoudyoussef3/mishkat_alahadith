@@ -73,9 +73,9 @@ class _Shelf extends StatelessWidget {
       height: _shelfHeight(context),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 8.h),
+        padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 8.h),
         itemCount: books.length,
-        separatorBuilder: (_, __) => SizedBox(width: 14.w),
+        separatorBuilder: (_, __) => SizedBox(width: 12.w),
         itemBuilder: (context, index) {
           final book = books[index];
           return SizedBox(
@@ -110,9 +110,9 @@ class _ShelfShimmer extends StatelessWidget {
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 8.h),
+          padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 8.h),
           itemCount: 4,
-          separatorBuilder: (_, __) => SizedBox(width: 14.w),
+          separatorBuilder: (_, __) => SizedBox(width: 12.w),
           itemBuilder:
               (_, __) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -129,13 +129,19 @@ class _ShelfShimmer extends StatelessWidget {
                   Container(
                     width: 96.w,
                     height: 12.h,
-                    color: ColorsManager.shimmerBase,
+                    decoration: BoxDecoration(
+                      color: ColorsManager.shimmerBase,
+                      borderRadius: BorderRadius.circular(6.r),
+                    ),
                   ),
                   SizedBox(height: 6.h),
                   Container(
                     width: 70.w,
                     height: 10.h,
-                    color: ColorsManager.shimmerBase,
+                    decoration: BoxDecoration(
+                      color: ColorsManager.shimmerBase,
+                      borderRadius: BorderRadius.circular(5.r),
+                    ),
                   ),
                 ],
               ),

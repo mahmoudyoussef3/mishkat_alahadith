@@ -3,11 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/app_switch.dart';
 import 'package:mishkat_almasabih/core/widgets/detail_header.dart';
+import 'package:mishkat_almasabih/core/widgets/loading_progress_indicator.dart';
 import 'package:mishkat_almasabih/core/widgets/settings_group.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
@@ -50,7 +52,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          backgroundColor: ColorsManager.secondaryBackground,
+          backgroundColor: AppPaletteOverride.of(context).secondaryBackground,
           body: SafeArea(
             bottom: false,
             child: BlocConsumer<PrayerTimesCubit, PrayerTimesState>(
@@ -71,7 +73,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     current is PrayerTimesLoaded) {
                   return previous.date != current.date ||
                       previous.selectedDate != current.selectedDate ||
-                      !identical(previous.selectedTimes, current.selectedTimes) ||
+                      !identical(
+                        previous.selectedTimes,
+                        current.selectedTimes,
+                      ) ||
                       previous.nextPrayerTime != current.nextPrayerTime;
                 }
                 return true;
@@ -80,24 +85,22 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 final cubit = context.read<PrayerTimesCubit>();
                 return Column(
                   children: [
-                    DetailHeader(
+                    const DetailHeader(
                       title: 'مواقيت الصلاة',
                       showDivider: false,
-                      actions: [
-                        _LocationButton(
-                          city: cubit.currentLocation.cityName,
-                          onTap: _chooseLocation,
-                        ),
-                      ],
                     ),
                     Expanded(
                       child: switch (state) {
-                        PrayerTimesLoaded() => _Timetable(state: state),
+                        PrayerTimesLoaded() => _Timetable(
+                          state: state,
+                          city: cubit.currentLocation.cityName,
+                          onChangeLocation: _chooseLocation,
+                        ),
                         PrayerTimesError(:final message) => StateMessage.error(
                           message: message,
                           onRetry: cubit.init,
                         ),
-                        _ => const Center(child: CircularProgressIndicator()),
+                        _ => loadingProgressIndicator(),
                       },
                     ),
                   ],
@@ -112,19 +115,32 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 }
 
 class _Timetable extends StatelessWidget {
-  const _Timetable({required this.state});
+  const _Timetable({
+    required this.state,
+    required this.city,
+    required this.onChangeLocation,
+  });
 
   final PrayerTimesLoaded state;
+  final String city;
+  final VoidCallback onChangeLocation;
 
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<PrayerTimesCubit>();
 
     return ListView(
-      padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 28.h),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.gutter.w,
+        AppSpacing.s3.h,
+        AppSpacing.gutter.w,
+        AppSpacing.s6.h,
+      ),
       children: [
         const _Countdown(),
-        SizedBox(height: 16.h),
+        SizedBox(height: AppSpacing.s4.h),
+        _LocationRow(city: city, onTap: onChangeLocation),
+        SizedBox(height: AppSpacing.s6.h),
         _DayNavigator(
           date: state.selectedDate,
           isToday: state.isShowingToday,
@@ -132,7 +148,7 @@ class _Timetable extends StatelessWidget {
           onNext: () => cubit.showAdjacentDay(1),
           onToday: cubit.showToday,
         ),
-        SizedBox(height: 16.h),
+        SizedBox(height: AppSpacing.s3.h),
         BlocSelector<PrayerNotificationsCubit, PrayerNotificationsState, bool>(
           selector: (notifications) => notifications.enabled,
           builder:
@@ -144,7 +160,7 @@ class _Timetable extends StatelessWidget {
                 nextPrayerTime: state.nextPrayerTime,
               ),
         ),
-        SizedBox(height: 16.h),
+        SizedBox(height: AppSpacing.s6.h),
         const _Settings(),
       ],
     );
@@ -179,48 +195,63 @@ class _Countdown extends StatelessWidget {
   }
 }
 
-class _LocationButton extends StatelessWidget {
-  const _LocationButton({required this.city, required this.onTap});
+/// The city the times are calculated for, as a quiet row with "تغيير".
+class _LocationRow extends StatelessWidget {
+  const _LocationRow({required this.city, required this.onTap});
 
   final String city;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: ColorsManager.cardBackground,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14.r),
-        side: BorderSide(color: ColorsManager.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.location_on_rounded,
-                size: 19.r,
-                color: ColorsManager.purpleText,
-              ),
-              SizedBox(width: 6.w),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: 110.w),
-                child: Text(
-                  city,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyles.labelLarge.copyWith(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w700,
+    final palette = AppPaletteOverride.of(context);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.md.r),
+      side: BorderSide(color: palette.border),
+    );
+    return Semantics(
+      button: true,
+      label: 'موقع المواقيت: $city، تغيير',
+      excludeSemantics: true,
+      child: Material(
+        color: palette.cardBackground,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: shape,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: AppSizes.button.h),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.s4.w),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.location_on_outlined,
+                    size: 18.r,
+                    color: palette.secondaryText,
                   ),
-                ),
+                  SizedBox(width: AppSpacing.s2.w),
+                  Expanded(
+                    child: Text(
+                      city,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyles.titleSmall.copyWith(
+                        color: palette.primaryText,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: AppSpacing.s2.w),
+                  Text(
+                    'تغيير',
+                    style: TextStyles.actionLabel.copyWith(
+                      color: palette.purpleText,
+                    ),
+                  ),
+                ],
               ),
-              Icon(Icons.expand_more_rounded, size: 18.r, color: ColorsManager.gray),
-            ],
+            ),
           ),
         ),
       ),
@@ -245,17 +276,17 @@ class _DayNavigator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Row(
       children: [
         AppIconButton(
           tooltip: 'اليوم السابق',
           icon: Icons.chevron_left_rounded,
-          size: 38.r,
           onPressed: onPrevious,
         ),
         Expanded(
           child: InkWell(
-            borderRadius: BorderRadius.circular(12.r),
+            borderRadius: BorderRadius.circular(AppRadius.md.r),
             onTap: isToday ? null : onToday,
             child: Column(
               children: [
@@ -263,8 +294,9 @@ class _DayNavigator extends StatelessWidget {
                   '${arabicWeekday(date)}، ${formatArabicHijriDate(date)}',
                   textAlign: TextAlign.center,
                   style: TextStyles.titleMedium.copyWith(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     height: 1.4,
+                    color: palette.primaryText,
                   ),
                 ),
                 Text(
@@ -272,11 +304,8 @@ class _DayNavigator extends StatelessWidget {
                       ? '${formatArabicGregorianDate(date)} · اليوم'
                       : '${formatArabicGregorianDate(date)} · العودة لليوم',
                   style: TextStyles.caption.copyWith(
-                    color:
-                        isToday
-                            ? ColorsManager.secondaryText
-                            : ColorsManager.purpleText,
-                    fontWeight: isToday ? FontWeight.w500 : FontWeight.w700,
+                    color: isToday ? palette.gray : palette.purpleText,
+                    fontWeight: isToday ? FontWeight.w500 : FontWeight.w600,
                   ),
                 ),
               ],
@@ -286,7 +315,6 @@ class _DayNavigator extends StatelessWidget {
         AppIconButton(
           tooltip: 'اليوم التالي',
           icon: Icons.chevron_right_rounded,
-          size: 38.r,
           onPressed: onNext,
         ),
       ],
@@ -303,7 +331,8 @@ class _Settings extends StatelessWidget {
     return BlocConsumer<PrayerNotificationsCubit, PrayerNotificationsState>(
       listenWhen:
           (previous, current) =>
-              current.notice != null && !identical(previous.notice, current.notice),
+              current.notice != null &&
+              !identical(previous.notice, current.notice),
       listener: (context, state) {
         final notice = state.notice!;
         notice.isError
@@ -316,9 +345,7 @@ class _Settings extends StatelessWidget {
           title: 'الإعدادات',
           children: [
             SettingsTile(
-              icon: Icons.notifications_rounded,
-              iconBackground: ColorsManager.goldSoft,
-              iconColor: ColorsManager.primaryGold,
+              icon: Icons.notifications_none_rounded,
               title: 'تنبيهات الصلاة',
               subtitle: state.enabled ? 'تصلك عند دخول كل وقت' : 'معطّلة',
               onTap: state.isBusy ? null : () => cubit.toggle(!state.enabled),
@@ -329,7 +356,7 @@ class _Settings extends StatelessWidget {
               ),
             ),
             const SettingsTile(
-              icon: Icons.calculate_rounded,
+              icon: Icons.calculate_outlined,
               title: 'طريقة الحساب',
               subtitle: 'الهيئة المصرية العامة للمساحة · المذهب الشافعي',
             ),

@@ -2,14 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/features/chapters/domain/entities/book_chapter.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// "الكتب والأبواب" with how many chapters are listed.
 class ChapterListHeader extends StatelessWidget {
-  const ChapterListHeader({super.key, required this.shown, required this.total});
+  const ChapterListHeader({
+    super.key,
+    required this.shown,
+    required this.total,
+  });
 
   final int shown;
   final int total;
@@ -22,7 +27,7 @@ class ChapterListHeader extends StatelessWidget {
             : toArabicDigits('$shown من $total');
 
     return SliverPadding(
-      padding: EdgeInsets.fromLTRB(24.w, 0, 24.w, 8.h),
+      padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 8.h),
       sliver: SliverToBoxAdapter(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -48,7 +53,8 @@ class ChapterListHeader extends StatelessWidget {
   }
 }
 
-/// Chapters as rows of one card. The chapter last read is marked in gold.
+/// Chapters as rows of one card. The chapter last read sits on the
+/// primary-soft ground.
 class ChapterList extends StatelessWidget {
   const ChapterList({
     super.key,
@@ -83,46 +89,55 @@ class ChapterList extends StatelessWidget {
   }
 }
 
-/// Placeholder rows while the chapters load.
+/// Placeholder rows while the chapters load, in the rows' shape.
 class ChapterListShimmer extends StatelessWidget {
   const ChapterListShimmer({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final block = ColorsManager.shimmerBase;
+    final palette = AppPaletteOverride.of(context);
+    Widget bone(double width, double height) => Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: palette.shimmerBase,
+        borderRadius: BorderRadius.circular(7.r),
+      ),
+    );
+
     return _CardSliver(
       sliver: SliverList.builder(
         itemCount: 8,
         itemBuilder:
-            (context, index) => Shimmer.fromColors(
-              baseColor: ColorsManager.shimmerBase,
-              highlightColor: ColorsManager.shimmerHighlight,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 38.r,
-                      height: 38.r,
-                      decoration: BoxDecoration(
-                        color: block,
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
+            (context, index) => Column(
+              children: [
+                if (index > 0) Divider(height: 1, color: palette.border),
+                Shimmer.fromColors(
+                  baseColor: palette.shimmerBase,
+                  highlightColor: palette.shimmerHighlight,
+                  child: Container(
+                    constraints: BoxConstraints(minHeight: 64.h),
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: Row(
+                      children: [
+                        bone(20.w, 14.h),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              bone(150.w, 14.h),
+                              SizedBox(height: 8.h),
+                              bone(70.w, 12.h),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(width: 150.w, height: 14.h, color: block),
-                          SizedBox(height: 8.h),
-                          Container(width: 70.w, height: 10.h, color: block),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
       ),
     );
@@ -138,12 +153,11 @@ class _CardSliver extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverPadding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
       sliver: DecoratedSliver(
-        decoration: BoxDecoration(
-          color: ColorsManager.cardBackground,
-          borderRadius: BorderRadius.circular(20.r),
-          border: Border.all(color: ColorsManager.border),
+        decoration: AppSurfaces.card(
+          AppPaletteOverride.of(context),
+          shadow: false,
         ),
         sliver: sliver,
       ),
@@ -168,55 +182,46 @@ class _ChapterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = Radius.circular(20.r);
+    final palette = AppPaletteOverride.of(context);
+    final radius = Radius.circular(AppRadius.lg.r);
+    final borderRadius = BorderRadius.vertical(
+      top: isFirst ? radius : Radius.zero,
+      bottom: isLast ? radius : Radius.zero,
+    );
     final count = chapter.hadithsCount;
     final number = chapter.chapterNumber;
     final title = chapter.chapterArabic ?? '';
+    final accent = isLastRead ? palette.purpleText : palette.gray;
 
     return Column(
       children: [
-        if (!isFirst) Divider(height: 1, color: ColorsManager.lightGray),
+        if (!isFirst) Divider(height: 1, color: palette.border),
         Material(
-          type: MaterialType.transparency,
+          color: isLastRead ? palette.primarySoft : Colors.transparent,
+          borderRadius: borderRadius,
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.vertical(
-              top: isFirst ? radius : Radius.zero,
-              bottom: isLast ? radius : Radius.zero,
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+            borderRadius: borderRadius,
+            child: Container(
+              constraints: BoxConstraints(minHeight: 64.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
               child: Row(
                 children: [
-                  Container(
-                    width: 38.r,
-                    height: 38.r,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color:
-                          isLastRead
-                              ? ColorsManager.goldBright
-                              : ColorsManager.primarySoft,
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
+                  SizedBox(
+                    width: 32.w,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 4.w),
-                        child: Text(
-                          number == null ? '' : toArabicDigits('$number'),
-                          style: TextStyles.titleSmall.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color:
-                                isLastRead
-                                    ? ColorsManager.onGoldBright
-                                    : ColorsManager.purpleText,
-                          ),
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        number == null ? '' : toArabicDigits('$number'),
+                        style: TextStyles.chipLabel.copyWith(
+                          color: accent,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
                   ),
-                  SizedBox(width: 12.w),
+                  SizedBox(width: 8.w),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,8 +231,7 @@ class _ChapterRow extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyles.titleMedium.copyWith(
-                            fontWeight: FontWeight.w700,
-                            height: 1.5,
+                            color: palette.primaryText,
                           ),
                         ),
                         if (count != null && count > 0)
@@ -235,7 +239,7 @@ class _ChapterRow extends StatelessWidget {
                             isLastRead
                                 ? '${arabicCount(count, ArabicNoun.hadith)} · آخر ما قرأت'
                                 : arabicCount(count, ArabicNoun.hadith),
-                            style: TextStyles.caption,
+                            style: TextStyles.caption.copyWith(color: accent),
                           ),
                       ],
                     ),
@@ -244,7 +248,7 @@ class _ChapterRow extends StatelessWidget {
                   Icon(
                     Icons.chevron_right_rounded,
                     size: 20.r,
-                    color: ColorsManager.gray,
+                    color: palette.gray,
                   ),
                 ],
               ),

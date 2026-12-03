@@ -5,15 +5,17 @@ import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
 import 'package:mishkat_almasabih/core/notification/notification_toggle/notification_toggle_cubit.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/app_switch.dart';
-import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
-import 'package:mishkat_almasabih/core/widgets/screen_title_header.dart';
+import 'package:mishkat_almasabih/core/widgets/detail_header.dart';
 import 'package:mishkat_almasabih/core/widgets/section_header.dart';
 import 'package:mishkat_almasabih/core/widgets/settings_group.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
+import 'package:mishkat_almasabih/core/widgets/state_message.dart';
+import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
 
 import '../../../domain/entities/wird_insights.dart';
 import '../../../domain/usecases/sync_quran_wird_reminder_use_case.dart';
@@ -37,27 +39,30 @@ class WirdInsightsScreen extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: ColorsManager.secondaryBackground,
+        backgroundColor: AppPaletteOverride.of(context).secondaryBackground,
         body: SafeArea(
           bottom: false,
           child: BlocBuilder<WirdProgressCubit, WirdProgressState>(
             builder:
                 (context, state) => switch (state) {
                   WirdProgressLoading() => const _Frame(
-                    child: Center(child: CircularProgressIndicator()),
+                    child: SingleChildScrollView(
+                      physics: NeverScrollableScrollPhysics(),
+                      child: Padding(
+                        padding: EdgeInsets.only(top: 16),
+                        child: UmmahLoadingList(count: 4, itemHeight: 120),
+                      ),
+                    ),
                   ),
                   WirdProgressFailed(:final message) => _Frame(
                     child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(message, style: TextStyles.bodyMedium),
-                          SizedBox(height: 12.h),
-                          FilledButton(
-                            onPressed: context.read<WirdProgressCubit>().load,
-                            child: const Text('أعد المحاولة'),
-                          ),
-                        ],
+                      child: StateMessage(
+                        icon: Icons.cloud_off_rounded,
+                        title: message,
+                        actionLabel: 'أعد المحاولة',
+                        actionIcon: Icons.refresh_rounded,
+                        onAction: context.read<WirdProgressCubit>().load,
+                        tone: StateTone.error,
                       ),
                     ),
                   ),
@@ -86,17 +91,17 @@ class _Frame extends StatelessWidget {
     final insights = this.insights;
     return Column(
       children: [
-        ScreenTitleHeader(
+        DetailHeader(
           title: 'الورد اليومي',
           subtitle: 'استماعك وقراءتك للقرآن كل يوم',
-          trailing:
-              insights == null
-                  ? null
-                  : AppIconButton(
-                    tooltip: 'تعديل الأهداف',
-                    icon: Icons.tune_rounded,
-                    onPressed: () => _editGoals(context, insights),
-                  ),
+          actions: [
+            if (insights != null)
+              AppIconButton(
+                tooltip: 'تعديل الأهداف',
+                icon: Icons.tune_rounded,
+                onPressed: () => _editGoals(context, insights),
+              ),
+          ],
         ),
         Expanded(child: child),
       ],
@@ -128,14 +133,14 @@ class _Content extends StatelessWidget {
     final dates = [for (final day in week) day.date];
 
     return ListView(
-      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 32.h),
+      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 32.h),
       children: [
         _TodayCard(insights: insights),
-        SizedBox(height: 14.h),
+        SizedBox(height: 12.h),
         _StatsRow(insights: insights),
         const SectionHeader(
           title: 'آخر ٧ أيام',
-          padding: EdgeInsets.fromLTRB(0, 24, 0, 10),
+          padding: EdgeInsets.fromLTRB(0, 24, 0, 8),
         ),
         WirdWeekChart(
           title: 'الاستماع',
@@ -143,7 +148,7 @@ class _Content extends StatelessWidget {
           dates: dates,
           values: [for (final day in week) day.listenedMinutes],
           goal: insights.goals.listeningMinutes,
-          color: ColorsManager.primaryPurple,
+          color: AppPaletteOverride.of(context).primaryGold,
         ),
         SizedBox(height: 12.h),
         WirdWeekChart(
@@ -152,7 +157,7 @@ class _Content extends StatelessWidget {
           dates: dates,
           values: [for (final day in week) day.pagesRead],
           goal: insights.goals.readingPages,
-          color: ColorsManager.primaryGold,
+          color: AppPaletteOverride.of(context).primaryGold,
         ),
         SizedBox(height: 24.h),
         _GoalsAndReminder(insights: insights),
@@ -161,7 +166,9 @@ class _Content extends StatelessWidget {
           Center(
             child: Text(
               'حافظت على وردك ${arabicCount(insights.totalDaysKept, ArabicNoun.day)} حتى الآن',
-              style: TextStyles.caption,
+              style: TextStyles.caption.copyWith(
+                color: AppPaletteOverride.of(context).gray,
+              ),
             ),
           ),
         ],
@@ -178,12 +185,11 @@ class _TodayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final today = insights.today;
-    final white = ColorsManager.white;
+    final palette = AppPaletteOverride.of(context);
 
-    return HeroSurface(
-      showImage: false,
-      radius: 24.r,
-      padding: EdgeInsets.fromLTRB(16.w, 18.h, 16.w, 18.h),
+    return Container(
+      padding: EdgeInsets.fromLTRB(16.w, 20.h, 16.w, 20.h),
+      decoration: AppSurfaces.card(palette, radius: AppRadius.lg.r),
       child: Column(
         children: [
           Row(
@@ -196,7 +202,7 @@ class _TodayCard extends StatelessWidget {
                     Duration(seconds: today.listenedSeconds),
                   ),
                   caption: 'من ${toArabicDigits('${today.goals.listeningMinutes}')} دقيقة',
-                  color: ColorsManager.lightPurple,
+                  color: palette.primaryGold,
                   met: today.listeningMet,
                 ),
               ),
@@ -206,7 +212,7 @@ class _TodayCard extends StatelessWidget {
                   fraction: today.readingFraction,
                   center: toArabicDigits('${today.pagesRead}'),
                   caption: 'من ${toArabicDigits('${today.goals.readingPages}')} صفحة',
-                  color: ColorsManager.goldBright,
+                  color: palette.primaryGold,
                   met: today.readingMet,
                 ),
               ),
@@ -217,8 +223,8 @@ class _TodayCard extends StatelessWidget {
             WirdLabels.headline(today),
             textAlign: TextAlign.center,
             style: TextStyles.titleSmall.copyWith(
-              color: white,
-              fontWeight: FontWeight.w800,
+              color: palette.primaryText,
+              fontWeight: FontWeight.w700,
             ),
           ),
           if (WirdLabels.remaining(today) case final remaining?) ...[
@@ -226,9 +232,7 @@ class _TodayCard extends StatelessWidget {
             Text(
               remaining,
               textAlign: TextAlign.center,
-              style: TextStyles.caption.copyWith(
-                color: white.withValues(alpha: 0.72),
-              ),
+              style: TextStyles.caption.copyWith(color: palette.gray),
             ),
           ],
         ],
@@ -256,7 +260,7 @@ class _BigRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final white = ColorsManager.white;
+    final palette = AppPaletteOverride.of(context);
     return Semantics(
       label: '$title: $center $caption',
       excludeSemantics: true,
@@ -267,7 +271,7 @@ class _BigRing extends StatelessWidget {
             size: 120.r,
             strokeWidth: 11.r,
             color: color,
-            trackColor: white.withValues(alpha: 0.12),
+            trackColor: palette.lightGray,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -278,26 +282,25 @@ class _BigRing extends StatelessWidget {
                 Text(
                   center,
                   style: TextStyles.headlineSmall.copyWith(
-                    color: white,
-                    fontWeight: FontWeight.w800,
+                    color: palette.primaryText,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: 12.h),
           Text(
             title,
             style: TextStyles.titleSmall.copyWith(
-              color: white,
+              color: palette.primaryText,
               fontWeight: FontWeight.w700,
             ),
           ),
           Text(
             caption,
-            style: TextStyles.caption.copyWith(
-              color: white.withValues(alpha: 0.65),
-            ),
+            style: TextStyles.caption.copyWith(color: palette.gray),
           ),
         ],
       ),
@@ -318,27 +321,27 @@ class _StatsRow extends StatelessWidget {
         Expanded(
           child: _StatTile(
             icon: Icons.local_fire_department_rounded,
-            iconColor: ColorsManager.primaryGold,
+            iconColor: AppPaletteOverride.of(context).primaryGold,
             label: 'السلسلة',
             value: toArabicDigits('${insights.currentStreak}'),
             unit: WirdLabels.dayUnit(insights.currentStreak),
           ),
         ),
-        SizedBox(width: 10.w),
+        SizedBox(width: 8.w),
         Expanded(
           child: _StatTile(
             icon: Icons.date_range_rounded,
-            iconColor: ColorsManager.purpleText,
+            iconColor: AppPaletteOverride.of(context).primaryGold,
             label: 'استماع هذا الأسبوع',
             value: toArabicDigits('$weekMinutes'),
             unit: 'دقيقة',
           ),
         ),
-        SizedBox(width: 10.w),
+        SizedBox(width: 8.w),
         Expanded(
           child: _StatTile(
             icon: Icons.emoji_events_rounded,
-            iconColor: ColorsManager.success,
+            iconColor: AppPaletteOverride.of(context).primaryGold,
             label: 'الأفضل',
             value: toArabicDigits('${insights.bestStreak}'),
             unit: WirdLabels.dayUnit(insights.bestStreak),
@@ -366,39 +369,38 @@ class _StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Semantics(
       label: '$label: $value $unit',
       excludeSemantics: true,
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
-        decoration: BoxDecoration(
-          color: ColorsManager.cardBackground,
-          borderRadius: BorderRadius.circular(18.r),
-          border: Border.all(color: ColorsManager.border),
-        ),
+        decoration: AppSurfaces.card(palette, radius: AppRadius.lg.r),
         child: Column(
           children: [
             Icon(icon, size: 22.r, color: iconColor),
-            SizedBox(height: 6.h),
+            SizedBox(height: 8.h),
             Text(
               value,
               style: TextStyles.headlineSmall.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
+                color: palette.primaryText,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
             Text(
               unit,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyles.caption,
+              style: TextStyles.caption.copyWith(color: palette.gray),
             ),
-            SizedBox(height: 2.h),
+            SizedBox(height: 4.h),
             Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyles.caption.copyWith(
-                color: ColorsManager.primaryText,
+                color: palette.primaryText,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -456,8 +458,8 @@ class _GoalsAndReminder extends StatelessWidget {
                   state.isBusy ? null : context.read<QuranWirdReminderCubit>().toggle;
               return SettingsTile(
                 icon: Icons.notifications_active_rounded,
-                iconColor: ColorsManager.success,
-                iconBackground: ColorsManager.successSoft,
+                iconColor: AppPaletteOverride.of(context).primaryGold,
+                iconBackground: AppPaletteOverride.of(context).goldSoft,
                 title: 'تذكير الورد',
                 subtitle: _reminderSubtitle,
                 onTap: onChanged == null ? null : () => onChanged(!state.enabled),
@@ -481,9 +483,8 @@ class _EditLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     'تعديل',
-    style: TextStyles.chipLabel.copyWith(
-      color: ColorsManager.purpleText,
-      fontWeight: FontWeight.w700,
+    style: TextStyles.actionLabel.copyWith(
+      color: AppPaletteOverride.of(context).purpleText,
     ),
   );
 }

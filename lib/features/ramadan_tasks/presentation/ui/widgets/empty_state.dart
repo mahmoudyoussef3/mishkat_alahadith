@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
-import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import '../../logic/ramadan_tasks_cubit.dart';
 
 class RamadanEmptyState extends StatelessWidget {
@@ -29,67 +27,8 @@ class RamadanEmptyState extends StatelessWidget {
       ),
     };
 
-    return RepaintBoundary(
-      child: Padding(
-        padding: EdgeInsetsDirectional.symmetric(vertical: 40.h),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0.0, end: 1.0),
-                duration: const Duration(milliseconds: 500),
-                curve: Curves.easeOutBack,
-                builder: (context, value, child) {
-                  return Transform.scale(scale: value, child: child);
-                },
-                child: Container(
-                  width: 80.w,
-                  height: 80.w,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        ColorsManager.primaryPurple.withOpacity(0.08),
-                        ColorsManager.primaryPurple.withOpacity(0.03),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: ColorsManager.primaryPurple.withOpacity(0.1),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Icon(
-                    icon,
-                    size: 36.sp,
-                    color: ColorsManager.primaryPurple.withOpacity(0.4),
-                  ),
-                ),
-              ),
-              SizedBox(height: 20.h),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: TextStyles.titleMedium.copyWith(
-                  color: ColorsManager.secondaryText,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              SizedBox(height: 6.h),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: TextStyles.bodySmall.copyWith(
-                  color: ColorsManager.disabledText,
-                  fontSize: 13.sp,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return Center(
+      child: StateMessage(icon: icon, title: message, subtitle: subtitle),
     );
   }
 }

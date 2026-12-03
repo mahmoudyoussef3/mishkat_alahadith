@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
-import 'package:mishkat_almasabih/core/helpers/functions.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/widgets/miskat_drawer.dart';
 import 'package:mishkat_almasabih/core/widgets/screen_title_header.dart';
 import 'package:mishkat_almasabih/features/authentication/session/presentation/logic/session_cubit.dart';
@@ -24,6 +22,7 @@ import 'package:mishkat_almasabih/features/profile/presentation/logic/profile/pr
 import 'package:mishkat_almasabih/features/profile/presentation/logic/user_stats/user_stats_cubit.dart';
 import 'package:mishkat_almasabih/features/profile/presentation/ui/profile_screen.dart';
 import 'package:mishkat_almasabih/features/random_ahadith/presentation/logic/random_ahadith_cubit.dart';
+import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 
 /// App shell: the top-level tabs behind a bottom navigation bar.
 ///
@@ -95,7 +94,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       return;
     }
     _lastBackPress = now;
-    showToast('اضغط مرة أخرى للخروج من التطبيق', ColorsManager.darkGray);
+    showInfoSnackbar(context, 'اضغط مرة أخرى للخروج من التطبيق');
   }
 
   @override

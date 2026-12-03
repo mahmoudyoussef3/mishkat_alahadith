@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:mishkat_almasabih/core/widgets/search_bar_widget.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
@@ -83,21 +85,28 @@ class _EditionPicker extends StatelessWidget {
               QuranEditionType.tafsir => 'يظهر التفسير مع كل آية تختارها',
             },
           ),
-          SizedBox(height: 14.h),
+          SizedBox(height: 16.h),
         ];
         return switch (state) {
           QuranEditionsLoading() => ListView(
             controller: controller,
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
             children: [
               ...header,
-              SizedBox(height: 60.h),
-              const Center(child: CircularProgressIndicator()),
+              for (var i = 0; i < 5; i++)
+                Container(
+                  height: 48.h,
+                  margin: EdgeInsets.only(bottom: 8.h),
+                  decoration: BoxDecoration(
+                    color: AppPaletteOverride.of(context).shimmerBase,
+                    borderRadius: BorderRadius.circular(AppRadius.md.r),
+                  ),
+                ),
             ],
           ),
           QuranEditionsFailure(:final message) => ListView(
             controller: controller,
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
             children: [
               ...header,
               StateMessage.error(
@@ -110,7 +119,7 @@ class _EditionPicker extends StatelessWidget {
             ListView(
               controller: controller,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 24.h),
+              padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24.h),
               children: [
                 ...header,
                 if (editions.length > _filterThreshold) ...[
@@ -165,23 +174,10 @@ class _FilterFieldState extends State<_FilterField> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    return TextField(
+    return SearchBarWidget(
       controller: _controller,
       onChanged: widget.onChanged,
-      textInputAction: TextInputAction.search,
-      style: TextStyles.bodyMedium.copyWith(color: palette.primaryText),
-      decoration: InputDecoration(
-        hintText: 'ابحث بالاسم أو اللغة…',
-        prefixIcon: const Icon(Icons.search_rounded),
-        isDense: true,
-        filled: true,
-        fillColor: palette.secondaryBackground,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14.r),
-          borderSide: BorderSide.none,
-        ),
-      ),
+      hintText: 'ابحث بالاسم أو اللغة',
     );
   }
 }
@@ -208,7 +204,7 @@ class _EditionTile extends StatelessWidget {
         child: Material(
           color: selected ? palette.primarySoft : palette.cardBackground,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.r),
+            borderRadius: BorderRadius.circular(AppRadius.md.r),
             side: BorderSide(
               color: selected ? palette.primaryPurple : palette.border,
             ),
@@ -217,7 +213,7 @@ class _EditionTile extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
               child: Row(
                 children: [
                   Expanded(
@@ -235,7 +231,7 @@ class _EditionTile extends StatelessWidget {
                     Icon(
                       Icons.check_circle_rounded,
                       size: 22.r,
-                      color: palette.primaryPurple,
+                      color: palette.purpleText,
                     ),
                   ],
                 ],

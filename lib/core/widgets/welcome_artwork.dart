@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 
-/// The illuminated frame used behind the brand and the introductory previews.
+/// The header surface with the arch motif drawn in faint gold, behind the
+/// brand on the splash screen.
 class WelcomeArtwork extends StatelessWidget {
   const WelcomeArtwork({super.key, required this.child});
 
@@ -11,14 +13,8 @@ class WelcomeArtwork extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: RadialGradient(
-          center: Alignment(0, -0.35),
-          radius: 1.05,
-          colors: [Color(0xFF432F70), Color(0xFF201737), Color(0xFF181127)],
-        ),
-      ),
+    return ColoredBox(
+      color: AppPaletteOverride.of(context).heroBackground,
       child: CustomPaint(painter: const _ArchPainter(), child: child),
     );
   }

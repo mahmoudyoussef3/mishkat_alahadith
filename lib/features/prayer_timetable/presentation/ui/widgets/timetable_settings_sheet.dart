@@ -3,10 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/filter_pill.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
+import 'package:mishkat_almasabih/core/widgets/ummah/ummah_sheet_header.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
 import 'package:mishkat_almasabih/features/prayer_timetable/domain/entities/prayer_methods_catalogue.dart';
 import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/timetable_settings/timetable_settings_cubit.dart';
@@ -21,7 +23,6 @@ class TimetableSettingsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: DraggableScrollableSheet(
@@ -30,69 +31,24 @@ class TimetableSettingsSheet extends StatelessWidget {
         minChildSize: 0.5,
         maxChildSize: 0.95,
         builder:
-            (context, controller) => DecoratedBox(
-              decoration: BoxDecoration(
-                color: palette.secondaryBackground,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-              ),
-              child: BlocListener<TimetableSettingsCubit, TimetableSettingsState>(
-                listenWhen: (_, current) => current is TimetableSettingsSaved,
-                listener: (context, _) => Navigator.of(context).pop(true),
-                child: Column(
-                  children: [
-                    const _SheetHeader(),
-                    Expanded(child: _SheetBody(controller: controller)),
-                    const _SaveBar(),
-                  ],
+            (context, controller) =>
+                BlocListener<TimetableSettingsCubit, TimetableSettingsState>(
+                  listenWhen: (_, current) => current is TimetableSettingsSaved,
+                  listener: (context, _) => Navigator.of(context).pop(true),
+                  child: Column(
+                    children: [
+                      const UmmahSheetHeader(
+                        title: 'إعدادات حساب الجداول',
+                        subtitle:
+                            'تُطبَّق هذه الإعدادات على جداول المواقيت هنا '
+                            'فقط، أما تنبيهات الصلاة في التطبيق فتبقى على '
+                            'إعداداتها.',
+                      ),
+                      Expanded(child: _SheetBody(controller: controller)),
+                      const _SaveBar(),
+                    ],
+                  ),
                 ),
-              ),
-            ),
-      ),
-    );
-  }
-}
-
-class _SheetHeader extends StatelessWidget {
-  const _SheetHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 8.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(
-            child: Container(
-              width: 40.w,
-              height: 4.h,
-              decoration: BoxDecoration(
-                color: palette.border,
-                borderRadius: BorderRadius.circular(2.r),
-              ),
-            ),
-          ),
-          SizedBox(height: 12.h),
-          Semantics(
-            header: true,
-            child: Text(
-              'إعدادات حساب الجداول',
-              style: TextStyles.sectionTitle.copyWith(
-                color: palette.primaryText,
-              ),
-            ),
-          ),
-          SizedBox(height: 4.h),
-          Text(
-            'تُطبَّق هذه الإعدادات على جداول المواقيت هنا فقط، أما تنبيهات '
-            'الصلاة في التطبيق فتبقى على إعداداتها.',
-            style: TextStyles.caption.copyWith(
-              color: palette.secondaryText,
-              height: 1.6,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -169,10 +125,16 @@ class _SettingsList extends StatelessWidget {
           ),
         ),
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.gutter.w,
+            0,
+            AppSpacing.gutter.w,
+            AppSpacing.s4.h,
+          ),
           sliver: SliverList.builder(
             itemCount: methods.length,
-            itemBuilder: (context, index) => _MethodCard(method: methods[index]),
+            itemBuilder:
+                (context, index) => _MethodCard(method: methods[index]),
           ),
         ),
       ],
@@ -188,7 +150,11 @@ class _MadhabChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    return BlocSelector<TimetableSettingsCubit, TimetableSettingsState, String?>(
+    return BlocSelector<
+      TimetableSettingsCubit,
+      TimetableSettingsState,
+      String?
+    >(
       selector:
           (state) => switch (state) {
             TimetableSettingsReady(:final selection) => selection.madhab,
@@ -302,10 +268,7 @@ class _HighLatitudeChoice extends StatelessWidget {
                 Text(
                   rules.note,
                   textDirection: TextDirection.ltr,
-                  style: TextStyles.caption.copyWith(
-                    color: palette.secondaryText.withValues(alpha: 0.8),
-                    fontSize: 11.sp,
-                  ),
+                  style: TextStyles.caption.copyWith(color: palette.gray),
                 ),
               ],
             ],
@@ -327,15 +290,19 @@ class _MethodCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final arabicName = TimetableLabels.method(method.key, fallback: method.name);
+    final arabicName = TimetableLabels.method(
+      method.key,
+      fallback: method.name,
+    );
     final fajr = method.fajrAngle;
     final isha = method.ishaAngle;
     final maghrib = method.maghribAngle;
-    final extra = [
-      method.ishaDescription,
-      method.adjustments,
-      method.notes,
-    ].whereType<String>().where((text) => text.isNotEmpty).toList();
+    final extra =
+        [
+          method.ishaDescription,
+          method.adjustments,
+          method.notes,
+        ].whereType<String>().where((text) => text.isNotEmpty).toList();
 
     return BlocSelector<TimetableSettingsCubit, TimetableSettingsState, bool>(
       selector:
@@ -344,28 +311,27 @@ class _MethodCard extends StatelessWidget {
               state.selection.method == method.key,
       builder: (context, selected) {
         return Padding(
-          padding: EdgeInsets.only(bottom: 10.h),
+          padding: EdgeInsets.only(bottom: AppSpacing.s3.h),
           child: Semantics(
             selected: selected,
             button: true,
             child: Material(
               color: selected ? palette.primarySoft : palette.cardBackground,
-              borderRadius: BorderRadius.circular(20.r),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.lg.r),
+                side: BorderSide(
+                  color: selected ? palette.primaryPurple : palette.border,
+                  width: selected ? 1.5 : 1,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
               child: InkWell(
-                borderRadius: BorderRadius.circular(20.r),
                 onTap:
                     () => context.read<TimetableSettingsCubit>().selectMethod(
                       method.key,
                     ),
-                child: Container(
-                  padding: EdgeInsets.all(14.r),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20.r),
-                    border: Border.all(
-                      color: selected ? palette.primaryPurple : palette.border,
-                      width: selected ? 1.5 : 1,
-                    ),
-                  ),
+                child: Padding(
+                  padding: EdgeInsets.all(AppSpacing.s4.r),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -381,7 +347,7 @@ class _MethodCard extends StatelessWidget {
                                     ? palette.primaryPurple
                                     : palette.secondaryText,
                           ),
-                          SizedBox(width: 10.w),
+                          SizedBox(width: AppSpacing.s3.w),
                           Expanded(
                             child: Text(
                               arabicName,
@@ -397,10 +363,10 @@ class _MethodCard extends StatelessWidget {
                         _LatinLine(method.name, bold: true),
                       if (method.description.isNotEmpty)
                         _LatinLine(method.description),
-                      SizedBox(height: 8.h),
+                      SizedBox(height: AppSpacing.s2.h),
                       Wrap(
-                        spacing: 6.w,
-                        runSpacing: 6.h,
+                        spacing: AppSpacing.s2.w,
+                        runSpacing: AppSpacing.s2.h,
                         children: [
                           if (fajr != null)
                             UmmahChip(label: 'الفجر ${_angle(fajr)}'),
@@ -412,8 +378,8 @@ class _MethodCard extends StatelessWidget {
                             UmmahChip(
                               label: alias,
                               icon: Icons.sell_outlined,
-                              foreground: palette.goldInk,
-                              background: palette.goldSoft,
+                              foreground: palette.secondaryText,
+                              background: palette.lightGray,
                             ),
                         ],
                       ),
@@ -475,12 +441,13 @@ class _SaveBar extends StatelessWidget {
               :final hasChanges,
               :final saving,
               :final saveError,
-            ) => (
-              visible: true,
-              enabled: hasChanges && !saving,
-              saving: saving,
-              error: saveError,
-            ),
+            ) =>
+              (
+                visible: true,
+                enabled: hasChanges && !saving,
+                saving: saving,
+                error: saveError,
+              ),
             _ => (visible: false, enabled: false, saving: false, error: null),
           },
       builder: (context, bar) {
@@ -488,13 +455,18 @@ class _SaveBar extends StatelessWidget {
         final error = bar.error;
         return DecoratedBox(
           decoration: BoxDecoration(
-            color: palette.cardBackground,
+            color: palette.elevatedSurface,
             border: Border(top: BorderSide(color: palette.border)),
           ),
           child: SafeArea(
             top: false,
             child: Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 10.h),
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.gutter.w,
+                AppSpacing.s3.h,
+                AppSpacing.gutter.w,
+                AppSpacing.s3.h,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -504,7 +476,7 @@ class _SaveBar extends StatelessWidget {
                       error,
                       style: TextStyles.caption.copyWith(color: palette.error),
                     ),
-                    SizedBox(height: 6.h),
+                    SizedBox(height: AppSpacing.s2.h),
                   ],
                   FilledButton(
                     onPressed:

@@ -57,9 +57,9 @@ class _RecitationSheetContent extends StatelessWidget {
     return ListView(
       controller: controller,
       padding: EdgeInsetsDirectional.fromSTEB(
-        20.w,
+        16.w,
         0,
-        20.w,
+        16.w,
         24.h + MediaQuery.viewPaddingOf(context).bottom,
       ),
       children: [
@@ -250,13 +250,12 @@ class _RecitationTile extends StatelessWidget {
       minLeadingWidth: 24.r,
       horizontalTitleGap: 12.w,
       minVerticalPadding: 8.h,
-      contentPadding: EdgeInsetsDirectional.fromSTEB(14.w, 0, 14.w, 0),
-      leading: Icon(icon, color: palette.purpleText, size: 21.r),
+      contentPadding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 0),
+      leading: Icon(icon, color: palette.purpleText, size: 22.r),
       title: Text(
         title,
-        style: TextStyles.titleMedium.copyWith(
+        style: TextStyles.titleSmall.copyWith(
           color: emphasized ? palette.purpleText : palette.primaryText,
-          fontSize: 14.sp,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -267,13 +266,12 @@ class _RecitationTile extends StatelessWidget {
                 subtitle!,
                 style: TextStyles.caption.copyWith(
                   color: palette.secondaryText,
-                  fontSize: 12.sp,
                 ),
               ),
       trailing: Icon(
         actionIcon,
         color: palette.purpleText,
-        size: emphasized ? 28.r : 21.r,
+        size: emphasized ? 28.r : 22.r,
       ),
     );
   }
@@ -290,14 +288,14 @@ Future<void> showRecitationOptions(
         value: cubit,
         child: ListView(
           controller: controller,
-          padding: EdgeInsetsDirectional.fromSTEB(20.w, 0, 20.w, 24.h),
+          padding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 24.h),
           children: [
             const QuranSheetHandle(),
             const QuranSheetHeader(
               title: 'إعدادات التشغيل',
               subtitle: 'سرعة التلاوة والتكرار وجودة الصوت',
             ),
-            SizedBox(height: 18.h),
+            SizedBox(height: 16.h),
             const _PlaybackOptions(),
           ],
         ),
@@ -328,7 +326,7 @@ class _PlaybackOptions extends StatelessWidget {
               onChanged:
                   (i) => _apply(context, cubit.setRepeat(AyahRepeat.values[i])),
             ),
-            SizedBox(height: 6.h),
+            SizedBox(height: 8.h),
             _Hint(ayahRepeatDescription(settings.repeat)),
             SizedBox(height: 20.h),
             const SettingsGroupTitle('سرعة التلاوة'),
@@ -344,7 +342,7 @@ class _PlaybackOptions extends StatelessWidget {
                     cubit.setSpeed(RecitationSpeed.values[i]),
                   ),
             ),
-            SizedBox(height: 22.h),
+            SizedBox(height: 24.h),
             SettingsGroup(
               title: 'خيارات',
               children: [
@@ -406,7 +404,6 @@ class _Hint extends StatelessWidget {
       child: Text(
         text,
         style: TextStyles.caption.copyWith(
-          fontSize: 12.5.sp,
           color: AppPaletteOverride.of(context).secondaryText,
         ),
       ),

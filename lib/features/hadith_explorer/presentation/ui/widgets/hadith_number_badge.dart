@@ -37,7 +37,7 @@ class HadithNumberBadge extends StatelessWidget {
           maxLines: 1,
           style: TextStyles.titleSmall.copyWith(
             color: palette.purpleText,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),

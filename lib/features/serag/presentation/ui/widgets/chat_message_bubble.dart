@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/answer_view.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
+import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/features/serag/presentation/ui/widgets/siraj_mark.dart';
 import 'package:mishkat_almasabih/features/serag/domain/entities/chat_message.dart';
 import 'package:share_plus/share_plus.dart';
@@ -21,7 +24,10 @@ class ChatMessageBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-      child: _fromUser ? _Question(text: message.content) : _Answer(text: message.content),
+      child:
+          _fromUser
+              ? _Question(text: message.content)
+              : _Answer(text: message.content),
     );
   }
 }
@@ -33,7 +39,7 @@ class _Question extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = Radius.circular(18.r);
+    final radius = Radius.circular(AppRadius.lg.r);
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: ConstrainedBox(
@@ -41,14 +47,14 @@ class _Question extends StatelessWidget {
           maxWidth: MediaQuery.sizeOf(context).width * 0.8,
         ),
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
           decoration: BoxDecoration(
             color: ColorsManager.primaryPurple,
             borderRadius: BorderRadiusDirectional.only(
               topStart: radius,
               topEnd: radius,
               bottomEnd: radius,
-              bottomStart: Radius.circular(6.r),
+              bottomStart: Radius.circular(AppRadius.sm.r),
             ),
           ),
           child: SelectableText(
@@ -56,7 +62,6 @@ class _Question extends StatelessWidget {
             style: TextStyles.bodyMedium.copyWith(
               fontSize: 15.sp,
               height: 1.7,
-              fontWeight: FontWeight.w500,
               color: ColorsManager.white,
             ),
           ),
@@ -74,9 +79,7 @@ class _Answer extends StatelessWidget {
   Future<void> _copy(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: text));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('تم نسخ الإجابة')));
+    showInfoSnackbar(context, 'تم نسخ الإجابة');
   }
 
   @override
@@ -130,11 +133,11 @@ class _AnswerAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
+    return AppIconButton(
       tooltip: tooltip,
+      icon: icon,
+      variant: AppIconButtonVariant.ghost,
       onPressed: onTap,
-      visualDensity: VisualDensity.compact,
-      icon: Icon(icon, size: 19.r, color: ColorsManager.secondaryText),
     );
   }
 }
@@ -174,10 +177,10 @@ class _SirajTypingIndicatorState extends State<SirajTypingIndicator>
             SizedBox(width: 10.w),
             Container(
               padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-              decoration: BoxDecoration(
-                color: ColorsManager.cardBackground,
-                borderRadius: BorderRadius.circular(16.r),
-                border: Border.all(color: ColorsManager.border),
+              decoration: AppSurfaces.card(
+                ColorsManager.palette,
+                radius: AppRadius.md.r,
+                shadow: false,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -185,8 +188,14 @@ class _SirajTypingIndicatorState extends State<SirajTypingIndicator>
                   for (var i = 0; i < 3; i++) ...[
                     FadeTransition(
                       opacity: TweenSequence<double>([
-                        TweenSequenceItem(tween: Tween(begin: 0.25, end: 1), weight: 1),
-                        TweenSequenceItem(tween: Tween(begin: 1, end: 0.25), weight: 1),
+                        TweenSequenceItem(
+                          tween: Tween(begin: 0.25, end: 1),
+                          weight: 1,
+                        ),
+                        TweenSequenceItem(
+                          tween: Tween(begin: 1, end: 0.25),
+                          weight: 1,
+                        ),
                       ]).animate(
                         CurvedAnimation(
                           parent: _controller,
@@ -204,7 +213,12 @@ class _SirajTypingIndicatorState extends State<SirajTypingIndicator>
                     ),
                     SizedBox(width: i < 2 ? 4.w : 8.w),
                   ],
-                  Text('يبحث في المصادر…', style: TextStyles.caption),
+                  Text(
+                    'يبحث في المصادر…',
+                    style: TextStyles.caption.copyWith(
+                      color: ColorsManager.gray,
+                    ),
+                  ),
                 ],
               ),
             ),

@@ -31,7 +31,7 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = actionLabel;
     return Padding(
-      padding: padding ?? EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 10.h),
+      padding: padding ?? EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 8.h),
       child: Row(
         children: [
           Expanded(
@@ -45,7 +45,7 @@ class SectionHeader extends StatelessWidget {
               onPressed: actionBusy ? null : onAction,
               style: TextButton.styleFrom(
                 padding: EdgeInsets.symmetric(horizontal: 8.w),
-                minimumSize: Size(0, 36.h),
+                minimumSize: Size(0, 44.h),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Row(

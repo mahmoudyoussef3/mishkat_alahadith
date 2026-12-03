@@ -130,6 +130,10 @@ void main() {
   testWidgets('tapping a zikr counts it down', (tester) async {
     final reader = await _pumpReader(tester, FakeAzkarRepo());
 
+    // Each zikr card carries the large counter, so the second one starts
+    // below the fold.
+    await tester.ensureVisible(find.text('سُبْحَانَ اللَّهِ وَبِحَمْدِهِ'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('سُبْحَانَ اللَّهِ وَبِحَمْدِهِ'));
     await tester.pumpAndSettle();
 

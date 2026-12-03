@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
@@ -24,8 +25,9 @@ class PlayerTextView extends StatelessWidget {
       child: BlocBuilder<PlayerMushafCubit, PlayerMushafState>(
         builder:
             (context, state) => switch (state) {
-              PlayerMushafLoading() => const Center(
-                child: CircularProgressIndicator(),
+              PlayerMushafLoading() => const SingleChildScrollView(
+                physics: NeverScrollableScrollPhysics(),
+                child: UmmahLoadingList(count: 8, itemHeight: 40),
               ),
               PlayerMushafFailure(:final message) => StateMessage.error(
                 message: message,

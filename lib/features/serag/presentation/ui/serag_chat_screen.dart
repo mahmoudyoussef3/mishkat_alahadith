@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/detail_header.dart';
@@ -132,7 +133,9 @@ class _SeragChatScreenState extends State<SeragChatScreen> {
                           onPressed:
                               messages.isEmpty
                                   ? null
-                                  : context.read<ChatHistoryCubit>().clearMessages,
+                                  : context
+                                      .read<ChatHistoryCubit>()
+                                      .clearMessages,
                         ),
                       ],
                     ),
@@ -149,7 +152,10 @@ class _SeragChatScreenState extends State<SeragChatScreen> {
                                 onRetry: _retry,
                               ),
                     ),
-                    BlocBuilder<RemainingQuestionsCubit, RemainingQuestionsState>(
+                    BlocBuilder<
+                      RemainingQuestionsCubit,
+                      RemainingQuestionsState
+                    >(
                       builder: (context, remaining) {
                         if (remaining is RemainingQuestionsSuccess &&
                             remaining.remainingQuestions.remaining <= 0) {
@@ -230,14 +236,18 @@ class _AnswerFailed extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       child: Container(
-        padding: EdgeInsets.fromLTRB(14.w, 10.h, 6.w, 10.h),
+        padding: EdgeInsets.fromLTRB(16.w, 8.h, 4.w, 8.h),
         decoration: BoxDecoration(
           color: ColorsManager.errorSoft,
-          borderRadius: BorderRadius.circular(16.r),
+          borderRadius: BorderRadius.circular(AppRadius.md.r),
         ),
         child: Row(
           children: [
-            Icon(Icons.error_outline_rounded, size: 20.r, color: ColorsManager.error),
+            Icon(
+              Icons.error_outline_rounded,
+              size: 20.r,
+              color: ColorsManager.error,
+            ),
             SizedBox(width: 8.w),
             Expanded(
               child: Text(
@@ -271,17 +281,23 @@ class _RemainingBadge extends StatelessWidget {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
             decoration: ShapeDecoration(
-              color: ColorsManager.goldSoft,
+              color: ColorsManager.primarySoft,
               shape: const StadiumBorder(),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.bolt_rounded, size: 15.r, color: ColorsManager.hadithGood),
-                SizedBox(width: 2.w),
+                Icon(
+                  Icons.bolt_rounded,
+                  size: 14.r,
+                  color: ColorsManager.purpleText,
+                ),
+                SizedBox(width: 4.w),
                 Text(
                   toArabicDigits(label),
-                  style: TextStyles.chipLabel.copyWith(color: ColorsManager.hadithGood),
+                  style: TextStyles.chipLabel.copyWith(
+                    color: ColorsManager.purpleText,
+                  ),
                 ),
               ],
             ),
@@ -308,12 +324,17 @@ class _OutOfQuestions extends StatelessWidget {
           padding: EdgeInsets.all(16.r),
           child: Row(
             children: [
-              Icon(Icons.hourglass_bottom_rounded, color: ColorsManager.primaryGold),
-              SizedBox(width: 10.w),
+              Icon(
+                Icons.hourglass_bottom_rounded,
+                color: ColorsManager.secondaryText,
+              ),
+              SizedBox(width: 12.w),
               Expanded(
                 child: Text(
                   'استنفدت أسئلة اليوم، وتتجدد غداً بإذن الله.',
-                  style: TextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600),
+                  style: TextStyles.bodyMedium.copyWith(
+                    color: ColorsManager.secondaryText,
+                  ),
                 ),
               ),
             ],

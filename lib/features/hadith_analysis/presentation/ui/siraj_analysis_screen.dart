@@ -4,10 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_text.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/answer_view.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/detail_header.dart';
+import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/features/hadith_analysis/presentation/logic/cubit/hadith_analysis_cubit.dart';
 import 'package:mishkat_almasabih/features/hadith_analysis/presentation/ui/siraj_analysis_args.dart';
@@ -56,7 +58,9 @@ class SirajAnalysisScreen extends StatelessWidget {
               BlocBuilder<HadithAnalysisCubit, HadithAnalysisState>(
                 builder: (context, state) {
                   final analysis =
-                      state is HadithAnalysisLoaded ? state.result.analysis : null;
+                      state is HadithAnalysisLoaded
+                          ? state.result.analysis
+                          : null;
                   return DetailHeader(
                     title: 'تحليل سراج',
                     subtitle: args.title,
@@ -75,7 +79,7 @@ class SirajAnalysisScreen extends StatelessWidget {
               ),
               Expanded(
                 child: ListView(
-                  padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 20.h),
+                  padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 24.h),
                   children: [
                     _QuotedHadith(text: args.hadith),
                     SizedBox(height: 16.h),
@@ -83,7 +87,9 @@ class SirajAnalysisScreen extends StatelessWidget {
                       builder:
                           (context, state) => switch (state) {
                             HadithAnalysisLoaded(:final result)
-                                when (result.analysis ?? '').trim().isNotEmpty =>
+                                when (result.analysis ?? '')
+                                    .trim()
+                                    .isNotEmpty =>
                               AnswerView(
                                 text: result.analysis!,
                                 accentFirstHeading: true,
@@ -108,7 +114,7 @@ class SirajAnalysisScreen extends StatelessWidget {
                 ),
               ),
               SirajComposer(
-                hint: 'اسأل سراج عن هذا الحديث…',
+                hint: 'اسأل سراج عن هذا الحديث',
                 suggestions: const [
                   'ما فوائد هذا الحديث؟',
                   'اشرح الكلمات الغريبة',
@@ -126,9 +132,7 @@ class SirajAnalysisScreen extends StatelessWidget {
   static Future<void> _copy(BuildContext context, String text) async {
     await Clipboard.setData(ClipboardData(text: text));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('تم نسخ التحليل')));
+    showInfoSnackbar(context, 'تم نسخ التحليل');
   }
 }
 
@@ -140,19 +144,17 @@ class _QuotedHadith extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-      decoration: BoxDecoration(
-        color: ColorsManager.lightGray,
-        borderRadius: BorderRadius.circular(18.r),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+      decoration: AppSurfaces.sunken(
+        ColorsManager.palette,
+        radius: AppRadius.md.r,
       ),
       child: Text(
         HadithTextParts.split(text).matn,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: TextStyles.readingMedium.copyWith(
-          fontSize: 17.sp,
-          fontWeight: FontWeight.w700,
-          color: ColorsManager.primaryText.withValues(alpha: 0.85),
+          color: ColorsManager.secondaryText,
         ),
       ),
     );
@@ -165,26 +167,23 @@ class _Disclaimer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-      decoration: BoxDecoration(
-        color: ColorsManager.goldSoft,
-        borderRadius: BorderRadius.circular(14.r),
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+      decoration: AppSurfaces.sunken(ColorsManager.palette),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
             Icons.info_outline_rounded,
             size: 18.r,
-            color: ColorsManager.primaryGold,
+            color: ColorsManager.secondaryText,
           ),
           SizedBox(width: 8.w),
           Expanded(
             child: Text(
               'تحليل آلي للاستئناس؛ يُرجع إلى الشروح المعتمدة وأهل العلم.',
               style: TextStyles.caption.copyWith(
-                height: 1.7,
-                color: ColorsManager.goldInk,
+                height: 1.6,
+                color: ColorsManager.secondaryText,
               ),
             ),
           ),
@@ -207,7 +206,7 @@ class _AnalysisLoading extends StatelessWidget {
         margin: EdgeInsets.only(bottom: 12.h),
         decoration: BoxDecoration(
           color: ColorsManager.shimmerBase,
-          borderRadius: BorderRadius.circular(6.r),
+          borderRadius: BorderRadius.circular(7.r),
         ),
       ),
     );

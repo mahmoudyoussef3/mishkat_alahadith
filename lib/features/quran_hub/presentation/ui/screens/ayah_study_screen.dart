@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
@@ -177,9 +178,11 @@ class _AyahHeader extends StatelessWidget {
           children: [
             Row(
               children: [
-                UmmahChip(
+                AppBadge(
                   label: detail.verse.verseKey,
                   icon: Icons.tag_rounded,
+                  background: palette.goldSoft,
+                  foreground: palette.goldInk,
                 ),
                 SizedBox(width: 8.w),
                 Expanded(
@@ -279,7 +282,7 @@ class _Tafsir extends StatelessWidget {
       itemBuilder: (context, index) {
         final item = tafsir[index];
         return Padding(
-          padding: EdgeInsets.only(bottom: 10.h),
+          padding: EdgeInsets.only(bottom: 12.h),
           child: UmmahCard(
             child: Theme(
               data: Theme.of(
@@ -293,7 +296,7 @@ class _Tafsir extends StatelessWidget {
                   item.source.name,
                   style: TextStyles.titleSmall.copyWith(
                     color: palette.primaryText,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 subtitle: Text(
@@ -367,7 +370,7 @@ class SimilarVerseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.only(bottom: 10.h),
+      padding: EdgeInsets.only(bottom: 12.h),
       child: UmmahCard(
         onTap: () => HubNavigation.openAyah(context, verse.surah, verse.ayah),
         child: Column(
@@ -375,7 +378,12 @@ class SimilarVerseCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                UmmahChip(label: verse.verseKey, icon: Icons.tag_rounded),
+                AppBadge(
+                  label: verse.verseKey,
+                  icon: Icons.tag_rounded,
+                  background: palette.goldSoft,
+                  foreground: palette.goldInk,
+                ),
                 SizedBox(width: 8.w),
                 Text(
                   'سورة ${verse.surahNameArabic} · ${ayahLabel(verse.ayah)}',
@@ -435,7 +443,7 @@ class _Reciters extends StatelessWidget {
                       ? Icons.pause_circle_filled_rounded
                       : Icons.play_circle_fill_rounded,
                   size: 34.r,
-                  color: palette.primaryPurple,
+                  color: palette.purpleText,
                 ),
               ),
         );

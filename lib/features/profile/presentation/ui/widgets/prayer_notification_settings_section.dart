@@ -5,6 +5,7 @@ import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/settings_group.dart';
 import 'package:mishkat_almasabih/features/prayer_times/presentation/logic/notifications/prayer_notifications_cubit.dart';
@@ -93,18 +94,12 @@ class _SyncButton extends StatelessWidget {
     return TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(
-        backgroundColor: ColorsManager.primarySoft,
-        disabledBackgroundColor: ColorsManager.lightGray,
-        minimumSize: Size(0, 32.h),
-        padding: EdgeInsets.symmetric(horizontal: 12.w),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10.r),
-        ),
+        minimumSize: Size(0, AppSizes.touchTarget.h),
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.s3.w),
       ),
       child: Text(
         'مزامنة',
-        style: TextStyles.chipLabel.copyWith(
+        style: TextStyles.actionLabel.copyWith(
           color:
               onPressed == null
                   ? ColorsManager.disabledText
@@ -123,22 +118,28 @@ class _BatteryHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: ColorsManager.goldSoft,
-      borderRadius: BorderRadius.circular(20.r),
+      color: ColorsManager.cardBackground,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
+        side: BorderSide(color: ColorsManager.border),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20.r),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.s4.w,
+            vertical: AppSpacing.s3.h,
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
                 Icons.battery_alert_rounded,
-                size: 22.r,
-                color: ColorsManager.primaryGold,
+                size: AppSizes.icon.r,
+                color: ColorsManager.warning,
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: AppSpacing.s3.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,11 +148,11 @@ class _BatteryHint extends StatelessWidget {
                       'لضمان وصول التنبيهات في وقتها، استثنِ التطبيق من تحسين البطارية.',
                       style: TextStyles.caption.copyWith(
                         fontSize: 13.sp,
-                        height: 1.8,
-                        color: ColorsManager.goldInk,
+                        height: 1.7,
+                        color: ColorsManager.secondaryText,
                       ),
                     ),
-                    SizedBox(height: 6.h),
+                    SizedBox(height: AppSpacing.s1.h),
                     Row(
                       children: [
                         Text(

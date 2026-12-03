@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:shimmer/shimmer.dart';
@@ -31,8 +32,7 @@ class QuranIndexHeader extends StatelessWidget {
               header: true,
               child: Text(
                 title,
-                style: TextStyles.sectionTitle.copyWith(
-                  fontSize: 16.sp,
+                style: TextStyles.titleLarge.copyWith(
                   color: palette.primaryText,
                 ),
               ),
@@ -42,14 +42,13 @@ class QuranIndexHeader extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: palette.lightGray,
-                borderRadius: BorderRadius.circular(12.r),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                 child: Text(
                   shown == total ? total : '$shown من $total',
-                  style: TextStyles.caption.copyWith(
-                    fontWeight: FontWeight.w600,
+                  style: TextStyles.chipLabel.copyWith(
                     color: palette.secondaryText,
                   ),
                 ),
@@ -74,7 +73,7 @@ class QuranIndexCard extends StatelessWidget {
     return DecoratedSliver(
       decoration: BoxDecoration(
         color: palette.cardBackground,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
         border: Border.all(color: palette.border),
       ),
       sliver: sliver,
@@ -95,6 +94,7 @@ class QuranIndexRow extends StatelessWidget {
     required this.isFirst,
     required this.isLast,
     this.trailing,
+    this.titleStyle,
   });
 
   final Widget leading;
@@ -105,17 +105,20 @@ class QuranIndexRow extends StatelessWidget {
   final bool isLast;
   final Widget? trailing;
 
+  /// Overrides the title's style, e.g. Amiri for a surah's name.
+  final TextStyle? titleStyle;
+
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final radius = Radius.circular(20.r);
+    final radius = Radius.circular(AppRadius.lg.r);
     final trailing = this.trailing;
 
     return Column(
       children: [
         if (!isFirst)
           Padding(
-            padding: EdgeInsetsDirectional.only(start: 62.w, end: 14.w),
+            padding: EdgeInsetsDirectional.only(start: 66.w, end: 16.w),
             child: Divider(height: 1, color: palette.border),
           ),
         Material(
@@ -127,7 +130,7 @@ class QuranIndexRow extends StatelessWidget {
               bottom: isLast ? radius : Radius.zero,
             ),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
               child: Row(
                 children: [
                   leading,
@@ -140,13 +143,15 @@ class QuranIndexRow extends StatelessWidget {
                           title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyles.titleMedium.copyWith(
-                            fontWeight: FontWeight.w700,
-                            height: 1.35,
-                            color: palette.primaryText,
-                          ),
+                          style:
+                              titleStyle ??
+                              TextStyles.titleMedium.copyWith(
+                                fontWeight: FontWeight.w700,
+                                height: 1.35,
+                                color: palette.primaryText,
+                              ),
                         ),
-                        SizedBox(height: 3.h),
+                        SizedBox(height: 4.h),
                         Text(
                           subtitle,
                           maxLines: 2,
@@ -169,8 +174,8 @@ class QuranIndexRow extends StatelessWidget {
   }
 }
 
-/// A number, or an icon, in a rounded well at the start of a row. The
-/// place being read is marked in gold.
+/// A number, or an icon, in a rounded well at the start of a row: Quran
+/// numbers on the soft gold ground, the place being read in full gold.
 class QuranIndexWell extends StatelessWidget {
   const QuranIndexWell({
     super.key,
@@ -193,10 +198,7 @@ class QuranIndexWell extends StatelessWidget {
     final (fill, ink) =
         highlighted
             ? (palette.goldBright, palette.onGoldBright)
-            : (
-              background ?? palette.lightGray,
-              foreground ?? palette.purpleText,
-            );
+            : (background ?? palette.goldSoft, foreground ?? palette.goldInk);
     final label = this.label;
 
     return Container(
@@ -205,7 +207,7 @@ class QuranIndexWell extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: fill,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
       ),
       child:
           label == null
@@ -219,6 +221,7 @@ class QuranIndexWell extends StatelessWidget {
                     style: TextStyles.titleSmall.copyWith(
                       fontWeight: FontWeight.w700,
                       color: ink,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ),
@@ -263,7 +266,7 @@ class QuranRowTrailing extends StatelessWidget {
         Icon(
           Icons.arrow_forward_ios_rounded,
           size: 12.r,
-          color: AppPaletteOverride.of(context).secondaryText,
+          color: AppPaletteOverride.of(context).gray,
         ),
       ],
     );
@@ -281,7 +284,7 @@ class QuranPageLabel extends StatelessWidget {
     return Text(
       text,
       style: TextStyles.caption.copyWith(
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: AppPaletteOverride.of(context).secondaryText,
       ),
     );
@@ -304,7 +307,7 @@ class QuranIndexShimmer extends StatelessWidget {
               baseColor: palette.shimmerBase,
               highlightColor: palette.shimmerHighlight,
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
                 child: Row(
                   children: [
                     Container(
@@ -312,7 +315,7 @@ class QuranIndexShimmer extends StatelessWidget {
                       height: 38.r,
                       decoration: BoxDecoration(
                         color: block,
-                        borderRadius: BorderRadius.circular(12.r),
+                        borderRadius: BorderRadius.circular(AppRadius.md.r),
                       ),
                     ),
                     SizedBox(width: 12.w),

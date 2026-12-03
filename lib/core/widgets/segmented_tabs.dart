@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 /// Segmented control: a recessed track with the selected segment raised.
@@ -61,31 +62,25 @@ class _Segment extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
-          padding: EdgeInsets.symmetric(vertical: 8.h),
+          duration: AppMotion.base,
+          curve: AppMotion.curve,
+          constraints: BoxConstraints(minHeight: 36.h),
+          padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 8.w),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected ? palette.cardBackground : Colors.transparent,
-            borderRadius: BorderRadius.circular(11.r),
-            boxShadow:
-                selected
-                    ? [
-                      BoxShadow(
-                        color: palette.shadow,
-                        blurRadius: 2,
-                        offset: const Offset(0, 1),
-                      ),
-                    ]
-                    : null,
+            // Nested radius: the 14 track minus its 4 padding.
+            borderRadius: BorderRadius.circular(10.r),
+            border: Border.all(
+              color: selected ? palette.border : Colors.transparent,
+            ),
           ),
           child: Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyles.chipLabel.copyWith(
-              fontSize: 13.sp,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+              fontSize: 14.sp,
               color:
                   selected ? palette.primaryText : palette.secondaryText,
             ),

@@ -17,10 +17,11 @@ class HomeQuranSection extends StatelessWidget {
       title: 'القرآن الكريم',
       subtitle: 'اقرأ · استمع · تدبّر',
       actionLabel: 'المزيد',
+      tone: HomeSectionTone.quran,
       onAction: () => context.pushNamed(Routes.quranScreen),
       actions: [
         HomeActionTile(
-          icon: Icons.menu_book_rounded,
+          icon: Icons.menu_book_outlined,
           label: 'المصحف',
           foreground: ColorsManager.primaryGold,
           background: ColorsManager.goldSoft,
@@ -29,12 +30,12 @@ class HomeQuranSection extends StatelessWidget {
         HomeActionTile(
           icon: Icons.search_rounded,
           label: 'بحث الآيات',
-          foreground: ColorsManager.success,
-          background: ColorsManager.successSoft,
+          foreground: ColorsManager.primaryGold,
+          background: ColorsManager.goldSoft,
           onTap: () => context.pushNamed(Routes.quranSearch),
         ),
         HomeActionTile(
-          icon: Icons.school_rounded,
+          icon: Icons.school_outlined,
           label: 'التجويد',
           foreground: ColorsManager.primaryGold,
           background: ColorsManager.goldSoft,

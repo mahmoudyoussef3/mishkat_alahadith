@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_category.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_day_progress.dart';
@@ -39,12 +40,12 @@ class AzkarCategoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final radius = Radius.circular(20.r);
+    final radius = Radius.circular(AppRadius.lg.r);
     final onToggleFavorite = this.onToggleFavorite;
 
     return Column(
       children: [
-        if (!isFirst) Divider(height: 1, color: palette.lightGray),
+        if (!isFirst) Divider(height: 1, color: palette.border),
         Material(
           type: MaterialType.transparency,
           child: InkWell(
@@ -54,14 +55,19 @@ class AzkarCategoryRow extends StatelessWidget {
               bottom: isLast ? radius : Radius.zero,
             ),
             child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(14.w, 12.h, 6.w, 12.h),
+              padding: EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.s4.w,
+                AppSpacing.s3.h,
+                AppSpacing.s1.w,
+                AppSpacing.s3.h,
+              ),
               child: Row(
                 children: [
                   AzkarProgressBadge(
                     progress: progress,
                     label: toArabicDigits('$number'),
                   ),
-                  SizedBox(width: 12.w),
+                  SizedBox(width: AppSpacing.s3.w),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,7 +77,6 @@ class AzkarCategoryRow extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyles.titleMedium.copyWith(
-                            fontWeight: FontWeight.w700,
                             height: 1.5,
                             color: palette.primaryText,
                           ),
@@ -81,13 +86,12 @@ class AzkarCategoryRow extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyles.caption.copyWith(
-                            fontWeight: FontWeight.w600,
                             color:
                                 progress.isComplete
                                     ? palette.success
                                     : progress.isStarted
-                                    ? palette.goldInk
-                                    : palette.secondaryText,
+                                    ? palette.purpleText
+                                    : palette.gray,
                           ),
                         ),
                       ],
@@ -102,8 +106,8 @@ class AzkarCategoryRow extends StatelessWidget {
                         isFavorite
                             ? Icons.star_rounded
                             : Icons.star_border_rounded,
-                        color: isFavorite ? palette.primaryGold : palette.gray,
-                        size: 24.r,
+                        color: isFavorite ? palette.purpleText : palette.gray,
+                        size: AppSizes.icon.r,
                       ),
                     ),
                 ],

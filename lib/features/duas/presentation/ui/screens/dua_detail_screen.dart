@@ -75,7 +75,7 @@ class _CopyAction extends StatelessWidget {
       builder:
           (context, dua) => AppIconButton(
             tooltip: 'نسخ الدعاء',
-            icon: Icons.copy_rounded,
+            icon: Icons.copy_outlined,
             onPressed:
                 dua == null
                     ? null
@@ -95,7 +95,7 @@ class _ShareAction extends StatelessWidget {
       builder:
           (context, dua) => AppIconButton(
             tooltip: 'مشاركة الدعاء',
-            icon: Icons.share_rounded,
+            icon: Icons.share_outlined,
             onPressed: dua == null ? null : () => _share(context, dua),
           ),
     );

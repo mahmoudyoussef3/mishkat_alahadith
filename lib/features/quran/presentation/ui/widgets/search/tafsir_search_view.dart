@@ -3,7 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/quran_styles.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
@@ -147,7 +148,7 @@ class _Suggestions extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 24.h),
+      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
       children: [
         const StateMessage(
           icon: Icons.travel_explore_rounded,
@@ -159,12 +160,11 @@ class _Suggestions extends StatelessWidget {
         Text(
           'جرّب',
           textAlign: TextAlign.center,
-          style: TextStyles.caption.copyWith(
-            fontSize: 13.sp,
-            fontWeight: FontWeight.w700,
+          style: TextStyles.chipLabel.copyWith(
+            color: AppPaletteOverride.of(context).secondaryText,
           ),
         ),
-        SizedBox(height: 10.h),
+        SizedBox(height: 12.h),
         Wrap(
           alignment: WrapAlignment.center,
           spacing: 8.w,
@@ -194,9 +194,9 @@ class _Results extends StatelessWidget {
     final hits = state.hits;
     return ListView.separated(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
+      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
       itemCount: hits.length + 2,
-      separatorBuilder: (_, __) => SizedBox(height: 10.h),
+      separatorBuilder: (_, __) => SizedBox(height: 12.h),
       itemBuilder: (context, i) {
         if (i == 0) {
           return Padding(
@@ -208,14 +208,16 @@ class _Results extends StatelessWidget {
                     header: true,
                     child: Text(
                       'النتائج',
-                      style: TextStyles.sectionTitle.copyWith(fontSize: 16.sp),
+                      style: TextStyles.titleLarge.copyWith(
+                        color: AppPaletteOverride.of(context).primaryText,
+                      ),
                     ),
                   ),
                 ),
                 Text(
                   arabicCount(state.total, ArabicNoun.ayah),
                   style: TextStyles.caption.copyWith(
-                    fontWeight: FontWeight.w600,
+                    color: AppPaletteOverride.of(context).gray,
                   ),
                 ),
               ],
@@ -265,22 +267,23 @@ class _HitTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final ayah = hit.ayah;
     final mark = TextStyle(
-      backgroundColor: ColorsManager.primaryGold.withValues(alpha: 0.28),
+      backgroundColor: palette.primaryGold.withValues(alpha: 0.28),
       fontWeight: FontWeight.w700,
     );
     return Material(
-      color: ColorsManager.cardBackground,
+      color: palette.cardBackground,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20.r),
-        side: BorderSide(color: ColorsManager.border),
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
+        side: BorderSide(color: palette.border),
       ),
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 14.h),
+          padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 16.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -289,8 +292,11 @@ class _HitTile extends StatelessWidget {
                   Expanded(
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: AppBadge.tag(
-                        '${hit.surahName} · ${toArabicNumerals(ayah.number)}',
+                      child: AppBadge(
+                        label:
+                            '${hit.surahName} · ${toArabicNumerals(ayah.number)}',
+                        background: palette.goldSoft,
+                        foreground: palette.goldInk,
                       ),
                     ),
                   ),
@@ -298,18 +304,19 @@ class _HitTile extends StatelessWidget {
                   Text(
                     'ص ${toArabicNumerals(ayah.page)}',
                     style: TextStyles.caption.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
+                      color: palette.gray,
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: 10.h),
+              SizedBox(height: 12.h),
               Text(
                 ayah.text,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: QuranTextStyles.mushafText(
-                  color: ColorsManager.primaryText,
+                  color: palette.primaryText,
                   size: 18.sp,
                 ),
               ),
@@ -317,10 +324,9 @@ class _HitTile extends StatelessWidget {
               Text.rich(
                 styledRanges(
                   text: hit.excerpt,
-                  base: TextStyles.caption.copyWith(
-                    fontSize: 13.5.sp,
+                  base: TextStyles.bodyMedium.copyWith(
                     height: 1.8,
-                    color: ColorsManager.secondaryText,
+                    color: palette.secondaryText,
                   ),
                   ranges: [
                     for (final match in hit.matches)

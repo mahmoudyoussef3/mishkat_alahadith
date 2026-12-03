@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
-/// A search pill that opens the duas search rather than taking text here.
+/// A search field that opens the duas search rather than taking text
+/// here; drawn like `SearchBarWidget`.
 class DuasSearchPill extends StatelessWidget {
   const DuasSearchPill({super.key, required this.onTap});
 
@@ -18,26 +20,29 @@ class DuasSearchPill extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: palette.cardBackground,
-        borderRadius: BorderRadius.circular(28.r),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md.r),
+          side: BorderSide(color: palette.border),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(28.r),
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28.r),
-              border: Border.all(color: palette.border),
-            ),
+            height: AppSizes.field.h,
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.s4.w),
             child: Row(
               children: [
-                Icon(Icons.search_rounded, color: palette.gray),
-                SizedBox(width: 10.w),
+                Icon(Icons.search_rounded, size: 20.r, color: palette.gray),
+                SizedBox(width: AppSpacing.s2.w),
                 Expanded(
                   child: Text(
                     'ابحث في نصوص الأدعية',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyles.bodyMedium.copyWith(color: palette.gray),
+                    style: TextStyles.bodyMedium.copyWith(
+                      fontSize: 15.sp,
+                      color: palette.gray,
+                    ),
                   ),
                 ),
               ],

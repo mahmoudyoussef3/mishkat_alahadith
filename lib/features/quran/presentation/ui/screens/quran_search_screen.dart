@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/detail_header.dart';
 import 'package:mishkat_almasabih/core/widgets/filter_pill.dart';
@@ -118,7 +118,7 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: ColorsManager.secondaryBackground,
+        backgroundColor: AppPaletteOverride.of(context).secondaryBackground,
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -145,7 +145,7 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
                       onChanged: _onQueryChanged,
                       onSearch: _search,
                     ),
-                    SizedBox(height: 10.h),
+                    SizedBox(height: 12.h),
                     SegmentedTabs(
                       labels: [
                         for (final mode in _SearchMode.values) mode.label,
@@ -227,7 +227,7 @@ class _SearchSuggestions extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 24.h),
+      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
       children: [
         const StateMessage(
           icon: Icons.manage_search_rounded,
@@ -239,12 +239,11 @@ class _SearchSuggestions extends StatelessWidget {
         Text(
           'جرّب',
           textAlign: TextAlign.center,
-          style: TextStyles.caption.copyWith(
-            fontSize: 13.sp,
-            fontWeight: FontWeight.w700,
+          style: TextStyles.chipLabel.copyWith(
+            color: AppPaletteOverride.of(context).secondaryText,
           ),
         ),
-        SizedBox(height: 10.h),
+        SizedBox(height: 12.h),
         Wrap(
           alignment: WrapAlignment.center,
           spacing: 8.w,
@@ -280,9 +279,9 @@ class _SearchResults extends StatelessWidget {
     final total = arabicCount(results.totalMatches, ArabicNoun.ayah);
     return ListView.separated(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 24.h),
+      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 24.h),
       itemCount: hits.length + 1,
-      separatorBuilder: (_, __) => SizedBox(height: 10.h),
+      separatorBuilder: (_, __) => SizedBox(height: 12.h),
       itemBuilder: (context, i) {
         if (i == 0) {
           return Padding(
@@ -296,7 +295,9 @@ class _SearchResults extends StatelessWidget {
                     header: true,
                     child: Text(
                       'النتائج',
-                      style: TextStyles.sectionTitle.copyWith(fontSize: 16.sp),
+                      style: TextStyles.titleLarge.copyWith(
+                        color: AppPaletteOverride.of(context).primaryText,
+                      ),
                     ),
                   ),
                 ),

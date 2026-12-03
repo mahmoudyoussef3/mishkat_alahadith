@@ -6,10 +6,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_text_fold.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
-import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_screen.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_search_field.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
@@ -107,7 +108,9 @@ class _RecitersScreenState extends State<RecitersScreen> {
                                   state.preferences.reciterId == reciter.id,
                           builder:
                               (context, selected) => InkWell(
-                                borderRadius: BorderRadius.circular(16.r),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.md.r,
+                                ),
                                 onTap:
                                     () => HubNavigation.openReciter(
                                       context,
@@ -134,7 +137,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
                                     if (reciter.style == ReciterStyle.mujawwad)
                                       Text(
                                         'مجوّد',
-                                        style: TextStyles.labelSmall.copyWith(
+                                        style: TextStyles.caption.copyWith(
                                           color: palette.primaryGold,
                                         ),
                                       ),
@@ -158,8 +161,8 @@ class _RecitersScreenState extends State<RecitersScreen> {
   }
 }
 
-/// A reciter's page, as on Quranify: their portrait on a gradient, shuffle
-/// and play, and every surah in their voice.
+/// A reciter's page: their portrait on the header surface, shuffle and
+/// play, and every surah in their voice.
 class ReciterScreen extends StatelessWidget {
   const ReciterScreen({super.key, required this.reciterId});
 
@@ -192,8 +195,8 @@ class ReciterScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                HubLoading() => const Center(
-                  child: CircularProgressIndicator(),
+                HubLoading() => const SafeArea(
+                  child: CustomScrollView(slivers: [UmmahLoadingSliver()]),
                 ),
               },
         ),
@@ -228,106 +231,40 @@ class _ReciterBodyState extends State<_ReciterBody> {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     final reciter = widget.reciter;
-    final (start, end) = tintOfReciter(reciter.id).colors(palette);
     final surahs = _surahs;
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
+        SliverToBoxAdapter(child: _ReciterHeader(reciter: reciter)),
         SliverToBoxAdapter(
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [start, end, palette.secondaryBackground],
-                stops: const [0, 0.65, 1],
-              ),
-            ),
-            child: SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 20.h),
-                child: Column(
-                  children: [
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: AppIconButton(
-                        tooltip: 'رجوع',
-                        icon: Icons.arrow_back_rounded,
-                        onPressed: () => Navigator.of(context).maybePop(),
-                      ),
-                    ),
-                    ReciterAvatar(reciter: reciter, size: 132.r, ring: true),
-                    _PortraitCredit(reciterId: reciter.id),
-                    SizedBox(height: 12.h),
-                    Text(
-                      reciter.displayName,
-                      textAlign: TextAlign.center,
-                      style: TextStyles.headlineMedium.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    Text(
-                      reciter.name,
-                      textDirection: TextDirection.ltr,
-                      style: TextStyles.bodyMedium.copyWith(
-                        color: Colors.white70,
-                      ),
-                    ),
-                    SizedBox(height: 8.h),
-                    UmmahChip(
-                      icon: Icons.mic_rounded,
-                      label:
-                          reciter.style == ReciterStyle.mujawwad
-                              ? 'تلاوة مجوّدة'
-                              : 'تلاوة مرتّلة',
-                      background: Colors.white.withValues(alpha: 0.16),
-                      foreground: Colors.white,
-                    ),
-                    SizedBox(height: 16.h),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        IconButton.filled(
-                          tooltip: 'تشغيل عشوائي',
-                          style: IconButton.styleFrom(
-                            backgroundColor: Colors.white.withValues(
-                              alpha: 0.16,
-                            ),
-                            foregroundColor: Colors.white,
-                          ),
-                          onPressed: _shuffle,
-                          icon: const Icon(Icons.shuffle_rounded),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 16.h),
+            child: Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed:
+                        () => HubNavigation.play(
+                          context,
+                          widget.catalog,
+                          1,
+                          reciter: reciter,
                         ),
-                        SizedBox(width: 12.w),
-                        FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: Colors.black87,
-                            shape: const StadiumBorder(),
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 28.w,
-                              vertical: 12.h,
-                            ),
-                          ),
-                          onPressed:
-                              () => HubNavigation.play(
-                                context,
-                                widget.catalog,
-                                1,
-                                reciter: reciter,
-                              ),
-                          icon: const Icon(Icons.play_arrow_rounded),
-                          label: const Text('تشغيل'),
-                        ),
-                        SizedBox(width: 12.w),
-                        _ChooseReciterButton(reciter: reciter),
-                      ],
-                    ),
-                  ],
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: const Text('تشغيل'),
+                  ),
                 ),
-              ),
+                SizedBox(width: 8.w),
+                AppIconButton(
+                  tooltip: 'تشغيل عشوائي',
+                  variant: AppIconButtonVariant.outlined,
+                  size: 48.r,
+                  onPressed: _shuffle,
+                  icon: Icons.shuffle_rounded,
+                ),
+                SizedBox(width: 8.w),
+                _ChooseReciterButton(reciter: reciter),
+              ],
             ),
           ),
         ),
@@ -399,6 +336,72 @@ class _ReciterBodyState extends State<_ReciterBody> {
   }
 }
 
+/// The reciter's portrait and name on the header surface.
+class _ReciterHeader extends StatelessWidget {
+  const _ReciterHeader({required this.reciter});
+
+  final HubReciter reciter;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    return DecoratedBox(
+      decoration: AppSurfaces.header(
+        palette,
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(AppRadius.lg.r),
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 20.h),
+          child: Column(
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AppIconButton(
+                  tooltip: 'رجوع',
+                  icon: Icons.arrow_back_rounded,
+                  variant: AppIconButtonVariant.glass,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ),
+              ReciterAvatar(reciter: reciter, size: 112.r, ring: true),
+              _PortraitCredit(reciterId: reciter.id),
+              SizedBox(height: 4.h),
+              Text(
+                reciter.displayName,
+                textAlign: TextAlign.center,
+                style: TextStyles.sectionTitle.copyWith(
+                  color: palette.onHeader,
+                ),
+              ),
+              Text(
+                reciter.name,
+                textDirection: TextDirection.ltr,
+                style: TextStyles.caption.copyWith(
+                  color: palette.onHeaderMuted,
+                ),
+              ),
+              SizedBox(height: 12.h),
+              AppBadge(
+                icon: Icons.mic_rounded,
+                label:
+                    reciter.style == ReciterStyle.mujawwad
+                        ? 'تلاوة مجوّدة'
+                        : 'تلاوة مرتّلة',
+                background: palette.onHeader.withValues(alpha: 0.14),
+                foreground: palette.onHeader,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ChooseReciterButton extends StatelessWidget {
   const _ChooseReciterButton({required this.reciter});
 
@@ -406,15 +409,15 @@ class _ChooseReciterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final chosen = context.select<QuranListenCubit, bool>(
       (cubit) => cubit.state.preferences.reciterId == reciter.id,
     );
-    return IconButton.filled(
+    return AppIconButton(
       tooltip: chosen ? 'قارئك المختار' : 'اختياره قارئاً لك',
-      style: IconButton.styleFrom(
-        backgroundColor: Colors.white.withValues(alpha: 0.16),
-        foregroundColor: chosen ? const Color(0xFFE8C77E) : Colors.white,
-      ),
+      variant:
+          chosen ? AppIconButtonVariant.tonal : AppIconButtonVariant.outlined,
+      size: 48.r,
       onPressed:
           chosen
               ? null
@@ -432,9 +435,11 @@ class _ChooseReciterButton extends StatelessWidget {
                   showErrorSnackbar(context, 'تعذر حفظ اختيارك لمرة قادمة');
                 }
               },
-      icon: Icon(
-        chosen ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-      ),
+      // The chosen heart keeps its full colour though it cannot be tapped.
+      child:
+          chosen
+              ? Icon(Icons.favorite_rounded, color: palette.purpleText)
+              : const Icon(Icons.favorite_border_rounded),
     );
   }
 }
@@ -505,7 +510,6 @@ class _CollectionBody extends StatelessWidget {
               children: [
                 Expanded(
                   child: FilledButton.icon(
-                    style: FilledButton.styleFrom(shape: const StadiumBorder()),
                     onPressed:
                         surahs.isEmpty
                             ? null
@@ -519,12 +523,9 @@ class _CollectionBody extends StatelessWidget {
                     label: const Text('تشغيل الكل'),
                   ),
                 ),
-                SizedBox(width: 10.w),
+                SizedBox(width: 8.w),
                 Expanded(
                   child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      shape: const StadiumBorder(),
-                    ),
                     onPressed:
                         surahs.isEmpty
                             ? null
@@ -595,7 +596,10 @@ class _PortraitCredit extends StatelessWidget {
       builder: (context, portrait) {
         if (portrait == null) return const SizedBox.shrink();
         return TextButton(
-          style: TextButton.styleFrom(foregroundColor: Colors.white),
+          style: TextButton.styleFrom(
+            foregroundColor: AppPaletteOverride.of(context).onHeaderMuted,
+            textStyle: TextStyles.caption,
+          ),
           onPressed:
               () => showDialog<void>(
                 context: context,

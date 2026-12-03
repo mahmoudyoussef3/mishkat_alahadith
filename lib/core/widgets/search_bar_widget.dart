@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
-/// Search field with a soft focus ring and a clear button that appears
-/// while there is text.
+/// Search field: hairline at rest, a 2px focus ring when active, and a
+/// clear button while there is text.
 class SearchBarWidget extends StatefulWidget {
   final TextEditingController controller;
   final Function(String)? onSearch;
@@ -40,33 +41,30 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final radius = BorderRadius.circular(16.r);
+    final radius = BorderRadius.circular(AppRadius.md.r);
 
     return Focus(
       onFocusChange: (focused) => setState(() => _focused = focused),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        height: 52.h,
+        duration: AppMotion.fast,
+        curve: AppMotion.curve,
+        height: AppSizes.field.h,
         decoration: BoxDecoration(
           color: palette.cardBackground,
           borderRadius: radius,
           border: Border.all(
-            color: _focused ? palette.primaryPurple : palette.border,
-            width: _focused ? 1.5 : 1,
+            color: _focused ? palette.focus : palette.border,
+            width: _focused ? 2 : 1,
           ),
-          boxShadow: [
-            if (_focused)
-              BoxShadow(color: palette.primarySoft, spreadRadius: 4),
-          ],
         ),
         child: Row(
           children: [
             Padding(
-              padding: EdgeInsetsDirectional.only(start: 16.w, end: 10.w),
+              padding: EdgeInsetsDirectional.only(start: 16.w, end: 8.w),
               child: Icon(
                 Icons.search_rounded,
-                color: palette.purpleText,
-                size: 22.r,
+                color: palette.gray,
+                size: 20.r,
               ),
             ),
             Expanded(
@@ -78,16 +76,15 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
                 onChanged: widget.onChanged,
                 textInputAction: TextInputAction.search,
                 style: TextStyles.bodyMedium.copyWith(
-                  fontWeight: FontWeight.w600,
                   fontSize: 15.sp,
                   color: palette.primaryText,
                 ),
                 decoration: InputDecoration(
                   isCollapsed: true,
-                  hintText: widget.hintText ?? 'ابحث في الأحاديث…',
+                  hintText: widget.hintText ?? 'ابحث في الأحاديث',
                   hintStyle: TextStyles.bodyMedium.copyWith(
+                    fontSize: 15.sp,
                     color: palette.gray,
-                    fontWeight: FontWeight.w500,
                   ),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,

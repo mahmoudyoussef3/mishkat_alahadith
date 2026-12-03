@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/theming/quran_styles.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
@@ -33,7 +34,7 @@ class SurahTafsirScreen extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: ColorsManager.secondaryBackground,
+        backgroundColor: AppPaletteOverride.of(context).secondaryBackground,
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -43,8 +44,12 @@ class SurahTafsirScreen extends StatelessWidget {
                 child: BlocBuilder<SurahTafsirCubit, SurahTafsirState>(
                   builder:
                       (context, state) => switch (state) {
-                        SurahTafsirLoading() => const Center(
-                          child: CircularProgressIndicator(),
+                        SurahTafsirLoading() => const SingleChildScrollView(
+                          physics: NeverScrollableScrollPhysics(),
+                          child: Padding(
+                            padding: EdgeInsets.only(top: 16),
+                            child: UmmahLoadingList(count: 4, itemHeight: 180),
+                          ),
                         ),
                         SurahTafsirFailure(:final message) => ListView(
                           padding: EdgeInsets.only(top: 24.h),
@@ -123,7 +128,7 @@ class _TafsirList extends StatelessWidget {
     final ayahs = state.ayahs;
     final lead = state.startsMidway ? 1 : 0;
     return ListView.separated(
-      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 32.h),
+      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 32.h),
       itemCount: lead + ayahs.length + 1,
       separatorBuilder: (_, __) => SizedBox(height: 12.h),
       itemBuilder: (context, i) {
@@ -145,10 +150,10 @@ class _MidwayBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Container(
-      padding: EdgeInsetsDirectional.fromSTEB(14.w, 6.h, 6.w, 6.h),
+      padding: EdgeInsetsDirectional.fromSTEB(16.w, 4.h, 8.w, 4.h),
       decoration: BoxDecoration(
         color: palette.primarySoft,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
       ),
       child: Row(
         children: [
@@ -179,15 +184,13 @@ class _CommentedAyahCard extends StatelessWidget {
     final ayah = item.ayah;
     final tafsir = item.commentary.tafsir;
     final body = TextStyles.explanationBody.copyWith(
-      fontSize: 15.sp,
-      height: 1.9,
       color: palette.primaryText,
     );
     return Container(
       padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 16.h),
       decoration: BoxDecoration(
         color: palette.cardBackground,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
         border: Border.all(color: palette.border),
       ),
       child: Column(
@@ -195,13 +198,17 @@ class _CommentedAyahCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              AppBadge.tag('الآية ${toArabicNumerals(ayah.number)}'),
+              AppBadge(
+                label: 'الآية ${toArabicNumerals(ayah.number)}',
+                background: palette.goldSoft,
+                foreground: palette.goldInk,
+              ),
               SizedBox(width: 8.w),
               Text(
                 'ص ${toArabicNumerals(ayah.page)}',
                 style: TextStyles.caption.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: palette.secondaryText,
+                  fontWeight: FontWeight.w600,
+                  color: palette.gray,
                 ),
               ),
               const Spacer(),
@@ -219,7 +226,7 @@ class _CommentedAyahCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: 12.h),
           Text(
             ayah.text,
             textAlign: TextAlign.center,
@@ -278,9 +285,7 @@ class _Footer extends StatelessWidget {
         Text(
           'انتهى تفسير سورة ${state.surah.nameArabic}',
           textAlign: TextAlign.center,
-          style: TextStyles.caption.copyWith(
-            fontSize: 13.sp,
-            fontWeight: FontWeight.w700,
+          style: TextStyles.chipLabel.copyWith(
             color: AppPaletteOverride.of(context).secondaryText,
           ),
         ),

@@ -6,23 +6,19 @@ import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/images/app_image_cache.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/quran_styles.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
-import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 
 import '../../../domain/entities/hub_catalog.dart';
 import '../../../domain/entities/reciter_portrait.dart';
 import '../../../domain/services/tajweed_markup.dart';
 import '../../logic/reciter_photos/reciter_photos_cubit.dart';
 
-/// The tint a reciter's avatar is drawn in: fixed per reciter, so each is
-/// recognisable from screen to screen.
-UmmahTint tintOfReciter(int id) =>
-    UmmahTint.values[id % UmmahTint.values.length];
-
 /// A reciter's round avatar: their portrait when one is known, kept on the
 /// device after the first download; otherwise (and while it loads, or when
-/// it cannot) a gradient disc with the first letter of their name.
+/// it cannot) a gold disc with the first letter of their name.
 class ReciterAvatar extends StatelessWidget {
   const ReciterAvatar({
     super.key,
@@ -84,7 +80,7 @@ class ReciterAvatar extends StatelessWidget {
   }
 }
 
-/// The lettered gradient disc a reciter without a photo is drawn as.
+/// The lettered disc a reciter without a photo is drawn as.
 class _LetterDisc extends StatelessWidget {
   const _LetterDisc({required this.reciter, required this.side});
 
@@ -94,33 +90,22 @@ class _LetterDisc extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final (start, end) = tintOfReciter(reciter.id).colors(palette);
-    return DecoratedBox(
+    return Container(
+      width: side,
+      height: side,
+      alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [start, end],
-        ),
+        color: palette.goldSoft,
+        border: Border.all(color: palette.border),
       ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Icon(
-            Icons.graphic_eq_rounded,
-            size: side * 0.9,
-            color: Colors.white.withValues(alpha: 0.06),
-          ),
-          Text(
-            _initial(reciter),
-            style: TextStyles.arabicTitle.copyWith(
-              fontSize: side * 0.38,
-              color: Colors.white,
-              height: 1.1,
-            ),
-          ),
-        ],
+      child: Text(
+        _initial(reciter),
+        style: TextStyles.arabicTitle.copyWith(
+          fontSize: side * 0.38,
+          color: palette.goldInk,
+          height: 1.1,
+        ),
       ),
     );
   }
@@ -132,6 +117,52 @@ class _LetterDisc extends StatelessWidget {
     final name = words.firstOrNull ?? '';
     if (name.isEmpty) return '؟';
     return name.characters.first;
+  }
+}
+
+/// A surah or ayah number in a gold pill, the leading mark of a Quran row;
+/// shows [icon] on the action fill instead while [active] (being recited).
+///
+/// [size] is the pill's height (36 by default); long numbers widen it.
+class HubNumberBadge extends StatelessWidget {
+  const HubNumberBadge({
+    super.key,
+    required this.number,
+    this.active = false,
+    this.icon = Icons.graphic_eq_rounded,
+    this.size,
+  });
+
+  final int number;
+  final bool active;
+  final IconData icon;
+  final double? size;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final side = size ?? AppSizes.chip.r;
+    return AnimatedContainer(
+      duration: AppMotion.fast,
+      curve: AppMotion.curve,
+      constraints: BoxConstraints(minWidth: side, minHeight: side),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.s1.w),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: active ? palette.primaryPurple : palette.goldSoft,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child:
+          active
+              ? Icon(icon, size: side * 0.48, color: ColorsManager.white)
+              : Text(
+                toArabicDigits('$number'),
+                style: TextStyles.chipLabel.copyWith(
+                  color: palette.goldInk,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+    );
   }
 }
 

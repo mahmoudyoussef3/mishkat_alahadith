@@ -5,7 +5,9 @@ import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/helpers/functions.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/screen_title_header.dart';
 import 'package:mishkat_almasabih/core/widgets/search_bar_widget.dart';
@@ -79,10 +81,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   ),
                   SliverPadding(
                     padding: EdgeInsetsDirectional.fromSTEB(
-                      20.w,
-                      14.h,
-                      20.w,
-                      28.h,
+                      16.w,
+                      12.h,
+                      16.w,
+                      32.h,
                     ),
                     sliver: switch (state) {
                       CategoriesLoaded() => _content(state, roots),
@@ -121,11 +123,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         SliverToBoxAdapter(
           child: SearchBarWidget(
             controller: _searchController,
-            hintText: 'ابحث باسم التصنيف…',
+            hintText: 'ابحث باسم التصنيف',
             onChanged: (value) => setState(() => _query = value),
           ),
         ),
-        SliverToBoxAdapter(child: SizedBox(height: 14.h)),
+        SliverToBoxAdapter(child: SizedBox(height: 16.h)),
         if (matches.isEmpty)
           SliverToBoxAdapter(
             child:
@@ -172,31 +174,42 @@ class _CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final style = CategoryStyle.of(category.title);
-    return Material(
-      color: ColorsManager.cardBackground,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.r),
-        side: BorderSide(color: ColorsManager.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        contentPadding: EdgeInsetsDirectional.fromSTEB(14.w, 6.h, 14.w, 6.h),
-        leading: CircleAvatar(
-          backgroundColor: style.background,
-          foregroundColor: style.foreground,
-          child: Icon(style.icon, size: 22.r),
+    return DecoratedBox(
+      decoration: AppSurfaces.card(palette),
+      child: Material(
+        type: MaterialType.transparency,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
         ),
-        title: Text(category.title, style: TextStyles.titleSmall),
-        subtitle: Text(
-          arabicCount(category.hadeethsCount, ArabicNoun.hadith),
-          style: TextStyles.caption,
+        child: ListTile(
+          contentPadding: EdgeInsetsDirectional.fromSTEB(16.w, 6.h, 12.w, 6.h),
+          leading: Container(
+            width: 40.r,
+            height: 40.r,
+            decoration: BoxDecoration(
+              color: style.background,
+              borderRadius: BorderRadius.circular(AppRadius.md.r),
+            ),
+            child: Icon(
+              style.icon,
+              size: AppSizes.icon.r,
+              color: style.foreground,
+            ),
+          ),
+          title: Text(
+            category.title,
+            style: TextStyles.titleMedium.copyWith(color: palette.primaryText),
+          ),
+          subtitle: Text(
+            arabicCount(category.hadeethsCount, ArabicNoun.hadith),
+            style: TextStyles.caption.copyWith(color: palette.gray),
+          ),
+          trailing: Icon(Icons.chevron_right_rounded, color: palette.gray),
+          onTap: onTap,
         ),
-        trailing: Icon(
-          Icons.chevron_right_rounded,
-          color: ColorsManager.purpleText,
-        ),
-        onTap: onTap,
       ),
     );
   }
@@ -220,10 +233,10 @@ class _CategoriesLoading extends StatelessWidget {
       highlightColor: ColorsManager.shimmerHighlight,
       child: Column(
         children: [
-          block(52.h, radius: 16),
-          SizedBox(height: 14.h),
+          block(52.h, radius: AppRadius.md),
+          SizedBox(height: 16.h),
           for (var row = 0; row < 5; row++) ...[
-            block(72.h, radius: 16),
+            block(72.h),
             SizedBox(height: 8.h),
           ],
         ],

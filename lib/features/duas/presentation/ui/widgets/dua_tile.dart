@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/features/duas/domain/entities/dua.dart';
@@ -26,15 +27,15 @@ class DuaTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.only(bottom: 10.h),
+      padding: EdgeInsets.only(bottom: AppSpacing.s3.h),
       child: UmmahCard(
         onTap: onTap,
-        padding: EdgeInsets.all(14.r),
+        padding: EdgeInsets.all(AppSpacing.s4.r),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            UmmahNumberBadge(number: number, size: 40.r),
-            SizedBox(width: 12.w),
+            UmmahNumberBadge(number: number),
+            SizedBox(width: AppSpacing.s3.w),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -44,7 +45,7 @@ class DuaTile extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyles.readingMedium.copyWith(
-                      fontSize: 16.sp,
+                      fontSize: 18.sp,
                       height: 1.8,
                       color: palette.primaryText,
                     ),
@@ -53,12 +54,12 @@ class DuaTile extends StatelessWidget {
               ),
             ),
             if (dua.isRepeated) ...[
-              SizedBox(width: 8.w),
+              SizedBox(width: AppSpacing.s2.w),
               UmmahChip(
                 label: arabicCount(dua.repeat, ArabicNoun.time),
                 icon: Icons.repeat_rounded,
-                foreground: palette.goldInk,
-                background: palette.goldSoft,
+                foreground: palette.secondaryText,
+                background: palette.lightGray,
               ),
             ],
           ],

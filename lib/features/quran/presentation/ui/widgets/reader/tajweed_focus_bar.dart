@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/mushaf_palette.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
@@ -39,7 +40,7 @@ class TajweedFocusBar extends StatelessWidget {
         final key = focus.ruleKey;
         final rule = key == null ? null : tajweedRuleOf(key);
         return AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
+          duration: AppMotion.base,
           transitionBuilder:
               (child, animation) => FadeTransition(
                 opacity: animation,
@@ -80,18 +81,12 @@ class _FocusBarContent extends StatelessWidget {
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-      padding: EdgeInsets.all(6.r),
+      padding: EdgeInsets.all(4.r),
       decoration: BoxDecoration(
         color: palette.elevatedSurface,
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: ruleColor.withValues(alpha: 0.45)),
-        boxShadow: [
-          BoxShadow(
-            color: palette.shadow,
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
+        border: Border.all(color: palette.border),
+        boxShadow: AppShadows.raised(palette),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -101,16 +96,16 @@ class _FocusBarContent extends StatelessWidget {
             icon: Icons.close_rounded,
             onPressed: cubit.clearFocus,
           ),
-          SizedBox(width: 10.w),
+          SizedBox(width: 8.w),
           RuleSwatch(color: ruleColor, size: 12),
-          SizedBox(width: 6.w),
+          SizedBox(width: 8.w),
           Flexible(
             child: Text(
               rule.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyles.titleSmall.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: palette.primaryText,
               ),
             ),
@@ -123,10 +118,11 @@ class _FocusBarContent extends StatelessWidget {
               style: TextStyles.caption.copyWith(
                 fontWeight: FontWeight.w600,
                 color: palette.secondaryText,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ),
-          SizedBox(width: 10.w),
+          SizedBox(width: 8.w),
           // The eye moves right to left along the line, so "previous" points
           // right and "next" points left. Pinned LTR so neither icon mirrors.
           Directionality(
@@ -140,7 +136,7 @@ class _FocusBarContent extends StatelessWidget {
                   variant: AppIconButtonVariant.tonal,
                   onPressed: cubit.focusNext,
                 ),
-                SizedBox(width: 6.w),
+                SizedBox(width: 4.w),
                 AppIconButton(
                   tooltip: 'الموضع السابق',
                   icon: Icons.chevron_right_rounded,

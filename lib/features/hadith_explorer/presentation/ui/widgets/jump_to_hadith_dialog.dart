@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
@@ -62,16 +61,9 @@ class _JumpToHadithDialogState extends State<JumpToHadithDialog> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        backgroundColor: palette.cardBackground,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22.r),
-        ),
         title: Text(
           'الانتقال إلى حديث',
-          style: TextStyles.titleLarge.copyWith(
-            color: palette.primaryText,
-            fontWeight: FontWeight.w800,
-          ),
+          style: TextStyles.titleLarge.copyWith(color: palette.primaryText),
         ),
         content: TextField(
           controller: _controller,
@@ -84,9 +76,6 @@ class _JumpToHadithDialogState extends State<JumpToHadithDialog> {
             labelText: 'رقم الحديث',
             hintText: 'مثل ١٢',
             errorText: _error,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14.r),
-            ),
           ),
         ),
         actions: [

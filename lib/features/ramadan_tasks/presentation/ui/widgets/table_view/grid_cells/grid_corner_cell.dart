@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
@@ -11,9 +10,8 @@ class GridCornerCell extends StatelessWidget {
     return Center(
       child: Text(
         'اليوم',
-        style: TextStyles.bodySmall.copyWith(
-          fontSize: 12.sp,
-          color: ColorsManager.white,
+        style: TextStyles.caption.copyWith(
+          color: ColorsManager.secondaryText,
           fontWeight: FontWeight.w700,
         ),
       ),

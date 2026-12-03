@@ -2,6 +2,14 @@ import 'package:flutter/material.dart';
 
 import 'app_palette.dart';
 
+/// Static access to the active [AppPalette], switched by `AppPaletteScope`
+/// when the theme's brightness changes.
+///
+/// Prefer `AppPaletteOverride.of(context)` in new widgets: it also follows
+/// subtrees drawn in another palette (the night mushaf). Every getter here
+/// resolves to a design-system token; the legacy names (`primaryGreen`,
+/// `mainBlue`, `secondaryPurple`…) are kept as aliases so old call sites
+/// render in the system's colours instead of their own.
 class ColorsManager {
   static AppPalette _palette = AppPalette.light;
 
@@ -13,17 +21,7 @@ class ColorsManager {
 
   static Color get primaryPurple => _palette.primaryPurple;
 
-
-  static const Color secondaryPurple = Color(0xFF8E7AD6);
-
-
   static Color get primaryGold => _palette.primaryGold;
-
-  static const Color lightPurple = Color(0xFFB7ABE0);
-
-  static const Color darkPurple = Color(0xFF4A3A94);
-
-  static const Color accentPurple = Color(0xFF7259D6);
 
   static Color get primaryBackground => _palette.primaryBackground;
 
@@ -31,9 +29,18 @@ class ColorsManager {
 
   static Color get cardBackground => _palette.cardBackground;
 
-  static const Color overlayBackground = Color(0x80000000);
+  /// Behind dialogs and sheets.
+  static Color get overlayBackground => _palette.scrim;
 
+  /// Text and icons on the indigo action fill and on the header. White in
+  /// both palettes.
   static const Color white = Color(0xFFFFFFFF);
+
+  /// Text drawn on the action fill.
+  static const Color inverseText = white;
+
+  /// Ink at full strength, for shadow tints that call `.withOpacity`.
+  static const Color black = Color(0xFF1F1A2E);
 
   static Color get offWhite => _palette.offWhite;
 
@@ -45,15 +52,11 @@ class ColorsManager {
 
   static Color get darkGray => _palette.darkGray;
 
-  static const Color black = Color(0xFF212121);
-
   static Color get primaryText => _palette.primaryText;
 
   static Color get secondaryText => _palette.secondaryText;
 
   static Color get disabledText => _palette.disabledText;
-
-  static const Color inverseText = Color(0xFFFFFFFF);
 
   static Color get purpleText => _palette.purpleText;
 
@@ -90,6 +93,14 @@ class ColorsManager {
 
   static Color get coverShadow => _palette.coverShadow;
 
+  static Color get onHeader => _palette.onHeader;
+
+  static Color get onHeaderMuted => _palette.onHeaderMuted;
+
+  static Color get focus => _palette.focus;
+
+  static Color get scrim => _palette.scrim;
+
   static Color get success => _palette.success;
 
   static Color get warning => _palette.warning;
@@ -98,35 +109,43 @@ class ColorsManager {
 
   static Color get info => _palette.info;
 
-  static Color get hadithAuthentic => _palette.success;
+  static Color get hadithAuthentic => _palette.gradeSahih;
 
-  static Color get hadithGood => _palette.hadithGood;
+  static Color get hadithGood => _palette.gradeHasan;
 
-  static Color get hadithWeak => _palette.error;
+  static Color get hadithWeak => _palette.gradeDaif;
+
+  // Legacy aliases. Each used to be its own hue; in the design system they
+  // all resolve to the one indigo, so gradients built from two of them
+  // render as a solid surface.
+
+  static Color get secondaryPurple => _palette.purpleText;
+
+  static Color get lightPurple => _palette.onHeaderMuted;
+
+  static Color get darkPurple => _palette.primaryPurple;
+
+  static Color get accentPurple => _palette.primaryPurple;
 
   static Color get primaryGreen => primaryPurple;
 
-  static const Color secondaryGreen = secondaryPurple;
+  static Color get secondaryGreen => secondaryPurple;
 
-  static const Color primaryNavy = darkPurple;
+  static Color get primaryNavy => darkPurple;
 
   static Color get accentOrange => primaryGold;
 
   static Color get mainBlue => primaryPurple;
 
-  static const Color lightBlue = lightPurple;
+  static Color get lightBlue => lightPurple;
 
-  static const Color darkBlue = darkPurple;
+  static Color get darkBlue => darkPurple;
 
   static Color withOpacity(Color color, double opacity) {
-    return color.withOpacity(opacity);
+    return color.withValues(alpha: opacity);
   }
 
-  static List<Color> get primaryColors => [
-    primaryPurple,
-    secondaryPurple,
-    accentPurple,
-  ];
+  static List<Color> get primaryColors => [primaryPurple, primaryPurple];
 
   static List<Color> get accentColors => [
     primaryGold,

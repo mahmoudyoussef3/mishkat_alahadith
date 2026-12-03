@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
+import 'package:mishkat_almasabih/core/widgets/filter_pill.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/features/authentication/session/domain/repos/session_repo.dart';
 import 'package:mishkat_almasabih/features/authentication/session/domain/usecases/is_signed_in_use_case.dart';
@@ -151,7 +152,7 @@ void main() {
 
     await tester.tap(find.text('فتح المحفوظات'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'الكتب'));
+    await tester.tap(find.widgetWithText(FilterPill, 'الكتب'));
     await tester.pumpAndSettle();
     expect(find.text(book.title), findsOneWidget);
 
@@ -202,12 +203,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'المصحف'));
+    await tester.tap(find.widgetWithText(FilterPill, 'المصحف'));
     await tester.pumpAndSettle();
     expect(find.textContaining('علامة صفحة'), findsOneWidget);
     expect(find.textContaining('علامة آية'), findsNothing);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'الآيات'));
+    await tester.tap(find.widgetWithText(FilterPill, 'الآيات'));
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('الآية ٦'));
     await tester.pumpAndSettle();

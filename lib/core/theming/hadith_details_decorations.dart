@@ -1,39 +1,33 @@
-import 'package:mishkat_almasabih/core/theming/decorations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 
+/// Surfaces of the hadith details screen, built from the design tokens.
 class HadithDetailsDecorations {
-  static BoxDecoration contentCard() => Decorations.readingCard();
+  static BoxDecoration contentCard() => AppSurfaces.card(ColorsManager.palette);
 
-  static BoxDecoration labelChip() =>
-      Decorations.softChip(ColorsManager.primaryPurple);
+  static BoxDecoration labelChip() => AppSurfaces.sunken(ColorsManager.palette);
 
-  static BoxDecoration actionIcon(Color color) => Decorations.iconWell(color);
+  static BoxDecoration actionIcon(Color color) => BoxDecoration(
+    color: ColorsManager.primarySoft,
+    borderRadius: BorderRadius.circular(AppRadius.md.r),
+  );
 
-  static BoxDecoration sectionCard() => Decorations.card(radius: 16);
+  static BoxDecoration sectionCard() => AppSurfaces.card(ColorsManager.palette);
 
   static BoxDecoration actionRow() => BoxDecoration(
-    borderRadius: BorderRadius.circular(12.r),
+    borderRadius: BorderRadius.circular(AppRadius.md.r),
     color: ColorsManager.primarySoft,
   );
 
-  static BoxDecoration separator() {
-    return BoxDecoration(
-      gradient: LinearGradient(
-        colors: [
-          ColorsManager.primaryPurple.withOpacity(0.3),
-          ColorsManager.primaryGold.withOpacity(0.6),
-          ColorsManager.primaryPurple.withOpacity(0.3),
-        ],
-      ),
-      borderRadius: BorderRadius.circular(1.r),
-    );
-  }
+  /// A hairline rule.
+  static BoxDecoration separator() =>
+      BoxDecoration(color: ColorsManager.border);
 
   static BoxDecoration headerInfo() => BoxDecoration(
     color: ColorsManager.primarySoft,
-    borderRadius: BorderRadius.circular(16.r),
+    borderRadius: BorderRadius.circular(AppRadius.md.r),
   );
 
   static Color circleActionAvatarBg() => ColorsManager.primarySoft;

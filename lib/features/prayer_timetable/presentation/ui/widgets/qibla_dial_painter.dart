@@ -45,15 +45,17 @@ class QiblaDialPainter extends CustomPainter {
         ..strokeWidth = 2,
     );
 
-    final tick = Paint()
-      ..color = ticks
-      ..strokeCap = StrokeCap.round;
+    final tick =
+        Paint()
+          ..color = ticks
+          ..strokeCap = StrokeCap.round;
     for (var degrees = 0; degrees < 360; degrees += 15) {
-      final length = degrees % 90 == 0
-          ? radius * 0.14
-          : degrees % 45 == 0
-          ? radius * 0.10
-          : radius * 0.06;
+      final length =
+          degrees % 90 == 0
+              ? radius * 0.14
+              : degrees % 45 == 0
+              ? radius * 0.10
+              : radius * 0.06;
       tick.strokeWidth = degrees % 90 == 0 ? 2.2 : 1.2;
       final direction = _direction(degrees.toDouble());
       canvas.drawLine(
@@ -87,17 +89,29 @@ class QiblaDialPainter extends CustomPainter {
     canvas.drawPath(
       Path()
         ..moveTo(tip.dx, tip.dy)
-        ..lineTo(center.dx + normal.dx * halfWidth, center.dy + normal.dy * halfWidth)
+        ..lineTo(
+          center.dx + normal.dx * halfWidth,
+          center.dy + normal.dy * halfWidth,
+        )
         ..lineTo(tail.dx, tail.dy)
-        ..lineTo(center.dx - normal.dx * halfWidth, center.dy - normal.dy * halfWidth)
+        ..lineTo(
+          center.dx - normal.dx * halfWidth,
+          center.dy - normal.dy * halfWidth,
+        )
         ..close(),
       Paint()..color = needle,
     );
     canvas.drawPath(
       Path()
         ..moveTo(tail.dx, tail.dy)
-        ..lineTo(center.dx + normal.dx * halfWidth, center.dy + normal.dy * halfWidth)
-        ..lineTo(center.dx - normal.dx * halfWidth, center.dy - normal.dy * halfWidth)
+        ..lineTo(
+          center.dx + normal.dx * halfWidth,
+          center.dy + normal.dy * halfWidth,
+        )
+        ..lineTo(
+          center.dx - normal.dx * halfWidth,
+          center.dy - normal.dy * halfWidth,
+        )
         ..close(),
       Paint()..color = ticks.withValues(alpha: 0.55),
     );
@@ -107,14 +121,20 @@ class QiblaDialPainter extends CustomPainter {
     canvas.save();
     canvas.translate(kaabaCenter.dx, kaabaCenter.dy);
     canvas.rotate(bearing * math.pi / 180);
-    final block = Rect.fromCenter(center: Offset.zero, width: side, height: side);
+    final block = Rect.fromCenter(
+      center: Offset.zero,
+      width: side,
+      height: side,
+    );
     canvas.drawRRect(
       RRect.fromRectAndRadius(block, Radius.circular(side * 0.15)),
       Paint()..color = kaaba,
     );
+    // The band around the Kaaba, in the dial's face so it reads on the
+    // block in both themes.
     canvas.drawRect(
       Rect.fromLTWH(block.left, block.top + side * 0.25, side, side * 0.16),
-      Paint()..color = needle,
+      Paint()..color = face,
     );
     canvas.restore();
 

@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_switch.dart';
 import 'package:mishkat_almasabih/core/widgets/segmented_tabs.dart';
@@ -40,21 +41,28 @@ class _ReadAloudSettingsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gap = SizedBox(height: 18.h);
+    final gap = SizedBox(height: 20.h);
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * 0.86,
       ),
       child: ListView(
         shrinkWrap: true,
-        padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.h),
+        padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 20.h),
         children: [
-          Text('إعدادات الاستماع', style: TextStyles.sectionTitle),
+          Text(
+            'إعدادات الاستماع',
+            style: TextStyles.sectionTitle.copyWith(
+              color: AppPaletteOverride.of(context).primaryText,
+            ),
+          ),
           Text(
             'اختر الصوت العربي وسرعة القراءة وطريقة متابعتها',
-            style: TextStyles.caption.copyWith(fontSize: 13.sp),
+            style: TextStyles.caption.copyWith(
+              color: AppPaletteOverride.of(context).secondaryText,
+            ),
           ),
-          SizedBox(height: 14.h),
+          SizedBox(height: 16.h),
           const _EngineStatus(),
           _VoiceSection(owner: owner),
           const _EngineSection(),
@@ -75,7 +83,7 @@ class _ReadAloudSettingsSheet extends StatelessWidget {
                   child: const Text('استعادة الافتراضي'),
                 ),
               ),
-              SizedBox(width: 10.w),
+              SizedBox(width: 12.w),
               Expanded(
                 child: FilledButton(
                   onPressed: () => Navigator.of(context).pop(),
@@ -115,8 +123,8 @@ class _EngineStatus extends StatelessWidget {
         if (state.inspectionFailed) {
           notice = _Notice(
             icon: Icons.error_outline_rounded,
-            color: ColorsManager.error,
-            background: ColorsManager.errorSoft,
+            color: AppPaletteOverride.of(context).error,
+            background: AppPaletteOverride.of(context).errorSoft,
             title: 'تعذر الوصول إلى محرك القراءة',
             body: 'تأكد من وجود محرك تحويل النص إلى كلام على جهازك.',
             action: TextButton(
@@ -135,8 +143,8 @@ class _EngineStatus extends StatelessWidget {
         } else if (report.chosenEngineFailed) {
           notice = _Notice(
             icon: Icons.memory_rounded,
-            color: ColorsManager.goldInk,
-            background: ColorsManager.goldSoft,
+            color: AppPaletteOverride.of(context).warning,
+            background: AppPaletteOverride.of(context).lightGray,
             title: 'تعذر تشغيل المحرك المختار',
             body: 'تتم القراءة بمحرك النظام الافتراضي.',
             action: TextButton(
@@ -149,16 +157,16 @@ class _EngineStatus extends StatelessWidget {
         } else if (!report.arabicAvailable) {
           notice = _Notice(
             icon: Icons.record_voice_over_outlined,
-            color: ColorsManager.error,
-            background: ColorsManager.errorSoft,
+            color: AppPaletteOverride.of(context).error,
+            background: AppPaletteOverride.of(context).errorSoft,
             title: 'لا يتوفر صوت عربي على جهازك',
             body: _installHint,
           );
         } else if (report.needsNetwork) {
           notice = _Notice(
             icon: Icons.wifi_rounded,
-            color: ColorsManager.goldInk,
-            background: ColorsManager.goldSoft,
+            color: AppPaletteOverride.of(context).warning,
+            background: AppPaletteOverride.of(context).lightGray,
             title: 'يحتاج هذا الصوت إلى اتصال بالإنترنت',
             body: 'لتستمع دون إنترنت: $_installHint',
           );
@@ -166,7 +174,7 @@ class _EngineStatus extends StatelessWidget {
           notice = null;
         }
         if (notice == null) return const SizedBox.shrink();
-        return Padding(padding: EdgeInsets.only(bottom: 14.h), child: notice);
+        return Padding(padding: EdgeInsets.only(bottom: 16.h), child: notice);
       },
     );
   }
@@ -192,16 +200,16 @@ class _Notice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(14.r),
+      padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 22.r, color: color),
-          SizedBox(width: 10.w),
+          SizedBox(width: 12.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -209,12 +217,18 @@ class _Notice extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyles.titleSmall.copyWith(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: color,
                   ),
                 ),
                 SizedBox(height: 2.h),
-                Text(body, style: TextStyles.caption.copyWith(height: 1.6)),
+                Text(
+                  body,
+                  style: TextStyles.caption.copyWith(
+                    height: 1.6,
+                    color: AppPaletteOverride.of(context).secondaryText,
+                  ),
+                ),
                 if (action != null)
                   Align(
                     alignment: AlignmentDirectional.centerEnd,
@@ -334,7 +348,7 @@ class _EngineSection extends StatelessWidget {
         final defaultEngine = report.defaultEngine;
 
         return Padding(
-          padding: EdgeInsets.only(top: 18.h),
+          padding: EdgeInsets.only(top: 20.h),
           child: SettingsGroup(
             title: 'محرك القراءة',
             children: [
@@ -399,7 +413,10 @@ class _ChoiceTile extends StatelessWidget {
                 ? Icons.check_circle_rounded
                 : Icons.radio_button_unchecked_rounded,
             size: 22.r,
-            color: selected ? ColorsManager.primaryPurple : ColorsManager.gray,
+            color:
+                selected
+                    ? AppPaletteOverride.of(context).primaryPurple
+                    : AppPaletteOverride.of(context).gray,
           ),
         ),
       ),
@@ -522,21 +539,26 @@ class _SliderTileState extends State<_SliderTile> {
         children: [
           Row(
             children: [
-              Icon(widget.icon, size: 20.r, color: ColorsManager.purpleText),
-              SizedBox(width: 10.w),
+              Icon(
+                widget.icon,
+                size: 20.r,
+                color: AppPaletteOverride.of(context).purpleText,
+              ),
+              SizedBox(width: 12.w),
               Expanded(
                 child: Text(
                   widget.title,
                   style: TextStyles.titleMedium.copyWith(
                     fontWeight: FontWeight.w700,
+                    color: AppPaletteOverride.of(context).primaryText,
                   ),
                 ),
               ),
               Text(
                 widget.label(value),
                 style: TextStyles.chipLabel.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: ColorsManager.purpleText,
+                  fontWeight: FontWeight.w700,
+                  color: AppPaletteOverride.of(context).purpleText,
                 ),
               ),
             ],
@@ -547,8 +569,8 @@ class _SliderTileState extends State<_SliderTile> {
             max: widget.max,
             divisions: widget.divisions,
             label: widget.label(value),
-            activeColor: ColorsManager.primaryPurple,
-            inactiveColor: ColorsManager.lightGray,
+            activeColor: AppPaletteOverride.of(context).primaryPurple,
+            inactiveColor: AppPaletteOverride.of(context).lightGray,
             semanticFormatterCallback: widget.label,
             onChanged: (next) => setState(() => _dragging = next),
             onChangeEnd: (next) {
@@ -680,9 +702,8 @@ class _Labeled extends StatelessWidget {
             header: true,
             child: Text(
               title,
-              style: TextStyles.caption.copyWith(
-                fontSize: 13.sp,
-                fontWeight: FontWeight.w700,
+              style: TextStyles.chipLabel.copyWith(
+                color: AppPaletteOverride.of(context).secondaryText,
               ),
             ),
           ),

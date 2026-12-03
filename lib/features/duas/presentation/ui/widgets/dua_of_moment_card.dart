@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
@@ -11,7 +11,7 @@ import 'package:mishkat_almasabih/features/duas/presentation/logic/random_dua/ra
 import 'package:mishkat_almasabih/features/duas/presentation/ui/helpers/dua_category_style.dart';
 import 'package:shimmer/shimmer.dart';
 
-/// The dua of the moment, on the night panel: another at a tap of refresh,
+/// The dua of the moment, on the header surface: another at a tap of refresh,
 /// the whole dua at a tap of the card.
 class DuaOfMomentCard extends StatelessWidget {
   const DuaOfMomentCard({super.key, required this.onOpen});
@@ -30,16 +30,12 @@ class DuaOfMomentCard extends StatelessWidget {
         };
         final loading = state is RandomDuaLoading;
         return HeroSurface(
-          onTap:
-              state is RandomDuaLoaded ? () => onOpen(state.detail) : null,
+          onTap: state is RandomDuaLoaded ? () => onOpen(state.detail) : null,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Header(
-                detail: shown,
-                onRefresh: loading ? null : cubit.load,
-              ),
-              SizedBox(height: 14.h),
+              _Header(detail: shown, onRefresh: loading ? null : cubit.load),
+              SizedBox(height: AppSpacing.s4.h),
               switch (state) {
                 RandomDuaLoading(previous: null) => const _HeroShimmer(),
                 RandomDuaLoading(previous: final detail?) => Opacity(
@@ -73,19 +69,19 @@ class _Header extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 34.r,
-          height: 34.r,
+          width: 36.r,
+          height: 36.r,
           decoration: BoxDecoration(
-            color: palette.goldBright.withValues(alpha: 0.18),
-            shape: BoxShape.circle,
+            color: palette.onHeader.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(AppRadius.md.r),
           ),
           child: Icon(
-            Icons.auto_awesome_rounded,
+            Icons.auto_awesome_outlined,
             size: 18.r,
-            color: palette.goldBright,
+            color: palette.onHeader,
           ),
         ),
-        SizedBox(width: 10.w),
+        SizedBox(width: AppSpacing.s3.w),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,9 +90,8 @@ class _Header extends StatelessWidget {
                 header: true,
                 child: Text(
                   'دعاء اللحظة',
-                  style: TextStyles.sectionTitle.copyWith(
-                    fontSize: 16.sp,
-                    color: ColorsManager.white,
+                  style: TextStyles.titleLarge.copyWith(
+                    color: palette.onHeader,
                   ),
                 ),
               ),
@@ -109,8 +104,7 @@ class _Header extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyles.caption.copyWith(
-                    color: palette.goldBright,
-                    fontWeight: FontWeight.w700,
+                    color: palette.onHeaderMuted,
                   ),
                 ),
             ],
@@ -120,7 +114,6 @@ class _Header extends StatelessWidget {
           tooltip: 'دعاء آخر',
           icon: Icons.refresh_rounded,
           variant: AppIconButtonVariant.glass,
-          size: 38.r,
           onPressed: onRefresh,
         ),
       ],
@@ -145,9 +138,9 @@ class _DuaPreview extends StatelessWidget {
           textAlign: TextAlign.center,
           maxLines: 5,
           overflow: TextOverflow.ellipsis,
-          style: TextStyles.readingMedium.copyWith(color: ColorsManager.white),
+          style: TextStyles.readingMedium.copyWith(color: palette.onHeader),
         ),
-        SizedBox(height: 6.h),
+        SizedBox(height: AppSpacing.s2.h),
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: Row(
@@ -155,15 +148,13 @@ class _DuaPreview extends StatelessWidget {
             children: [
               Text(
                 'اقرأ الدعاء',
-                style: TextStyles.actionLabel.copyWith(
-                  color: palette.goldBright,
-                ),
+                style: TextStyles.actionLabel.copyWith(color: palette.onHeader),
               ),
-              SizedBox(width: 4.w),
+              SizedBox(width: AppSpacing.s1.w),
               Icon(
                 Icons.arrow_forward_rounded,
                 size: 16.r,
-                color: palette.goldBright,
+                color: palette.onHeader,
               ),
             ],
           ),
@@ -185,17 +176,17 @@ class _HeroFailure extends StatelessWidget {
     return Row(
       children: [
         Icon(
-          Icons.cloud_off_rounded,
+          Icons.cloud_off_outlined,
           size: 20.r,
-          color: ColorsManager.white.withValues(alpha: 0.7),
+          color: palette.onHeaderMuted,
         ),
-        SizedBox(width: 10.w),
+        SizedBox(width: AppSpacing.s3.w),
         Expanded(
           child: Text(
             message,
-            style: TextStyles.caption.copyWith(
+            style: TextStyles.bodyMedium.copyWith(
               fontSize: 13.sp,
-              color: ColorsManager.white.withValues(alpha: 0.85),
+              color: palette.onHeaderMuted,
             ),
           ),
         ),
@@ -203,7 +194,7 @@ class _HeroFailure extends StatelessWidget {
           onPressed: onRetry,
           child: Text(
             'إعادة المحاولة',
-            style: TextStyles.actionLabel.copyWith(color: palette.goldBright),
+            style: TextStyles.actionLabel.copyWith(color: palette.onHeader),
           ),
         ),
       ],
@@ -216,19 +207,20 @@ class _HeroShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     Widget line(double inset) => Container(
       height: 14.h,
-      margin: EdgeInsets.fromLTRB(inset, 0, inset, 12.h),
+      margin: EdgeInsets.fromLTRB(inset, 0, inset, AppSpacing.s3.h),
       decoration: BoxDecoration(
-        color: ColorsManager.white.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(7.r),
+        color: palette.onHeader.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppRadius.sm.r),
       ),
     );
     return Semantics(
       label: 'جارٍ التحميل',
       child: Shimmer.fromColors(
-        baseColor: ColorsManager.white.withValues(alpha: 0.1),
-        highlightColor: ColorsManager.white.withValues(alpha: 0.28),
+        baseColor: palette.onHeader.withValues(alpha: 0.1),
+        highlightColor: palette.onHeader.withValues(alpha: 0.28),
         child: Column(children: [line(0), line(24.w), line(64.w)]),
       ),
     );

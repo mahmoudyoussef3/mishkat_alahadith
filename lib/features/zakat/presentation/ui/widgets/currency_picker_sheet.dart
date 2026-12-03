@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/ummah/ummah_sheet_header.dart';
 import 'package:mishkat_almasabih/features/zakat/domain/entities/zakat_currencies.dart';
 import 'package:mishkat_almasabih/features/zakat/presentation/ui/helpers/zakat_format.dart';
 
@@ -11,15 +13,10 @@ Future<String?> showCurrencyPicker(
   BuildContext context, {
   required String selected,
 }) {
-  final palette = AppPaletteOverride.of(context);
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: palette.cardBackground,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-    ),
     builder: (_) => _CurrencyPicker(selected: selected),
   );
 }
@@ -42,22 +39,11 @@ class _CurrencyPicker extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 8.h),
-              child: Semantics(
-                header: true,
-                child: Text(
-                  'اختر العملة',
-                  style: TextStyles.sectionTitle.copyWith(
-                    color: palette.primaryText,
-                  ),
-                ),
-              ),
-            ),
+            const UmmahSheetHeader(title: 'اختر العملة'),
             Flexible(
               child: ListView.builder(
                 shrinkWrap: true,
-                padding: EdgeInsets.only(bottom: 24.h),
+                padding: EdgeInsets.only(bottom: AppSpacing.s6.h),
                 itemCount: ZakatCurrencies.common.length,
                 itemBuilder: (context, index) {
                   final code = ZakatCurrencies.common[index];
@@ -65,12 +51,16 @@ class _CurrencyPicker extends StatelessWidget {
                   return ListTile(
                     selected: isSelected,
                     selectedTileColor: palette.primarySoft,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.gutter.w,
+                    ),
+                    minTileHeight: 60.h,
                     title: Text(
                       ZakatCurrencyNames.name(code),
                       style: TextStyles.bodyLarge.copyWith(
                         color: palette.primaryText,
                         fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                            isSelected ? FontWeight.w600 : FontWeight.w400,
                       ),
                     ),
                     subtitle: Text(
@@ -84,8 +74,9 @@ class _CurrencyPicker extends StatelessWidget {
                     trailing:
                         isSelected
                             ? Icon(
-                              Icons.check_circle_rounded,
-                              color: palette.primaryPurple,
+                              Icons.check_rounded,
+                              size: AppSizes.icon.r,
+                              color: palette.purpleText,
                             )
                             : null,
                     onTap: () => Navigator.of(context).pop(code),

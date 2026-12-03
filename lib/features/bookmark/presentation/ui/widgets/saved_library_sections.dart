@@ -4,7 +4,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
+import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/section_header.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
@@ -176,8 +179,7 @@ Widget _section<T>(
       child:
           showAll
               ? const SizedBox.shrink()
-              : StateMessage(
-                icon: category.icon,
+              : StateMessage.empty(
                 title: 'لا توجد محفوظات هنا بعد',
                 subtitle: emptyHint,
               ),
@@ -191,7 +193,7 @@ Widget _section<T>(
             ),
           ),
         SliverPadding(
-          padding: EdgeInsetsDirectional.fromSTEB(20.w, 8.h, 20.w, 8.h),
+          padding: EdgeInsetsDirectional.fromSTEB(16.w, 8.h, 16.w, 8.h),
           sliver: _itemList(items, tile, grouped: grouped),
         ),
       ],
@@ -217,7 +219,7 @@ Widget _itemList<T>(
       : SliverList.separated(
         itemCount: items.length,
         itemBuilder: buildTile,
-        separatorBuilder: (_, _) => SizedBox(height: 6.h),
+        separatorBuilder: (_, _) => SizedBox(height: 8.h),
       );
 }
 
@@ -236,25 +238,44 @@ class _SavedTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: ColorsManager.cardBackground,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.r),
-        side: BorderSide(color: ColorsManager.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        leading: Icon(icon, color: ColorsManager.purpleText),
-        title: Text(title),
-        onTap: onOpen,
-        trailing:
-            onRemove == null
-                ? const Icon(Icons.arrow_forward_ios_rounded)
-                : IconButton(
-                  icon: const Icon(Icons.bookmark_rounded),
-                  tooltip: 'إزالة من المحفوظات',
-                  onPressed: onRemove,
-                ),
+    final palette = AppPaletteOverride.of(context);
+    return DecoratedBox(
+      decoration: AppSurfaces.card(palette),
+      child: Material(
+        type: MaterialType.transparency,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
+        ),
+        child: ListTile(
+          contentPadding: EdgeInsetsDirectional.fromSTEB(16.w, 4.h, 8.w, 4.h),
+          leading: Container(
+            width: 40.r,
+            height: 40.r,
+            decoration: BoxDecoration(
+              color: palette.primarySoft,
+              borderRadius: BorderRadius.circular(AppRadius.md.r),
+            ),
+            child: Icon(icon, size: AppSizes.icon.r, color: palette.purpleText),
+          ),
+          title: Text(
+            title,
+            style: TextStyles.titleMedium.copyWith(color: palette.primaryText),
+          ),
+          onTap: onOpen,
+          trailing:
+              onRemove == null
+                  ? Icon(Icons.chevron_right_rounded, color: palette.gray)
+                  : AppIconButton(
+                    tooltip: 'إزالة من المحفوظات',
+                    variant: AppIconButtonVariant.ghost,
+                    onPressed: onRemove,
+                    child: Icon(
+                      Icons.bookmark_rounded,
+                      color: palette.purpleText,
+                    ),
+                  ),
+        ),
       ),
     );
   }

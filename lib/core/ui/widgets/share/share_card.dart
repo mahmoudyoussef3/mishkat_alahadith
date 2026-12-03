@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_text.dart';
 import 'package:mishkat_almasabih/core/ui/widgets/share/share_card_style.dart';
 import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 
 /// The image that gets shared: the hadith on the chosen background, with
 /// its source and the app's name at the foot.
@@ -89,7 +90,7 @@ class ShareCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontFamily: 'Cairo',
+                                fontFamily: AppFonts.ui,
                                 fontSize: 10 * scale,
                                 fontWeight: FontWeight.w600,
                                 color: style.ink.withValues(alpha: 0.75),
@@ -108,9 +109,9 @@ class ShareCard extends StatelessWidget {
                           Text(
                             'مشكاة الأحاديث',
                             style: TextStyle(
-                              fontFamily: 'Cairo',
+                              fontFamily: AppFonts.ui,
                               fontSize: 10 * scale,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: style.accent,
                             ),
                           ),

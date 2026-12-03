@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
+import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_screen.dart';
@@ -36,13 +38,13 @@ class UmmahApiStatusScreen extends StatelessWidget {
                   onRetry: cubit.load,
                 ),
                 UmmahApiStatusLoaded(:final status) => SliverPadding(
-                  padding: EdgeInsets.all(16.r),
+                  padding: EdgeInsets.all(AppSpacing.gutter.r),
                   sliver: SliverList.list(
                     children: [
                       _HealthCard(health: status.health),
-                      SizedBox(height: 12.h),
+                      SizedBox(height: AppSpacing.s3.h),
                       _LimitsCard(limits: status.limits),
-                      SizedBox(height: 12.h),
+                      SizedBox(height: AppSpacing.s3.h),
                       _UsageCard(status: status),
                     ],
                   ),
@@ -53,6 +55,20 @@ class UmmahApiStatusScreen extends StatelessWidget {
     );
   }
 }
+
+const ArabicNoun _service = ArabicNoun(
+  singular: 'خدمة',
+  dual: 'خدمتان',
+  plural: 'خدمات',
+  accusative: 'خدمة',
+);
+
+const ArabicNoun _request = ArabicNoun(
+  singular: 'طلب',
+  dual: 'طلبان',
+  plural: 'طلبات',
+  accusative: 'طلباً',
+);
 
 class _HealthCard extends StatelessWidget {
   const _HealthCard({required this.health});
@@ -71,35 +87,35 @@ class _HealthCard extends StatelessWidget {
             children: [
               Icon(
                 health.healthy
-                    ? Icons.check_circle_rounded
-                    : Icons.error_rounded,
+                    ? Icons.check_circle_outline_rounded
+                    : Icons.error_outline_rounded,
                 color: color,
               ),
-              SizedBox(width: 8.w),
+              SizedBox(width: AppSpacing.s2.w),
               Text(
-                health.healthy ? 'الخدمة تعمل بشكل طبيعي' : 'الخدمة متعثرة حالياً',
+                health.healthy
+                    ? 'الخدمة تعمل بشكل طبيعي'
+                    : 'الخدمة متعثرة حالياً',
                 style: TextStyles.titleMedium.copyWith(
                   color: palette.primaryText,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: AppSpacing.s3.h),
           Wrap(
-            spacing: 6.w,
-            runSpacing: 6.h,
+            spacing: AppSpacing.s2.w,
+            runSpacing: AppSpacing.s2.h,
             children: [
               if (health.version.isNotEmpty)
                 UmmahChip(label: 'الإصدار ${health.version}'),
-              UmmahChip(
-                label: '${toArabicDigits('${health.services.length}')} خدمات',
-              ),
+              UmmahChip(label: arabicCount(health.services.length, _service)),
               for (final service in health.services)
                 UmmahChip(
                   label: service,
-                  background: palette.successSoft,
-                  foreground: palette.success,
+                  background: palette.lightGray,
+                  foreground: palette.secondaryText,
                 ),
             ],
           ),
@@ -121,7 +137,10 @@ class _LimitsCard extends StatelessWidget {
         '${toArabicDigits('${t.maxRequests}')} طلب / ${toArabicDigits('${t.windowMinutes}')} دقيقة';
     final rows = [
       ('الطلبات العامة (دون مفتاح)', tier(limits.anonymousGeneral)),
-      ('حسابات المواقيت والقبلة (دون مفتاح)', tier(limits.anonymousCalculations)),
+      (
+        'حسابات المواقيت والقبلة (دون مفتاح)',
+        tier(limits.anonymousCalculations),
+      ),
       ('الطلبات العامة (بمفتاح)', tier(limits.keyedGeneral)),
       ('حسابات المواقيت والقبلة (بمفتاح)', tier(limits.keyedCalculations)),
     ];
@@ -133,13 +152,13 @@ class _LimitsCard extends StatelessWidget {
             'حدود الاستخدام',
             style: TextStyles.titleMedium.copyWith(
               color: palette.primaryText,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: AppSpacing.s2.h),
           for (final (label, value) in rows)
             Padding(
-              padding: EdgeInsets.symmetric(vertical: 4.h),
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.s1.h),
               child: Row(
                 children: [
                   Expanded(
@@ -154,6 +173,7 @@ class _LimitsCard extends StatelessWidget {
                     value,
                     style: TextStyles.labelLarge.copyWith(
                       color: palette.primaryText,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ],
@@ -182,10 +202,10 @@ class _UsageCard extends StatelessWidget {
             'استخدام التطبيق',
             style: TextStyles.titleMedium.copyWith(
               color: palette.primaryText,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
-          SizedBox(height: 6.h),
+          SizedBox(height: AppSpacing.s2.h),
           if (!status.hasApiKey)
             Text(
               'يعمل التطبيق دون مفتاح API ضمن الحدود المجانية. '
@@ -202,10 +222,11 @@ class _UsageCard extends StatelessWidget {
             )
           else ...[
             Text(
-              '${toArabicDigits('${usage.totalRequests}')} طلب',
+              arabicCount(usage.totalRequests, _request),
               style: TextStyles.headlineSmall.copyWith(
-                color: palette.purpleText,
-                fontWeight: FontWeight.w800,
+                color: palette.primaryText,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
             for (final MapEntry(:key, :value) in usage.byEndpoint.entries)
@@ -215,10 +236,16 @@ class _UsageCard extends StatelessWidget {
                     child: Text(
                       key,
                       textDirection: TextDirection.ltr,
-                      style: TextStyles.caption,
+                      style: TextStyles.caption.copyWith(color: palette.gray),
                     ),
                   ),
-                  Text(toArabicDigits('$value'), style: TextStyles.labelLarge),
+                  Text(
+                    toArabicDigits('$value'),
+                    style: TextStyles.labelLarge.copyWith(
+                      color: palette.primaryText,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ],
               ),
           ],

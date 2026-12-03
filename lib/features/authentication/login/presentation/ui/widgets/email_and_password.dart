@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
-import 'package:mishkat_almasabih/core/theming/auth_styles.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/widgets/app_text_form_field.dart';
 import '../../logic/cubit/login_cubit.dart';
 
@@ -32,63 +30,53 @@ class _EmailAndPasswordState extends State<EmailAndPassword> {
       child: Column(
         children: [
           AppTextFormField(
-                backgroundColor: ColorsManager.lightGray,
-                suffixIcon: Icon(
-                  Icons.email,
-                  color: ColorsManager.purpleText,
-                ),
-                controller: context.read<LoginCubit>().emailController,
-                hintText: 'البريد الإلكتروني',
-                hintStyle: AuthTextStyles.inputHint,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'يرجى إدخال البريد الإلكتروني';
-                  }
-                  if (!RegExp(
-                    r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                  ).hasMatch(value)) {
-                    return 'يرجى إدخال بريد إلكتروني صحيح';
-                  }
-                  return null;
-                },
-              )
-              .animate()
-              .fadeIn(delay: 500.ms, duration: 300.ms)
-              .slideX(begin: -0.3),
+            controller: context.read<LoginCubit>().emailController,
+            label: 'البريد الإلكتروني',
+            hintText: '',
+            keyboardType: TextInputType.emailAddress,
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return 'يرجى إدخال البريد الإلكتروني';
+              }
+              if (!RegExp(
+                r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+              ).hasMatch(value)) {
+                return 'يرجى إدخال بريد إلكتروني صحيح';
+              }
+              return null;
+            },
+          ),
 
-          SizedBox(height: 20.h),
+          SizedBox(height: AppSpacing.s4.h),
 
           AppTextFormField(
-                backgroundColor: ColorsManager.lightGray,
-                hintStyle: AuthTextStyles.inputHint,
-
-                controller: context.read<LoginCubit>().passwordController,
-                hintText: 'كلمة المرور',
-                isObscureText: !isObscureText,
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    isObscureText ? Icons.visibility : Icons.visibility_off,
-                    color: ColorsManager.purpleText,
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      isObscureText = !isObscureText;
-                    });
-                  },
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'يرجى إدخال كلمة المرور';
-                  }
-                  if (value.length < 6) {
-                    return 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
-                  }
-                  return null;
-                },
-              )
-              .animate()
-              .fadeIn(delay: 600.ms, duration: 300.ms)
-              .slideX(begin: -0.3),
+            controller: context.read<LoginCubit>().passwordController,
+            label: 'كلمة المرور',
+            hintText: '',
+            isObscureText: !isObscureText,
+            suffixIcon: IconButton(
+              tooltip:
+                  isObscureText ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور',
+              icon: Icon(
+                isObscureText ? Icons.visibility : Icons.visibility_off,
+                size: 20.r,
+              ),
+              onPressed: () {
+                setState(() {
+                  isObscureText = !isObscureText;
+                });
+              },
+            ),
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return 'يرجى إدخال كلمة المرور';
+              }
+              if (value.length < 6) {
+                return 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+              }
+              return null;
+            },
+          ),
         ],
       ),
     );

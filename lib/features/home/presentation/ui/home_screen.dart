@@ -5,6 +5,7 @@ import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/features/hadith_daily/presentation/logic/daily_hadith_cubit.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/daily_hadith_card.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_header.dart';
+import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_search_entry.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_categories_tile.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_prayer_strip.dart';
 import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_quran_section.dart';
@@ -37,22 +38,24 @@ class HomeScreen extends StatelessWidget {
           child: CustomScrollView(
             slivers: [
               SliverPadding(
-                padding: EdgeInsetsDirectional.fromSTEB(20.w, 12.h, 20.w, 0),
+                padding: EdgeInsetsDirectional.fromSTEB(16.w, 8.h, 16.w, 0),
                 sliver: SliverList.list(
                   children: [
                     const HomeHeader(),
-                    SizedBox(height: 16.h),
-                    const HomePrayerStrip(),
                     SizedBox(height: 12.h),
+                    const HomeSearchEntry(),
+                    SizedBox(height: 12.h),
+                    const HomePrayerStrip(),
+                    SizedBox(height: 16.h),
                     // Today's goals first: what the reader came to do.
                     const HomeWirdCard(),
                     SizedBox(height: 16.h),
                     const HomeQuranSection(),
                     SizedBox(height: 16.h),
                     const HadithOfTheDayCard(),
-                    SizedBox(height: 12.h),
-                    const HomeCategoriesTile(),
                     SizedBox(height: 16.h),
+                    const HomeCategoriesTile(),
+                    SizedBox(height: 24.h),
                     const HomeToolsSection(),
                   ],
                 ),

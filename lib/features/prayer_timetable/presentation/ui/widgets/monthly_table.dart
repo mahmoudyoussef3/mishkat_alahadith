@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
 import 'package:mishkat_almasabih/features/prayer_timetable/domain/entities/monthly_timetable.dart';
@@ -47,7 +48,8 @@ class MonthlyTableSliver extends StatelessWidget {
               message: message,
               onRetry: context.read<MonthlyTimetableCubit>().load,
             ),
-            MonthlyTimetableLoaded(:final timetable) when timetable.days.isEmpty =>
+            MonthlyTimetableLoaded(:final timetable)
+                when timetable.days.isEmpty =>
               const UmmahEmptySliver(
                 title: 'لا توجد مواقيت لهذا الشهر',
                 icon: Icons.event_busy_rounded,
@@ -62,7 +64,9 @@ class MonthlyTableSliver extends StatelessWidget {
                     ),
                   ),
                   SliverPadding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.gutter.w,
+                    ),
                     sliver: SliverFixedExtentList.builder(
                       itemExtent: MonthlyTableMetrics.rowExtent,
                       itemCount: timetable.days.length,
@@ -100,18 +104,20 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
   ) {
     final palette = AppPaletteOverride.of(context);
     final style = TextStyles.labelSmall.copyWith(
-      color: Colors.white,
-      fontWeight: FontWeight.w700,
+      color: palette.secondaryText,
+      fontWeight: FontWeight.w600,
     );
     return ColoredBox(
       color: palette.secondaryBackground,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 4.h),
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.gutter.w,
+          0,
+          AppSpacing.gutter.w,
+          AppSpacing.s1.h,
+        ),
         child: Container(
-          decoration: BoxDecoration(
-            color: palette.heroBackground,
-            borderRadius: BorderRadius.circular(14.r),
-          ),
+          decoration: AppSurfaces.sunken(palette, radius: AppRadius.md.r),
           child: Row(
             children: [
               Expanded(
@@ -159,7 +165,7 @@ class _DayRow extends StatelessWidget {
     final weekday = arabicWeekday(day.date);
     final timeStyle = TextStyles.bodySmall.copyWith(
       color: palette.primaryText,
-      fontWeight: isToday ? FontWeight.w800 : FontWeight.w500,
+      fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final times = [
@@ -184,10 +190,10 @@ class _DayRow extends StatelessWidget {
                   : striped
                   ? palette.cardBackground
                   : Colors.transparent,
-          borderRadius: BorderRadius.circular(12.r),
+          borderRadius: BorderRadius.circular(AppRadius.sm.r),
           border:
               isToday
-                  ? Border.all(color: palette.primaryPurple, width: 1.4)
+                  ? Border.all(color: palette.primaryPurple, width: 1.5)
                   : null,
         ),
         child: Row(
@@ -201,18 +207,21 @@ class _DayRow extends StatelessWidget {
                     toArabicDigits('${day.date.day}'),
                     style: TextStyles.titleSmall.copyWith(
                       color: isToday ? palette.purpleText : palette.primaryText,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       height: 1.1,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  Text(
-                    weekday,
-                    maxLines: 1,
-                    overflow: TextOverflow.fade,
-                    softWrap: false,
-                    style: TextStyles.labelSmall.copyWith(
-                      color: palette.secondaryText,
-                      fontSize: 10.sp,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      weekday,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyles.caption.copyWith(
+                        color: palette.secondaryText,
+                        height: 1.3,
+                      ),
                     ),
                   ),
                 ],

@@ -22,16 +22,16 @@ class PasswordValidations extends StatelessWidget {
     return Column(
       children: [
         buildValidationRow('At least 1 lowercase letter', hasLowerCase),
-        SizedBox(height: 2),
+        SizedBox(height: 4),
         buildValidationRow('At least 1 uppercase letter', hasUpperCase),
-        SizedBox(height: 2),
+        SizedBox(height: 4),
         buildValidationRow(
           'At least 1 special character',
           hasSpecialCharacters,
         ),
-        SizedBox(height: 2),
+        SizedBox(height: 4),
         buildValidationRow('At least 1 number', hasNumber),
-        SizedBox(height: 2),
+        SizedBox(height: 4),
         buildValidationRow('At least 8 characters long', hasMinLength),
       ],
     );
@@ -41,7 +41,7 @@ class PasswordValidations extends StatelessWidget {
     return Row(
       children: [
         CircleAvatar(radius: 2.5, backgroundColor: ColorsManager.gray),
-        SizedBox(width: 6),
+        SizedBox(width: 8),
         Text(
           text,
           style: AuthTextStyles.validationText(

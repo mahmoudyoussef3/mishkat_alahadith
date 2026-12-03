@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/features/quran/domain/entities/quran_metrics.dart';
@@ -35,7 +36,7 @@ class MushafReaderBottomBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 10.h),
+          padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 8.h),
           child: Row(
             children: [
               AppIconButton(
@@ -117,10 +118,10 @@ class _PageSliderState extends State<_PageSlider> {
           data: SliderTheme.of(context).copyWith(
             trackHeight: 4,
             activeTrackColor: palette.primaryPurple,
-            inactiveTrackColor: palette.mediumGray,
+            inactiveTrackColor: palette.lightGray,
             thumbColor: palette.primaryPurple,
-            disabledActiveTrackColor: palette.mediumGray,
-            disabledInactiveTrackColor: palette.mediumGray,
+            disabledActiveTrackColor: palette.lightGray,
+            disabledInactiveTrackColor: palette.lightGray,
             disabledThumbColor: palette.gray,
             overlayColor: palette.primaryPurple.withValues(alpha: 0.12),
             tickMarkShape: SliderTickMarkShape.noTickMark,
@@ -179,20 +180,21 @@ class _PageChip extends StatelessWidget {
                 color: palette.primarySoft,
                 clipBehavior: Clip.antiAlias,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14.r),
+                  borderRadius: BorderRadius.circular(AppRadius.md.r),
                 ),
                 child: InkWell(
                   onTap: onTap,
                   child: Container(
-                    height: 42.r,
+                    height: AppSizes.touchTarget.r,
                     constraints: BoxConstraints(minWidth: 48.r),
-                    padding: EdgeInsets.symmetric(horizontal: 10.w),
+                    padding: EdgeInsets.symmetric(horizontal: 12.w),
                     alignment: Alignment.center,
                     child: Text(
                       toArabicNumerals(page),
                       style: TextStyles.titleSmall.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: palette.purpleText,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),

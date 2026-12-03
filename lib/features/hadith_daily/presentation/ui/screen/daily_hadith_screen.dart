@@ -299,7 +299,7 @@ class _ExplainedHadithView extends StatelessWidget {
                                               header: true,
                                               child: Text(
                                                 'أحاديث مشابهة',
-                                                style: TextStyles.titleMedium,
+                                                style: TextStyles.sectionTitle,
                                               ),
                                             ),
                                           ),

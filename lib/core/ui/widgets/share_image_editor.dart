@@ -10,9 +10,12 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../helpers/hadith_text.dart';
 import '../../theming/colors.dart';
+import '../../theming/mishkat_tokens.dart';
 import '../../theming/styles.dart';
+import '../../widgets/app_icon_button.dart';
 import '../../widgets/hero_surface.dart';
 import '../../widgets/segmented_tabs.dart';
+import '../../widgets/snackbars.dart';
 import 'share/share_card.dart';
 import 'share/share_card_style.dart';
 
@@ -79,7 +82,8 @@ class _ShareImageEditorBottomSheetState
     setState(() => _exporting = true);
     try {
       final boundary =
-          _exportKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+          _exportKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
       if (boundary == null) return;
       // Export about 1080 pixels wide whatever the preview size.
       final image = await boundary.toImage(
@@ -118,9 +122,7 @@ class _ShareImageEditorBottomSheetState
     );
   }
 
-  void _notify(String message) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  void _notify(String message) => showErrorSnackbar(context, message);
 
   @override
   Widget build(BuildContext context) {
@@ -131,19 +133,21 @@ class _ShareImageEditorBottomSheetState
       child: Container(
         height: height,
         decoration: BoxDecoration(
-          color: ColorsManager.secondaryBackground,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
+          color: ColorsManager.elevatedSurface,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.lg.r),
+          ),
         ),
         child: Column(
           children: [
             Padding(
-              padding: EdgeInsets.only(top: 8.h),
+              padding: EdgeInsets.only(top: AppSpacing.s2.h),
               child: Container(
-                width: 40.w,
+                width: 36.w,
                 height: 4.h,
                 decoration: BoxDecoration(
-                  color: ColorsManager.mediumGray,
-                  borderRadius: BorderRadius.circular(2.r),
+                  color: ColorsManager.border,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
               ),
             ),
@@ -152,7 +156,14 @@ class _ShareImageEditorBottomSheetState
               onShareText: _shareText,
               onClose: () => Navigator.of(context).maybePop(),
             ),
-            Expanded(child: _Preview(exportKey: _exportKey, style: _style, parts: _parts, source: widget.source)),
+            Expanded(
+              child: _Preview(
+                exportKey: _exportKey,
+                style: _style,
+                parts: _parts,
+                source: widget.source,
+              ),
+            ),
             _AspectRow(
               style: _style,
               hasIsnad: _parts.isnad != null,
@@ -169,7 +180,7 @@ class _ShareImageEditorBottomSheetState
             SizedBox(
               height: 170.h,
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 8.h),
+                padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 8.h),
                 child: switch (_tab) {
                   _Tab.templates => _TemplatePicker(
                     style: _style,
@@ -211,7 +222,7 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final source = this.source;
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 10.h),
+      padding: EdgeInsets.fromLTRB(16.w, 8.h, 8.w, 12.h),
       child: Row(
         children: [
           Expanded(
@@ -239,29 +250,21 @@ class _Header extends StatelessWidget {
               foregroundColor: ColorsManager.primaryText,
               backgroundColor: ColorsManager.cardBackground,
               side: BorderSide(color: ColorsManager.border),
-              minimumSize: Size(0, 38.h),
+              minimumSize: Size(0, 40.h),
               padding: EdgeInsets.symmetric(horizontal: 12.w),
               textStyle: TextStyles.chipLabel,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12.r),
+                borderRadius: BorderRadius.circular(AppRadius.md.r),
               ),
             ),
             icon: Icon(Icons.notes_rounded, size: 18.r),
             label: const Text('نص فقط'),
           ),
-          SizedBox(width: 8.w),
-          IconButton.filledTonal(
+          SizedBox(width: 4.w),
+          AppIconButton(
             tooltip: 'إغلاق',
+            icon: Icons.close_rounded,
             onPressed: onClose,
-            style: IconButton.styleFrom(
-              backgroundColor: ColorsManager.lightGray,
-              foregroundColor: ColorsManager.primaryText,
-              fixedSize: Size.square(38.r),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-            ),
-            icon: Icon(Icons.close_rounded, size: 20.r),
           ),
         ],
       ),
@@ -287,10 +290,10 @@ class _Preview extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16.w),
-      padding: EdgeInsets.all(14.r),
+      padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
         color: ColorsManager.lightGray,
-        borderRadius: BorderRadius.circular(22.r),
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -301,8 +304,8 @@ class _Preview extends StatelessWidget {
           ].reduce((a, b) => a < b ? a : b);
           return Center(
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeOut,
+              duration: AppMotion.base,
+              curve: AppMotion.curve,
               width: width,
               height: width / ratio,
               decoration: BoxDecoration(
@@ -347,7 +350,7 @@ class _AspectRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 0),
+      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
       child: Row(
         children: [
           _Segments<ShareAspect>(
@@ -370,9 +373,10 @@ class _AspectRow extends StatelessWidget {
               toggled: style.showIsnad,
               button: true,
               child: InkWell(
-                borderRadius: BorderRadius.circular(12.r),
+                borderRadius: BorderRadius.circular(AppRadius.md.r),
                 onTap:
-                    () => onChanged(style.copyWith(showIsnad: !style.showIsnad)),
+                    () =>
+                        onChanged(style.copyWith(showIsnad: !style.showIsnad)),
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 6.h),
                   child: Row(
@@ -383,12 +387,13 @@ class _AspectRow extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      SizedBox(width: 6.w),
+                      SizedBox(width: 8.w),
                       Switch(
                         value: style.showIsnad,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         onChanged:
-                            (value) => onChanged(style.copyWith(showIsnad: value)),
+                            (value) =>
+                                onChanged(style.copyWith(showIsnad: value)),
                       ),
                     ],
                   ),
@@ -447,7 +452,7 @@ class _TemplateThumb extends StatelessWidget {
           widthFactor: widthFactor,
           child: Container(
             height: height,
-            margin: EdgeInsets.only(top: 5.h),
+            margin: EdgeInsets.only(top: 4.h),
             decoration: BoxDecoration(
               color: color,
               borderRadius: BorderRadius.circular(2.r),
@@ -499,7 +504,7 @@ class _TemplateThumb extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(height: 6.h),
+            SizedBox(height: 8.h),
             Text(
               template.label,
               style: TextStyles.chipLabel.copyWith(
@@ -539,8 +544,8 @@ class _BackgroundPicker extends StatelessWidget {
         const _ControlLabel('لون الخلفية'),
         SizedBox(height: 8.h),
         Wrap(
-          spacing: 10.w,
-          runSpacing: 10.h,
+          spacing: 12.w,
+          runSpacing: 12.h,
           children: [
             for (final color in ShareColors.backgrounds)
               _ColorDot(
@@ -551,7 +556,7 @@ class _BackgroundPicker extends StatelessWidget {
               ),
           ],
         ),
-        SizedBox(height: 14.h),
+        SizedBox(height: 16.h),
         const _ControlLabel('صورة خلفية'),
         SizedBox(height: 8.h),
         Row(
@@ -570,7 +575,7 @@ class _BackgroundPicker extends StatelessWidget {
                     height: 64.r,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(14.r),
-                      border: Border.all(color: ColorsManager.mediumGray, width: 1.5),
+                      border: Border.all(color: ColorsManager.border),
                       image:
                           photo == null
                               ? null
@@ -597,7 +602,7 @@ class _BackgroundPicker extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(width: 10.w),
+            SizedBox(width: 12.w),
             Semantics(
               button: true,
               selected: style.mosqueImage,
@@ -638,7 +643,7 @@ class _TextControls extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
-          spacing: 10.w,
+          spacing: 12.w,
           children: [
             for (final ink in ShareColors.inks)
               _ColorDot(
@@ -667,7 +672,11 @@ class _TextControls extends StatelessWidget {
             ),
             SizedBox(width: 8.w),
             _Segments<TextAlign>(
-              values: const [TextAlign.right, TextAlign.center, TextAlign.justify],
+              values: const [
+                TextAlign.right,
+                TextAlign.center,
+                TextAlign.justify,
+              ],
               selected: style.align,
               builder:
                   (align, _) => Icon(switch (align) {
@@ -688,11 +697,15 @@ class _TextControls extends StatelessWidget {
                 value: style.fontSize.round().toString(),
                 onDecrease:
                     style.fontSize > ShareCardStyle.minFontSize
-                        ? () => onChanged(style.copyWith(fontSize: style.fontSize - 1))
+                        ? () => onChanged(
+                          style.copyWith(fontSize: style.fontSize - 1),
+                        )
                         : null,
                 onIncrease:
                     style.fontSize < ShareCardStyle.maxFontSize
-                        ? () => onChanged(style.copyWith(fontSize: style.fontSize + 1))
+                        ? () => onChanged(
+                          style.copyWith(fontSize: style.fontSize + 1),
+                        )
                         : null,
               ),
             ),
@@ -743,7 +756,7 @@ class _ActionBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 10.h),
+          padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 12.h),
           child: Row(
             children: [
               SizedBox.square(
@@ -766,12 +779,16 @@ class _ActionBar extends StatelessWidget {
               Expanded(
                 child: FilledButton.icon(
                   onPressed: exporting ? null : onShare,
-                  style: FilledButton.styleFrom(minimumSize: Size.fromHeight(48.r)),
+                  style: FilledButton.styleFrom(
+                    minimumSize: Size.fromHeight(48.r),
+                  ),
                   icon:
                       exporting
                           ? SizedBox.square(
                             dimension: 18.r,
-                            child: const CircularProgressIndicator(strokeWidth: 2),
+                            child: const CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
                           )
                           : Icon(Icons.ios_share_rounded, size: 20.r),
                   label: const Text('مشاركة الصورة'),
@@ -804,14 +821,13 @@ class _Segments<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final segments = [
-      for (final value in values)
-        _segment(value, value == selected),
+      for (final value in values) _segment(value, value == selected),
     ];
     return Container(
-      padding: EdgeInsets.all(3.r),
+      padding: EdgeInsets.all(4.r),
       decoration: BoxDecoration(
         color: ColorsManager.lightGray,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
       ),
       child: Row(
         mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -833,12 +849,15 @@ class _Segments<T> extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: () => onSelected(value),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+          duration: AppMotion.fast,
+          curve: AppMotion.curve,
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
           alignment: expand ? Alignment.center : null,
           decoration: BoxDecoration(
-            color: isSelected ? ColorsManager.cardBackground : Colors.transparent,
-            borderRadius: BorderRadius.circular(9.r),
+            color:
+                isSelected ? ColorsManager.cardBackground : Colors.transparent,
+            // The track's radius less its 4 padding.
+            borderRadius: BorderRadius.circular(10.r),
           ),
           child: IconTheme.merge(
             data: IconThemeData(color: foreground),
@@ -877,11 +896,11 @@ class _Stepper extends StatelessWidget {
           onPressed: onTap,
           style: IconButton.styleFrom(
             backgroundColor: ColorsManager.lightGray,
-            fixedSize: Size.square(30.r),
-            minimumSize: Size.square(30.r),
+            fixedSize: Size.square(32.r),
+            minimumSize: Size.square(32.r),
             padding: EdgeInsets.zero,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(9.r),
+              borderRadius: BorderRadius.circular(10.r),
             ),
           ),
           icon: Icon(icon, size: 18.r),
@@ -891,7 +910,7 @@ class _Stepper extends StatelessWidget {
       padding: EdgeInsets.all(4.r),
       decoration: BoxDecoration(
         color: ColorsManager.cardBackground,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
         border: Border.all(color: ColorsManager.border),
       ),
       child: Row(
@@ -904,11 +923,16 @@ class _Stepper extends StatelessWidget {
                   value,
                   style: TextStyles.labelLarge.copyWith(
                     fontSize: 13.sp,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     height: 1.2,
                   ),
                 ),
-                Text(label, style: TextStyles.labelSmall.copyWith(fontSize: 10.sp)),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyles.caption.copyWith(height: 1.3),
+                ),
               ],
             ),
           ),
@@ -948,7 +972,9 @@ class _ColorDot extends StatelessWidget {
             decoration: BoxDecoration(
               color: color,
               shape: BoxShape.circle,
-              border: Border.all(color: ShareColors.ink.withValues(alpha: 0.12)),
+              border: Border.all(
+                color: ShareColors.ink.withValues(alpha: 0.12),
+              ),
             ),
           ),
         ),
@@ -972,7 +998,8 @@ class _SelectionRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 160),
+      duration: AppMotion.fast,
+      curve: AppMotion.curve,
       padding: EdgeInsets.all(2.r),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius + 4.r),

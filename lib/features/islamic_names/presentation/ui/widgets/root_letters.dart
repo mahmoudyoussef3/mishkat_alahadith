@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 /// A root's letters, each in its own rounded square: «ح · م · د».
@@ -16,17 +17,17 @@ class RootLetters extends StatelessWidget {
       label: 'الجذر: ${letters.join(' ')}',
       excludeSemantics: true,
       child: Wrap(
-        spacing: 10.w,
-        runSpacing: 8.h,
+        spacing: AppSpacing.s2.w,
+        runSpacing: AppSpacing.s2.h,
         children: [
           for (final letter in letters)
             Container(
-              width: 46.r,
-              height: 46.r,
+              width: 44.r,
+              height: 44.r,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: palette.primarySoft,
-                borderRadius: BorderRadius.circular(14.r),
+                borderRadius: BorderRadius.circular(AppRadius.md.r),
               ),
               child: Text(
                 letter,
@@ -34,7 +35,7 @@ class RootLetters extends StatelessWidget {
                   fontSize: 22.sp,
                   height: 1.2,
                   fontWeight: FontWeight.w700,
-                  color: palette.purpleText,
+                  color: palette.darkPurpleText,
                 ),
               ),
             ),

@@ -56,7 +56,7 @@ class _LibraryHadithSearchState extends State<LibraryHadithSearch> {
         Expanded(
           child: SearchBarWidget(
             controller: _controller,
-            hintText: 'ابحث في الأحاديث…',
+            hintText: 'ابحث في الأحاديث',
             onSearch: _search,
           ),
         ),
@@ -64,7 +64,7 @@ class _LibraryHadithSearchState extends State<LibraryHadithSearch> {
         AppIconButton(
           tooltip: 'البحث المتقدم',
           icon: Icons.tune_rounded,
-          variant: AppIconButtonVariant.filled,
+          variant: AppIconButtonVariant.outlined,
           size: 52.h,
           onPressed: () {
             FocusManager.instance.primaryFocus?.unfocus();

@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
+import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import '../../../../domain/entities/ramadan_task_entity.dart';
 
 enum DayRecordsMode { card, table }
@@ -49,23 +53,16 @@ class DayRecordsView extends StatelessWidget {
     final total = tasks.length;
 
     return Container(
-      decoration: BoxDecoration(
-        color: ColorsManager.cardBackground,
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+      decoration: AppSurfaces.card(
+        AppPaletteOverride.of(context),
+        radius: AppRadius.lg.r,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildHeader(total),
 
-          Divider(height: 1, color: ColorsManager.mediumGray.withOpacity(0.5)),
+          Divider(height: 1, color: ColorsManager.border),
 
           if (_isFuture)
             _buildFutureState()
@@ -82,30 +79,31 @@ class DayRecordsView extends StatelessWidget {
 
   Widget _buildHeader(int total) {
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(16.w, 12.h, 12.w, 10.h),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.s4.w,
+        AppSpacing.s3.h,
+        AppSpacing.s3.w,
+        AppSpacing.s3.h,
+      ),
       child: Row(
         children: [
           Container(
-            width: 38.w,
-            height: 38.w,
+            width: 40.r,
+            height: 40.r,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [ColorsManager.headerStart, ColorsManager.headerEnd],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(10.r),
+              color: ColorsManager.primaryPurple,
+              borderRadius: BorderRadius.circular(AppRadius.md.r),
             ),
             alignment: Alignment.center,
             child: Text(
               _toArabicNumerals(day),
               style: TextStyles.titleMedium.copyWith(
                 color: ColorsManager.white,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
-          SizedBox(width: 10.w),
+          SizedBox(width: AppSpacing.s3.w),
 
           Expanded(
             child: Column(
@@ -118,17 +116,13 @@ class DayRecordsView extends StatelessWidget {
                     color: ColorsManager.primaryText,
                   ),
                 ),
-                SizedBox(height: 2.h),
                 Text(
                   _isFuture
                       ? 'لم يأتِ بعد'
                       : day == todayDay
                       ? '${_toArabicNumerals(_completedCount)} من ${_toArabicNumerals(total)} · اليوم الحالي'
                       : '${_toArabicNumerals(_completedCount)} من ${_toArabicNumerals(total)} مهمة مكتملة',
-                  style: TextStyles.bodySmall.copyWith(
-                    color: ColorsManager.secondaryText,
-                    fontSize: 11.sp,
-                  ),
+                  style: TextStyles.caption,
                 ),
               ],
             ),
@@ -142,46 +136,44 @@ class DayRecordsView extends StatelessWidget {
 
   Widget _buildCardList(List<RamadanTaskEntity> tasks) {
     return Padding(
-      padding: EdgeInsetsDirectional.symmetric(horizontal: 12.w, vertical: 8.h),
+      padding: EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpacing.s3.w,
+        vertical: AppSpacing.s2.h,
+      ),
       child: Column(
         children:
             tasks.map((task) {
               final done = _isCompleted(task);
               return Padding(
-                padding: EdgeInsetsDirectional.only(bottom: 8.h),
+                padding: EdgeInsetsDirectional.only(bottom: AppSpacing.s2.h),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: EdgeInsetsDirectional.all(12.w),
+                  duration: AppMotion.fast,
+                  padding: EdgeInsetsDirectional.all(AppSpacing.s3.w),
                   decoration: BoxDecoration(
                     color:
                         done
-                            ? ColorsManager.success.withOpacity(0.06)
-                            : ColorsManager.lightGray,
-                    borderRadius: BorderRadius.circular(12.r),
+                            ? ColorsManager.successSoft
+                            : ColorsManager.cardBackground,
+                    borderRadius: BorderRadius.circular(AppRadius.md.r),
                     border: Border.all(
-                      color:
-                          done
-                              ? ColorsManager.success.withOpacity(0.2)
-                              : ColorsManager.mediumGray.withOpacity(0.5),
+                      color: done ? Colors.transparent : ColorsManager.border,
                     ),
                   ),
                   child: Row(
                     children: [
                       AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 250),
+                        duration: AppMotion.fast,
                         child: Icon(
                           done
                               ? Icons.check_circle_rounded
                               : Icons.radio_button_unchecked_rounded,
                           key: ValueKey(done),
                           color:
-                              done
-                                  ? ColorsManager.success
-                                  : ColorsManager.mediumGray,
-                          size: 22.sp,
+                              done ? ColorsManager.success : ColorsManager.gray,
+                          size: AppSizes.icon.r,
                         ),
                       ),
-                      SizedBox(width: 10.w),
+                      SizedBox(width: AppSpacing.s3.w),
 
                       Expanded(
                         child: Column(
@@ -190,56 +182,34 @@ class DayRecordsView extends StatelessWidget {
                             Text(
                               task.title,
                               style: TextStyles.titleSmall.copyWith(
-                                fontWeight: FontWeight.w600,
                                 color:
                                     done
                                         ? ColorsManager.secondaryText
                                         : ColorsManager.primaryText,
                                 decoration:
                                     done ? TextDecoration.lineThrough : null,
+                                decorationColor: ColorsManager.secondaryText,
                               ),
                             ),
                             if (task.description.isNotEmpty)
-                              Padding(
-                                padding: EdgeInsetsDirectional.only(top: 2.h),
-                                child: Text(
-                                  task.description,
-                                  style: TextStyles.bodySmall.copyWith(
-                                    color: ColorsManager.secondaryText,
-                                    fontSize: 11.sp,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                              Text(
+                                task.description,
+                                style: TextStyles.caption,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                           ],
                         ),
                       ),
+                      SizedBox(width: AppSpacing.s2.w),
 
-                      Container(
-                        padding: EdgeInsetsDirectional.symmetric(
-                          horizontal: 8.w,
-                          vertical: 3.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color:
-                              task.type == TaskType.daily
-                                  ? ColorsManager.primaryPurple.withOpacity(0.1)
-                                  : ColorsManager.primaryGold.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(6.r),
-                        ),
-                        child: Text(
-                          task.type == TaskType.daily ? 'يومية' : 'مرة واحدة',
-                          style: TextStyles.bodySmall.copyWith(
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.w600,
-                            color:
-                                task.type == TaskType.daily
-                                    ? ColorsManager.primaryPurple
-                                    : ColorsManager.primaryGold,
+                      task.type == TaskType.daily
+                          ? AppBadge.tag('يومية')
+                          : AppBadge(
+                            label: 'مرة واحدة',
+                            background: ColorsManager.lightGray,
+                            foreground: ColorsManager.secondaryText,
                           ),
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -251,20 +221,23 @@ class DayRecordsView extends StatelessWidget {
 
   Widget _buildTable(List<RamadanTaskEntity> tasks) {
     return Padding(
-      padding: EdgeInsetsDirectional.symmetric(horizontal: 12.w, vertical: 8.h),
+      padding: EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpacing.s3.w,
+        vertical: AppSpacing.s2.h,
+      ),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10.r),
-          border: Border.all(color: ColorsManager.mediumGray.withOpacity(0.5)),
+          borderRadius: BorderRadius.circular(AppRadius.md.r),
+          border: Border.all(color: ColorsManager.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
             Container(
-              color: ColorsManager.primaryPurple.withOpacity(0.07),
+              color: ColorsManager.lightGray,
               padding: EdgeInsetsDirectional.symmetric(
-                horizontal: 12.w,
-                vertical: 8.h,
+                horizontal: AppSpacing.s3.w,
+                vertical: AppSpacing.s2.h,
               ),
               child: Row(
                 children: [
@@ -272,10 +245,9 @@ class DayRecordsView extends StatelessWidget {
                     width: 28.w,
                     child: Text(
                       '#',
-                      style: TextStyles.bodySmall.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: ColorsManager.purpleText,
-                        fontSize: 11.sp,
+                      style: TextStyles.caption.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: ColorsManager.secondaryText,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -284,21 +256,19 @@ class DayRecordsView extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'المهمة',
-                      style: TextStyles.bodySmall.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: ColorsManager.purpleText,
-                        fontSize: 11.sp,
+                      style: TextStyles.caption.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: ColorsManager.secondaryText,
                       ),
                     ),
                   ),
                   SizedBox(
-                    width: 56.w,
+                    width: 64.w,
                     child: Text(
                       'النوع',
-                      style: TextStyles.bodySmall.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: ColorsManager.purpleText,
-                        fontSize: 11.sp,
+                      style: TextStyles.caption.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: ColorsManager.secondaryText,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -307,10 +277,9 @@ class DayRecordsView extends StatelessWidget {
                     width: 44.w,
                     child: Text(
                       'الحالة',
-                      style: TextStyles.bodySmall.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: ColorsManager.purpleText,
-                        fontSize: 11.sp,
+                      style: TextStyles.caption.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: ColorsManager.secondaryText,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -325,13 +294,10 @@ class DayRecordsView extends StatelessWidget {
               final done = _isCompleted(task);
               final isEven = idx % 2 == 0;
               return Container(
-                color:
-                    isEven
-                        ? Colors.transparent
-                        : ColorsManager.lightGray.withOpacity(0.4),
+                color: isEven ? Colors.transparent : ColorsManager.offWhite,
                 padding: EdgeInsetsDirectional.symmetric(
-                  horizontal: 12.w,
-                  vertical: 8.h,
+                  horizontal: AppSpacing.s3.w,
+                  vertical: AppSpacing.s2.h,
                 ),
                 child: Row(
                   children: [
@@ -339,10 +305,7 @@ class DayRecordsView extends StatelessWidget {
                       width: 28.w,
                       child: Text(
                         _toArabicNumerals(idx + 1),
-                        style: TextStyles.bodySmall.copyWith(
-                          color: ColorsManager.secondaryText,
-                          fontSize: 11.sp,
-                        ),
+                        style: TextStyles.caption,
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -350,29 +313,28 @@ class DayRecordsView extends StatelessWidget {
                     Expanded(
                       child: Text(
                         task.title,
-                        style: TextStyles.bodySmall.copyWith(
+                        style: TextStyles.bodyMedium.copyWith(
                           color:
                               done
                                   ? ColorsManager.secondaryText
                                   : ColorsManager.primaryText,
                           decoration: done ? TextDecoration.lineThrough : null,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 12.sp,
+                          decorationColor: ColorsManager.secondaryText,
+                          fontSize: 13.sp,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     SizedBox(
-                      width: 56.w,
+                      width: 64.w,
                       child: Text(
                         task.type == TaskType.daily ? 'يومية' : 'مرة واحدة',
-                        style: TextStyles.bodySmall.copyWith(
+                        style: TextStyles.caption.copyWith(
                           color:
                               task.type == TaskType.daily
-                                  ? ColorsManager.primaryPurple
-                                  : ColorsManager.primaryGold,
-                          fontSize: 10.sp,
+                                  ? ColorsManager.purpleText
+                                  : ColorsManager.secondaryText,
                           fontWeight: FontWeight.w600,
                         ),
                         textAlign: TextAlign.center,
@@ -385,10 +347,8 @@ class DayRecordsView extends StatelessWidget {
                             ? Icons.check_circle_rounded
                             : Icons.cancel_outlined,
                         color:
-                            done
-                                ? ColorsManager.success
-                                : ColorsManager.mediumGray,
-                        size: 20.sp,
+                            done ? ColorsManager.success : ColorsManager.gray,
+                        size: 20.r,
                       ),
                     ),
                   ],
@@ -402,49 +362,19 @@ class DayRecordsView extends StatelessWidget {
   }
 
   Widget _buildFutureState() {
-    return Padding(
-      padding: EdgeInsetsDirectional.all(24.w),
-      child: Center(
-        child: Column(
-          children: [
-            Icon(
-              Icons.schedule_rounded,
-              size: 36.sp,
-              color: ColorsManager.disabledText,
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              'هذا اليوم لم يأتِ بعد',
-              style: TextStyles.bodyMedium.copyWith(
-                color: ColorsManager.secondaryText,
-              ),
-            ),
-          ],
-        ),
+    return const Center(
+      child: StateMessage(
+        icon: Icons.schedule_rounded,
+        title: 'هذا اليوم لم يأتِ بعد',
       ),
     );
   }
 
   Widget _buildEmptyState() {
-    return Padding(
-      padding: EdgeInsetsDirectional.all(24.w),
-      child: Center(
-        child: Column(
-          children: [
-            Icon(
-              Icons.inbox_rounded,
-              size: 36.sp,
-              color: ColorsManager.disabledText,
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              'لا توجد مهام لهذا اليوم',
-              style: TextStyles.bodyMedium.copyWith(
-                color: ColorsManager.secondaryText,
-              ),
-            ),
-          ],
-        ),
+    return const Center(
+      child: StateMessage(
+        icon: Icons.inbox_rounded,
+        title: 'لا توجد مهام لهذا اليوم',
       ),
     );
   }
@@ -468,11 +398,11 @@ class _MiniModeToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: ColorsManager.lightGray,
-        borderRadius: BorderRadius.circular(8.r),
+      decoration: AppSurfaces.sunken(
+        AppPaletteOverride.of(context),
+        radius: AppRadius.md.r,
       ),
-      padding: EdgeInsets.all(2.w),
+      padding: EdgeInsets.all(AppSpacing.s1.r),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -505,19 +435,29 @@ class _MiniChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.all(6.w),
-        decoration: BoxDecoration(
-          color: isSelected ? ColorsManager.primaryPurple : Colors.transparent,
-          borderRadius: BorderRadius.circular(6.r),
-        ),
-        child: Icon(
-          icon,
-          size: 16.sp,
-          color: isSelected ? ColorsManager.white : ColorsManager.secondaryText,
+    final palette = AppPaletteOverride.of(context);
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.curve,
+          padding: EdgeInsets.all(AppSpacing.s2.r),
+          decoration: BoxDecoration(
+            color: isSelected ? palette.cardBackground : Colors.transparent,
+            // Nested radius: the 14 track minus its 4 padding.
+            borderRadius: BorderRadius.circular(10.r),
+            border: Border.all(
+              color: isSelected ? palette.border : Colors.transparent,
+            ),
+          ),
+          child: Icon(
+            icon,
+            size: 18.r,
+            color: isSelected ? palette.primaryText : palette.secondaryText,
+          ),
         ),
       ),
     );

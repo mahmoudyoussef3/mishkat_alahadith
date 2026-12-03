@@ -2,9 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/mishkat_arch.dart';
 
-/// Centered icon, title and hint for empty and error states, with an
-/// optional action such as "retry".
+/// How a [StateMessage] draws its picture.
+enum StateTone {
+  /// The icon in a soft indigo circle: informational and "no results".
+  neutral,
+
+  /// The icon in a soft red circle: something failed.
+  error,
+
+  /// The mishkat arch in gold, no icon: a list that is empty because
+  /// nothing has been added yet.
+  niche,
+}
+
+/// The one loading-free state view: a picture, a title, a hint and an
+/// optional action. Used for empty lists, "no results" and errors on every
+/// screen so they read the same everywhere.
 class StateMessage extends StatelessWidget {
   const StateMessage({
     super.key,
@@ -14,6 +29,7 @@ class StateMessage extends StatelessWidget {
     this.actionLabel,
     this.actionIcon,
     this.onAction,
+    this.tone = StateTone.neutral,
   });
 
   /// Error state with a retry action.
@@ -29,6 +45,25 @@ class StateMessage extends StatelessWidget {
     actionLabel: 'إعادة المحاولة',
     actionIcon: Icons.refresh_rounded,
     onAction: onRetry,
+    tone: StateTone.error,
+  );
+
+  /// An empty collection the reader fills themselves (saved hadiths,
+  /// history): the niche, waiting for its lamp.
+  factory StateMessage.empty({
+    Key? key,
+    required String title,
+    String? subtitle,
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) => StateMessage(
+    key: key,
+    icon: Icons.inbox_outlined,
+    title: title,
+    subtitle: subtitle,
+    actionLabel: actionLabel,
+    onAction: onAction,
+    tone: StateTone.niche,
   );
 
   final IconData icon;
@@ -37,55 +72,78 @@ class StateMessage extends StatelessWidget {
   final String? actionLabel;
   final IconData? actionIcon;
   final VoidCallback? onAction;
+  final StateTone tone;
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     final subtitle = this.subtitle;
     final actionLabel = this.actionLabel;
+    final actionIcon = this.actionIcon;
+
+    final Widget picture = switch (tone) {
+      StateTone.niche => MishkatArch(
+        color: palette.primaryGold,
+        width: 52.r,
+        strokeWidth: 1.4,
+      ),
+      StateTone.neutral || StateTone.error => Container(
+        width: 56.r,
+        height: 56.r,
+        decoration: BoxDecoration(
+          color:
+              tone == StateTone.error ? palette.errorSoft : palette.primarySoft,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          icon,
+          size: 26.r,
+          color: tone == StateTone.error ? palette.error : palette.purpleText,
+        ),
+      ),
+    };
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 32.h),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 64.r,
-            height: 64.r,
-            decoration: BoxDecoration(
-              color: palette.primarySoft,
-              borderRadius: BorderRadius.circular(20.r),
-            ),
-            child: Icon(icon, size: 30.r, color: palette.purpleText),
-          ),
-          SizedBox(height: 14.h),
+          picture,
+          SizedBox(height: 16.h),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: TextStyles.titleLarge.copyWith(
-              fontWeight: FontWeight.w800,
-              color: palette.primaryText,
-            ),
+            style: TextStyles.titleLarge.copyWith(color: palette.primaryText),
           ),
           if (subtitle != null && subtitle.isNotEmpty) ...[
             SizedBox(height: 4.h),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: TextStyles.caption.copyWith(
-                fontSize: 13.sp,
-                height: 1.6,
-                color: palette.secondaryText,
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: 280.w),
+              child: Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: TextStyles.bodyMedium.copyWith(
+                  color: palette.secondaryText,
+                ),
               ),
             ),
           ],
           if (actionLabel != null) ...[
             SizedBox(height: 16.h),
-            OutlinedButton.icon(
-              onPressed: onAction,
-              icon: Icon(actionIcon ?? Icons.arrow_back_rounded),
-              label: Text(actionLabel),
-            ),
+            if (tone == StateTone.error)
+              FilledButton.icon(
+                onPressed: onAction,
+                icon: Icon(actionIcon ?? Icons.refresh_rounded, size: 20.r),
+                label: Text(actionLabel),
+              )
+            else if (actionIcon != null)
+              OutlinedButton.icon(
+                onPressed: onAction,
+                icon: Icon(actionIcon, size: 20.r),
+                label: Text(actionLabel),
+              )
+            else
+              OutlinedButton(onPressed: onAction, child: Text(actionLabel)),
           ],
         ],
       ),

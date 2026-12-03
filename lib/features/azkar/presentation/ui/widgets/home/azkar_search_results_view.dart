@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
@@ -75,7 +76,7 @@ class AzkarSearchResultsView extends StatelessWidget {
                   },
                 ),
               ),
-              SliverToBoxAdapter(child: SizedBox(height: 20.h)),
+              SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s6.h)),
             ],
             if (hits.isNotEmpty) ...[
               SliverToBoxAdapter(
@@ -90,7 +91,7 @@ class AzkarSearchResultsView extends StatelessWidget {
               ),
               SliverList.separated(
                 itemCount: hits.length,
-                separatorBuilder: (_, _) => SizedBox(height: 10.h),
+                separatorBuilder: (_, _) => SizedBox(height: AppSpacing.s3.h),
                 itemBuilder: (context, i) => _ZikrHitCard(hit: hits[i]),
               ),
             ],
@@ -113,7 +114,7 @@ class _ZikrHitCard extends StatelessWidget {
       color: palette.cardBackground,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18.r),
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
         side: BorderSide(color: palette.border),
       ),
       child: InkWell(
@@ -124,19 +125,17 @@ class _ZikrHitCard extends StatelessWidget {
               zikrId: hit.zikr.id,
             ),
         child: Padding(
-          padding: EdgeInsets.all(14.r),
+          padding: EdgeInsets.all(AppSpacing.s4.r),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AppBadge.tag(hit.category.title),
-              SizedBox(height: 8.h),
+              SizedBox(height: AppSpacing.s2.h),
               Text(
                 hit.zikr.text,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyles.readingMedium.copyWith(
-                  fontSize: 16.sp,
-                  height: 1.9,
                   color: palette.primaryText,
                 ),
               ),

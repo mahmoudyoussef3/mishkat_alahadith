@@ -4,7 +4,11 @@ import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
 
 enum AppIconButtonVariant {
-  /// Card surface with a hairline border — the default for headers.
+  /// No fill or border, in ink: the default for app bars and headers.
+  plain,
+
+  /// Card surface with a hairline border, for a standalone action that
+  /// sits on the page rather than in a header.
   outlined,
 
   /// Brand-tinted fill, for a selected or emphasised action.
@@ -16,11 +20,16 @@ enum AppIconButtonVariant {
   /// Translucent white, for buttons drawn over dark imagery.
   glass,
 
+  /// No fill, in the muted on-header colour: actions inside the header
+  /// surface (the hadith of the day, header cards).
+  onHeader,
+
   /// No fill or border, for quiet actions in a card's footer.
   ghost,
 }
 
-/// Rounded-square icon button used in headers, toolbars and cards.
+/// Icon button used in headers, toolbars and cards. Always at least a 44pt
+/// touch target.
 class AppIconButton extends StatelessWidget {
   const AppIconButton({
     super.key,
@@ -28,7 +37,7 @@ class AppIconButton extends StatelessWidget {
     this.tooltip,
     this.icon,
     this.child,
-    this.variant = AppIconButtonVariant.outlined,
+    this.variant = AppIconButtonVariant.plain,
     this.size,
   }) : assert(icon != null || child != null);
 
@@ -46,6 +55,11 @@ class AppIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     final (background, foreground, border) = switch (variant) {
+      AppIconButtonVariant.plain => (
+        Colors.transparent,
+        palette.primaryText,
+        Colors.transparent,
+      ),
       AppIconButtonVariant.outlined => (
         palette.cardBackground,
         palette.primaryText,
@@ -66,13 +80,18 @@ class AppIconButton extends StatelessWidget {
         ColorsManager.white,
         ColorsManager.white.withValues(alpha: 0.22),
       ),
+      AppIconButtonVariant.onHeader => (
+        Colors.transparent,
+        palette.onHeaderMuted,
+        Colors.transparent,
+      ),
       AppIconButtonVariant.ghost => (
         Colors.transparent,
         palette.secondaryText,
         Colors.transparent,
       ),
     };
-    final dimension = size ?? 42.r;
+    final dimension = size ?? 44.r;
     final enabled = onPressed != null;
 
     final button = Material(
@@ -98,7 +117,7 @@ class AppIconButton extends StatelessWidget {
                       : variant == AppIconButtonVariant.filled
                       ? palette.disabledText
                       : foreground.withValues(alpha: 0.35),
-              size: dimension * 0.5,
+              size: dimension * 0.5 > 22.r ? 22.r : dimension * 0.5,
             ),
             child: Center(child: child ?? Icon(icon)),
           ),

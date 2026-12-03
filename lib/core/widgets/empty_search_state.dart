@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 
+/// "No results" view for a sliver list, drawn by [StateMessage].
 class EmptySliverState extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -21,74 +21,19 @@ class EmptySliverState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverToBoxAdapter(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 36.h),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 110.w,
-              height: 110.w,
-              decoration: BoxDecoration(
-                color: ColorsManager.offWhite,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: ColorsManager.black.withOpacity(0.04),
-                    blurRadius: 12,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Icon(icon, size: 56.r, color: ColorsManager.primaryPurple),
-            ),
-            SizedBox(height: 18.h),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 20.sp,
-                fontWeight: FontWeight.w800,
-                color: ColorsManager.primaryText,
-              ),
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              subtitle,
-              style: TextStyle(
-                fontSize: 14.sp,
-                color: ColorsManager.secondaryText,
-                height: 1.4,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            if (onButtonPressed != null) ...[
-              SizedBox(height: 18.h),
-              SizedBox(
-                height: 44.h,
-                child: ElevatedButton(
-                  onPressed: onButtonPressed,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: ColorsManager.primaryPurple,
-                    padding: EdgeInsets.symmetric(horizontal: 20.w),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                    elevation: 2,
-                  ),
-                  child: Text(
-                    buttonText ?? 'إعادة المحاولة',
-                    style: TextStyle(fontSize: 15.sp),
-                  ),
-                ),
-              ),
-            ]
-          ],
-        ),
+      child: EmptyState(
+        title: title,
+        subtitle: subtitle,
+        buttonText: buttonText,
+        onButtonPressed: onButtonPressed,
+        icon: icon,
       ),
     );
   }
 }
 
+/// "No results" view, drawn by [StateMessage] in its neutral tone. The
+/// button shows only when [onButtonPressed] is set.
 class EmptyState extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -107,69 +52,14 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 36.h),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 110.w,
-            height: 110.w,
-            decoration: BoxDecoration(
-              color: ColorsManager.offWhite,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: ColorsManager.black.withOpacity(0.04),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: Icon(icon, size: 56.r, color: ColorsManager.primaryPurple),
-          ),
-          SizedBox(height: 18.h),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 20.sp,
-              fontWeight: FontWeight.w800,
-              color: ColorsManager.primaryText,
-            ),
-          ),
-          SizedBox(height: 8.h),
-          Text(
-            subtitle,
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: ColorsManager.secondaryText,
-              height: 1.4,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          if (onButtonPressed != null) ...[
-            SizedBox(height: 18.h),
-            SizedBox(
-              height: 44.h,
-              child: ElevatedButton(
-                onPressed: onButtonPressed,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ColorsManager.primaryPurple,
-                  padding: EdgeInsets.symmetric(horizontal: 20.w),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  elevation: 2,
-                ),
-                child: Text(
-                  buttonText ?? 'إعادة المحاولة',
-                  style: TextStyle(fontSize: 15.sp),
-                ),
-              ),
-            ),
-          ]
-        ],
-      ),
+    final onButtonPressed = this.onButtonPressed;
+    return StateMessage(
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      actionLabel:
+          onButtonPressed == null ? null : buttonText ?? 'إعادة المحاولة',
+      onAction: onButtonPressed,
     );
   }
 }

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/mushaf_palette.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/detail_header.dart';
@@ -19,7 +20,7 @@ class TajweedGuideScreen extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: ColorsManager.secondaryBackground,
+        backgroundColor: AppPaletteOverride.of(context).secondaryBackground,
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -35,12 +36,12 @@ class TajweedGuideScreen extends StatelessWidget {
                 child: CustomScrollView(
                   slivers: [
                     SliverPadding(
-                      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
+                      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
                       sliver: const SliverToBoxAdapter(child: _GuideIntro()),
                     ),
                     for (final family in TajweedFamily.values) ...[
                       SliverPadding(
-                        padding: EdgeInsets.fromLTRB(24.w, 24.h, 24.w, 10.h),
+                        padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 8.h),
                         sliver: SliverToBoxAdapter(
                           child: _FamilyHeader(
                             family: family,
@@ -49,14 +50,14 @@ class TajweedGuideScreen extends StatelessWidget {
                         ),
                       ),
                       SliverPadding(
-                        padding: EdgeInsets.symmetric(horizontal: 20.w),
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
                         sliver: SliverToBoxAdapter(
                           child: _FamilyCard(rules: _rulesOf(family)),
                         ),
                       ),
                     ],
                     SliverPadding(
-                      padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 0),
+                      padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 0),
                       sliver: const SliverToBoxAdapter(
                         child: _GuideLimitations(),
                       ),
@@ -86,11 +87,12 @@ class _GuideIntro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: ColorsManager.primarySoft,
-        borderRadius: BorderRadius.circular(20.r),
+        color: palette.primarySoft,
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,13 +101,13 @@ class _GuideIntro extends StatelessWidget {
             width: 40.r,
             height: 40.r,
             decoration: BoxDecoration(
-              color: ColorsManager.cardBackground,
-              borderRadius: BorderRadius.circular(13.r),
+              color: palette.cardBackground,
+              borderRadius: BorderRadius.circular(AppRadius.md.r),
             ),
             child: Icon(
               Icons.menu_book_rounded,
-              size: 21.r,
-              color: ColorsManager.purpleText,
+              size: 22.r,
+              color: palette.purpleText,
             ),
           ),
           SizedBox(width: 12.w),
@@ -115,7 +117,10 @@ class _GuideIntro extends StatelessWidget {
               'ولكل حكم مرجعه: تحفة الأطفال للجمزوري، والمقدمة الجزرية لابن '
               'الجزري، ودليل ضبط مجمّع الملك فهد. فعّل التلوين في المصحف، '
               'ثم المس أي حرف ملوّن لترى حكمه.',
-              style: TextStyles.bodyMedium.copyWith(height: 1.8),
+              style: TextStyles.bodyMedium.copyWith(
+                height: 1.8,
+                color: palette.primaryText,
+              ),
             ),
           ),
         ],
@@ -132,6 +137,7 @@ class _FamilyHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -143,15 +149,17 @@ class _FamilyHeader extends StatelessWidget {
                 header: true,
                 child: Text(
                   family.label,
-                  style: TextStyles.sectionTitle.copyWith(fontSize: 16.sp),
+                  style: TextStyles.titleLarge.copyWith(
+                    color: palette.primaryText,
+                  ),
                 ),
               ),
             ],
           ),
         ),
         Text(
-          toArabicNumerals(count),
-          style: TextStyles.caption.copyWith(fontWeight: FontWeight.w600),
+          arabicCount(count, ArabicNoun.ruling),
+          style: TextStyles.caption.copyWith(color: palette.gray),
         ),
       ],
     );
@@ -166,17 +174,18 @@ class _FamilyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Material(
-      color: ColorsManager.cardBackground,
+      color: palette.cardBackground,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20.r),
-        side: BorderSide(color: ColorsManager.border),
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
+        side: BorderSide(color: palette.border),
       ),
       child: Column(
         children: [
           for (var i = 0; i < rules.length; i++) ...[
-            if (i > 0) Divider(height: 1, color: ColorsManager.lightGray),
+            if (i > 0) Divider(height: 1, color: palette.border),
             _GuideRuleTile(rule: rules[i]),
           ],
         ],
@@ -192,31 +201,31 @@ class _GuideRuleTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ruleColor = MushafPalette.of(
-      ColorsManager.palette,
-    ).tajweedColor(rule);
+    final palette = AppPaletteOverride.of(context);
+    final ruleColor = MushafPalette.of(palette).tajweedColor(rule);
     return ExpansionTile(
       // The card draws the dividers between rows.
       shape: const Border(),
       collapsedShape: const Border(),
-      tilePadding: EdgeInsetsDirectional.fromSTEB(14.w, 4.h, 10.w, 4.h),
-      childrenPadding: EdgeInsetsDirectional.fromSTEB(14.w, 0, 14.w, 16.h),
+      tilePadding: EdgeInsetsDirectional.fromSTEB(16.w, 4.h, 12.w, 4.h),
+      childrenPadding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 16.h),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-      iconColor: ColorsManager.purpleText,
-      collapsedIconColor: ColorsManager.gray,
+      iconColor: palette.purpleText,
+      collapsedIconColor: palette.gray,
       leading: RuleWell(color: ruleColor),
       title: Text(
         rule.label,
         style: TextStyles.titleMedium.copyWith(
           fontWeight: FontWeight.w700,
           height: 1.5,
+          color: palette.primaryText,
         ),
       ),
       subtitle: Text(
         rule.amount,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: TextStyles.caption.copyWith(height: 1.6),
+        style: TextStyles.caption.copyWith(height: 1.6, color: palette.gray),
       ),
       children: [TajweedRuleDetails(rule: rule)],
     );
@@ -228,21 +237,22 @@ class _GuideLimitations extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: ColorsManager.goldSoft,
-        borderRadius: BorderRadius.circular(20.r),
+        color: palette.goldSoft,
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
             Icons.info_outline_rounded,
-            color: ColorsManager.goldInk,
+            color: palette.goldInk,
             size: 20.r,
           ),
-          SizedBox(width: 10.w),
+          SizedBox(width: 12.w),
           Expanded(
             child: Text(
               'لا يُلوَّن بعدُ: السكت والإمالة والتسهيل والإشمام، ولا علامات '
@@ -250,7 +260,7 @@ class _GuideLimitations extends StatelessWidget {
               'مصحف ملوّن مطبوع، ويُستحسن مراجعة الأحكام مع معلّم مُجاز.',
               style: TextStyles.bodySmall.copyWith(
                 height: 1.8,
-                color: ColorsManager.goldInk,
+                color: palette.goldInk,
               ),
             ),
           ),

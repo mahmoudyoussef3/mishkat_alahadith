@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
-import 'package:mishkat_almasabih/core/theming/bookmark_styles.dart';
 
+/// A text field in the save-to-collection dialog; the theme draws it.
 class StyledTextField extends StatelessWidget {
   final TextEditingController controller;
   final String hint;
@@ -18,20 +17,7 @@ class StyledTextField extends StatelessWidget {
     return TextField(
       controller: controller,
       maxLines: maxLines,
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: BookmarkTextStyles.searchHint,
-        filled: true,
-        fillColor: ColorsManager.lightGray,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 10,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-      ),
+      decoration: InputDecoration(hintText: hint),
     );
   }
 }

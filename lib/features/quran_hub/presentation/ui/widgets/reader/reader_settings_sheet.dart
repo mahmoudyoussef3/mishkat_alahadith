@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/filter_pill.dart';
+import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/common/quran_sheet.dart';
 
 import '../../../../domain/entities/hub_listening.dart';
 import '../../../../domain/entities/hub_reading.dart';
@@ -17,7 +18,6 @@ Future<void> showReaderSettingsSheet(BuildContext context) {
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: AppPaletteOverride.of(context).secondaryBackground,
     builder:
         (_) => BlocProvider.value(
           value: cubit,
@@ -53,13 +53,7 @@ class _SettingsBody extends StatelessWidget {
             controller: controller,
             padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24.h),
             children: [
-              Text(
-                'إعدادات القراءة',
-                style: TextStyles.titleLarge.copyWith(
-                  color: palette.primaryText,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              const QuranSheetHeader(title: 'إعدادات القراءة'),
               _Title('الرسم'),
               Wrap(
                 spacing: 8.w,
@@ -77,15 +71,22 @@ class _SettingsBody extends StatelessWidget {
                 ],
               ),
               if (preferences.script == QuranScript.tajweed) ...[
-                SizedBox(height: 10.h),
+                SizedBox(height: 12.h),
                 const TajweedLegend(),
               ],
               _Title('حجم الخط العربي'),
               Row(
                 children: [
-                  Text('أ', style: TextStyles.bodySmall),
+                  Text(
+                    'أ',
+                    style: TextStyles.bodySmall.copyWith(
+                      color: palette.secondaryText,
+                    ),
+                  ),
                   Expanded(
                     child: Slider(
+                      activeColor: palette.primaryPurple,
+                      inactiveColor: palette.lightGray,
                       value: preferences.arabicScale,
                       min: ReadingPreferences.minScale,
                       max: ReadingPreferences.maxScale,
@@ -94,7 +95,12 @@ class _SettingsBody extends StatelessWidget {
                       onChanged: cubit.setArabicScale,
                     ),
                   ),
-                  Text('أ', style: TextStyles.titleLarge),
+                  Text(
+                    'أ',
+                    style: TextStyles.titleLarge.copyWith(
+                      color: palette.primaryText,
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -112,13 +118,10 @@ class _Title extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.only(top: 18.h, bottom: 8.h),
+      padding: EdgeInsets.only(top: 20.h, bottom: 8.h),
       child: Text(
         text,
-        style: TextStyles.titleSmall.copyWith(
-          color: palette.secondaryText,
-          fontWeight: FontWeight.w700,
-        ),
+        style: TextStyles.titleSmall.copyWith(color: palette.secondaryText),
       ),
     );
   }

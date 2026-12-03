@@ -88,15 +88,12 @@ class _ReferenceCard extends StatelessWidget {
                   ),
                   style: TextStyles.titleMedium.copyWith(
                     color: palette.primaryText,
-                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 Text(
                   hadith.collectionName,
                   textDirection: TextDirection.ltr,
-                  style: TextStyles.caption.copyWith(
-                    color: palette.secondaryText,
-                  ),
+                  style: TextStyles.caption.copyWith(color: palette.gray),
                 ),
               ],
             ),
@@ -130,14 +127,15 @@ class _TextCard extends StatelessWidget {
     final palette = AppPaletteOverride.of(context);
     final text = this.text;
     return UmmahCard(
+      padding: EdgeInsets.all(20.r),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             label,
             style: TextStyles.caption.copyWith(
-              color: palette.purpleText,
-              fontWeight: FontWeight.w800,
+              color: palette.secondaryText,
+              fontWeight: FontWeight.w600,
             ),
           ),
           SizedBox(height: 8.h),

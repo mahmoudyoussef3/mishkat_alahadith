@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_screen.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_search_field.dart';
@@ -91,18 +92,20 @@ class _ResultsList extends StatelessWidget {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 10.h),
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.gutter.w,
+              AppSpacing.s4.h,
+              AppSpacing.gutter.w,
+              AppSpacing.s2.h,
+            ),
             child: Text(
               arabicCount(results.duas.length, duaNoun),
-              style: TextStyles.caption.copyWith(
-                color: palette.secondaryText,
-                fontWeight: FontWeight.w700,
-              ),
+              style: TextStyles.caption.copyWith(color: palette.gray),
             ),
           ),
         ),
         SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
           sliver: SliverList.builder(
             itemCount: results.duas.length,
             itemBuilder: (context, index) {

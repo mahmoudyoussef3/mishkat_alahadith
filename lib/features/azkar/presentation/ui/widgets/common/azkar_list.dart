@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -15,7 +16,12 @@ class AzkarListHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(4.w, 0, 4.w, 8.h),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.s1.w,
+        0,
+        AppSpacing.s1.w,
+        AppSpacing.s2.h,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
@@ -25,20 +31,14 @@ class AzkarListHeader extends StatelessWidget {
               header: true,
               child: Text(
                 title,
-                style: TextStyles.sectionTitle.copyWith(
-                  fontSize: 16.sp,
+                style: TextStyles.titleLarge.copyWith(
+                  fontWeight: FontWeight.w700,
                   color: palette.primaryText,
                 ),
               ),
             ),
           ),
-          Text(
-            count,
-            style: TextStyles.caption.copyWith(
-              fontWeight: FontWeight.w600,
-              color: palette.secondaryText,
-            ),
-          ),
+          Text(count, style: TextStyles.caption.copyWith(color: palette.gray)),
         ],
       ),
     );
@@ -57,7 +57,7 @@ class AzkarListCard extends StatelessWidget {
     return DecoratedSliver(
       decoration: BoxDecoration(
         color: palette.cardBackground,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
         border: Border.all(color: palette.border),
       ),
       sliver: sliver,
@@ -83,25 +83,36 @@ class AzkarListShimmer extends StatelessWidget {
               baseColor: palette.shimmerBase,
               highlightColor: palette.shimmerHighlight,
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.s4.w,
+                  vertical: AppSpacing.s3.h,
+                ),
                 child: Row(
                   children: [
                     Container(
-                      width: 42.r,
-                      height: 42.r,
+                      width: 44.r,
+                      height: 44.r,
                       decoration: BoxDecoration(
                         color: block,
                         shape: BoxShape.circle,
                       ),
                     ),
-                    SizedBox(width: 12.w),
+                    SizedBox(width: AppSpacing.s3.w),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(width: 150.w, height: 14.h, color: block),
-                          SizedBox(height: 8.h),
-                          Container(width: 90.w, height: 10.h, color: block),
+                          Container(
+                            width: 150.w,
+                            height: 14.h,
+                            decoration: AppSurfaces.sunken(palette),
+                          ),
+                          SizedBox(height: AppSpacing.s2.h),
+                          Container(
+                            width: 90.w,
+                            height: 12.h,
+                            decoration: AppSurfaces.sunken(palette),
+                          ),
                         ],
                       ),
                     ),

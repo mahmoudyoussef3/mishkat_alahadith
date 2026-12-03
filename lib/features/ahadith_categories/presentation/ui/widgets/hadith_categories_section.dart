@@ -47,7 +47,7 @@ class _CategoryChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = CategoryStyle.of(category.title);
     return ActionChip(
-      avatar: Icon(style.icon, size: 17.r, color: style.foreground),
+      avatar: Icon(style.icon, size: 18.r, color: style.foreground),
       backgroundColor: style.background,
       side: BorderSide.none,
       shape: const StadiumBorder(),

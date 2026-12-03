@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/font_size_stepper.dart';
 import 'package:mishkat_almasabih/features/reading_preferences/domain/entities/hadith_font_scale.dart';
@@ -45,38 +46,55 @@ class _HadithFontSizeSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 16.h),
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.gutter.w,
+          0,
+          AppSpacing.gutter.w,
+          AppSpacing.s4.h,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('حجم خط الحديث', style: TextStyles.sectionTitle),
+            Semantics(
+              header: true,
+              child: Text(
+                'حجم خط الحديث',
+                style: TextStyles.sectionTitle.copyWith(
+                  color: palette.primaryText,
+                ),
+              ),
+            ),
             Text(
               'يُطبَّق على نصوص الأحاديث في جميع الشاشات',
-              style: TextStyles.caption.copyWith(fontSize: 13.sp),
+              style: TextStyles.caption.copyWith(
+                fontSize: 13.sp,
+                color: palette.gray,
+              ),
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: AppSpacing.s5.h),
             Container(
-              padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 14.h),
+              padding: EdgeInsets.all(AppSpacing.s4.r),
               decoration: BoxDecoration(
-                color: ColorsManager.cardBackground,
-                borderRadius: BorderRadius.circular(20.r),
-                border: Border.all(color: ColorsManager.border),
+                color: palette.secondaryBackground,
+                borderRadius: BorderRadius.circular(AppRadius.md.r),
               ),
               child: AnimatedSize(
-                duration: const Duration(milliseconds: 180),
+                duration: AppMotion.base,
+                curve: AppMotion.curve,
                 alignment: Alignment.topCenter,
                 child: HadithText(
                   _sample,
                   style: TextStyles.hadithPreview.copyWith(
-                    fontWeight: FontWeight.w700,
+                    color: palette.primaryText,
                   ),
                 ),
               ),
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: AppSpacing.s5.h),
             BlocBuilder<HadithFontScaleCubit, HadithFontScale>(
               builder: (context, scale) {
                 return FontSizeStepper(
@@ -92,7 +110,7 @@ class _HadithFontSizeSheet extends StatelessWidget {
                 );
               },
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: AppSpacing.s5.h),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(),
               child: const Text('تم'),

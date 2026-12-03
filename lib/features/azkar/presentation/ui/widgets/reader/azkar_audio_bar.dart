@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_audio.dart';
@@ -23,8 +24,8 @@ class AzkarAudioBar extends StatelessWidget {
       buildWhen: (previous, current) => _shown(previous) != _shown(current),
       builder: (context, state) {
         return AnimatedSize(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOut,
+          duration: AppMotion.base,
+          curve: AppMotion.curve,
           alignment: Alignment.bottomCenter,
           child: switch (state) {
             AzkarAudioActive() ||
@@ -59,9 +60,9 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final cubit = context.read<AzkarAudioCubit>();
     final track = state.track!;
-    final muted = ColorsManager.white.withValues(alpha: 0.72);
     final active = switch (state) {
       final AzkarAudioActive active => active,
       _ => null,
@@ -69,16 +70,32 @@ class _Bar extends StatelessWidget {
     final loading = active?.isLoading ?? false;
     final playing = active?.isPlaying ?? false;
     final subtitle = loading ? 'جارٍ تجهيز التلاوة…' : kAzkarReciter;
-    final buttonSize = 38.r;
+    final buttonSize = AppSizes.touchTarget.r;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 4.h),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.s3.w,
+        AppSpacing.s2.h,
+        AppSpacing.s3.w,
+        AppSpacing.s1.h,
+      ),
       child: Material(
-        color: ColorsManager.heroBackground,
-        borderRadius: BorderRadius.circular(20.r),
+        color: palette.heroBackground,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
+          side:
+              palette.isDark
+                  ? BorderSide(color: palette.border)
+                  : BorderSide.none,
+        ),
         clipBehavior: Clip.antiAlias,
         child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(10.w, 8.h, 6.w, 8.h),
+          padding: EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.s3.w,
+            AppSpacing.s1.h,
+            AppSpacing.s1.w,
+            AppSpacing.s1.h,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -88,23 +105,15 @@ class _Bar extends StatelessWidget {
                   excludeSemantics: true,
                   child: InkWell(
                     onTap: () => onTap(track),
-                    borderRadius: BorderRadius.circular(14.r),
+                    borderRadius: BorderRadius.circular(AppRadius.md.r),
                     child: Row(
                       children: [
-                        Container(
-                          width: 36.r,
-                          height: 36.r,
-                          decoration: BoxDecoration(
-                            color: ColorsManager.goldBright,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.graphic_eq_rounded,
-                            size: 19.r,
-                            color: ColorsManager.onGoldBright,
-                          ),
+                        Icon(
+                          Icons.graphic_eq_rounded,
+                          size: 20.r,
+                          color: palette.onHeaderMuted,
                         ),
-                        SizedBox(width: 10.w),
+                        SizedBox(width: AppSpacing.s3.w),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,8 +123,7 @@ class _Bar extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyles.titleSmall.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: ColorsManager.white,
+                                  color: palette.onHeader,
                                 ),
                               ),
                               Text(
@@ -123,7 +131,7 @@ class _Bar extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyles.caption.copyWith(
-                                  color: muted,
+                                  color: palette.onHeaderMuted,
                                 ),
                               ),
                             ],
@@ -134,7 +142,7 @@ class _Bar extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(width: 4.w),
+              SizedBox(width: AppSpacing.s1.w),
               AppIconButton(
                 tooltip: playing ? 'إيقاف مؤقت' : 'تشغيل',
                 variant: AppIconButtonVariant.glass,
@@ -144,9 +152,9 @@ class _Bar extends StatelessWidget {
                     loading
                         ? SizedBox.square(
                           dimension: 18.r,
-                          child: const CircularProgressIndicator(
+                          child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: ColorsManager.white,
+                            color: palette.onHeader,
                           ),
                         )
                         : Icon(
@@ -155,7 +163,6 @@ class _Bar extends StatelessWidget {
                               : Icons.play_arrow_rounded,
                         ),
               ),
-              SizedBox(width: 4.w),
               AppIconButton(
                 tooltip: 'إغلاق',
                 icon: Icons.close_rounded,

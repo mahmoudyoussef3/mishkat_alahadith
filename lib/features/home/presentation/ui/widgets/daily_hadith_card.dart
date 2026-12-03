@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -13,15 +11,19 @@ import 'package:mishkat_almasabih/core/helpers/hadith_text.dart';
 import 'package:mishkat_almasabih/core/notification/hadith_refresh_notifier.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
+import 'package:mishkat_almasabih/core/widgets/mishkat_arch.dart';
+import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/features/hadith_daily/presentation/logic/daily_hadith_cubit.dart';
 import 'package:mishkat_almasabih/features/hadith_details/presentation/ui/widgets/bookmark_appbar_action.dart';
 import 'package:shimmer/shimmer.dart';
 
-/// "حديث اليوم": the day's hadith on a parchment card marked with a faint
-/// eight-pointed star, with quick actions and a way into its explanation.
+/// "حديث اليوم": Home's one indigo moment. The day's hadith on the header
+/// surface under the line-drawn niche, with its source and grade, quick
+/// actions and a way into its explanation.
 class HadithOfTheDayCard extends StatefulWidget {
   const HadithOfTheDayCard({super.key});
 
@@ -54,93 +56,27 @@ class _HadithOfTheDayCardState extends State<HadithOfTheDayCard> {
   Widget build(BuildContext context) {
     return BlocBuilder<DailyHadithCubit, DailyHadithState>(
       builder:
-          (context, state) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Rebuilt with each new hadith, so the day it counts never
-              // lags behind the hadith below it.
-              _SectionTitle(today: DateTime.now()),
-              SizedBox(height: 10.h),
-              switch (state) {
-                DailyHadithSuccess(:final dailyHadithModel) => _FramedHadith(
-                  hadith: dailyHadithModel,
-                ),
-                DailyHadithFailure() => _LoadError(onRetry: _reload),
-                _ => const _FrameShimmer(),
-              },
-            ],
-          ),
+          (context, state) => switch (state) {
+            // Rebuilt with each new hadith, so the day it names never lags
+            // behind the hadith below it.
+            DailyHadithSuccess(:final dailyHadithModel) => _FeaturedHadith(
+              hadith: dailyHadithModel,
+              today: DateTime.now(),
+            ),
+            DailyHadithFailure() => _Titled(
+              child: _LoadError(onRetry: _reload),
+            ),
+            _ => const _Titled(child: _FeaturedShimmer()),
+          },
     );
   }
 }
 
-/// Heading with the current date.
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.today});
-
-  final DateTime today;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 2.w),
-      child: Row(
-        children: [
-          Icon(
-            Icons.auto_stories_outlined,
-            color: palette.purpleText,
-            size: 22.r,
-          ),
-          SizedBox(width: 8.w),
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                'حديث اليوم',
-                style: TextStyles.sectionTitle.copyWith(
-                  color: palette.primaryText,
-                ),
-              ),
-            ),
-          ),
-          DecoratedBox(
-            decoration: ShapeDecoration(
-              color: palette.goldSoft,
-              shape: const StadiumBorder(),
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 3.h),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.calendar_today_rounded,
-                    size: 12.r,
-                    color: palette.goldInk,
-                  ),
-                  SizedBox(width: 6.w),
-                  Text(
-                    formatArabicGregorianDate(today),
-                    style: TextStyles.chipLabel.copyWith(
-                      color: palette.goldInk,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FramedHadith extends StatelessWidget {
-  const _FramedHadith({required this.hadith});
+class _FeaturedHadith extends StatelessWidget {
+  const _FeaturedHadith({required this.hadith, required this.today});
 
   final ExplainedHadith hadith;
+  final DateTime today;
 
   void _openExplanation(BuildContext context) =>
       context.pushNamed(Routes.hadithOfTheDay, arguments: hadith);
@@ -152,116 +88,123 @@ class _FramedHadith extends StatelessWidget {
     final text = HadithTextParts.typeset(rawText);
     final source = toArabicDigits(hadith.attribution?.trim() ?? '');
     final grade = HadithGrade.tryParse(hadith.grade);
-    final radius = BorderRadius.circular(20.r);
-    final starSize = 150.r;
+    final radius = BorderRadius.circular(AppRadius.lg.r);
 
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
-        boxShadow: [
-          BoxShadow(
-            color: palette.featuredGlow,
-            offset: Offset(0, 12.h),
-            blurRadius: 28.r,
-            spreadRadius: -20.r,
-          ),
-        ],
+        boxShadow: AppShadows.raised(palette),
       ),
       child: Material(
-        color: palette.cardBackground,
+        color: palette.heroBackground,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
-          side: BorderSide(color: palette.featuredBorder),
+          side:
+              palette.isDark
+                  ? BorderSide(color: palette.border)
+                  : BorderSide.none,
         ),
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              stops: const [0, 0.6],
-              colors: [palette.featuredWash, palette.cardBackground],
+        child: Stack(
+          children: [
+            // The niche stands at the end edge, behind the text.
+            PositionedDirectional(
+              top: 12.h,
+              end: 16.w,
+              child: MishkatArch(
+                color: palette.goldBright.withValues(alpha: 0.4),
+                width: 96.r,
+              ),
             ),
-          ),
-          child: Stack(
-            children: [
-              // A third of the star sits off the card, so it reads as a
-              // watermark rather than an icon.
-              PositionedDirectional(
-                top: -starSize / 3,
-                end: -starSize / 3,
-                child: IgnorePointer(
-                  child: CustomPaint(
-                    size: Size.square(starSize),
-                    painter: _StarPainter(
-                      color: palette.ornament.withValues(alpha: 0.3),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Only the hadith opens its explanation, so a tap that just
+                // misses a footer action does nothing.
+                InkWell(
+                  onTap: () => _openExplanation(context),
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      20.w,
+                      18.h,
+                      20.w,
+                      16.h,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _Label(today: today),
+                        SizedBox(height: 12.h),
+                        Text(
+                          text.isEmpty ? 'نص الحديث غير متوفر' : text,
+                          textAlign: TextAlign.start,
+                          maxLines: 5,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyles.readingLarge.copyWith(
+                            fontSize: 22.sp,
+                            color: palette.onHeader,
+                          ),
+                        ),
+                        if (source.isNotEmpty || grade != null) ...[
+                          SizedBox(height: 12.h),
+                          _SourceLine(source: source, grade: grade),
+                        ],
+                      ],
                     ),
                   ),
                 ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Only the hadith opens its explanation, so a tap that
-                  // just misses a footer action does nothing.
-                  InkWell(
-                    onTap: () => _openExplanation(context),
-                    child: Padding(
-                      padding: EdgeInsetsDirectional.fromSTEB(
-                        20.w,
-                        20.h,
-                        20.w,
-                        16.h,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            text.isEmpty ? 'نص الحديث غير متوفر' : text,
-                            textAlign: TextAlign.start,
-                            maxLines: 6,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyles.readingLarge.copyWith(
-                              fontSize: 20.sp,
-                              fontWeight: FontWeight.w400,
-                              height: 2,
-                              color: palette.primaryText,
-                            ),
-                          ),
-                          if (source.isNotEmpty || grade != null) ...[
-                            SizedBox(height: 14.h),
-                            _SourceLine(source: source, grade: grade),
-                          ],
-                        ],
-                      ),
-                    ),
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: palette.onHeaderMuted.withValues(alpha: 0.2),
+                ),
+                Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(8.w, 8.h, 16.w, 8.h),
+                  child: _FooterActions(
+                    hadithId: hadith.id,
+                    rawText: rawText,
+                    text: text,
+                    source: source,
+                    onExplain: () => _openExplanation(context),
                   ),
-                  Divider(
-                    height: 1,
-                    thickness: 1,
-                    color: palette.featuredInnerBorder,
-                  ),
-                  Padding(
-                    padding: EdgeInsetsDirectional.fromSTEB(
-                      10.w,
-                      10.h,
-                      16.w,
-                      10.h,
-                    ),
-                    child: _FooterActions(
-                      hadithId: hadith.id,
-                      rawText: rawText,
-                      text: text,
-                      source: source,
-                      onExplain: () => _openExplanation(context),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
+    );
+  }
+}
+
+/// "حديث اليوم · ٣ ديسمبر".
+class _Label extends StatelessWidget {
+  const _Label({required this.today});
+
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final style = TextStyles.caption.copyWith(
+      fontSize: 13.sp,
+      fontWeight: FontWeight.w600,
+      color: palette.onHeaderMuted,
+    );
+
+    return Row(
+      children: [
+        Semantics(header: true, child: Text('حديث اليوم', style: style)),
+        Text(' · ', style: style),
+        Flexible(
+          child: Text(
+            formatArabicGregorianDate(today),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style.copyWith(fontWeight: FontWeight.w500),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -305,15 +248,13 @@ class _FooterActions extends StatelessWidget {
               hadithNumber: '',
               bookmarkId: hadithId,
               hadithText: rawText,
-              variant: AppIconButtonVariant.ghost,
+              variant: AppIconButtonVariant.onHeader,
               icon: Icons.bookmark_border_rounded,
-              size: 40.r,
             ),
             AppIconButton(
               tooltip: 'مشاركة الحديث',
               icon: Icons.share_outlined,
-              variant: AppIconButtonVariant.ghost,
-              size: 40.r,
+              variant: AppIconButtonVariant.onHeader,
               onPressed:
                   text.isEmpty
                       ? null
@@ -326,8 +267,7 @@ class _FooterActions extends StatelessWidget {
             AppIconButton(
               tooltip: 'نسخ الحديث',
               icon: Icons.content_copy_outlined,
-              variant: AppIconButtonVariant.ghost,
-              size: 40.r,
+              variant: AppIconButtonVariant.onHeader,
               onPressed:
                   text.isEmpty ? null : () => copyHadithText(context, text),
             ),
@@ -339,53 +279,8 @@ class _FooterActions extends StatelessWidget {
   }
 }
 
-/// Outline of an eight-pointed star with a smaller one and a ring inside
-/// it, drawn as hairlines.
-class _StarPainter extends CustomPainter {
-  const _StarPainter({required this.color});
-
-  final Color color;
-
-  /// Where two squares turned 45° apart cross, as a share of the radius.
-  static final double _innerRatio =
-      math.cos(math.pi / 4) / math.cos(math.pi / 8);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final radius = size.shortestSide / 2;
-    final paint =
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.2;
-
-    canvas
-      ..drawPath(_star(center, radius), paint)
-      ..drawPath(_star(center, radius * 0.6), paint)
-      ..drawCircle(center, radius * 0.26, paint);
-  }
-
-  /// Star with its points on a circle of [radius].
-  static Path _star(Offset center, double radius) {
-    final path = Path();
-    for (var vertex = 0; vertex < 16; vertex++) {
-      final angle = vertex * math.pi / 8 - math.pi / 2;
-      final distance = vertex.isEven ? radius : radius * _innerRatio;
-      final point =
-          center + Offset(math.cos(angle), math.sin(angle)) * distance;
-      vertex == 0
-          ? path.moveTo(point.dx, point.dy)
-          : path.lineTo(point.dx, point.dy);
-    }
-    return path..close();
-  }
-
-  @override
-  bool shouldRepaint(_StarPainter oldDelegate) => color != oldDelegate.color;
-}
-
-/// "— رواه البخاري" on one side, the grade on the other.
+/// The source on one side, the grade on the other. The source wraps rather
+/// than truncating: trust is never the part that gets cut.
 class _SourceLine extends StatelessWidget {
   const _SourceLine({required this.source, required this.grade});
 
@@ -398,50 +293,27 @@ class _SourceLine extends StatelessWidget {
     final grade = this.grade;
 
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
           child:
               source.isEmpty
                   ? const SizedBox.shrink()
-                  : Row(
-                    children: [
-                      SizedBox(
-                        width: 14.w,
-                        height: 1.5,
-                        child: ColoredBox(color: palette.ornamentInk),
-                      ),
-                      SizedBox(width: 8.w),
-                      Flexible(
-                        child: Text(
-                          source,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyles.caption.copyWith(
-                            fontSize: 13.sp,
-                            fontWeight: FontWeight.w700,
-                            color: palette.secondaryText,
-                          ),
-                        ),
-                      ),
-                    ],
+                  : Text(
+                    source,
+                    style: TextStyles.caption.copyWith(
+                      fontSize: 13.sp,
+                      color: palette.onHeaderMuted,
+                    ),
                   ),
         ),
-        if (grade != null) ...[
-          SizedBox(width: 8.w),
-          AppBadge(
-            label: grade.arabicLabel,
-            // The seal vouches for authenticity, so only sahih carries it.
-            icon: grade == HadithGrade.sahih ? Icons.verified_rounded : null,
-            background: palette.gradeSoft(grade),
-            foreground: palette.gradeAccent(grade),
-          ),
-        ],
+        if (grade != null) ...[SizedBox(width: 8.w), GradeBadge(grade: grade)],
       ],
     );
   }
 }
 
-/// Tonal "الشرح" action that opens the hadith with its explanation.
+/// "الشرح": the light primary action on the header surface.
 class _ExplainButton extends StatelessWidget {
   const _ExplainButton({required this.onPressed});
 
@@ -450,18 +322,18 @@ class _ExplainButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final radius = BorderRadius.circular(12.r);
+    final radius = BorderRadius.circular(AppRadius.md.r);
 
     return Semantics(
       button: true,
       child: Material(
-        color: palette.primaryPurple,
+        color: palette.onHeader,
         borderRadius: radius,
         child: InkWell(
           onTap: onPressed,
           borderRadius: radius,
           child: SizedBox(
-            height: 40.r,
+            height: AppSizes.touchTarget.r,
             child: Padding(
               padding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 10.w, 0),
               child: Row(
@@ -469,13 +341,15 @@ class _ExplainButton extends StatelessWidget {
                 children: [
                   Text(
                     'الشرح',
-                    style: TextStyles.actionLabel.copyWith(color: Colors.white),
+                    style: TextStyles.actionLabel.copyWith(
+                      color: palette.heroBackground,
+                    ),
                   ),
                   SizedBox(width: 2.w),
                   Icon(
                     Icons.chevron_right_rounded,
                     size: 20.r,
-                    color: Colors.white,
+                    color: palette.heroBackground,
                   ),
                 ],
               ),
@@ -487,8 +361,31 @@ class _ExplainButton extends StatelessWidget {
   }
 }
 
-class _FrameShimmer extends StatelessWidget {
-  const _FrameShimmer();
+/// Keeps the section named while the card itself can't show its label:
+/// during loading and after a failure.
+class _Titled extends StatelessWidget {
+  const _Titled({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text('حديث اليوم', style: TextStyles.sectionTitle),
+        ),
+        SizedBox(height: 12.h),
+        child,
+      ],
+    );
+  }
+}
+
+class _FeaturedShimmer extends StatelessWidget {
+  const _FeaturedShimmer();
 
   @override
   Widget build(BuildContext context) {
@@ -498,10 +395,10 @@ class _FrameShimmer extends StatelessWidget {
       baseColor: palette.shimmerBase,
       highlightColor: palette.shimmerHighlight,
       child: Container(
-        height: 300.h,
+        height: 260.h,
         decoration: BoxDecoration(
           color: palette.shimmerBase,
-          borderRadius: BorderRadius.circular(20.r),
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
         ),
       ),
     );
@@ -517,37 +414,16 @@ class _LoadError extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
 
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 28.h),
-      decoration: BoxDecoration(
-        color: palette.cardBackground,
-        borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: palette.featuredBorder),
-      ),
-      child: Column(
-        children: [
-          Icon(Icons.cloud_off_rounded, size: 32.r, color: palette.gray),
-          SizedBox(height: 10.h),
-          Text(
-            'تعذر تحميل حديث اليوم',
-            style: TextStyles.titleSmall.copyWith(
-              fontWeight: FontWeight.w700,
-              color: palette.primaryText,
-            ),
-          ),
-          SizedBox(height: 4.h),
-          Text(
-            'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى',
-            textAlign: TextAlign.center,
-            style: TextStyles.caption.copyWith(color: palette.secondaryText),
-          ),
-          SizedBox(height: 14.h),
-          OutlinedButton.icon(
-            onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded),
-            label: const Text('إعادة المحاولة'),
-          ),
-        ],
+    return DecoratedBox(
+      decoration: AppSurfaces.card(palette, shadow: false),
+      child: StateMessage(
+        icon: Icons.cloud_off_rounded,
+        title: 'تعذر تحميل حديث اليوم',
+        subtitle: 'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى',
+        actionLabel: 'إعادة المحاولة',
+        actionIcon: Icons.refresh_rounded,
+        onAction: onRetry,
+        tone: StateTone.error,
       ),
     );
   }

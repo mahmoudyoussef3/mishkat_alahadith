@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 class WorshipTile extends StatefulWidget {
   final String title;
   final IconData icon;
+
+  /// Kept for callers; tiles draw in the indigo action roles so every
+  /// section reads the same.
   final Color accentColor;
   final VoidCallback onTap;
 
@@ -32,8 +36,8 @@ class _WorshipTileState extends State<WorshipTile>
     super.initState();
     _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 100),
-      reverseDuration: const Duration(milliseconds: 200),
+      duration: AppMotion.fast,
+      reverseDuration: AppMotion.fast,
     );
     _scale = Tween(
       begin: 1.0,
@@ -59,6 +63,7 @@ class _WorshipTileState extends State<WorshipTile>
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return ScaleTransition(
       scale: _scale,
       child: GestureDetector(
@@ -67,45 +72,42 @@ class _WorshipTileState extends State<WorshipTile>
         onTapCancel: _handleTapCancel,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          constraints: BoxConstraints(minHeight: 52.h),
+          constraints: BoxConstraints(minHeight: 56.h),
           padding: EdgeInsetsDirectional.symmetric(
-            horizontal: 14.w,
-            vertical: 12.h,
+            horizontal: AppSpacing.s4.w,
+            vertical: AppSpacing.s2.h,
           ),
           decoration: BoxDecoration(
-            color: widget.accentColor.withValues(alpha: 0.06),
-            borderRadius: BorderRadius.circular(14.r),
+            color: palette.cardBackground,
+            borderRadius: BorderRadius.circular(AppRadius.md.r),
+            border: Border.all(color: palette.border),
           ),
           child: Row(
             children: [
               Container(
-                width: 38.w,
-                height: 38.w,
+                width: 36.r,
+                height: 36.r,
                 decoration: BoxDecoration(
-                  color: widget.accentColor.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
+                  color: palette.primarySoft,
+                  borderRadius: BorderRadius.circular(10.r),
                 ),
-                child: Icon(
-                  widget.icon,
-                  size: 19.sp,
-                  color: widget.accentColor,
-                ),
+                child: Icon(widget.icon, size: 20.r, color: palette.purpleText),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: AppSpacing.s3.w),
               Expanded(
                 child: Text(
                   widget.title,
-                  style: TextStyles.titleSmall.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: ColorsManager.primaryText,
-                    height: 1.3,
+                  style: TextStyles.bodyLarge.copyWith(
+                    fontSize: 15.sp,
+                    color: palette.primaryText,
+                    height: 1.4,
                   ),
                 ),
               ),
               Icon(
                 Icons.add_circle_outline_rounded,
-                size: 20.sp,
-                color: widget.accentColor.withValues(alpha: 0.45),
+                size: 20.r,
+                color: palette.purpleText,
               ),
             ],
           ),

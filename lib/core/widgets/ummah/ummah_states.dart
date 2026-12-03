@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -26,16 +27,17 @@ class UmmahLoadingList extends StatelessWidget {
         baseColor: palette.shimmerBase,
         highlightColor: palette.shimmerHighlight,
         child: Padding(
-          padding: padding ?? EdgeInsets.symmetric(horizontal: 16.w),
+          padding:
+              padding ?? EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
           child: Column(
             children: [
               for (var i = 0; i < count; i++)
                 Container(
                   height: itemHeight ?? 72.h,
-                  margin: EdgeInsets.only(bottom: 10.h),
+                  margin: EdgeInsets.only(bottom: AppSpacing.s2.h),
                   decoration: BoxDecoration(
-                    color: palette.cardBackground,
-                    borderRadius: BorderRadius.circular(18.r),
+                    color: palette.shimmerBase,
+                    borderRadius: BorderRadius.circular(AppRadius.md.r),
                   ),
                 ),
             ],

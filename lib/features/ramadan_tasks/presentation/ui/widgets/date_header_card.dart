@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 class DateHeaderCard extends StatelessWidget {
@@ -15,36 +16,30 @@ class DateHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Container(
       width: double.infinity,
       padding: EdgeInsetsDirectional.symmetric(
-        horizontal: 16.w,
-        vertical: 14.h,
+        horizontal: AppSpacing.s4.w,
+        vertical: AppSpacing.s3.h,
       ),
-      decoration: BoxDecoration(
-        color: ColorsManager.primaryPurple.withOpacity(0.06),
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: ColorsManager.primaryPurple.withOpacity(0.12),
-        ),
-      ),
+      decoration: AppSurfaces.card(palette, radius: AppRadius.lg.r),
       child: Row(
         children: [
           Container(
-            width: 44.w,
-            height: 44.w,
+            width: 36.r,
+            height: 36.r,
             decoration: BoxDecoration(
-              color: ColorsManager.primaryPurple.withOpacity(0.1),
-              shape: BoxShape.circle,
+              color: palette.primarySoft,
+              borderRadius: BorderRadius.circular(10.r),
             ),
             child: Icon(
               Icons.nights_stay_rounded,
-              color: ColorsManager.purpleText,
-              size: 24.sp,
+              color: palette.purpleText,
+              size: 20.r,
             ),
           ),
-          SizedBox(width: 14.w),
-
+          SizedBox(width: AppSpacing.s3.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,26 +47,19 @@ class DateHeaderCard extends StatelessWidget {
                 Text(
                   hijriDate,
                   style: TextStyles.titleMedium.copyWith(
-                    color: ColorsManager.purpleText,
+                    color: palette.primaryText,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                SizedBox(height: 4.h),
+                SizedBox(height: AppSpacing.s1.h),
                 Text(
                   gregorianDate,
-                  style: TextStyles.bodySmall.copyWith(
-                    color: ColorsManager.secondaryText,
-                  ),
+                  style: TextStyles.caption.copyWith(color: palette.gray),
                 ),
               ],
             ),
           ),
-
-          Icon(
-            Icons.calendar_today_rounded,
-            color: ColorsManager.primaryPurple.withOpacity(0.3),
-            size: 20.sp,
-          ),
+          Icon(Icons.calendar_today_rounded, color: palette.gray, size: 20.r),
         ],
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 class CalendarButton extends StatelessWidget {
@@ -15,39 +16,29 @@ class CalendarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final labelStyle = TextStyles.titleLarge.copyWith(
+      color: palette.purpleText,
+    );
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 42.w,
-        height: 42.w,
+        width: 44.w,
+        height: 44.w,
         decoration: BoxDecoration(
-          color: ColorsManager.primaryPurple.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(
-            color: ColorsManager.primaryPurple.withOpacity(0.2),
-          ),
+          color: palette.primarySoft,
+          borderRadius: BorderRadius.circular(AppRadius.md.r),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             hijriDateString == 'قبل رمضان'
-                ? Text(
-              'اليوم المتمم لشهر شعبان',
-              style: TextStyles.titleLarge.copyWith(
-                color: ColorsManager.purpleText,
-              ),
-            )
-                :
-            Text(
-              'اليوم $hijriDateString',
-              style: TextStyles.titleLarge.copyWith(
-                color: ColorsManager.purpleText,
-              ),
-            ),
+                ? Text('اليوم المتمم لشهر شعبان', style: labelStyle)
+                : Text('اليوم $hijriDateString', style: labelStyle),
             Icon(
               Icons.calendar_month_rounded,
-              color: ColorsManager.purpleText,
-              size: 22.sp,
+              color: palette.purpleText,
+              size: AppSizes.icon.r,
             ),
           ],
         ),

@@ -4,7 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/features/ahadith_categories/domain/entities/category_entity.dart';
 import 'package:mishkat_almasabih/features/ahadith_categories/domain/entities/hadith_entity.dart';
@@ -60,13 +61,14 @@ class _SimilarAhadithSectionState extends State<SimilarAhadithSection> {
             state is HadithByCategoryLoading ||
             state is HadithByCategoryInitial;
 
+        final palette = AppPaletteOverride.of(context);
         return Padding(
-          padding: EdgeInsets.only(top: 10.h),
+          padding: EdgeInsets.only(top: 12.h),
           child: Material(
-            color: ColorsManager.cardBackground,
+            color: palette.cardBackground,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18.r),
-              side: BorderSide(color: ColorsManager.border),
+              borderRadius: BorderRadius.circular(AppRadius.lg.r),
+              side: BorderSide(color: palette.border),
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -74,9 +76,9 @@ class _SimilarAhadithSectionState extends State<SimilarAhadithSection> {
               children: [
                 Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(
-                    14.w,
+                    16.w,
                     12.h,
-                    14.w,
+                    16.w,
                     8.h,
                   ),
                   child: Semantics(
@@ -103,15 +105,15 @@ class _SimilarAhadithSectionState extends State<SimilarAhadithSection> {
                   )
                 else if (ahadith != null && ahadith.isEmpty)
                   Padding(
-                    padding: EdgeInsetsDirectional.symmetric(horizontal: 14.w),
+                    padding: EdgeInsetsDirectional.symmetric(horizontal: 16.w),
                     child: Text(
                       'لا توجد معاينات لأحاديث أخرى',
-                      style: TextStyles.caption,
+                      style: TextStyles.caption.copyWith(color: palette.gray),
                     ),
                   ),
                 if (ahadith != null)
                   for (final hadith in ahadith) ...[
-                    Divider(height: 1, color: ColorsManager.border),
+                    Divider(height: 1, color: palette.border),
                     _SimilarHadithRow(
                       hadith: hadith,
                       onTap: widget.busy ? null : () => widget.onOpen(hadith),
@@ -132,7 +134,9 @@ class _SimilarAhadithSectionState extends State<SimilarAhadithSection> {
                             ),
                     child: Text(
                       'عرض كل أحاديث التصنيف',
-                      style: TextStyles.actionLabel,
+                      style: TextStyles.actionLabel.copyWith(
+                        color: palette.purpleText,
+                      ),
                     ),
                   ),
               ],
@@ -152,20 +156,25 @@ class _SimilarHadithRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return ListTile(
       onTap: onTap,
       enabled: onTap != null,
-      contentPadding: EdgeInsetsDirectional.symmetric(horizontal: 14.w),
+      contentPadding: EdgeInsetsDirectional.symmetric(horizontal: 16.w),
       title: Text(
         hadith.title,
         maxLines: 3,
         overflow: TextOverflow.ellipsis,
-        style: TextStyles.readingMedium.copyWith(fontSize: 16.sp, height: 1.6),
+        style: TextStyles.readingMedium.copyWith(
+          fontSize: 16.sp,
+          height: 1.7,
+          color: palette.primaryText,
+        ),
       ),
       trailing: Icon(
-        Icons.arrow_forward_ios_rounded,
-        size: 15.r,
-        color: ColorsManager.secondaryText,
+        Icons.chevron_right_rounded,
+        size: 20.r,
+        color: palette.gray,
       ),
     );
   }

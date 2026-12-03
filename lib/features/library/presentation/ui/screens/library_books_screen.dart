@@ -100,9 +100,9 @@ class _LibraryBooksScreenState extends State<LibraryBooksScreen> {
                     ),
                     Padding(
                       padding: EdgeInsetsDirectional.fromSTEB(
-                        20.w,
+                        16.w,
                         12.h,
-                        20.w,
+                        16.w,
                         4.h,
                       ),
                       child: const LibraryHadithSearch(),
@@ -174,7 +174,7 @@ class _CategoryFilter extends StatelessWidget {
       height: 56.h,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 4.h),
+        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 4.h),
         itemCount: entries.length + 1,
         separatorBuilder: (_, __) => SizedBox(width: 8.w),
         itemBuilder: (context, index) {
@@ -208,9 +208,9 @@ class _BookGridLayout {
   final double _textHeight;
   final double _width;
 
-  static double get padding => 20.w;
-  static double get columnGap => 14.w;
-  static double get rowGap => 18.h;
+  static double get padding => 16.w;
+  static double get columnGap => 12.w;
+  static double get rowGap => 20.h;
 
   double get _tileWidth =>
       (_width - padding * 2 - columnGap * (columns - 1)) / columns;
@@ -308,17 +308,23 @@ class _GridShimmer extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14.r),
                         ),
                       ),
-                      SizedBox(height: 10.h),
+                      SizedBox(height: 8.h),
                       Container(
                         width: 110.w,
-                        height: 12.h,
-                        color: ColorsManager.shimmerBase,
+                        height: 14.h,
+                        decoration: BoxDecoration(
+                          color: ColorsManager.shimmerBase,
+                          borderRadius: BorderRadius.circular(7.r),
+                        ),
                       ),
-                      SizedBox(height: 6.h),
+                      SizedBox(height: 8.h),
                       Container(
                         width: 80.w,
-                        height: 10.h,
-                        color: ColorsManager.shimmerBase,
+                        height: 12.h,
+                        decoration: BoxDecoration(
+                          color: ColorsManager.shimmerBase,
+                          borderRadius: BorderRadius.circular(6.r),
+                        ),
                       ),
                     ],
                   ),

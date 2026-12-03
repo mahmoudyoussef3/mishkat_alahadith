@@ -56,7 +56,7 @@ class _BookChaptersScreenState extends State<BookChaptersScreen> {
           child: Column(
             children: [
               Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 8.h),
+                padding: EdgeInsets.fromLTRB(4.w, 4.h, 4.w, 4.h),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -89,7 +89,7 @@ class _BookChaptersScreenState extends State<BookChaptersScreen> {
                           physics: const AlwaysScrollableScrollPhysics(),
                           slivers: [
                             SliverPadding(
-                              padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 0),
+                              padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 0),
                               sliver: SliverList.list(
                                 children: [
                                   BookHeader(book: widget.book),
@@ -107,7 +107,7 @@ class _BookChaptersScreenState extends State<BookChaptersScreen> {
                                   SizedBox(height: 16.h),
                                   SearchBarWidget(
                                     controller: _searchController,
-                                    hintText: 'ابحث في أبواب الكتاب…',
+                                    hintText: 'ابحث في أبواب الكتاب',
                                     onChanged: cubit.filterChapters,
                                   ),
                                   SizedBox(height: 16.h),
@@ -115,7 +115,7 @@ class _BookChaptersScreenState extends State<BookChaptersScreen> {
                               ),
                             ),
                             ..._body(state),
-                            SliverToBoxAdapter(child: SizedBox(height: 28.h)),
+                            SliverToBoxAdapter(child: SizedBox(height: 32.h)),
                           ],
                         ),
                   ),
@@ -129,7 +129,11 @@ class _BookChaptersScreenState extends State<BookChaptersScreen> {
   }
 
   List<Widget> _body(ChaptersState state) => switch (state) {
-    ChaptersSuccess(:final filteredChapters, :final allChapters, :final lastRead)
+    ChaptersSuccess(
+      :final filteredChapters,
+      :final allChapters,
+      :final lastRead,
+    )
         when filteredChapters.isNotEmpty =>
       [
         ChapterListHeader(

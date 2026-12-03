@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import '../../../../domain/entities/ramadan_task_entity.dart';
 import '../../../logic/ramadan_tasks_cubit.dart';
@@ -42,46 +43,17 @@ class _CustomTaskDialogState extends State<CustomTaskDialog> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20.r),
-        ),
-        insetPadding: EdgeInsets.symmetric(horizontal: 24.w),
+        insetPadding: EdgeInsets.symmetric(horizontal: AppSpacing.s6.w),
         child: Padding(
-          padding: EdgeInsetsDirectional.all(20.w),
+          padding: EdgeInsetsDirectional.all(AppSpacing.s6.w),
           child: Form(
             key: _formKey,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 36.w,
-                      height: 36.w,
-                      decoration: BoxDecoration(
-                        color: ColorsManager.primaryPurple.withValues(
-                          alpha: 0.1,
-                        ),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.edit_note_rounded,
-                        size: 20.sp,
-                        color: ColorsManager.purpleText,
-                      ),
-                    ),
-                    SizedBox(width: 10.w),
-                    Text(
-                      'إضافة عبادة مخصصة',
-                      style: TextStyles.headlineSmall.copyWith(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16.sp,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 20.h),
+                Text('إضافة عبادة مخصصة', style: TextStyles.sectionTitle),
+                SizedBox(height: AppSpacing.s5.h),
 
                 TextFormField(
                   controller: _titleCtrl,
@@ -92,33 +64,28 @@ class _CustomTaskDialogState extends State<CustomTaskDialog> {
                           (v == null || v.trim().isEmpty)
                               ? 'أدخل اسم العبادة'
                               : null,
-                  decoration: _inputDecoration(
-                    hint: 'مثال: الدعاء بعد السحور',
-                    label: 'اسم العبادة',
+                  decoration: const InputDecoration(
+                    hintText: 'مثال: الدعاء بعد السحور',
+                    labelText: 'اسم العبادة',
                   ),
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: AppSpacing.s3.h),
 
                 TextFormField(
                   controller: _descCtrl,
                   textDirection: TextDirection.rtl,
-                  style: TextStyles.bodyMedium,
+                  style: TextStyles.bodyLarge,
                   maxLines: 2,
                   minLines: 1,
-                  decoration: _inputDecoration(
-                    hint: 'وصف إضافي (اختياري)',
-                    label: 'الوصف',
+                  decoration: const InputDecoration(
+                    hintText: 'وصف إضافي (اختياري)',
+                    labelText: 'الوصف',
                   ),
                 ),
-                SizedBox(height: 16.h),
+                SizedBox(height: AppSpacing.s4.h),
 
-                Text(
-                  'نوع العبادة',
-                  style: TextStyles.titleSmall.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                SizedBox(height: 8.h),
+                Text('نوع العبادة', style: TextStyles.titleSmall),
+                SizedBox(height: AppSpacing.s2.h),
                 Row(
                   children: [
                     Expanded(
@@ -130,7 +97,7 @@ class _CustomTaskDialogState extends State<CustomTaskDialog> {
                         onTap: () => setState(() => _type = TaskType.daily),
                       ),
                     ),
-                    SizedBox(width: 10.w),
+                    SizedBox(width: AppSpacing.s3.w),
                     Expanded(
                       child: _TypeChip(
                         label: 'اليوم فقط',
@@ -142,74 +109,13 @@ class _CustomTaskDialogState extends State<CustomTaskDialog> {
                     ),
                   ],
                 ),
-                SizedBox(height: 22.h),
+                SizedBox(height: AppSpacing.s6.h),
 
-                SizedBox(
-                  height: 48.h,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: ColorsManager.primaryPurple,
-                      foregroundColor: ColorsManager.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14.r),
-                      ),
-                      elevation: 0,
-                    ),
-                    onPressed: _submit,
-                    child: Text(
-                      'إضافة',
-                      style: TextStyles.titleMedium.copyWith(
-                        color: ColorsManager.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
+                FilledButton(onPressed: _submit, child: const Text('إضافة')),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  InputDecoration _inputDecoration({
-    required String hint,
-    required String label,
-  }) {
-    return InputDecoration(
-      hintText: hint,
-      labelText: label,
-      hintStyle: TextStyles.bodyMedium.copyWith(
-        color: ColorsManager.secondaryText,
-      ),
-      labelStyle: TextStyles.bodyMedium.copyWith(
-        color: ColorsManager.secondaryText,
-      ),
-      filled: true,
-      fillColor: ColorsManager.lightGray,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.r),
-        borderSide: BorderSide.none,
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.r),
-        borderSide: BorderSide(
-          color: ColorsManager.primaryPurple,
-          width: 1.5,
-        ),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.r),
-        borderSide: BorderSide(color: ColorsManager.error, width: 1),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.r),
-        borderSide: BorderSide(color: ColorsManager.error, width: 1.5),
-      ),
-      contentPadding: EdgeInsetsDirectional.symmetric(
-        horizontal: 16.w,
-        vertical: 14.h,
       ),
     );
   }
@@ -232,60 +138,47 @@ class _TypeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-        padding: EdgeInsetsDirectional.symmetric(
-          horizontal: 10.w,
-          vertical: 10.h,
-        ),
-        decoration: BoxDecoration(
-          color:
-              selected
-                  ? ColorsManager.primaryPurple.withValues(alpha: 0.08)
-                  : ColorsManager.lightGray,
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(
-            color:
-                selected
-                    ? ColorsManager.primaryPurple
-                    : ColorsManager.mediumGray,
-            width: selected ? 1.5 : 1,
+    final palette = AppPaletteOverride.of(context);
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.curve,
+          padding: EdgeInsetsDirectional.symmetric(
+            horizontal: AppSpacing.s2.w,
+            vertical: AppSpacing.s3.h,
           ),
-        ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              color:
-                  selected
-                      ? ColorsManager.primaryPurple
-                      : ColorsManager.secondaryText,
-              size: 22.sp,
+          decoration: BoxDecoration(
+            color: selected ? palette.primarySoft : palette.cardBackground,
+            borderRadius: BorderRadius.circular(AppRadius.md.r),
+            border: Border.all(
+              color: selected ? palette.primaryPurple : palette.border,
             ),
-            SizedBox(height: 4.h),
-            Text(
-              label,
-              style: TextStyles.titleSmall.copyWith(
-                color:
-                    selected
-                        ? ColorsManager.primaryPurple
-                        : ColorsManager.primaryText,
-                fontWeight: FontWeight.w600,
+          ),
+          child: Column(
+            children: [
+              Icon(
+                icon,
+                color: selected ? palette.purpleText : palette.secondaryText,
+                size: AppSizes.icon.r,
               ),
-            ),
-            SizedBox(height: 1.h),
-            Text(
-              subtitle,
-              style: TextStyles.labelSmall.copyWith(
-                color: ColorsManager.secondaryText,
-                fontSize: 10.sp,
+              SizedBox(height: AppSpacing.s1.h),
+              Text(
+                label,
+                style: TextStyles.titleSmall.copyWith(
+                  color: selected ? palette.purpleText : palette.primaryText,
+                ),
               ),
-              textAlign: TextAlign.center,
-            ),
-          ],
+              Text(
+                subtitle,
+                style: TextStyles.caption.copyWith(color: palette.gray),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );

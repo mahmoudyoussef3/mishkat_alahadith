@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 class DaySelector extends StatelessWidget {
@@ -21,14 +23,15 @@ class DaySelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final days = List<int>.generate(end - start + 1, (i) => start + i);
     return SizedBox(
-      height: 42.h,
+      height: AppSizes.touchTarget.h,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsetsDirectional.zero,
         itemCount: days.length,
-        separatorBuilder: (_, __) => SizedBox(width: 6.w),
+        separatorBuilder: (_, __) => SizedBox(width: 8.w),
         itemBuilder: (_, idx) {
           final d = days[idx];
           final selected = d == selectedDay;
@@ -36,23 +39,21 @@ class DaySelector extends StatelessWidget {
           return GestureDetector(
             onTap: () => onSelect(d),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 42.w,
+              duration: AppMotion.fast,
+              curve: AppMotion.curve,
+              width: AppSizes.touchTarget.w,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color:
                     selected
-                        ? ColorsManager.primaryPurple
-                        : ColorsManager.cardBackground,
-                borderRadius: BorderRadius.circular(10.r),
+                        ? palette.primaryPurple
+                        : isToday
+                        ? palette.primarySoft
+                        : palette.cardBackground,
+                borderRadius: BorderRadius.circular(AppRadius.md.r),
                 border: Border.all(
                   color:
-                      selected
-                          ? ColorsManager.primaryPurple
-                          : isToday
-                          ? ColorsManager.primaryGold
-                          : ColorsManager.mediumGray,
-                  width: isToday && !selected ? 1.5 : 1,
+                      selected || isToday ? Colors.transparent : palette.border,
                 ),
               ),
               child: Text(
@@ -62,8 +63,8 @@ class DaySelector extends StatelessWidget {
                       selected
                           ? ColorsManager.white
                           : isToday
-                          ? ColorsManager.primaryGold
-                          : ColorsManager.primaryText,
+                          ? palette.purpleText
+                          : palette.primaryText,
                   fontWeight:
                       selected || isToday ? FontWeight.w600 : FontWeight.w400,
                 ),

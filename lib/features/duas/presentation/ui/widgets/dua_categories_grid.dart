@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
 import 'package:mishkat_almasabih/features/duas/domain/entities/dua_category.dart';
@@ -39,7 +40,12 @@ class DuaCategoriesSlivers extends StatelessWidget {
             DuaCategoriesLoaded() => SliverMainAxisGroup(
               slivers: [
                 SliverPadding(
-                  padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.gutter.w,
+                    AppSpacing.s4.h,
+                    AppSpacing.gutter.w,
+                    0,
+                  ),
                   sliver: SliverToBoxAdapter(
                     child: UmmahGradientTile(
                       title: 'كل الأدعية',
@@ -59,12 +65,14 @@ class DuaCategoriesSlivers extends StatelessWidget {
                   ),
                 ),
                 SliverPadding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.gutter.w,
+                  ),
                   sliver: SliverGrid.builder(
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
-                      mainAxisSpacing: 12.h,
-                      crossAxisSpacing: 12.w,
+                      mainAxisSpacing: AppSpacing.s3.h,
+                      crossAxisSpacing: AppSpacing.s3.w,
                       mainAxisExtent: 132.h,
                     ),
                     itemCount: state.categories.length,
@@ -92,10 +100,7 @@ class _CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = DuaCategoryStyle.of(
-      category.id,
-      fallbackName: category.name,
-    );
+    final style = DuaCategoryStyle.of(category.id, fallbackName: category.name);
     final count = category.count;
     return UmmahGradientTile(
       title: style.title,

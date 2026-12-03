@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
@@ -9,6 +8,7 @@ import 'package:mishkat_almasabih/features/islamic_names/domain/entities/islamic
 import 'package:mishkat_almasabih/features/islamic_names/presentation/ui/helpers/name_labels.dart';
 import 'package:mishkat_almasabih/features/islamic_names/presentation/ui/widgets/name_gender_badge.dart';
 import 'package:mishkat_almasabih/features/islamic_names/presentation/ui/widgets/root_letters.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 
 /// A name in full: the Arabic large, its transliteration, meaning, origin,
 /// root letters, note and other spellings.
@@ -42,9 +42,8 @@ class NameDetailBody extends StatelessWidget {
             child: UmmahCard(
               child: Text(
                 NameLabels.origin(name),
-                style: TextStyles.titleSmall.copyWith(
+                style: TextStyles.titleMedium.copyWith(
                   color: AppPaletteOverride.of(context).primaryText,
-                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -67,8 +66,8 @@ class NameDetailBody extends StatelessWidget {
             title: 'صيغ أخرى للاسم',
             child: _Padded(
               child: Wrap(
-                spacing: 8.w,
-                runSpacing: 8.h,
+                spacing: AppSpacing.s2.w,
+                runSpacing: AppSpacing.s2.h,
                 children: [
                   for (final ref in related)
                     ActionChip(
@@ -94,20 +93,26 @@ class _NameHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.gutter.w,
+        AppSpacing.s4.h,
+        AppSpacing.gutter.w,
+        0,
+      ),
       child: HeroSurface(
-        padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 24.h),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.s5.w,
+          vertical: AppSpacing.s6.h,
+        ),
         child: Column(
           children: [
             Text(
               name.arabic,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: 'Almarai',
-                fontSize: 48.sp,
-                height: 1.5,
-                fontWeight: FontWeight.w800,
-                color: ColorsManager.white,
+              style: TextStyles.screenTitle.copyWith(
+                fontSize: 44.sp,
+                height: 1.4,
+                color: palette.onHeader,
               ),
             ),
             Text(
@@ -115,11 +120,10 @@ class _NameHeroCard extends StatelessWidget {
               textDirection: TextDirection.ltr,
               textAlign: TextAlign.center,
               style: TextStyles.titleLarge.copyWith(
-                color: palette.goldBright,
-                fontWeight: FontWeight.w800,
+                color: palette.onHeaderMuted,
               ),
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: AppSpacing.s3.h),
             NameGenderBadge(gender: name.gender),
           ],
         ),
@@ -156,6 +160,8 @@ class _Padded extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) =>
-      Padding(padding: EdgeInsets.symmetric(horizontal: 16.w), child: child);
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
+    child: child,
+  );
 }

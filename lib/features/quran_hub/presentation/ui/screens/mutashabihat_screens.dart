@@ -4,8 +4,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
-import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
+import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_screen.dart';
@@ -72,8 +74,12 @@ class MutashabihatScreen extends StatelessWidget {
                                   Routes.quranHubSurahMutashabihat,
                                   arguments: SurahStudyArgs(surah.number),
                                 ),
-                            leading: UmmahNumberBadge(number: surah.number),
+                            leading: HubNumberBadge(number: surah.number),
                             title: 'سورة ${surah.nameArabic}',
+                            titleStyle: TextStyles.arabicTitle.copyWith(
+                              fontSize: 18.sp,
+                              color: AppPaletteOverride.of(context).primaryText,
+                            ),
                             subtitle: surahSubtitle(surah),
                             trailing: const Icon(Icons.chevron_right_rounded),
                           );
@@ -117,15 +123,15 @@ class _Overview extends StatelessWidget {
                 child: UmmahCard(
                   padding: EdgeInsets.symmetric(
                     vertical: 12.h,
-                    horizontal: 6.w,
+                    horizontal: 8.w,
                   ),
                   child: Column(
                     children: [
                       Text(
                         toArabicDigits('$value'),
-                        style: TextStyles.headlineSmall.copyWith(
-                          color: AppPaletteOverride.of(context).purpleText,
-                          fontWeight: FontWeight.w800,
+                        style: TextStyles.sectionTitle.copyWith(
+                          color: AppPaletteOverride.of(context).primaryText,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                       Text(
@@ -159,54 +165,54 @@ class _QuizCard extends StatelessWidget {
         final entry = state.card.dataOrNull;
         return Padding(
           padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
-          child: HeroSurface(
-            showImage: false,
+          child: UmmahCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   children: [
-                    Text(
-                      'اختبر حفظك',
-                      style: TextStyles.titleMedium.copyWith(
-                        color: palette.goldBright,
-                        fontWeight: FontWeight.w800,
+                    Icon(
+                      Icons.psychology_alt_rounded,
+                      size: 22.r,
+                      color: palette.primaryGold,
+                    ),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: Text(
+                        'اختبر حفظك',
+                        style: TextStyles.titleLarge.copyWith(
+                          color: palette.primaryText,
+                        ),
                       ),
                     ),
-                    const Spacer(),
-                    IconButton(
+                    AppIconButton(
                       tooltip: 'بطاقة أخرى',
-                      color: Colors.white70,
+                      icon: Icons.shuffle_rounded,
+                      variant: AppIconButtonVariant.ghost,
                       onPressed:
                           state.card is HubLoading ? null : cubit.drawCard,
-                      icon: const Icon(Icons.shuffle_rounded),
                     ),
                   ],
                 ),
                 if (state.card case HubLoadFailed(:final message))
-                  Theme(
-                    data: ThemeData.dark(),
-                    child: StateMessage.error(
-                      message: message,
-                      onRetry: cubit.drawCard,
-                    ),
-                  )
+                  StateMessage.error(message: message, onRetry: cubit.drawCard)
                 else if (entry == null)
-                  const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Center(
-                      child: CircularProgressIndicator(color: Colors.white),
+                  Container(
+                    height: 96.h,
+                    margin: EdgeInsets.only(top: 8.h),
+                    decoration: BoxDecoration(
+                      color: palette.shimmerBase,
+                      borderRadius: BorderRadius.circular(AppRadius.md.r),
                     ),
                   )
                 else ...[
                   Text(
                     'سورة ${entry.verse.surahNameArabic} · ${ayahLabel(entry.verse.ayah)}',
-                    style: TextStyles.caption.copyWith(color: Colors.white70),
+                    style: TextStyles.caption.copyWith(color: palette.gray),
                   ),
                   SizedBox(height: 8.h),
                   QuranVerseText(
                     text: entry.verse.arabic,
-                    color: Colors.white,
                     size: 22.sp,
                     textAlign: TextAlign.center,
                   ),
@@ -219,16 +225,11 @@ class _QuizCard extends StatelessWidget {
                           'تشبهها ${toArabicDigits('${entry.similar.length}')} آية أو أكثر في مواضع أخرى. هل تتذكرها؟',
                           textAlign: TextAlign.center,
                           style: TextStyles.bodyMedium.copyWith(
-                            color: Colors.white,
+                            color: palette.secondaryText,
                           ),
                         ),
-                        SizedBox(height: 10.h),
+                        SizedBox(height: 12.h),
                         FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: Colors.black87,
-                            shape: const StadiumBorder(),
-                          ),
                           onPressed: cubit.reveal,
                           icon: const Icon(Icons.visibility_rounded),
                           label: const Text('إظهار الآيات المتشابهة'),
@@ -241,8 +242,9 @@ class _QuizCard extends StatelessWidget {
                         margin: EdgeInsets.only(bottom: 8.h),
                         padding: EdgeInsets.all(12.r),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(16.r),
+                          color: palette.secondaryBackground,
+                          borderRadius: BorderRadius.circular(AppRadius.md.r),
+                          border: Border.all(color: palette.border),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -250,15 +252,11 @@ class _QuizCard extends StatelessWidget {
                             Text(
                               'سورة ${verse.surahNameArabic} · ${ayahLabel(verse.ayah)}',
                               style: TextStyles.caption.copyWith(
-                                color: palette.goldBright,
+                                color: palette.goldInk,
                               ),
                             ),
                             SizedBox(height: 4.h),
-                            QuranVerseText(
-                              text: verse.arabic,
-                              color: Colors.white,
-                              size: 19.sp,
-                            ),
+                            QuranVerseText(text: verse.arabic, size: 20.sp),
                           ],
                         ),
                       ),
@@ -334,14 +332,14 @@ class _EntryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.only(bottom: 14.h),
+      padding: EdgeInsets.only(bottom: 12.h),
       child: UmmahCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                UmmahNumberBadge(number: entry.verse.ayah, size: 34.r),
+                HubNumberBadge(number: entry.verse.ayah),
                 SizedBox(width: 8.w),
                 Text(
                   ayahLabel(entry.verse.ayah),
@@ -350,7 +348,7 @@ class _EntryCard extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                UmmahChip(
+                AppBadge(
                   icon: Icons.compare_arrows_rounded,
                   label: '${toArabicDigits('${entry.similar.length}')} نظير',
                   background: palette.goldSoft,

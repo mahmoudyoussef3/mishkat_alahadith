@@ -34,7 +34,7 @@ class BookmarkAppBarAction extends StatelessWidget {
     required this.hadithNumber,
     required this.hadithText,
     this.bookmarkId,
-    this.variant = AppIconButtonVariant.tonal,
+    this.variant = AppIconButtonVariant.plain,
     this.icon = Icons.bookmark_rounded,
     this.size,
   });

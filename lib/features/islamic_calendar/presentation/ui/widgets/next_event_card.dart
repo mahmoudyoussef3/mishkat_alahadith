@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 
@@ -32,7 +33,7 @@ class NextEventCard extends StatelessWidget {
       child: Row(
         children: [
           CountdownBadge(daysRemaining: days),
-          SizedBox(width: 14.w),
+          SizedBox(width: AppSpacing.s4.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,15 +43,14 @@ class NextEventCard extends StatelessWidget {
                       ? 'المناسبة القادمة'
                       : 'المناسبة القادمة · ${formatDaysRemaining(days)}',
                   style: TextStyles.caption.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: palette.goldInk,
+                    fontWeight: FontWeight.w600,
+                    color: palette.secondaryText,
                   ),
                 ),
                 SizedBox(height: 2.h),
                 EventNameText(
                   event.name,
                   style: TextStyles.titleLarge.copyWith(
-                    fontWeight: FontWeight.w800,
                     color: palette.primaryText,
                   ),
                 ),
@@ -60,25 +60,19 @@ class NextEventCard extends StatelessWidget {
                   style: TextStyles.caption.copyWith(
                     fontSize: 13.sp,
                     color: palette.purpleText,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 if (gregorian != null)
                   Text(
                     formatGregorianArabic(gregorian),
-                    style: TextStyles.caption.copyWith(
-                      color: palette.secondaryText,
-                    ),
+                    style: TextStyles.caption.copyWith(color: palette.gray),
                   ),
               ],
             ),
           ),
           if (onTap != null)
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 22.r,
-              color: palette.secondaryText,
-            ),
+            Icon(Icons.chevron_right_rounded, size: 20.r, color: palette.gray),
         ],
       ),
     );

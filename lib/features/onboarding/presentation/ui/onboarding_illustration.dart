@@ -1,8 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette.dart';
 
-const _illustrationBackground = Color(0xFFE8DDF3);
+/// The palette the onboarding is drawn in, taken from the theme so the
+/// pages follow light and dark before the app's palette scope exists.
+AppPalette _paletteOf(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? AppPalette.dark
+        : AppPalette.light;
 
 enum OnboardingTopic { hadith, quran, worship }
 
@@ -42,6 +48,7 @@ class _HadithShelf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = _paletteOf(context);
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -51,19 +58,19 @@ class _HadithShelf extends StatelessWidget {
           width: 276,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: _illustrationBackground,
+              color: palette.primarySoft,
               borderRadius: BorderRadius.circular(100),
             ),
           ),
         ),
-        const Positioned(
+        Positioned(
           bottom: 34,
           width: 248,
           height: 6,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: Color(0xFFBAA3CF),
-              borderRadius: BorderRadius.all(Radius.circular(6)),
+              color: palette.mediumGray,
+              borderRadius: const BorderRadius.all(Radius.circular(6)),
             ),
           ),
         ),
@@ -104,11 +111,11 @@ class _BookCover extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(5),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-              color: Color(0x46372348),
-              blurRadius: 15,
-              offset: Offset(0, 8),
+              color: _paletteOf(context).coverShadow,
+              blurRadius: 12,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
@@ -132,6 +139,7 @@ class _QuranSpread extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = _paletteOf(context);
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -141,16 +149,16 @@ class _QuranSpread extends StatelessWidget {
           height: 210,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: _illustrationBackground,
+              color: palette.goldSoft,
               borderRadius: BorderRadius.circular(105),
             ),
           ),
         ),
-        const Positioned(
+        Positioned(
           top: 31,
           child: Icon(
             Icons.auto_awesome_rounded,
-            color: Color(0xFF4F7766),
+            color: palette.primaryGold,
             size: 23,
           ),
         ),
@@ -168,23 +176,16 @@ class _QuranSpread extends StatelessWidget {
           bottom: 16,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: const Color(0xFF224C3F),
+              color: palette.heroBackground,
               borderRadius: BorderRadius.circular(30),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x40315748),
-                  blurRadius: 18,
-                  offset: Offset(0, 6),
-                ),
-              ],
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.headphones_rounded,
-                    color: Color(0xFFF3F9F1),
+                    color: palette.onHeader,
                     size: 22,
                   ),
                   const SizedBox(width: 13),
@@ -194,7 +195,7 @@ class _QuranSpread extends StatelessWidget {
                       width: 3,
                       height: height,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFAAD6BE),
+                        color: palette.goldBright,
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
@@ -213,33 +214,23 @@ class _OpenPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = _paletteOf(context);
     return Container(
       width: 105,
       height: 112,
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF9E8),
-        border: Border.all(color: const Color(0xFFC5AB78), width: 2),
+        color: palette.cardBackground,
+        border: Border.all(color: palette.ornament, width: 2),
         borderRadius: BorderRadius.circular(11),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x33315748),
-            blurRadius: 12,
-            offset: Offset(0, 7),
-          ),
-        ],
       ),
       margin: const EdgeInsets.symmetric(horizontal: 1),
       padding: const EdgeInsets.all(13),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          const Icon(
-            Icons.diamond_outlined,
-            size: 15,
-            color: Color(0xFF86673C),
-          ),
+          Icon(Icons.diamond_outlined, size: 15, color: palette.ornamentInk),
           for (final width in [65.0, 55.0, 65.0, 44.0])
-            Container(height: 2, width: width, color: const Color(0xFFC9B88D)),
+            Container(height: 2, width: width, color: palette.ornament),
         ],
       ),
     );
@@ -251,6 +242,7 @@ class _WorshipDial extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = _paletteOf(context);
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -260,7 +252,7 @@ class _WorshipDial extends StatelessWidget {
           height: 184,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: _illustrationBackground,
+              color: palette.primarySoft,
               borderRadius: BorderRadius.circular(95),
             ),
           ),
@@ -272,26 +264,25 @@ class _WorshipDial extends StatelessWidget {
             height: 148,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFF432D37),
-              border: Border.all(color: const Color(0xFFFFF4E0), width: 5),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x407C4D31),
-                  blurRadius: 14,
-                  offset: Offset(0, 7),
-                ),
-              ],
+              color: palette.heroBackground,
+              border: Border.all(color: palette.cardBackground, width: 5),
             ),
-            child: CustomPaint(painter: const _CompassPainter()),
+            child: CustomPaint(
+              painter: _CompassPainter(
+                marks: palette.onHeaderMuted,
+                needle: palette.onHeader,
+                pivot: palette.heroBackground,
+              ),
+            ),
           ),
         ),
         Positioned(
           bottom: 13,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF6E7),
-              border: Border.all(color: const Color(0xFFE8C6A9)),
-              borderRadius: BorderRadius.circular(18),
+              color: palette.cardBackground,
+              border: Border.all(color: palette.border),
+              borderRadius: BorderRadius.circular(20),
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
@@ -306,11 +297,7 @@ class _WorshipDial extends StatelessWidget {
                   ])
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Icon(
-                        icon,
-                        color: const Color(0xFF855638),
-                        size: 20,
-                      ),
+                      child: Icon(icon, color: palette.purpleText, size: 20),
                     ),
                 ],
               ),
@@ -323,15 +310,23 @@ class _WorshipDial extends StatelessWidget {
 }
 
 class _CompassPainter extends CustomPainter {
-  const _CompassPainter();
+  const _CompassPainter({
+    required this.marks,
+    required this.needle,
+    required this.pivot,
+  });
+
+  final Color marks;
+  final Color needle;
+  final Color pivot;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
     final radius = size.shortestSide / 2;
-    final marks =
+    final markPaint =
         Paint()
-          ..color = const Color(0xFFDBB48B)
+          ..color = marks
           ..strokeWidth = 1.4
           ..strokeCap = StrokeCap.round;
     for (var index = 0; index < 24; index++) {
@@ -340,29 +335,28 @@ class _CompassPainter extends CustomPainter {
       canvas.drawLine(
         center + direction * (radius - (index % 6 == 0 ? 17 : 13)),
         center + direction * (radius - 8),
-        marks,
+        markPaint,
       );
     }
 
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.rotate(math.pi / 5);
-    final needle =
+    final needlePath =
         Path()
           ..moveTo(0, -41)
           ..lineTo(10, 0)
           ..lineTo(0, 37)
           ..lineTo(-10, 0)
           ..close();
-    canvas.drawPath(needle, Paint()..color = const Color(0xFFE8BB80));
-    canvas.drawCircle(
-      Offset.zero,
-      3.5,
-      Paint()..color = const Color(0xFF432D37),
-    );
+    canvas.drawPath(needlePath, Paint()..color = needle);
+    canvas.drawCircle(Offset.zero, 3.5, Paint()..color = pivot);
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant _CompassPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _CompassPainter oldDelegate) =>
+      oldDelegate.marks != marks ||
+      oldDelegate.needle != needle ||
+      oldDelegate.pivot != pivot;
 }

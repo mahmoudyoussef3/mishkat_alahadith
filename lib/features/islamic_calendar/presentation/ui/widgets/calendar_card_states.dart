@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
-import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
 
@@ -16,61 +14,39 @@ class CalendarCardShimmer extends StatelessWidget {
       UmmahLoadingList(count: 1, itemHeight: height, padding: EdgeInsets.zero);
 }
 
-/// A card that failed to load, with its reason and a retry.
+/// A card that failed to load: the shared error state, with its reason
+/// and a retry, inside a card.
 class CalendarCardError extends StatelessWidget {
   const CalendarCardError({
     super.key,
     required this.message,
     required this.onRetry,
+    this.title,
   });
 
   final String message;
   final VoidCallback onRetry;
 
+  /// What failed; «تعذر التحميل» by default.
+  final String? title;
+
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
+    final title = this.title;
     return UmmahCard(
-      child: Row(
-        children: [
-          Container(
-            width: 40.r,
-            height: 40.r,
-            decoration: BoxDecoration(
-              color: palette.errorSoft,
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            child: Icon(
-              Icons.cloud_off_rounded,
-              size: 20.r,
-              color: palette.error,
-            ),
-          ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Text(
-              message,
-              style: TextStyles.caption.copyWith(
-                fontSize: 13.sp,
-                height: 1.5,
-                color: palette.secondaryText,
+      padding: EdgeInsets.zero,
+      child:
+          title == null
+              ? StateMessage.error(message: message, onRetry: onRetry)
+              : StateMessage(
+                icon: Icons.cloud_off_rounded,
+                title: title,
+                subtitle: message,
+                actionLabel: 'إعادة المحاولة',
+                actionIcon: Icons.refresh_rounded,
+                onAction: onRetry,
+                tone: StateTone.error,
               ),
-            ),
-          ),
-          TextButton.icon(
-            onPressed: onRetry,
-            icon: Icon(
-              Icons.refresh_rounded,
-              size: 18.r,
-              color: palette.purpleText,
-            ),
-            label: Text(
-              'إعادة المحاولة',
-              style: TextStyles.actionLabel.copyWith(color: palette.purpleText),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

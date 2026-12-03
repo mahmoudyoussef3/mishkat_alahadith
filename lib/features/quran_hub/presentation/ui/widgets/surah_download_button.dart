@@ -66,7 +66,7 @@ class SurahDownloadButton extends StatelessWidget {
                   value: progress,
                   strokeWidth: 2.4,
                   color: active,
-                  backgroundColor: idle.withValues(alpha: 0.25),
+                  backgroundColor: palette.lightGray,
                 ),
               ),
               Icon(Icons.close_rounded, size: 13.r),

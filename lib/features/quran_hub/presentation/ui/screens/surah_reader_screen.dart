@@ -5,15 +5,16 @@ import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
+import 'package:mishkat_almasabih/core/widgets/detail_header.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
-import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_search_field.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
 
-import '../../../domain/entities/hub_catalog.dart';
 import '../../../domain/entities/hub_listening.dart';
 import '../../../domain/entities/hub_reading.dart';
 import '../../../domain/services/tajweed_markup.dart';
@@ -103,46 +104,8 @@ class _ReaderHeader extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    final subtitle = this.subtitle;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 8.h),
-      child: Row(
-        children: [
-          AppIconButton(
-            tooltip: 'رجوع',
-            icon: Icons.arrow_back_rounded,
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-          SizedBox(width: 10.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyles.sectionTitle.copyWith(
-                    color: palette.primaryText,
-                  ),
-                ),
-                if (subtitle != null)
-                  Text(
-                    subtitle,
-                    style: TextStyles.caption.copyWith(
-                      color: palette.secondaryText,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          for (final action in actions) ...[SizedBox(width: 8.w), action],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      DetailHeader(title: title, subtitle: subtitle, actions: actions);
 }
 
 class _ReaderBody extends StatelessWidget {
@@ -273,54 +236,49 @@ class _SurahBanner extends StatelessWidget {
     final palette = AppPaletteOverride.of(context);
     final surah = reading.surah;
     final showBasmala = surah.bismillahPre;
-    final tint =
-        surah.revelationPlace == RevelationPlace.makkah
-            ? UmmahTint.night
-            : UmmahTint.emerald;
-    final (start, end) = tint.colors(palette);
     return Container(
-      margin: EdgeInsets.only(bottom: 12.h),
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
+      margin: EdgeInsets.only(top: 12.h, bottom: 12.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22.r),
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [start, end],
-        ),
+        color: palette.goldSoft,
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
+        border: Border.all(color: palette.border),
       ),
       child: Column(
         children: [
           Text(
             'سورة ${surah.nameArabic}',
+            textAlign: TextAlign.center,
             style: TextStyles.arabicTitle.copyWith(
               fontSize: 30.sp,
-              color: Colors.white,
+              color: palette.goldInk,
             ),
           ),
-          SizedBox(height: 6.h),
+          SizedBox(height: 8.h),
           Wrap(
-            spacing: 6.w,
+            spacing: 8.w,
+            runSpacing: 8.h,
             alignment: WrapAlignment.center,
             children: [
-              UmmahChip(
+              AppBadge(
                 label: surahSubtitle(surah),
-                background: Colors.white.withValues(alpha: 0.14),
-                foreground: Colors.white,
+                background: palette.cardBackground,
+                foreground: palette.secondaryText,
               ),
               if (reading.script == QuranScript.tajweed)
-                UmmahChip(
+                AppBadge(
                   label: 'تجويد ملوّن',
-                  background: palette.goldBright,
-                  foreground: palette.onGoldBright,
+                  icon: Icons.palette_outlined,
+                  background: palette.cardBackground,
+                  foreground: palette.goldInk,
                 ),
             ],
           ),
           if (showBasmala) ...[
-            SizedBox(height: 10.h),
+            SizedBox(height: 12.h),
             QuranVerseText(
               text: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ',
-              color: palette.goldBright,
+              color: palette.goldInk,
               size: 22.sp,
               textAlign: TextAlign.center,
             ),
@@ -358,11 +316,12 @@ class _VerseCard extends StatelessWidget {
       },
     );
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      margin: EdgeInsets.only(bottom: 10.h),
+      duration: AppMotion.base,
+      curve: AppMotion.curve,
+      margin: EdgeInsets.only(bottom: 12.h),
       decoration: BoxDecoration(
         color: reciting ? palette.primarySoft : palette.cardBackground,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
         border: Border.all(
           color:
               reciting
@@ -370,20 +329,16 @@ class _VerseCard extends StatelessWidget {
                   : marked
                   ? palette.primaryGold
                   : palette.border,
-          width: reciting || marked ? 1.4 : 1,
+          width: reciting || marked ? 1.5 : 1,
         ),
       ),
-      padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 12.h),
+      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              UmmahNumberBadge(
-                number: verse.ayah,
-                active: reciting,
-                size: 34.r,
-              ),
+              HubNumberBadge(number: verse.ayah, active: reciting, size: 36.r),
               const Spacer(),
               _VerseAction(
                 icon: Icons.play_circle_outline_rounded,

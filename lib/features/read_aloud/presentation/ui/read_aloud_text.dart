@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/features/read_aloud/domain/entities/speech_track.dart';
 import 'package:mishkat_almasabih/features/read_aloud/presentation/logic/read_aloud_cubit.dart';
 import 'package:mishkat_almasabih/features/read_aloud/presentation/logic/read_aloud_settings_cubit.dart';
@@ -77,9 +78,10 @@ class _ReadAloudTextState extends State<ReadAloudText> {
                 TextSpan(text: text.substring(0, word.start)),
                 TextSpan(
                   text: text.substring(word.start, word.end),
+                  // Indigo, not gold: gold is kept for the Quran.
                   style: TextStyle(
-                    color: ColorsManager.goldInk,
-                    backgroundColor: ColorsManager.goldSoft,
+                    color: AppPaletteOverride.of(context).darkPurpleText,
+                    backgroundColor: AppPaletteOverride.of(context).primarySoft,
                   ),
                 ),
                 TextSpan(text: text.substring(word.end)),
@@ -111,8 +113,8 @@ class _ReadAloudTextState extends State<ReadAloudText> {
       }
       paragraph.showOnScreen(
         rect: rect.inflate(56),
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeOutCubic,
+        duration: AppMotion.base,
+        curve: AppMotion.curve,
       );
     });
   }

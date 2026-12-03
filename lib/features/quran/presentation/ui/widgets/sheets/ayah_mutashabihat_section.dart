@@ -46,7 +46,7 @@ class AyahMutashabihatSection extends StatelessWidget {
 
           final palette = AppPaletteOverride.of(context);
           return Padding(
-            padding: EdgeInsets.only(top: 22.h),
+            padding: EdgeInsets.only(top: 24.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -54,14 +54,13 @@ class AyahMutashabihatSection extends StatelessWidget {
                   header: true,
                   child: Text(
                     'المتشابهات',
-                    style: TextStyles.sectionTitle.copyWith(
-                      fontSize: 16.sp,
+                    style: TextStyles.titleLarge.copyWith(
                       color: palette.primaryText,
                     ),
                   ),
                 ),
                 for (final verse in similar) ...[
-                  SizedBox(height: 10.h),
+                  SizedBox(height: 12.h),
                   UmmahCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,

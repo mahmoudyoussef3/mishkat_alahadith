@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/features/read_aloud/presentation/logic/read_aloud_cubit.dart';
@@ -44,8 +46,8 @@ class ReadAloudPlayer extends StatelessWidget {
       (cubit) => cubit.state.ownedBy(owner) && cubit.state.isActive,
     );
     return AnimatedSize(
-      duration: const Duration(milliseconds: 260),
-      curve: Curves.easeOutCubic,
+      duration: AppMotion.base,
+      curve: AppMotion.curve,
       alignment: Alignment.bottomCenter,
       child:
           visible
@@ -60,17 +62,18 @@ class _PlayerPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: ColorsManager.cardBackground,
-        border: Border(top: BorderSide(color: ColorsManager.border)),
+        color: palette.cardBackground,
+        border: Border(top: BorderSide(color: palette.border)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           const _ProgressLine(),
           Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 10.h),
+            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -91,19 +94,20 @@ class _ProgressLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final progress = context.select<ReadAloudCubit, double>(
       (cubit) => cubit.state.progress,
     );
     return TweenAnimationBuilder<double>(
       tween: Tween(end: progress),
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOut,
+      duration: AppMotion.base,
+      curve: AppMotion.curve,
       builder:
           (context, value, _) => LinearProgressIndicator(
             value: value,
-            minHeight: 3,
-            backgroundColor: ColorsManager.lightGray,
-            color: ColorsManager.primaryPurple,
+            minHeight: 4,
+            backgroundColor: palette.lightGray,
+            color: palette.primaryPurple,
             semanticsLabel: 'تقدم القراءة',
             semanticsValue: '${toArabicDigits('${(value * 100).round()}')}٪',
           ),
@@ -116,6 +120,7 @@ class _NowReading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return BlocBuilder<ReadAloudCubit, ReadAloudState>(
       buildWhen:
           (previous, current) =>
@@ -144,16 +149,16 @@ class _NowReading extends StatelessWidget {
               width: 40.r,
               height: 40.r,
               decoration: BoxDecoration(
-                color: ColorsManager.primarySoft,
-                borderRadius: BorderRadius.circular(13.r),
+                color: palette.primarySoft,
+                borderRadius: BorderRadius.circular(AppRadius.md.r),
               ),
               child: Icon(
                 completed ? Icons.done_all_rounded : Icons.headphones_rounded,
-                size: 21.r,
-                color: ColorsManager.purpleText,
+                size: 20.r,
+                color: palette.purpleText,
               ),
             ),
-            SizedBox(width: 10.w),
+            SizedBox(width: 12.w),
             Expanded(
               child: Semantics(
                 liveRegion: true,
@@ -165,34 +170,34 @@ class _NowReading extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyles.titleSmall.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         height: 1.4,
+                        color: palette.primaryText,
                       ),
                     ),
                     Text(
                       track.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyles.caption,
+                      style: TextStyles.caption.copyWith(color: palette.gray),
                     ),
                   ],
                 ),
               ),
             ),
-            SizedBox(width: 6.w),
+            SizedBox(width: 8.w),
             const _SpeedChip(),
-            SizedBox(width: 6.w),
+            SizedBox(width: 4.w),
             AppIconButton(
               tooltip: 'إعدادات الاستماع',
               icon: Icons.tune_rounded,
-              size: 38.r,
+              size: 40.r,
               onPressed: () => showReadAloudSettingsSheet(context),
             ),
-            SizedBox(width: 6.w),
             AppIconButton(
               tooltip: 'إنهاء الاستماع',
               icon: Icons.close_rounded,
-              size: 38.r,
+              size: 40.r,
               onPressed: cubit.stop,
             ),
           ],
@@ -211,7 +216,9 @@ class _SpeedChip extends StatelessWidget {
     final rate = context.select<ReadAloudSettingsCubit, double>(
       (cubit) => cubit.state.settings.rate,
     );
+    final palette = AppPaletteOverride.of(context);
     final label = speechRateLabel(rate);
+    // Drawn as a filter pill: card surface, hairline, stadium.
     return Tooltip(
       message: 'سرعة القراءة',
       child: Semantics(
@@ -219,24 +226,21 @@ class _SpeedChip extends StatelessWidget {
         label: 'سرعة القراءة $label',
         excludeSemantics: true,
         child: Material(
-          color: ColorsManager.secondaryBackground,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.r),
-            side: BorderSide(color: ColorsManager.border),
-          ),
+          color: palette.cardBackground,
+          shape: StadiumBorder(side: BorderSide(color: palette.border)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: context.read<ReadAloudSettingsCubit>().cycleRate,
             child: Container(
-              height: 38.r,
-              constraints: BoxConstraints(minWidth: 46.r),
-              padding: EdgeInsets.symmetric(horizontal: 8.w),
+              height: AppSizes.chip.r,
+              constraints: BoxConstraints(minWidth: 48.r),
+              padding: EdgeInsets.symmetric(horizontal: 12.w),
               alignment: Alignment.center,
               child: Text(
                 label,
                 style: TextStyles.chipLabel.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: ColorsManager.purpleText,
+                  color: palette.purpleText,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ),
@@ -269,9 +273,9 @@ class _Transport extends StatelessWidget {
               onPressed: state.canGoBack ? cubit.previous : null,
               child: const _DirectionalIcon(Icons.skip_previous_rounded),
             ),
-            SizedBox(width: 20.w),
+            SizedBox(width: 24.w),
             _PlayPauseButton(status: state.status),
-            SizedBox(width: 20.w),
+            SizedBox(width: 24.w),
             AppIconButton(
               tooltip: 'الجزء التالي',
               size: 44.r,
@@ -312,7 +316,7 @@ class _PlayPauseButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: ColorsManager.primaryPurple,
+        color: AppPaletteOverride.of(context).primaryPurple,
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -321,7 +325,7 @@ class _PlayPauseButton extends StatelessWidget {
             dimension: size,
             child: Center(
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 160),
+                duration: AppMotion.fast,
                 child:
                     icon == null
                         ? SizedBox.square(

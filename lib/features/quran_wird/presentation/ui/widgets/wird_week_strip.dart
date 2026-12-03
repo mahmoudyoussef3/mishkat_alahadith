@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 import '../../../domain/entities/wird_insights.dart';
 
 /// The last seven days as small circles: a check for a day that kept the
 /// wird, a gold one for a day that finished it, a partial ring for one begun.
-/// Drawn on the dark hero surface.
+/// Drawn on the card surface.
 class WirdWeekStrip extends StatelessWidget {
   const WirdWeekStrip({super.key, required this.week});
 
@@ -34,36 +36,36 @@ class _Day extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = ColorsManager.white.withValues(alpha: 0.6);
+    final palette = AppPaletteOverride.of(context);
     final status = progress.status;
     final size = 28.r;
 
     final Widget marker = switch (status) {
       WirdDayStatus.complete => _filled(
         size,
-        ColorsManager.goldBright,
-        Icon(Icons.check_rounded, size: 18.r, color: ColorsManager.onGoldBright),
+        palette.goldBright,
+        Icon(Icons.check_rounded, size: 18.r, color: palette.onGoldBright),
       ),
       WirdDayStatus.kept => _filled(
         size,
-        ColorsManager.success,
+        palette.success,
         Icon(Icons.check_rounded, size: 18.r, color: ColorsManager.white),
       ),
       WirdDayStatus.started => _ring(
         size,
-        ColorsManager.goldBright.withValues(alpha: 0.8),
+        palette.primaryGold,
         Container(
           width: 8.r,
           height: 8.r,
           decoration: BoxDecoration(
-            color: ColorsManager.goldBright.withValues(alpha: 0.8),
+            color: palette.primaryGold,
             shape: BoxShape.circle,
           ),
         ),
       ),
       WirdDayStatus.none => _ring(
         size,
-        ColorsManager.white.withValues(alpha: isToday ? 0.55 : 0.22),
+        isToday ? palette.gray : palette.border,
         null,
       ),
     };
@@ -78,13 +80,10 @@ class _Day extends StatelessWidget {
           }}',
       excludeSemantics: true,
       child: Container(
-        padding: EdgeInsets.symmetric(vertical: 6.h),
+        padding: EdgeInsets.symmetric(vertical: 4.h),
         decoration: BoxDecoration(
-          color:
-              isToday
-                  ? ColorsManager.white.withValues(alpha: 0.1)
-                  : Colors.transparent,
-          borderRadius: BorderRadius.circular(14.r),
+          color: isToday ? palette.lightGray : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.md.r),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -94,8 +93,8 @@ class _Day extends StatelessWidget {
             Text(
               arabicWeekdayInitial(progress.date),
               style: TextStyles.caption.copyWith(
-                color: isToday ? ColorsManager.white : muted,
-                fontWeight: isToday ? FontWeight.w800 : FontWeight.w500,
+                color: isToday ? palette.primaryText : palette.gray,
+                fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
           ],

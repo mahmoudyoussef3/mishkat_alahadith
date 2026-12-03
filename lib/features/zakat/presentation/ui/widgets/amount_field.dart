@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 /// A labelled amount box with a numeric keyboard. Only digits (Western or
@@ -36,7 +37,7 @@ class AmountField extends StatelessWidget {
     final palette = AppPaletteOverride.of(context);
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16.r),
+          borderRadius: BorderRadius.circular(AppRadius.md.r),
           borderSide: BorderSide(color: color, width: width),
         );
     return Padding(
@@ -46,7 +47,10 @@ class AmountField extends StatelessWidget {
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         textInputAction: textInputAction,
         inputFormatters: [_allowed, LengthLimitingTextInputFormatter(18)],
-        style: TextStyles.bodyLarge.copyWith(color: palette.primaryText),
+        style: TextStyles.bodyLarge.copyWith(
+          color: palette.primaryText,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
         decoration: InputDecoration(
           labelText: label,
           helperText: hint,
@@ -64,9 +68,9 @@ class AmountField extends StatelessWidget {
           ),
           border: border(palette.border),
           enabledBorder: border(palette.border),
-          focusedBorder: border(palette.primaryPurple, 1.4),
+          focusedBorder: border(palette.focus, 2),
           errorBorder: border(palette.error),
-          focusedErrorBorder: border(palette.error, 1.4),
+          focusedErrorBorder: border(palette.error, 2),
         ),
       ),
     );

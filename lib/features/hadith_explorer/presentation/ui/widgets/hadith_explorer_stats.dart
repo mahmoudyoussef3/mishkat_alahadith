@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/features/hadith_explorer/domain/entities/hadith_collections_overview.dart';
@@ -49,16 +50,16 @@ class _StatsCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 48.r,
-            height: 48.r,
+            width: 44.r,
+            height: 44.r,
             decoration: BoxDecoration(
-              color: palette.goldSoft,
-              borderRadius: BorderRadius.circular(16.r),
+              color: palette.primarySoft,
+              borderRadius: BorderRadius.circular(AppRadius.md.r),
             ),
             child: Icon(
               Icons.auto_stories_rounded,
-              color: palette.goldInk,
-              size: 24.r,
+              color: palette.purpleText,
+              size: AppSizes.icon.r,
             ),
           ),
           SizedBox(width: 12.w),
@@ -70,7 +71,6 @@ class _StatsCard extends StatelessWidget {
                   arabicCount(overview.totalHadiths, ArabicNoun.hadith),
                   style: TextStyles.titleLarge.copyWith(
                     color: palette.primaryText,
-                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 Text(

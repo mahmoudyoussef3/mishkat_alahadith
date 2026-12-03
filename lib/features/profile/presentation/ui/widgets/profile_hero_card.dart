@@ -3,10 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
-import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
 import 'package:mishkat_almasabih/features/profile/domain/entities/user_profile.dart';
 import 'package:mishkat_almasabih/features/profile/presentation/logic/edit_profile/edit_profile_cubit.dart';
 import 'package:mishkat_almasabih/features/profile/presentation/logic/profile/profile_cubit.dart';
@@ -14,9 +15,25 @@ import 'package:mishkat_almasabih/features/profile/presentation/logic/user_stats
 import 'package:mishkat_almasabih/features/profile/presentation/ui/edit_profile_screen.dart';
 import 'package:shimmer/shimmer.dart';
 
-/// Light text on the night hero, in two strengths.
-Color get _onHero => ColorsManager.white;
-Color get _onHeroMuted => ColorsManager.white.withValues(alpha: 0.78);
+/// The account card's surface: surface-100 with a hairline, like the
+/// settings groups under it.
+class _AccountCard extends StatelessWidget {
+  const _AccountCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: AppSurfaces.card(
+        AppPaletteOverride.of(context),
+        radius: AppRadius.lg.r,
+        shadow: false,
+      ),
+      child: Padding(padding: EdgeInsets.all(AppSpacing.s4.r), child: child),
+    );
+  }
+}
 
 /// Signed-in account card: avatar, name, email and activity counts.
 class ProfileHeroCard extends StatelessWidget {
@@ -47,30 +64,30 @@ class GuestHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return HeroSurface(
-      scrim: HeroScrim.horizontal,
+    final palette = AppPaletteOverride.of(context);
+    return _AccountCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               _AvatarFrame(
+                color: palette.primarySoft,
                 child: Icon(
                   Icons.person_rounded,
-                  size: 32.r,
-                  color: ColorsManager.onGoldBright,
+                  size: 28.r,
+                  color: palette.purpleText,
                 ),
               ),
-              SizedBox(width: 14.w),
+              SizedBox(width: AppSpacing.s4.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'مرحباً بك',
-                      style: TextStyles.sectionTitle.copyWith(
-                        fontSize: 19.sp,
-                        color: _onHero,
+                      style: TextStyles.titleLarge.copyWith(
+                        color: palette.primaryText,
                       ),
                     ),
                     Text(
@@ -78,7 +95,7 @@ class GuestHeroCard extends StatelessWidget {
                       style: TextStyles.caption.copyWith(
                         fontSize: 13.sp,
                         height: 1.6,
-                        color: _onHeroMuted,
+                        color: palette.secondaryText,
                       ),
                     ),
                   ],
@@ -86,13 +103,11 @@ class GuestHeroCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: AppSpacing.s4.h),
           FilledButton.icon(
             onPressed: onLogin,
             style: FilledButton.styleFrom(
-              backgroundColor: ColorsManager.goldBright,
-              foregroundColor: ColorsManager.onGoldBright,
-              minimumSize: Size.fromHeight(46.h),
+              minimumSize: Size.fromHeight(AppSizes.button.h),
             ),
             icon: const Icon(Icons.login_rounded),
             label: const Text('تسجيل الدخول'),
@@ -126,17 +141,17 @@ class _AccountHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final name = user.username?.trim();
     final email = user.email?.trim();
 
-    return HeroSurface(
-      scrim: HeroScrim.horizontal,
+    return _AccountCard(
       child: Column(
         children: [
           Row(
             children: [
               _Avatar(user: user),
-              SizedBox(width: 14.w),
+              SizedBox(width: AppSpacing.s4.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -145,9 +160,8 @@ class _AccountHero extends StatelessWidget {
                       name == null || name.isEmpty ? 'المستخدم' : name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyles.sectionTitle.copyWith(
-                        fontSize: 19.sp,
-                        color: _onHero,
+                      style: TextStyles.titleLarge.copyWith(
+                        color: palette.primaryText,
                       ),
                     ),
                     if (email != null && email.isNotEmpty)
@@ -158,22 +172,30 @@ class _AccountHero extends StatelessWidget {
                         textDirection: TextDirection.ltr,
                         style: TextStyles.caption.copyWith(
                           fontSize: 13.sp,
-                          color: _onHeroMuted,
+                          color: palette.gray,
                         ),
                       ),
                   ],
                 ),
               ),
-              SizedBox(width: 8.w),
-              AppIconButton(
-                tooltip: 'تعديل الملف الشخصي',
-                icon: Icons.edit_rounded,
-                variant: AppIconButtonVariant.glass,
+              SizedBox(width: AppSpacing.s2.w),
+              OutlinedButton(
                 onPressed: () => _edit(context),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: Size(0, 40.h),
+                  padding: EdgeInsets.symmetric(horizontal: 14.w),
+                  textStyle: TextStyles.labelLarge,
+                ),
+                child: const Text(
+                  'تعديل',
+                  semanticsLabel: 'تعديل الملف الشخصي',
+                ),
               ),
             ],
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: AppSpacing.s4.h),
+          Divider(height: 1, color: palette.border),
+          SizedBox(height: AppSpacing.s3.h),
           const _StatsStrip(),
         ],
       ),
@@ -202,18 +224,19 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final initial = Text(
       _initialOf(user.username),
-      style: TextStyle(
-        fontFamily: 'Cairo',
-        fontSize: 26.sp,
-        fontWeight: FontWeight.w800,
-        color: ColorsManager.onGoldBright,
+      style: TextStyles.sectionTitle.copyWith(
+        height: 1.2,
+        fontWeight: FontWeight.w600,
+        color: palette.onHeader,
       ),
     );
     final photo = _photoUrl;
 
     return _AvatarFrame(
+      color: palette.heroBackground,
       child:
           photo == null
               ? initial
@@ -233,33 +256,33 @@ class _Avatar extends StatelessWidget {
   }
 }
 
+/// The 56 round avatar slot.
 class _AvatarFrame extends StatelessWidget {
-  const _AvatarFrame({required this.child});
+  const _AvatarFrame({required this.color, required this.child});
 
+  final Color color;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 64.r,
-      height: 64.r,
+      width: 56.r,
+      height: 56.r,
       alignment: Alignment.center,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: ColorsManager.goldBright,
-        borderRadius: BorderRadius.circular(22.r),
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
       child: child,
     );
   }
 }
 
-/// Saved, collections, cards and searches counts in one translucent strip.
+/// Saved, collections, cards and searches counts under a hairline.
 class _StatsStrip extends StatelessWidget {
   const _StatsStrip();
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return BlocBuilder<UserStatsCubit, UserStatsState>(
       builder: (context, state) {
         final stats = state is UserStatsLoaded ? state.stats : null;
@@ -270,35 +293,25 @@ class _StatsStrip extends StatelessWidget {
           ('عمليات البحث', stats?.searchesCount),
         ];
 
-        return Container(
-          padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 4.w),
-          decoration: BoxDecoration(
-            color: ColorsManager.white.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(
-              color: ColorsManager.white.withValues(alpha: 0.16),
-            ),
-          ),
-          child: IntrinsicHeight(
-            child: Row(
-              children: [
-                for (var i = 0; i < items.length; i++) ...[
-                  if (i > 0)
-                    VerticalDivider(
-                      width: 1,
-                      thickness: 1,
-                      color: ColorsManager.white.withValues(alpha: 0.16),
-                    ),
-                  Expanded(
-                    child: _Stat(
-                      label: items[i].$1,
-                      value: items[i].$2,
-                      highlight: i == items.length - 1,
-                    ),
+        return IntrinsicHeight(
+          child: Row(
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0)
+                  VerticalDivider(
+                    width: 1,
+                    thickness: 1,
+                    color: palette.border,
                   ),
-                ],
+                Expanded(
+                  child: _Stat(
+                    palette: palette,
+                    label: items[i].$1,
+                    value: items[i].$2,
+                  ),
+                ),
               ],
-            ),
+            ],
           ),
         );
       },
@@ -307,11 +320,15 @@ class _StatsStrip extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, this.highlight = false});
+  const _Stat({
+    required this.palette,
+    required this.label,
+    required this.value,
+  });
 
+  final AppPalette palette;
   final String label;
   final int? value;
-  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -323,22 +340,17 @@ class _Stat extends StatelessWidget {
         children: [
           Text(
             value == null ? '–' : toArabicDigits('$value'),
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 18.sp,
+            style: TextStyles.titleLarge.copyWith(
               height: 1.3,
-              fontWeight: FontWeight.w800,
-              color: highlight ? ColorsManager.goldBright : _onHero,
+              fontWeight: FontWeight.w700,
+              color: palette.primaryText,
             ),
           ),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyles.labelSmall.copyWith(
-              fontWeight: FontWeight.w600,
-              color: _onHeroMuted,
-            ),
+            style: TextStyles.caption.copyWith(color: palette.gray),
           ),
         ],
       ),
@@ -351,46 +363,45 @@ class _HeroLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final block = ColorsManager.white.withValues(alpha: 0.14);
+    final palette = AppPaletteOverride.of(context);
     Widget bar(double width, double height) => Container(
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: block,
-        borderRadius: BorderRadius.circular(6.r),
+        color: palette.shimmerBase,
+        borderRadius: BorderRadius.circular(AppRadius.sm.r),
       ),
     );
 
-    return HeroSurface(
-      scrim: HeroScrim.horizontal,
+    return _AccountCard(
       child: Shimmer.fromColors(
-        baseColor: ColorsManager.white.withValues(alpha: 0.5),
-        highlightColor: ColorsManager.white,
+        baseColor: palette.shimmerBase,
+        highlightColor: palette.shimmerHighlight,
         child: Column(
           children: [
             Row(
               children: [
                 Container(
-                  width: 64.r,
-                  height: 64.r,
+                  width: 56.r,
+                  height: 56.r,
                   decoration: BoxDecoration(
-                    color: block,
-                    borderRadius: BorderRadius.circular(22.r),
+                    color: palette.shimmerBase,
+                    shape: BoxShape.circle,
                   ),
                 ),
-                SizedBox(width: 14.w),
+                SizedBox(width: AppSpacing.s4.w),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     bar(120.w, 16.h),
-                    SizedBox(height: 10.h),
-                    bar(170.w, 12.h),
+                    SizedBox(height: AppSpacing.s2.h),
+                    bar(168.w, 12.h),
                   ],
                 ),
               ],
             ),
-            SizedBox(height: 16.h),
-            bar(double.infinity, 56.h),
+            SizedBox(height: AppSpacing.s4.h),
+            bar(double.infinity, 44.h),
           ],
         ),
       ),
@@ -406,12 +417,16 @@ class _HeroError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return HeroSurface(
-      scrim: HeroScrim.horizontal,
+    final palette = AppPaletteOverride.of(context);
+    return _AccountCard(
       child: Row(
         children: [
-          Icon(Icons.cloud_off_rounded, size: 28.r, color: _onHeroMuted),
-          SizedBox(width: 12.w),
+          Icon(
+            Icons.cloud_off_rounded,
+            size: AppSizes.icon.r,
+            color: palette.error,
+          ),
+          SizedBox(width: AppSpacing.s3.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -419,24 +434,26 @@ class _HeroError extends StatelessWidget {
                 Text(
                   'تعذر تحميل حسابك',
                   style: TextStyles.titleMedium.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: _onHero,
+                    color: palette.primaryText,
                   ),
                 ),
                 Text(
                   message,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyles.caption.copyWith(color: _onHeroMuted),
+                  style: TextStyles.caption.copyWith(
+                    fontSize: 13.sp,
+                    color: palette.secondaryText,
+                  ),
                 ),
               ],
             ),
           ),
-          SizedBox(width: 8.w),
+          SizedBox(width: AppSpacing.s2.w),
           AppIconButton(
             tooltip: 'إعادة المحاولة',
             icon: Icons.refresh_rounded,
-            variant: AppIconButtonVariant.glass,
+            variant: AppIconButtonVariant.outlined,
             onPressed: onRetry,
           ),
         ],

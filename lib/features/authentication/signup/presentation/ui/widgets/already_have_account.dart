@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 
 import 'package:mishkat_almasabih/core/routing/routes.dart';
@@ -11,8 +10,9 @@ class AlreadyHaveAccount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text('لديك حساب بالفعل؟ ', style: AuthTextStyles.prompt14),
         TextButton(
@@ -21,10 +21,10 @@ class AlreadyHaveAccount extends StatelessWidget {
           },
           child: Text(
             'تسجيل الدخول',
-            style: AuthTextStyles.actionLink14(ColorsManager.primaryGreen),
+            style: AuthTextStyles.actionLink14(ColorsManager.purpleText),
           ),
         ),
       ],
-    ).animate().fadeIn(delay: 1100.ms, duration: 300.ms);
+    );
   }
 }

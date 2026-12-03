@@ -3,10 +3,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/answer_blocks.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 /// Typesets an AI answer: section titles, paragraphs, numbered points in a
-/// card, and quoted hadiths in Almarai.
+/// card, and quoted hadiths in Amiri.
 class AnswerView extends StatelessWidget {
   const AnswerView({
     super.key,
@@ -38,7 +39,7 @@ class AnswerView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < blocks.length; i++) ...[
-          if (i > 0) SizedBox(height: blocks[i] is AnswerHeading ? 16.h : 10.h),
+          if (i > 0) SizedBox(height: blocks[i] is AnswerHeading ? 20.h : 12.h),
           switch (blocks[i]) {
             AnswerHeading(:final text) => _Heading(
               text: text,
@@ -71,16 +72,16 @@ class _Heading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TextStyles.titleMedium.copyWith(
-      fontWeight: FontWeight.w800,
-      color: accent ? ColorsManager.primaryGold : ColorsManager.primaryText,
+      fontWeight: FontWeight.w700,
+      color: accent ? ColorsManager.purpleText : ColorsManager.primaryText,
     );
     return Semantics(
       header: true,
       child: Row(
         children: [
           if (accent) ...[
-            Icon(Icons.auto_awesome_rounded, size: 19.r, color: style.color),
-            SizedBox(width: 6.w),
+            Icon(Icons.auto_awesome_rounded, size: 20.r, color: style.color),
+            SizedBox(width: 8.w),
           ],
           Expanded(child: Text(text, style: style)),
         ],
@@ -107,23 +108,23 @@ class NumberedListCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
       decoration: BoxDecoration(
         color: ColorsManager.cardBackground,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
         border: Border.all(color: ColorsManager.border),
       ),
       child: Column(
         children: [
           for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) Divider(height: 1, color: ColorsManager.lightGray),
+            if (i > 0) Divider(height: 1, color: ColorsManager.border),
             Padding(
-              padding: EdgeInsets.symmetric(vertical: 10.h),
+              padding: EdgeInsets.symmetric(vertical: 12.h),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
+                    duration: AppMotion.fast,
                     width: 24.r,
                     height: 24.r,
                     margin: EdgeInsets.only(top: 2.h),
@@ -140,7 +141,7 @@ class NumberedListCard extends StatelessWidget {
                             ? Text(
                               toArabicDigits('${i + 1}'),
                               style: TextStyles.chipLabel.copyWith(
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color:
                                     i == highlightedIndex
                                         ? ColorsManager.white
@@ -159,7 +160,7 @@ class NumberedListCard extends StatelessWidget {
                               ),
                             ),
                   ),
-                  SizedBox(width: 10.w),
+                  SizedBox(width: 12.w),
                   Expanded(
                     child: _RichLine(
                       items[i],
@@ -192,10 +193,10 @@ class _Quote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       decoration: BoxDecoration(
         color: ColorsManager.cardBackground,
-        borderRadius: BorderRadius.circular(18.r),
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
         border: Border.all(color: ColorsManager.border),
       ),
       child: Text(
@@ -229,7 +230,7 @@ class _RichLine extends StatelessWidget {
       spans.add(
         TextSpan(
           text: match.group(1),
-          style: const TextStyle(fontWeight: FontWeight.w800),
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
       );
       start = match.end;

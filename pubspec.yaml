@@ -43,7 +43,6 @@ dependencies:
   image_picker: ^1.0.7
   flutter_colorpicker: ^1.0.4
   path_provider: ^2.1.5
-  fluttertoast: ^8.2.12
   solid_lints: ^0.3.1
   easy_notify: ^1.0.0
   transparent_image: ^2.0.1
@@ -117,6 +116,25 @@ flutter:
     - assets/azkar/
 
   fonts:
+  # Design system: IBM Plex Sans Arabic for the interface, Amiri for matn.
+  - family: IBMPlexSansArabic
+    fonts:
+      - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+        weight: 400
+      - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+        weight: 500
+      - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+        weight: 600
+      - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+        weight: 700
+
+  - family: Amiri
+    fonts:
+      - asset: assets/fonts/Amiri-Regular.ttf
+        weight: 400
+      - asset: assets/fonts/Amiri-Bold.ttf
+        weight: 700
+
   - family: Almarai
     fonts:
       - asset: assets/fonts/Almarai-Regular.ttf
@@ -142,10 +160,6 @@ flutter:
       - asset: assets/fonts/Cairo-Black.ttf
         weight: 900
 
-  - family: YaModernPro
-    fonts:
-      - asset: assets/fonts/Ya-ModernPro-Bold.otf
-        weight: 700
             
 
 

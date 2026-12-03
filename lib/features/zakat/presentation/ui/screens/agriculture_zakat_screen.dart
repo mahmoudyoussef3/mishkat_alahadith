@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/segmented_tabs.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
@@ -60,7 +61,7 @@ class _AgricultureZakatScreenState extends State<AgricultureZakatScreen> {
               SizedBox(height: 16.h),
               _ValueField(controller: _value),
               _WaterSourceToggle(waterSource: _waterSource),
-              SizedBox(height: 20.h),
+              SizedBox(height: AppSpacing.s6.h),
               _CalculateButton(onPressed: _calculate),
               SizedBox(height: 16.h),
               _AgricultureResult(onRetry: _calculate),
@@ -175,13 +176,13 @@ class _CalculateButton extends StatelessWidget {
       selector: (state) => state is AgricultureZakatLoading,
       builder: (context, loading) {
         return SizedBox(
-          height: 52.h,
+          height: AppSizes.button.h,
           child: FilledButton.icon(
             onPressed: loading ? null : onPressed,
             style: FilledButton.styleFrom(
               backgroundColor: palette.primaryPurple,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16.r),
+                borderRadius: BorderRadius.circular(AppRadius.md.r),
               ),
             ),
             icon:
@@ -193,7 +194,7 @@ class _CalculateButton extends StatelessWidget {
                         color: palette.purpleText,
                       ),
                     )
-                    : const Icon(Icons.grass_rounded),
+                    : const Icon(Icons.grass_outlined),
             label: Text(
               loading ? 'جارٍ الحساب…' : 'احسب الزكاة',
               style: TextStyles.buttonText,

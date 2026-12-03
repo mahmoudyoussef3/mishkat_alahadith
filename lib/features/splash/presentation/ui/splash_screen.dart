@@ -6,7 +6,9 @@ import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette.dart';
 import 'package:mishkat_almasabih/core/theming/app_theme.dart';
 import 'package:mishkat_almasabih/core/theming/splash_decorations.dart';
+import 'package:mishkat_almasabih/core/widgets/mishkat_arch.dart';
 import 'package:mishkat_almasabih/core/widgets/welcome_artwork.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -54,7 +56,9 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final gold = AppPalette.light.goldBright;
+    // The splash always shows the night header surface, whatever the theme.
+    const palette = AppPalette.light;
+    final gold = palette.goldBright;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppTheme.systemBarsStyle(Brightness.dark),
@@ -66,50 +70,37 @@ class _SplashScreenState extends State<SplashScreen> {
               child: Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 20,
+                    horizontal: AppSpacing.s6,
+                    vertical: AppSpacing.s5,
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFDF5E5),
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: gold, width: 2),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Image.asset(
-                            WelcomeArtwork.logoAsset,
-                            width: 76,
-                            height: 76,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 22),
+                      // The mishkat: the lamp niche is the brand's one motif.
+                      MishkatArch(color: gold, width: 72, strokeWidth: 1.8),
+                      const SizedBox(height: AppSpacing.s6),
                       Semantics(
                         header: true,
-                        child: const Text(
+                        child: Text(
                           'مشكاة الأحاديث',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Cairo',
-                            fontSize: 36,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFFFFF8EF),
+                            fontFamily: AppFonts.ui,
+                            fontSize: 32,
+                            fontWeight: FontWeight.w700,
+                            color: palette.onHeader,
                             height: 1.4,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      const Text(
+                      const SizedBox(height: AppSpacing.s2),
+                      Text(
                         'القرآن والسنة وأدوات العبادة اليومية',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontFamily: 'Almarai',
+                          fontFamily: AppFonts.ui,
                           fontSize: 15,
-                          color: Color(0xFFE2D7EB),
+                          color: palette.onHeaderMuted,
                           height: 1.7,
                         ),
                       ),
@@ -124,7 +115,9 @@ class _SplashScreenState extends State<SplashScreen> {
                                   : null,
                           minHeight: 3,
                           color: gold,
-                          backgroundColor: const Color(0xFF514063),
+                          backgroundColor: palette.onHeaderMuted.withValues(
+                            alpha: 0.24,
+                          ),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),

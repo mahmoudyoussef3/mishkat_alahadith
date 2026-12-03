@@ -20,17 +20,17 @@ class HomeToolsSection extends StatelessWidget {
       onAction: () => context.pushNamed(Routes.islamicTools),
       actions: [
         HomeActionTile(
-          icon: Icons.volunteer_activism_rounded,
+          icon: Icons.volunteer_activism_outlined,
           label: 'الأذكار',
           foreground: ColorsManager.purpleText,
           background: ColorsManager.primarySoft,
           onTap: () => context.pushNamed(Routes.azkarScreen),
         ),
         HomeActionTile(
-          icon: Icons.explore_rounded,
+          icon: Icons.explore_outlined,
           label: 'القبلة',
-          foreground: ColorsManager.success,
-          background: ColorsManager.successSoft,
+          foreground: ColorsManager.purpleText,
+          background: ColorsManager.primarySoft,
           onTap: () => context.pushNamed(Routes.qiblahFinder),
         ),
         HomeActionTile(

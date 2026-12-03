@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
-import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
+import 'package:mishkat_almasabih/core/widgets/detail_header.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
 import 'package:mishkat_almasabih/features/quran_wird/presentation/ui/widgets/home_wird_card.dart';
 
@@ -83,47 +83,18 @@ class _HubHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(16.w, 8.h, 16.w, 8.h),
-      child: Row(
-        children: [
-          AppIconButton(
-            tooltip: 'رجوع',
-            icon: Icons.arrow_back_rounded,
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    'القرآن الكريم',
-                    style: TextStyles.screenTitle.copyWith(
-                      color: palette.primaryText,
-                    ),
-                  ),
-                ),
-                Text(
-                  'استمع · اقرأ · تدبّر',
-                  style: TextStyles.caption.copyWith(
-                    color: palette.secondaryText,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          AppIconButton(
-            tooltip: 'مشغّل القرآن',
-            icon: Icons.graphic_eq_rounded,
-            variant: AppIconButtonVariant.tonal,
-            onPressed: () => HubNavigation.openPlayer(context),
-          ),
-        ],
-      ),
+    return DetailHeader(
+      title: 'القرآن الكريم',
+      subtitle: 'استمع · اقرأ · تدبّر',
+      showDivider: false,
+      actions: [
+        AppIconButton(
+          tooltip: 'مشغّل القرآن',
+          icon: Icons.graphic_eq_rounded,
+          variant: AppIconButtonVariant.tonal,
+          onPressed: () => HubNavigation.openPlayer(context),
+        ),
+      ],
     );
   }
 }
@@ -134,7 +105,7 @@ class _HubQuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 12.h),
+      padding: EdgeInsetsDirectional.fromSTEB(16.w, 8.h, 16.w, 12.h),
       child: Row(
         children: [
           Expanded(

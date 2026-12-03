@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 /// Seven bars, one per day, with the goal marked across them. A bar that
@@ -31,29 +32,33 @@ class WirdWeekChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final peak = values.fold(goal, (a, b) => b > a ? b : a);
     final height = _barAreaHeight.h;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 12.h),
-      decoration: BoxDecoration(
-        color: ColorsManager.cardBackground,
-        borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: ColorsManager.border),
-      ),
+      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 12.h),
+      decoration: AppSurfaces.card(palette, radius: AppRadius.lg.r),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Expanded(child: Text(title, style: TextStyles.titleSmall)),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyles.titleSmall.copyWith(
+                    color: palette.primaryText,
+                  ),
+                ),
+              ),
               Text(
                 'الهدف ${toArabicDigits('$goal')} $unit',
-                style: TextStyles.caption,
+                style: TextStyles.caption.copyWith(color: palette.gray),
               ),
             ],
           ),
-          SizedBox(height: 14.h),
+          SizedBox(height: 16.h),
           SizedBox(
             height: height,
             child: Stack(
@@ -74,13 +79,13 @@ class WirdWeekChart extends StatelessWidget {
                     for (var i = 0; i < values.length; i++)
                       Expanded(
                         child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 5.w),
+                          padding: EdgeInsets.symmetric(horizontal: 4.w),
                           child: Align(
                             alignment: Alignment.bottomCenter,
                             child: TweenAnimationBuilder<double>(
                               tween: Tween(end: values[i] / peak),
-                              duration: const Duration(milliseconds: 500),
-                              curve: Curves.easeOutCubic,
+                              duration: AppMotion.base,
+                              curve: AppMotion.curve,
                               builder:
                                   (context, fraction, _) => Container(
                                     height: values[i] == 0
@@ -91,7 +96,9 @@ class WirdWeekChart extends StatelessWidget {
                                           values[i] >= goal
                                               ? color
                                               : color.withValues(alpha: 0.35),
-                                      borderRadius: BorderRadius.circular(6.r),
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.sm.r,
+                                      ),
                                     ),
                                   ),
                             ),
@@ -113,13 +120,14 @@ class WirdWeekChart extends StatelessWidget {
                       Text(
                         toArabicDigits('${values[i]}'),
                         style: TextStyles.caption.copyWith(
-                          color: ColorsManager.primaryText,
+                          color: palette.primaryText,
                           fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                       Text(
                         arabicWeekdayInitial(dates[i]),
-                        style: TextStyles.caption,
+                        style: TextStyles.caption.copyWith(color: palette.gray),
                       ),
                     ],
                   ),

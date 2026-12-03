@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/mushaf_palette.dart';
 import 'package:mishkat_almasabih/core/theming/quran_styles.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
@@ -106,11 +107,8 @@ Future<AyahSheetIntent?> showAyahActionsSheet(
                 (context, detailsState) => switch (detailsState) {
                   AyahDetailsLoading() => ListView(
                     controller: controller,
-                    children: [
-                      const QuranSheetHandle(),
-                      SizedBox(height: 80.h),
-                      const Center(child: CircularProgressIndicator()),
-                    ],
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    children: const [QuranSheetHandle(), _AyahSkeleton()],
                   ),
                   AyahDetailsFailure(:final message) => ListView(
                     controller: controller,
@@ -163,9 +161,9 @@ class _AyahDetailsBody extends StatelessWidget {
     return ListView(
       controller: controller,
       padding: EdgeInsetsDirectional.fromSTEB(
-        20.w,
+        16.w,
         0,
-        20.w,
+        16.w,
         20.h + MediaQuery.paddingOf(context).bottom,
       ),
       children: [
@@ -186,10 +184,10 @@ class _AyahDetailsBody extends StatelessWidget {
         ),
         SizedBox(height: 16.h),
         Container(
-          padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 18.h),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
           decoration: BoxDecoration(
             color: palette.cardBackground,
-            borderRadius: BorderRadius.circular(20.r),
+            borderRadius: BorderRadius.circular(AppRadius.lg.r),
             border: Border.all(color: palette.border),
           ),
           child: Column(
@@ -206,7 +204,7 @@ class _AyahDetailsBody extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: 10.h),
+        SizedBox(height: 12.h),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -247,29 +245,23 @@ class _AyahDetailsBody extends StatelessWidget {
           ),
         ),
         AyahMutashabihatSection(surah: ayah.surahNumber, ayah: ayah.number),
-        SizedBox(height: 22.h),
+        SizedBox(height: 24.h),
         AyahCommentarySection(
           onReadSurahTafsir:
               () => Navigator.of(context).pop(ReadSurahTafsirIntent(details)),
         ),
         if (rules.isNotEmpty) ...[
-          SizedBox(height: 22.h),
+          SizedBox(height: 24.h),
           Semantics(
             header: true,
             child: Text(
               'أحكام التجويد في هذه الآية',
-              style: TextStyles.sectionTitle.copyWith(
-                fontSize: 16.sp,
-                color: palette.primaryText,
-              ),
+              style: TextStyles.titleLarge.copyWith(color: palette.primaryText),
             ),
           ),
           Text(
             'اضغط على حكم لشرحه وتتبّع مواضعه في الصفحة',
-            style: TextStyles.caption.copyWith(
-              fontSize: 13.sp,
-              color: palette.secondaryText,
-            ),
+            style: TextStyles.caption.copyWith(color: palette.secondaryText),
           ),
           SizedBox(height: 12.h),
           Wrap(
@@ -354,7 +346,7 @@ class _SheetAction extends StatelessWidget {
       child: Material(
         color: highlighted ? palette.primarySoft : palette.cardBackground,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14.r),
+          borderRadius: BorderRadius.circular(AppRadius.md.r),
           side: BorderSide(
             color: highlighted ? Colors.transparent : palette.border,
           ),
@@ -375,7 +367,7 @@ class _SheetAction extends StatelessWidget {
                     label,
                     textAlign: TextAlign.center,
                     style: TextStyles.caption.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: ink,
                     ),
                   ),
@@ -419,6 +411,8 @@ class _BookmarkAction extends StatelessWidget {
   }
 }
 
+/// A tajweed rule in the ayah, drawn as a filter pill with the rule's
+/// colour as a swatch.
 class _RuleChip extends StatelessWidget {
   final TajweedRule rule;
   final VoidCallback onTap;
@@ -430,28 +424,58 @@ class _RuleChip extends StatelessWidget {
     final palette = AppPaletteOverride.of(context);
     final ruleColor = MushafPalette.of(palette).tajweedColor(rule);
     return Material(
-      color: ruleColor.withValues(alpha: 0.12),
-      shape: const StadiumBorder(),
+      color: palette.cardBackground,
+      shape: StadiumBorder(side: BorderSide(color: palette.border)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
+        child: Container(
+          constraints: BoxConstraints(minHeight: AppSizes.chip.h),
+          padding: EdgeInsets.symmetric(horizontal: 14.w),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               RuleSwatch(color: ruleColor, size: 10),
-              SizedBox(width: 6.w),
+              SizedBox(width: 8.w),
               Text(
                 rule.label,
                 style: TextStyles.chipLabel.copyWith(
-                  fontSize: 12.5.sp,
                   color: palette.primaryText,
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The ayah card and the action row as blocks while the ayah loads.
+class _AyahSkeleton extends StatelessWidget {
+  const _AyahSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    Widget block(double height, double radius) => Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: palette.shimmerBase,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+    );
+    return Semantics(
+      label: 'جارٍ التحميل',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          block(28.h, AppRadius.sm.r),
+          SizedBox(height: 16.h),
+          block(140.h, AppRadius.lg.r),
+          SizedBox(height: 12.h),
+          block(60.h, AppRadius.md.r),
+        ],
       ),
     );
   }

@@ -47,11 +47,11 @@ class HubSurahTile extends StatelessWidget {
     return UmmahListTile(
       onTap: onTap,
       selected: playing,
-      leading: UmmahNumberBadge(number: surah.number, active: playing),
+      leading: HubNumberBadge(number: surah.number, active: playing),
       title: 'سورة ${surah.nameArabic}',
-      titleStyle: TextStyles.titleSmall.copyWith(
+      titleStyle: TextStyles.arabicTitle.copyWith(
+        fontSize: 18.sp,
         color: palette.primaryText,
-        fontWeight: FontWeight.w800,
       ),
       subtitle: surahSubtitle(surah),
       trailing: Row(
@@ -69,7 +69,7 @@ class HubSurahTile extends StatelessWidget {
           if (quickAction == SurahAction.play)
             IconButton(
               tooltip: 'استماع',
-              color: palette.primaryPurple,
+              color: palette.purpleText,
               onPressed: () => onAction(SurahAction.play),
               icon: const Icon(Icons.play_circle_outline_rounded),
             ),
@@ -113,7 +113,7 @@ class HubSurahTile extends StatelessWidget {
   ) => PopupMenuItem(
     value: action,
     child: Row(
-      children: [Icon(icon, size: 20), const SizedBox(width: 10), Text(label)],
+      children: [Icon(icon, size: 20), const SizedBox(width: 12), Text(label)],
     ),
   );
 }

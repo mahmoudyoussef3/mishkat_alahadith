@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/features/bookmark/presentation/ui/widgets/add_button.dart';
 import 'package:mishkat_almasabih/features/bookmark/presentation/ui/widgets/dialog_header.dart';
 import 'package:mishkat_almasabih/features/bookmark/presentation/ui/widgets/input_label.dart';
@@ -51,13 +52,12 @@ class _CreateCollectionViewState extends State<CreateCollectionView> {
         children: [
           Row(
             children: [
-              IconButton(
+              AppIconButton(
+                tooltip: 'رجوع',
+                icon: Icons.arrow_back_rounded,
                 onPressed: widget.onBack,
-                icon: Icon(
-                  Icons.arrow_back_ios,
-                  color: ColorsManager.primaryText,
-                ),
               ),
+              const SizedBox(width: AppSpacing.s2),
               const Expanded(child: DialogHeader(title: "إنشاء مجموعة جديدة")),
             ],
           ),
@@ -82,10 +82,10 @@ class _CreateCollectionViewState extends State<CreateCollectionView> {
           const SizedBox(height: 8),
           StyledTextField(
             controller: notesController,
-            hint: "أدخل ملاحظاتك هنا...",
+            hint: "أدخل ملاحظاتك هنا",
             maxLines: 3,
           ),
-          SizedBox(height: 28.h),
+          SizedBox(height: 24.h),
           AddCreationButton(
             bookName: widget.bookName,
             bookSlug: widget.bookSlug,

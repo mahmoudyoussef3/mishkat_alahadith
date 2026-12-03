@@ -3,7 +3,8 @@ import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 
 import 'moon_phase_painter.dart';
 
-/// The moon drawn at [size], lit as the phase says; for dark surfaces.
+/// The moon drawn at [size], lit as the phase says; for the header
+/// surface. Flat: no glow.
 class MoonDisc extends StatelessWidget {
   const MoonDisc({
     super.key,
@@ -30,9 +31,12 @@ class MoonDisc extends StatelessWidget {
           painter: MoonPhasePainter(
             illuminatedFraction: illuminatedFraction,
             waxing: waxing,
-            litColor: palette.goldBright,
-            shadowColor: Colors.white.withValues(alpha: 0.10),
-            glowColor: palette.goldBright.withValues(alpha: 0.45),
+            litColor: palette.onHeader,
+            shadowColor: palette.onHeader.withValues(alpha: 0.10),
+            mariaColor: Color.alphaBlend(
+              palette.heroBackground.withValues(alpha: 0.10),
+              palette.onHeader,
+            ),
           ),
         ),
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_screen.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_search_field.dart';
 import 'package:mishkat_almasabih/features/asma_ul_husna/domain/entities/asma_name.dart';
@@ -90,7 +91,12 @@ class _BrowseSlivers extends StatelessWidget {
     return SliverMainAxisGroup(
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.gutter.w,
+            AppSpacing.s4.h,
+            AppSpacing.gutter.w,
+            0,
+          ),
           sliver: SliverToBoxAdapter(
             child: AsmaNameOfMomentCard(onOpen: onOpen),
           ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 
@@ -89,7 +90,7 @@ class _GuideItem extends StatelessWidget {
     final palette = AppPaletteOverride.of(context);
     final marker = this.marker;
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 5.h),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.s1.h),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -100,20 +101,21 @@ class _GuideItem extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: palette.primarySoft,
-              borderRadius: BorderRadius.circular(8.r),
+              borderRadius: BorderRadius.circular(AppRadius.sm.r),
             ),
             child:
                 marker == null
                     ? Icon(Icons.circle, size: 6.r, color: palette.purpleText)
                     : Text(
                       marker,
-                      style: TextStyles.labelSmall.copyWith(
+                      style: TextStyles.chipLabel.copyWith(
+                        fontSize: 12.sp,
                         color: palette.purpleText,
-                        fontWeight: FontWeight.w800,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
           ),
-          SizedBox(width: 10.w),
+          SizedBox(width: AppSpacing.s3.w),
           Expanded(
             child: Text(
               text,

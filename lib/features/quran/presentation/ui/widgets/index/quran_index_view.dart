@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
@@ -160,11 +161,12 @@ class _QuranIndexTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final radius = BorderRadius.circular(11.r);
+    // Nested radius: the 14 track less its 4 padding.
+    final radius = BorderRadius.circular((AppRadius.md - 4).r);
 
     return Material(
       color: palette.lightGray,
-      borderRadius: BorderRadius.circular(15.r),
+      borderRadius: BorderRadius.circular(AppRadius.md.r),
       child: Padding(
         padding: EdgeInsets.all(4.r),
         child: Row(

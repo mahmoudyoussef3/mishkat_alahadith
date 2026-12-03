@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
+import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 
 import '../../../../domain/entities/ramadan_task_entity.dart';
 import '../../../logic/worship_templates.dart';
 import '../../../logic/ramadan_tasks_cubit.dart';
 import 'custom_task_dialog.dart';
 import 'worship_tile.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 
 void showTaskCreationSheet(BuildContext parentContext) {
   showModalBottomSheet(
@@ -46,13 +49,14 @@ class _TaskCreationSheet extends StatelessWidget {
           builder:
               (context, scrollCtrl) => Container(
                 decoration: BoxDecoration(
-                  color: ColorsManager.primaryBackground,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+                  color: AppPaletteOverride.of(context).elevatedSurface,
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(AppRadius.lg.r),
+                  ),
                 ),
                 child: Column(
                   children: [
                     _SheetHeader(scrollController: scrollCtrl),
-      
                     Expanded(child: _SheetBody(scrollController: scrollCtrl)),
                   ],
                 ),
@@ -69,96 +73,48 @@ class _SheetHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Padding(
       padding: EdgeInsetsDirectional.only(
-        start: 20.w,
-        end: 20.w,
-        top: 6.h,
-        bottom: 2.h,
+        start: AppSpacing.s4.w,
+        end: AppSpacing.s1.w,
+        top: AppSpacing.s2.h,
       ),
       child: Column(
         children: [
           Container(
-            width: 40.w,
+            width: 36.w,
             height: 4.h,
             decoration: BoxDecoration(
-              color: ColorsManager.mediumGray,
-              borderRadius: BorderRadius.circular(2.r),
+              color: palette.border,
+              borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: AppSpacing.s2.h),
 
           Row(
             children: [
-              Container(
-                width: 36.w,
-                height: 36.w,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      ColorsManager.primaryPurple.withValues(alpha: 0.15),
-                      ColorsManager.primaryPurple.withValues(alpha: 0.05),
-                    ],
-                    begin: AlignmentDirectional.topStart,
-                    end: AlignmentDirectional.bottomEnd,
-                  ),
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-                child: Icon(
-                  Icons.add_task_rounded,
-                  size: 20.sp,
-                  color: ColorsManager.purpleText,
-                ),
-              ),
-              SizedBox(width: 10.w),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'إضافة عبادة',
-                      style: TextStyles.headlineSmall.copyWith(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 17.sp,
-                      ),
-                    ),
-                    SizedBox(height: 1.h),
+                    Text('إضافة عبادة', style: TextStyles.sectionTitle),
                     Text(
                       'اختر من العبادات أو أضف عبادة مخصصة',
-                      style: TextStyles.bodySmall.copyWith(
-                        color: ColorsManager.secondaryText,
-                        fontSize: 11.sp,
-                      ),
+                      style: TextStyles.caption.copyWith(color: palette.gray),
                     ),
                   ],
                 ),
               ),
-
-              Material(
-                color: ColorsManager.lightGray,
-                shape: const CircleBorder(),
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: () => Navigator.pop(context),
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.all(6.w),
-                    child: Icon(
-                      Icons.close_rounded,
-                      size: 20.sp,
-                      color: ColorsManager.secondaryText,
-                    ),
-                  ),
-                ),
+              AppIconButton(
+                tooltip: 'إغلاق',
+                icon: Icons.close_rounded,
+                onPressed: () => Navigator.pop(context),
               ),
             ],
           ),
-          SizedBox(height: 6.h),
-
-          Divider(
-            height: 1,
-            color: ColorsManager.mediumGray.withValues(alpha: 0.5),
-          ),
+          SizedBox(height: AppSpacing.s2.h),
+          Divider(height: 1, color: palette.border),
         ],
       ),
     );
@@ -179,44 +135,7 @@ class _SheetBody extends StatelessWidget {
   }
 
   void _showAddedSnackBar(BuildContext context, String title) {
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Directionality(
-            textDirection: TextDirection.rtl,
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.check_circle_rounded,
-                  color: ColorsManager.white,
-                  size: 20,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'تمت إضافة "$title"',
-                    style: const TextStyle(
-                      fontFamily: 'Cairo',
-                      color: ColorsManager.white,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          backgroundColor: ColorsManager.success,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          duration: const Duration(seconds: 2),
-          margin: const EdgeInsetsDirectional.symmetric(
-            horizontal: 16,
-            vertical: 12,
-          ),
-        ),
-      );
+    showInfoSnackbar(context, 'تمت إضافة "$title"');
   }
 
   void _openCustomDialog(BuildContext context) {
@@ -233,7 +152,9 @@ class _SheetBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final horizontalPadding = screenWidth >= 600 ? 32.w : 20.w;
+    final horizontalPadding =
+        screenWidth >= 600 ? AppSpacing.s8.w : AppSpacing.s4.w;
+    final palette = AppPaletteOverride.of(context);
 
     return BlocBuilder<RamadanTasksCubit, RamadanTasksState>(
       buildWhen: (prev, curr) {
@@ -253,8 +174,8 @@ class _SheetBody extends StatelessWidget {
           padding: EdgeInsetsDirectional.only(
             start: horizontalPadding,
             end: horizontalPadding,
-            top: 8.h,
-            bottom: 24.h,
+            top: AppSpacing.s3.h,
+            bottom: AppSpacing.s6.h,
           ),
           children: [
             if (sections.isEmpty)
@@ -266,41 +187,32 @@ class _SheetBody extends StatelessWidget {
                   section: sections[i],
                   onItemTap: (t) => _addTemplateTask(context, t),
                 ),
-                if (i < sections.length - 1) SizedBox(height: 4.h),
+                if (i < sections.length - 1) SizedBox(height: AppSpacing.s4.h),
               ],
 
-            SizedBox(height: 16.h),
+            SizedBox(height: AppSpacing.s4.h),
 
             Row(
               children: [
-                Expanded(
-                  child: Divider(
-                    color: ColorsManager.mediumGray.withValues(alpha: 0.4),
-                  ),
-                ),
+                Expanded(child: Divider(color: palette.border)),
                 Padding(
-                  padding: EdgeInsetsDirectional.symmetric(horizontal: 10.w),
+                  padding: EdgeInsetsDirectional.symmetric(
+                    horizontal: AppSpacing.s3.w,
+                  ),
                   child: Text(
                     'أو',
-                    style: TextStyles.bodySmall.copyWith(
-                      color: ColorsManager.secondaryText,
-                      fontSize: 11.sp,
-                    ),
+                    style: TextStyles.caption.copyWith(color: palette.gray),
                   ),
                 ),
-                Expanded(
-                  child: Divider(
-                    color: ColorsManager.mediumGray.withValues(alpha: 0.4),
-                  ),
-                ),
+                Expanded(child: Divider(color: palette.border)),
               ],
             ),
 
-            SizedBox(height: 12.h),
+            SizedBox(height: AppSpacing.s3.h),
 
             _CustomTaskButton(onTap: () => _openCustomDialog(context)),
 
-            SizedBox(height: 12.h),
+            SizedBox(height: AppSpacing.s3.h),
           ],
         );
       },
@@ -342,7 +254,7 @@ class _AnimatedSectionState extends State<_AnimatedSection> {
         _listKey.currentState?.removeItem(
           i,
           (context, animation) => _buildRemoving(removed, animation),
-          duration: const Duration(milliseconds: 300),
+          duration: AppMotion.base,
         );
       }
     }
@@ -352,7 +264,7 @@ class _AnimatedSectionState extends State<_AnimatedSection> {
         _items.add(item);
         _listKey.currentState?.insertItem(
           _items.length - 1,
-          duration: const Duration(milliseconds: 300),
+          duration: AppMotion.base,
         );
       }
     }
@@ -365,7 +277,7 @@ class _AnimatedSectionState extends State<_AnimatedSection> {
       child: FadeTransition(
         opacity: animation,
         child: Padding(
-          padding: EdgeInsetsDirectional.only(bottom: 4.h),
+          padding: EdgeInsetsDirectional.only(bottom: AppSpacing.s2.h),
           child: WorshipTile(
             title: item.title,
             icon: item.icon,
@@ -379,37 +291,30 @@ class _AnimatedSectionState extends State<_AnimatedSection> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: EdgeInsetsDirectional.only(
-            start: 4.w,
-            bottom: 6.h,
-            top: 2.h,
+            start: AppSpacing.s1.w,
+            bottom: AppSpacing.s2.h,
           ),
           child: Row(
             children: [
-              Container(
-                width: 28.w,
-                height: 28.w,
-                decoration: BoxDecoration(
-                  color: widget.section.accentColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(7.r),
-                ),
-                child: Icon(
-                  widget.section.icon,
-                  size: 15.sp,
-                  color: widget.section.accentColor,
-                ),
+              Icon(
+                widget.section.icon,
+                size: 20.r,
+                color: palette.secondaryText,
               ),
-              SizedBox(width: 8.w),
-              Text(
-                widget.section.title,
-                style: TextStyles.headlineSmall.copyWith(
-                  color: ColorsManager.primaryText,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15.sp,
+              SizedBox(width: AppSpacing.s2.w),
+              Semantics(
+                header: true,
+                child: Text(
+                  widget.section.title,
+                  style: TextStyles.titleLarge.copyWith(
+                    color: palette.primaryText,
+                  ),
                 ),
               ),
             ],
@@ -429,7 +334,7 @@ class _AnimatedSectionState extends State<_AnimatedSection> {
                 curve: Curves.easeOut,
               ),
               child: Padding(
-                padding: EdgeInsetsDirectional.only(bottom: 4.h),
+                padding: EdgeInsetsDirectional.only(bottom: AppSpacing.s2.h),
                 child: WorshipTile(
                   title: item.title,
                   icon: item.icon,
@@ -448,38 +353,25 @@ class _AnimatedSectionState extends State<_AnimatedSection> {
 class _AllAddedBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Container(
-      padding: EdgeInsetsDirectional.symmetric(
-        horizontal: 20.w,
-        vertical: 20.h,
-      ),
+      padding: EdgeInsetsDirectional.all(AppSpacing.s5.w),
       decoration: BoxDecoration(
-        color: ColorsManager.success.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14.r),
+        color: palette.successSoft,
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
       ),
       child: Column(
         children: [
-          Icon(
-            Icons.check_circle_rounded,
-            size: 36.sp,
-            color: ColorsManager.success,
-          ),
-          SizedBox(height: 8.h),
+          Icon(Icons.check_circle_rounded, size: 32.r, color: palette.success),
+          SizedBox(height: AppSpacing.s2.h),
           Text(
-            'ما شاء الله!',
-            style: TextStyles.headlineSmall.copyWith(
-              fontWeight: FontWeight.w700,
-              fontSize: 16.sp,
-              color: ColorsManager.success,
-            ),
+            'ما شاء الله',
+            style: TextStyles.titleLarge.copyWith(color: palette.primaryText),
           ),
-          SizedBox(height: 3.h),
+          SizedBox(height: AppSpacing.s1.h),
           Text(
             'تمت إضافة جميع العبادات المقترحة',
-            style: TextStyles.bodyMedium.copyWith(
-              color: ColorsManager.secondaryText,
-              fontSize: 13.sp,
-            ),
+            style: TextStyles.bodyMedium.copyWith(color: palette.secondaryText),
             textAlign: TextAlign.center,
           ),
         ],
@@ -494,40 +386,37 @@ class _CustomTaskButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Material(
-      color: Colors.transparent,
+      color: palette.cardBackground,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
+        side: BorderSide(color: palette.border),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14.r),
-        child: Container(
+        child: Padding(
           padding: EdgeInsetsDirectional.symmetric(
-            horizontal: 14.w,
-            vertical: 12.h,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(
-              color: ColorsManager.primaryPurple.withValues(alpha: 0.25),
-              width: 1.5,
-            ),
-            color: ColorsManager.primaryPurple.withValues(alpha: 0.04),
+            horizontal: AppSpacing.s4.w,
+            vertical: AppSpacing.s3.h,
           ),
           child: Row(
             children: [
               Container(
-                width: 38.w,
-                height: 38.w,
+                width: 36.r,
+                height: 36.r,
                 decoration: BoxDecoration(
-                  color: ColorsManager.primaryPurple.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
+                  color: palette.primarySoft,
+                  borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Icon(
                   Icons.edit_note_rounded,
-                  size: 20.sp,
-                  color: ColorsManager.purpleText,
+                  size: 20.r,
+                  color: palette.purpleText,
                 ),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: AppSpacing.s3.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -535,26 +424,20 @@ class _CustomTaskButton extends StatelessWidget {
                     Text(
                       'إضافة عبادة مخصصة',
                       style: TextStyles.titleSmall.copyWith(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14.sp,
-                        color: ColorsManager.purpleText,
+                        color: palette.purpleText,
                       ),
                     ),
-                    SizedBox(height: 1.h),
                     Text(
                       'أضف عبادتك الخاصة بعنوان ووصف',
-                      style: TextStyles.bodySmall.copyWith(
-                        color: ColorsManager.secondaryText,
-                        fontSize: 11.sp,
-                      ),
+                      style: TextStyles.caption.copyWith(color: palette.gray),
                     ),
                   ],
                 ),
               ),
               Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 14.sp,
-                color: ColorsManager.primaryPurple.withValues(alpha: 0.5),
+                Icons.chevron_right_rounded,
+                size: 20.r,
+                color: palette.gray,
               ),
             ],
           ),

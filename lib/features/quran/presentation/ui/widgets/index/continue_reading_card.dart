@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
-import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
 import 'package:mishkat_almasabih/features/quran/domain/entities/quran_juz.dart';
 import 'package:mishkat_almasabih/features/quran/domain/entities/quran_metrics.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_index/quran_index_cubit.dart';
@@ -59,10 +59,10 @@ class _ContinueReadingHero extends StatelessWidget {
         QuranJuz.containingPage(state.juzList, page)?.number;
     final title = surah == null ? 'القرآن الكريم' : 'سورة ${surah.nameArabic}';
 
-    final muted = ColorsManager.white.withValues(alpha: 0.78);
-    final small = TextStyles.labelSmall.copyWith(
-      fontWeight: FontWeight.w600,
-      color: muted,
+    final palette = AppPaletteOverride.of(context);
+    final small = TextStyles.caption.copyWith(
+      color: palette.secondaryText,
+      fontFeatures: const [FontFeature.tabularFigures()],
     );
 
     return Semantics(
@@ -73,103 +73,111 @@ class _ContinueReadingHero extends StatelessWidget {
               : 'تابع القراءة: $title، الصفحة ${toArabicNumerals(page)}',
       onTap: () => onOpenPage(page),
       excludeSemantics: true,
-      child: HeroSurface(
-        radius: 24.r,
-        padding: EdgeInsets.all(16.r),
-        imageOpacity: 0.18,
-        onTap: () => onOpenPage(page),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
+      child: Material(
+        color: palette.cardBackground,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
+          side: BorderSide(color: palette.border),
+        ),
+        child: InkWell(
+          onTap: () => onOpenPage(page),
+          child: Padding(
+            padding: EdgeInsets.all(16.r),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            lastRead == null
+                                ? 'ابدأ القراءة'
+                                : 'تابع من حيث توقفت',
+                            style: TextStyles.caption.copyWith(
+                              color: palette.gray,
+                            ),
+                          ),
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyles.arabicTitle.copyWith(
+                              fontSize: 22.sp,
+                              color: palette.primaryGold,
+                            ),
+                          ),
+                          Text(
+                            juz == null
+                                ? 'الصفحة ${toArabicNumerals(page)}'
+                                : juzTitle(juz),
+                            style: TextStyles.titleSmall.copyWith(
+                              color: palette.secondaryText,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+                    Container(
+                      width: 48.r,
+                      height: 48.r,
+                      decoration: BoxDecoration(
+                        color: palette.goldSoft,
+                        borderRadius: BorderRadius.circular(AppRadius.md.r),
+                      ),
+                      child: Icon(
+                        Icons.auto_stories_rounded,
+                        size: 24.r,
+                        color: palette.primaryGold,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 12.h),
+                if (lastRead == null)
+                  Text(
+                    [
+                      arabicCount(QuranMetrics.surahCount, ArabicNoun.surah),
+                      arabicCount(QuranMetrics.juzCount, ArabicNoun.juz),
+                      arabicCount(QuranMetrics.pageCount, ArabicNoun.page),
+                    ].join(' · '),
+                    style: small,
+                  )
+                else ...[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    child: LinearProgressIndicator(
+                      value: page / QuranMetrics.pageCount,
+                      minHeight: 6.h,
+                      color: palette.primaryGold,
+                      backgroundColor: palette.lightGray,
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  Row(
                     children: [
-                      Text(
-                        lastRead == null ? 'ابدأ القراءة' : 'تابع من حيث توقفت',
-                        style: TextStyles.caption.copyWith(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w600,
-                          color: muted,
+                      Expanded(
+                        child: Text(
+                          'الصفحة ${toArabicNumerals(page)} من '
+                          '${toArabicNumerals(QuranMetrics.pageCount)}',
+                          style: small,
                         ),
                       ),
                       Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyles.sectionTitle.copyWith(
-                          color: ColorsManager.white,
-                        ),
-                      ),
-                      Text(
-                        juz == null
-                            ? 'الصفحة ${toArabicNumerals(page)}'
-                            : juzTitle(juz),
-                        style: TextStyles.titleSmall.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: ColorsManager.goldBright,
-                        ),
+                        '${toArabicNumerals(page * 100 ~/ QuranMetrics.pageCount)}٪'
+                        ' من المصحف',
+                        style: small,
                       ),
                     ],
                   ),
-                ),
-                SizedBox(width: 12.w),
-                Container(
-                  width: 48.r,
-                  height: 48.r,
-                  decoration: BoxDecoration(
-                    color: ColorsManager.goldBright,
-                    borderRadius: BorderRadius.circular(16.r),
-                  ),
-                  child: Icon(
-                    Icons.auto_stories_rounded,
-                    size: 28.r,
-                    color: ColorsManager.onGoldBright,
-                  ),
-                ),
+                ],
               ],
             ),
-            SizedBox(height: 12.h),
-            if (lastRead == null)
-              Text(
-                [
-                  arabicCount(QuranMetrics.surahCount, ArabicNoun.surah),
-                  arabicCount(QuranMetrics.juzCount, ArabicNoun.juz),
-                  arabicCount(QuranMetrics.pageCount, ArabicNoun.page),
-                ].join(' · '),
-                style: small,
-              )
-            else ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(3.r),
-                child: LinearProgressIndicator(
-                  value: page / QuranMetrics.pageCount,
-                  minHeight: 6.h,
-                  color: ColorsManager.goldBright,
-                  backgroundColor: ColorsManager.white.withValues(alpha: 0.18),
-                ),
-              ),
-              SizedBox(height: 6.h),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'الصفحة ${toArabicNumerals(page)} من '
-                      '${toArabicNumerals(QuranMetrics.pageCount)}',
-                      style: small,
-                    ),
-                  ),
-                  Text(
-                    '${toArabicNumerals(page * 100 ~/ QuranMetrics.pageCount)}٪'
-                    ' من المصحف',
-                    style: small,
-                  ),
-                ],
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );
@@ -181,14 +189,15 @@ class _HeroShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Shimmer.fromColors(
-      baseColor: ColorsManager.shimmerBase,
-      highlightColor: ColorsManager.shimmerHighlight,
+      baseColor: palette.shimmerBase,
+      highlightColor: palette.shimmerHighlight,
       child: Container(
         height: 132.h,
         decoration: BoxDecoration(
-          color: ColorsManager.shimmerBase,
-          borderRadius: BorderRadius.circular(24.r),
+          color: palette.shimmerBase,
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
         ),
       ),
     );

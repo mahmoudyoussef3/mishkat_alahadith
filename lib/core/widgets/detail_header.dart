@@ -41,7 +41,7 @@ class DetailHeader extends StatelessWidget {
                 : null,
       ),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 12.h),
+        padding: EdgeInsets.fromLTRB(4.w, 4.h, 4.w, 8.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -52,8 +52,8 @@ class DetailHeader extends StatelessWidget {
                   icon: Icons.arrow_back_rounded,
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
-                if (leading != null) ...[SizedBox(width: 10.w), leading!],
-                SizedBox(width: 10.w),
+                if (leading != null) ...[SizedBox(width: 8.w), leading!],
+                SizedBox(width: 4.w),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,9 +64,8 @@ class DetailHeader extends StatelessWidget {
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyles.sectionTitle.copyWith(
-                            fontSize: 17.sp,
-                            height: 1.3,
+                          style: TextStyles.titleLarge.copyWith(
+                            height: 1.4,
                             color: palette.primaryText,
                           ),
                         ),
@@ -77,16 +76,22 @@ class DetailHeader extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyles.caption.copyWith(
-                            color: palette.secondaryText,
+                            color: palette.gray,
                           ),
                         ),
                     ],
                   ),
                 ),
-                for (final action in actions) ...[SizedBox(width: 8.w), action],
+                for (final action in actions) ...[SizedBox(width: 4.w), action],
               ],
             ),
-            if (bottom != null) ...[SizedBox(height: 12.h), bottom],
+            if (bottom != null) ...[
+              SizedBox(height: 8.h),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12.w),
+                child: bottom,
+              ),
+            ],
           ],
         ),
       ),

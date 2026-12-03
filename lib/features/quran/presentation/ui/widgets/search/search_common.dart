@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// A state message that stays reachable above the keyboard.
@@ -25,21 +26,22 @@ class QuranSearchResultsShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final block = ColorsManager.shimmerBase;
+    final palette = AppPaletteOverride.of(context);
+    final block = palette.shimmerBase;
     return Shimmer.fromColors(
-      baseColor: ColorsManager.shimmerBase,
-      highlightColor: ColorsManager.shimmerHighlight,
+      baseColor: palette.shimmerBase,
+      highlightColor: palette.shimmerHighlight,
       child: ListView.separated(
         physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 24.h),
+        padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 24.h),
         itemCount: 4,
-        separatorBuilder: (_, __) => SizedBox(height: 10.h),
+        separatorBuilder: (_, __) => SizedBox(height: 12.h),
         itemBuilder:
             (context, index) => Container(
               height: 128.h,
               decoration: BoxDecoration(
                 color: block,
-                borderRadius: BorderRadius.circular(20.r),
+                borderRadius: BorderRadius.circular(AppRadius.lg.r),
               ),
             ),
       ),

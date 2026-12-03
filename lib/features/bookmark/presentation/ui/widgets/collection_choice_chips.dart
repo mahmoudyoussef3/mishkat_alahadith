@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/theming/bookmark_decorations.dart';
-import 'package:mishkat_almasabih/core/theming/bookmark_styles.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
+import 'package:mishkat_almasabih/core/widgets/filter_pill.dart';
 
+/// The reader's collections as single-choice pills.
 class CollectionsChoiceChips extends StatelessWidget {
   final List<String> collections;
   final String selectedCollection;
@@ -18,40 +19,20 @@ class CollectionsChoiceChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.s3),
       decoration: BookmarkDecorations.collectionsContainer(),
       child: Wrap(
-        spacing: 10,
-        runSpacing: 10,
+        spacing: AppSpacing.s2,
+        runSpacing: AppSpacing.s2,
         alignment: WrapAlignment.center,
-        children:
-            collections.map((c) {
-              final isSelected = selectedCollection == c;
-              return ChoiceChip(
-                showCheckmark: false,
-                label: Text(
-                  c.isEmpty ? "بدون اسم" : c,
-                  style: BookmarkTextStyles.collectionChipText(
-                    isSelected: isSelected,
-                  ),
-                ),
-                selected: isSelected,
-                selectedColor: ColorsManager.primaryPurple,
-                backgroundColor: ColorsManager.secondaryBackground,
-                elevation: isSelected ? 3 : 0,
-                pressElevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  side: BorderSide(
-                    color:
-                        isSelected
-                            ? ColorsManager.primaryPurple
-                            : ColorsManager.mediumGray,
-                  ),
-                ),
-                onSelected: (_) => onSelected(c),
-              );
-            }).toList(),
+        children: [
+          for (final c in collections)
+            FilterPill(
+              label: c.isEmpty ? "بدون اسم" : c,
+              selected: selectedCollection == c,
+              onTap: () => onSelected(c),
+            ),
+        ],
       ),
     );
   }

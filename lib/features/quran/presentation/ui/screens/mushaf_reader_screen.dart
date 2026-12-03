@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
@@ -416,9 +418,31 @@ class _ReaderLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    // The page's lines as blocks on the reader's paper while it opens.
     return Scaffold(
-      backgroundColor: MushafPalette.of(AppPaletteOverride.of(context)).paper,
-      body: const Center(child: CircularProgressIndicator()),
+      backgroundColor: MushafPalette.of(palette).paper,
+      body: SafeArea(
+        child: Semantics(
+          label: 'جارٍ التحميل',
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(24.w, 72.h, 24.w, 24.h),
+            child: Column(
+              children: [
+                for (var i = 0; i < 12; i++)
+                  Container(
+                    height: 16.h,
+                    margin: EdgeInsets.only(bottom: 20.h),
+                    decoration: BoxDecoration(
+                      color: palette.shimmerBase,
+                      borderRadius: BorderRadius.circular(AppRadius.sm.r),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

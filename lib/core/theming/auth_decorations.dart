@@ -1,31 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'colors.dart';
+import 'mishkat_tokens.dart';
 
+/// Shapes of the sign-in and sign-up screens. Flat: no glows or shadows.
 class AuthDecorations {
   AuthDecorations._();
 
-  static BoxDecoration logoCircle() => BoxDecoration(
-    shape: BoxShape.circle,
-    color: ColorsManager.primaryPurple,
-    boxShadow: [
-      BoxShadow(
-        color: ColorsManager.primaryPurple.withOpacity(0.3),
-        blurRadius: 20,
-        spreadRadius: 5,
-        offset: const Offset(0, 10),
-      ),
-    ],
-  );
-
+  /// Shape of a full-width sign-in option.
   static ShapeDecoration socialCardShape() => ShapeDecoration(
     color: ColorsManager.cardBackground,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.md.r),
+      side: BorderSide(color: ColorsManager.border),
+    ),
   );
 
   static BoxDecoration suffixIconChip(Color accent) => BoxDecoration(
     color: ColorsManager.lightGray,
-    borderRadius: BorderRadius.circular(12.r),
-    border: Border.all(color: accent.withOpacity(0.2)),
+    borderRadius: BorderRadius.circular(AppRadius.sm.r),
   );
 }

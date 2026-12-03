@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/domain/entities/explained_hadith.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/answer_view.dart';
 import 'package:mishkat_almasabih/core/widgets/segmented_tabs.dart';
@@ -85,15 +86,10 @@ class _ExplanationTabsState extends State<ExplanationTabs> {
           ] else
             Padding(
               padding: EdgeInsets.only(bottom: 8.h),
-              child: Text(
-                _label(sections.first),
-                style: TextStyles.titleMedium.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              child: Text(_label(sections.first), style: TextStyles.titleLarge),
             ),
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
+            duration: AppMotion.base,
             child: KeyedSubtree(
               key: ValueKey(sections[index]),
               child: _content(sections[index]),
@@ -112,10 +108,7 @@ class _ExplanationTabsState extends State<ExplanationTabs> {
           hadith.explanation!.trim(),
           part: SpeechPart.explanation,
           scaled: false,
-          style: TextStyles.explanationBody.copyWith(
-            fontWeight: FontWeight.w500,
-            height: 2,
-          ),
+          style: TextStyles.explanationBody,
         ),
       ),
       _Section.lessons => _Lessons(
@@ -181,14 +174,18 @@ class _WordMeaning extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final explanation = meaning.meaning?.trim();
+    // Being read aloud: the indigo selection wash, not gold (gold is
+    // reserved for the Quran).
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
+      duration: AppMotion.base,
+      curve: AppMotion.curve,
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
       decoration: BoxDecoration(
-        color: active ? ColorsManager.goldSoft : ColorsManager.cardBackground,
-        borderRadius: BorderRadius.circular(14.r),
+        color:
+            active ? ColorsManager.primarySoft : ColorsManager.cardBackground,
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
         border: Border.all(
-          color: active ? ColorsManager.goldBright : ColorsManager.border,
+          color: active ? ColorsManager.focus : ColorsManager.border,
         ),
       ),
       child: Column(
@@ -197,11 +194,8 @@ class _WordMeaning extends StatelessWidget {
         children: [
           Text(
             meaning.word!.trim(),
-            style: TextStyles.readingMedium.copyWith(
-              fontSize: 16.sp,
-              height: 1.6,
-              fontWeight: FontWeight.w700,
-              color: ColorsManager.purpleText,
+            style: TextStyles.matnChapter.copyWith(
+              color: ColorsManager.darkPurpleText,
             ),
           ),
           if (explanation != null && explanation.isNotEmpty)

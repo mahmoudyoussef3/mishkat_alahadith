@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/functions.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
@@ -20,8 +21,10 @@ import 'package:share_plus/share_plus.dart';
 import 'azkar_audio_button.dart';
 import 'zikr_counter_button.dart';
 
-/// One zikr to read and count: tapping the card or its counter counts one
-/// repetition, and the card turns green once it is said as often as asked.
+/// One zikr to read and count: the text in Amiri, what is left to say under
+/// a hairline, and the large round counter. Tapping the card or its counter
+/// counts one repetition; the card turns green once it is said as often as
+/// asked. [onPrevious] and [onNext] move to the neighbouring azkar.
 ///
 /// Only this card rebuilds as its own count changes.
 class ZikrCard extends StatelessWidget {
@@ -31,6 +34,8 @@ class ZikrCard extends StatelessWidget {
     required this.zikr,
     required this.position,
     required this.settings,
+    this.onPrevious,
+    this.onNext,
   });
 
   final AzkarCategory category;
@@ -39,6 +44,12 @@ class ZikrCard extends StatelessWidget {
   /// Its place in the chapter, from 1.
   final int position;
   final AzkarSettings settings;
+
+  /// Null on the first zikr.
+  final VoidCallback? onPrevious;
+
+  /// Null on the last zikr.
+  final VoidCallback? onNext;
 
   @override
   Widget build(BuildContext context) {
@@ -55,18 +66,18 @@ class ZikrCard extends StatelessWidget {
           color: done ? palette.successSoft : palette.cardBackground,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22.r),
-            side: BorderSide(
-              color:
-                  done
-                      ? palette.success.withValues(alpha: 0.45)
-                      : palette.border,
-            ),
+            borderRadius: BorderRadius.circular(AppRadius.lg.r),
+            side: BorderSide(color: palette.border),
           ),
           child: InkWell(
             onTap: done ? null : count,
             child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(16.w, 12.h, 10.w, 16.h),
+              padding: EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.s5.w,
+                AppSpacing.s2.h,
+                AppSpacing.s2.w,
+                AppSpacing.s5.h,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -77,75 +88,100 @@ class ZikrCard extends StatelessWidget {
                         '${toArabicDigits('${category.azkar.length}')}',
                       ),
                       if (zikr.isRepeated) ...[
-                        SizedBox(width: 6.w),
+                        SizedBox(width: AppSpacing.s2.w),
                         AppBadge(
                           label: repetitionLabel(zikr.count),
                           icon: Icons.repeat_rounded,
-                          background: palette.goldSoft,
-                          foreground: palette.goldInk,
+                          background: palette.lightGray,
+                          foreground: palette.secondaryText,
                         ),
                       ],
                       const Spacer(),
                       if (audio != null)
-                        AzkarAudioButton(
-                          track: audio,
-                          tooltip: 'استماع للذكر',
-                          size: 36.r,
-                        ),
+                        AzkarAudioButton(track: audio, tooltip: 'استماع للذكر'),
                       AppIconButton(
                         tooltip: 'نسخ',
-                        icon: Icons.content_copy_rounded,
+                        icon: Icons.content_copy_outlined,
                         variant: AppIconButtonVariant.ghost,
-                        size: 36.r,
                         onPressed: () => _copy(context),
                       ),
                       Builder(
                         builder:
                             (buttonContext) => AppIconButton(
                               tooltip: 'مشاركة',
-                              icon: Icons.share_rounded,
+                              icon: Icons.share_outlined,
                               variant: AppIconButtonVariant.ghost,
-                              size: 36.r,
                               onPressed: () => _share(buttonContext),
                             ),
                       ),
                     ],
                   ),
-                  SizedBox(height: 10.h),
                   Padding(
-                    padding: EdgeInsetsDirectional.only(end: 6.w),
+                    padding: EdgeInsetsDirectional.only(
+                      top: AppSpacing.s3.h,
+                      end: AppSpacing.s3.w,
+                    ),
                     child: Text(
                       zikr.text,
-                      style: TextStyles.readingMedium.copyWith(
-                        fontSize: 19.sp * settings.fontScale.factor,
-                        height: 2.0,
+                      textAlign: TextAlign.center,
+                      style: TextStyles.readingLarge.copyWith(
+                        fontSize: 24.sp * settings.fontScale.factor,
                         color:
                             done ? palette.secondaryText : palette.primaryText,
                       ),
                     ),
                   ),
-                  SizedBox(height: 14.h),
-                  Row(
-                    children: [
-                      ZikrCounterButton(
-                        said: said,
-                        count: zikr.count,
-                        onPressed: done ? null : count,
-                      ),
-                      SizedBox(width: 12.w),
-                      Expanded(child: _Status(zikr: zikr, said: said)),
-                      if (said > 0)
-                        AppIconButton(
-                          tooltip: 'إعادة عدّ هذا الذكر',
-                          icon: Icons.restart_alt_rounded,
-                          variant: AppIconButtonVariant.ghost,
-                          size: 36.r,
-                          onPressed:
-                              () => context.read<AzkarReaderCubit>().resetZikr(
-                                zikr.id,
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(end: AppSpacing.s3.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(height: AppSpacing.s4.h),
+                        Divider(height: 1, color: palette.border),
+                        SizedBox(height: AppSpacing.s2.h),
+                        Row(
+                          children: [
+                            Expanded(child: _Status(zikr: zikr, said: said)),
+                            if (said > 0)
+                              AppIconButton(
+                                tooltip: 'إعادة عدّ هذا الذكر',
+                                icon: Icons.restart_alt_rounded,
+                                variant: AppIconButtonVariant.ghost,
+                                onPressed:
+                                    () => context
+                                        .read<AzkarReaderCubit>()
+                                        .resetZikr(zikr.id),
                               ),
+                          ],
                         ),
-                    ],
+                        SizedBox(height: AppSpacing.s4.h),
+                        Center(
+                          child: ZikrCounterButton(
+                            said: said,
+                            count: zikr.count,
+                            onPressed: done ? null : count,
+                          ),
+                        ),
+                        SizedBox(height: AppSpacing.s6.h),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: onPrevious,
+                                child: const Text('السابق'),
+                              ),
+                            ),
+                            SizedBox(width: AppSpacing.s3.w),
+                            Expanded(
+                              child: FilledButton(
+                                onPressed: onNext,
+                                child: const Text('التالي'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -203,6 +239,7 @@ class _Status extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     final done = said >= zikr.count;
+    // The counter already shows "من N" once counting has started.
     final (title, subtitle) =
         done
             ? ('تمّ بحمد الله', null)
@@ -211,25 +248,23 @@ class _Status extends StatelessWidget {
               zikr.isRepeated ? 'اضغط للعدّ' : 'اضغط بعد قراءته',
               zikr.isRepeated ? repetitionLabel(zikr.count) : null,
             )
-            : (
-              'بقي ${repetitionLabel(zikr.count - said)}',
-              'من ${toArabicDigits('${zikr.count}')}',
-            );
+            : ('بقي ${repetitionLabel(zikr.count - said)}', null);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           title,
-          style: TextStyles.titleSmall.copyWith(
-            fontWeight: FontWeight.w700,
-            color: done ? palette.success : palette.primaryText,
+          style: TextStyles.bodyMedium.copyWith(
+            fontWeight: FontWeight.w600,
+            color: done ? palette.success : palette.secondaryText,
           ),
         ),
         if (subtitle != null)
           Text(
             subtitle,
-            style: TextStyles.caption.copyWith(color: palette.secondaryText),
+            style: TextStyles.caption.copyWith(color: palette.gray),
           ),
       ],
     );

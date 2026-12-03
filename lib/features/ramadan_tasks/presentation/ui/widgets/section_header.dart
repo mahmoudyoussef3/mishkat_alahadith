@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
 
 class SectionHeader extends StatelessWidget {
   final String title;
@@ -13,24 +12,13 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(title, style: TextStyles.headlineSmall),
-        const Spacer(),
-        Container(
-          padding: EdgeInsetsDirectional.symmetric(
-            horizontal: 10.w,
-            vertical: 4.h,
-          ),
-          decoration: BoxDecoration(
-            color: ColorsManager.primaryPurple.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(8.r),
-          ),
-          child: Text(
-            '$count',
-            style: TextStyles.titleSmall.copyWith(
-              color: ColorsManager.purpleText,
-            ),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(title, style: TextStyles.sectionTitle),
           ),
         ),
+        AppBadge.tag('$count'),
       ],
     );
   }

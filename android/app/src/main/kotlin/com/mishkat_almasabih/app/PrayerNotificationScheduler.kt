@@ -45,7 +45,7 @@ object PrayerNotificationScheduler {
     private const val CHANNEL_NAME = "Prayer Time Notifications"
     private const val CHANNEL_DESCRIPTION = "Exact prayer time reminders"
     // Brand purple used to tint the notification's small icon and app name.
-    private val BRAND_ACCENT_COLOR = Color.parseColor("#7440E9")
+    private val BRAND_ACCENT_COLOR = Color.parseColor("#3B2F7A")
     const val EXTRA_NOTIFICATION_ID = "extra_notification_id"
     const val EXTRA_PRAYER_KEY = "extra_prayer_key"
     const val EXTRA_PRAYER_LABEL = "extra_prayer_label"

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
@@ -36,7 +37,7 @@ class ConversionResultCard extends StatelessWidget {
     final astronomical = result.astronomical;
 
     return UmmahCard(
-      padding: EdgeInsets.all(18.r),
+      padding: EdgeInsets.all(AppSpacing.s5.r),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -46,16 +47,15 @@ class ConversionResultCard extends StatelessWidget {
                 child: Text(
                   toHijri ? 'التاريخ الهجري' : 'التاريخ الميلادي',
                   style: TextStyles.caption.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: palette.secondaryText,
                   ),
                 ),
               ),
               AppIconButton(
                 tooltip: 'نسخ التاريخ',
-                icon: Icons.copy_rounded,
+                icon: Icons.copy_outlined,
                 variant: AppIconButtonVariant.ghost,
-                size: 36.r,
                 onPressed:
                     () => UmmahShare.copy(context, '$answer\nالموافق $source'),
               ),
@@ -65,7 +65,8 @@ class ConversionResultCard extends StatelessWidget {
             answer,
             style: TextStyles.sectionTitle.copyWith(
               fontSize: 24.sp,
-              color: palette.purpleText,
+              color: palette.primaryText,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           if (toHijri && calendar.hijri.formatted.isNotEmpty)
@@ -73,20 +74,17 @@ class ConversionResultCard extends StatelessWidget {
               calendar.hijri.formatted,
               style: TextStyles.caption.copyWith(color: palette.secondaryText),
             ),
-          SizedBox(height: 8.h),
+          SizedBox(height: AppSpacing.s2.h),
           Text(
             'الموافق $source',
-            style: TextStyles.titleSmall.copyWith(
-              fontWeight: FontWeight.w600,
-              color: palette.primaryText,
-            ),
+            style: TextStyles.bodyMedium.copyWith(color: palette.secondaryText),
           ),
           if (daysInMonth != null) ...[
-            SizedBox(height: 10.h),
+            SizedBox(height: AppSpacing.s3.h),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: UmmahChip(
-                icon: Icons.date_range_rounded,
+                icon: Icons.date_range_outlined,
                 label:
                     '${hijriMonthArabic(calendar.hijri.month)} '
                     '${formatDayCount(daysInMonth)}',
@@ -94,9 +92,9 @@ class ConversionResultCard extends StatelessWidget {
             ),
           ],
           if (astronomical != null) ...[
-            SizedBox(height: 14.h),
+            SizedBox(height: AppSpacing.s4.h),
             Container(height: 1, color: palette.border),
-            SizedBox(height: 12.h),
+            SizedBox(height: AppSpacing.s3.h),
             _AstronomicalCheck(calendar: calendar, astronomical: astronomical),
           ],
         ],
@@ -131,36 +129,32 @@ class _AstronomicalCheck extends StatelessWidget {
       children: [
         Text(
           'التحقق الفلكي',
-          style: TextStyles.titleSmall.copyWith(
-            fontWeight: FontWeight.w800,
-            color: palette.primaryText,
-          ),
+          style: TextStyles.titleSmall.copyWith(color: palette.primaryText),
         ),
-        SizedBox(height: 8.h),
+        SizedBox(height: AppSpacing.s2.h),
         Wrap(
-          spacing: 8.w,
-          runSpacing: 6.h,
+          spacing: AppSpacing.s2.w,
+          runSpacing: AppSpacing.s2.h,
           children: [
             UmmahChip(
-              icon: agrees ? Icons.verified_rounded : Icons.info_rounded,
+              icon:
+                  agrees ? Icons.verified_outlined : Icons.info_outline_rounded,
               label:
                   agrees
                       ? 'يتطابق مع الحساب الفلكي'
                       : 'الحساب الفلكي: ${formatHijriArabic(a)}',
-              foreground: agrees ? palette.success : palette.goldInk,
-              background: agrees ? palette.successSoft : palette.goldSoft,
+              foreground: agrees ? palette.success : palette.secondaryText,
+              background: agrees ? palette.successSoft : palette.lightGray,
             ),
             if (astronomical.isSacredMonth)
-              UmmahChip(
-                icon: Icons.star_rounded,
+              const UmmahChip(
+                icon: Icons.star_outline_rounded,
                 label: 'من الأشهر الحُرُم',
-                foreground: palette.goldInk,
-                background: palette.goldSoft,
               ),
           ],
         ),
         if (monthNote != null) ...[
-          SizedBox(height: 8.h),
+          SizedBox(height: AppSpacing.s2.h),
           CalendarLatinText(
             monthNote,
             style: TextStyles.caption.copyWith(

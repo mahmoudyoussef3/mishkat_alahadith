@@ -3,7 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_category.dart';
@@ -56,10 +57,12 @@ class _SuggestionHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = ColorsManager.white.withValues(alpha: 0.78);
-    final small = TextStyles.labelSmall.copyWith(
-      fontWeight: FontWeight.w600,
+    final palette = AppPaletteOverride.of(context);
+    final muted = palette.onHeaderMuted;
+    final small = TextStyles.caption.copyWith(
+      fontSize: 13.sp,
       color: muted,
+      fontFeatures: const [FontFeature.tabularFigures()],
     );
     final percent = (progress.fraction * 100).round();
     void open() => openAzkarReader(context, categoryId: category.id);
@@ -70,9 +73,6 @@ class _SuggestionHero extends StatelessWidget {
       onTap: open,
       excludeSemantics: true,
       child: HeroSurface(
-        radius: 24.r,
-        padding: EdgeInsets.all(20.r),
-        imageOpacity: 0.28,
         onTap: open,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -85,74 +85,66 @@ class _SuggestionHero extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Icon(
-                            timeOfDay.icon,
-                            size: 16.r,
-                            color: ColorsManager.goldBright,
-                          ),
-                          SizedBox(width: 6.w),
+                          Icon(timeOfDay.icon, size: 16.r, color: muted),
+                          SizedBox(width: AppSpacing.s2.w),
                           Flexible(
                             child: Text(
                               timeOfDay.label,
                               style: TextStyles.caption.copyWith(
                                 fontSize: 13.sp,
-                                fontWeight: FontWeight.w600,
                                 color: muted,
                               ),
                             ),
                           ),
                         ],
                       ),
-                      SizedBox(height: 2.h),
+                      SizedBox(height: AppSpacing.s1.h),
                       Text(
                         category.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyles.screenTitle.copyWith(
                           fontSize: 22.sp,
-                          color: ColorsManager.white,
+                          color: palette.onHeader,
                         ),
                       ),
                       Text(
                         '${arabicCount(category.azkar.length, ArabicNoun.zikr)}'
                         ' · $kHisnAlMuslim',
-                        style: TextStyles.titleSmall.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: ColorsManager.goldBright,
-                        ),
+                        style: TextStyles.bodyMedium.copyWith(color: muted),
                       ),
                     ],
                   ),
                 ),
-                SizedBox(width: 12.w),
+                SizedBox(width: AppSpacing.s3.w),
                 Container(
-                  width: 52.r,
-                  height: 52.r,
+                  width: AppSizes.button.r,
+                  height: AppSizes.button.r,
                   decoration: BoxDecoration(
-                    color: ColorsManager.goldBright,
-                    borderRadius: BorderRadius.circular(16.r),
+                    color: palette.onHeader,
+                    borderRadius: BorderRadius.circular(AppRadius.md.r),
                   ),
                   child: Icon(
                     progress.isComplete
                         ? Icons.done_all_rounded
                         : Icons.play_arrow_rounded,
-                    size: 28.r,
-                    color: ColorsManager.onGoldBright,
+                    size: 26.r,
+                    color: palette.heroBackground,
                   ),
                 ),
               ],
             ),
-            SizedBox(height: 18.h),
+            SizedBox(height: AppSpacing.s4.h),
             ClipRRect(
-              borderRadius: BorderRadius.circular(3.r),
+              borderRadius: BorderRadius.circular(2.r),
               child: LinearProgressIndicator(
                 value: progress.fraction,
-                minHeight: 6.h,
-                color: ColorsManager.goldBright,
-                backgroundColor: ColorsManager.white.withValues(alpha: 0.18),
+                minHeight: 4.h,
+                color: palette.onHeader,
+                backgroundColor: muted.withValues(alpha: 0.24),
               ),
             ),
-            SizedBox(height: 6.h),
+            SizedBox(height: AppSpacing.s2.h),
             Row(
               children: [
                 Expanded(
