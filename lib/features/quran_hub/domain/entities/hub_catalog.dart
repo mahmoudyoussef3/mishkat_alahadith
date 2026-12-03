@@ -72,12 +72,16 @@ class HubReciter {
   final ReciterStyle style;
   final bool supportsAyahAudio;
 
+  /// Whether each surah is recorded as one file, which can be downloaded.
+  final bool supportsSurahAudio;
+
   const HubReciter({
     required this.id,
     required this.name,
     required this.nameArabic,
     required this.style,
     this.supportsAyahAudio = true,
+    this.supportsSurahAudio = true,
   });
 
   /// The Arabic name, or the English one when the API has none.

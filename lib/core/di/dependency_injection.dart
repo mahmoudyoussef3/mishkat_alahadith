@@ -447,8 +447,6 @@ import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/r
 import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/timetable_home/prayer_timetable_home_cubit.dart';
 import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/timetable_settings/timetable_settings_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_hub_preferences_local_datasource.dart';
-import 'package:mishkat_almasabih/features/quran_hub/data/datasources/reciter_photo_local_datasource.dart';
-import 'package:mishkat_almasabih/features/quran_hub/data/datasources/reciter_photo_remote_datasource.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/repos/reciter_photos_repo_impl.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/repos/reciter_photos_repo.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/reciter_photos_use_case.dart';
@@ -460,6 +458,11 @@ import 'package:mishkat_almasabih/features/quran_hub/data/repos/quran_hub_prefer
 import 'package:mishkat_almasabih/features/quran_hub/data/repos/quran_hub_repo_impl.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/repos/quran_listen_player_repo_impl.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/repos/quran_study_repo_impl.dart';
+import 'package:mishkat_almasabih/features/quran_hub/data/datasources/surah_downloads_local_datasource.dart';
+import 'package:mishkat_almasabih/features/quran_hub/data/repos/surah_downloads_repo_impl.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/repos/surah_downloads_repo.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/surah_download_use_cases.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/downloads/surah_downloads_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/repos/quran_hub_repos.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_hub_preferences_use_cases.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_hub_use_cases.dart';
@@ -1749,13 +1752,24 @@ void _registerQuranHub() {
   getIt.registerLazySingleton<QuranListenPlayerRepo>(
     () => QuranListenPlayerRepoImpl(QuranListenPlayerDataSource(getIt())),
   );
-
-  getIt.registerLazySingleton<ReciterPhotosRepo>(
-    () => ReciterPhotosRepoImpl(
-      ReciterPhotoRemoteDataSource.create(getIt<NetworkInfo>()),
-      ReciterPhotoLocalDataSource(),
+  // Surahs saved on the device to listen to offline, fetched with a client
+  // of their own: the recitations come from third parties, which must never
+  // see the app's headers or session token. The receive timeout is between
+  // chunks, not for the whole file.
+  getIt.registerLazySingleton<SurahDownloadsRepo>(
+    () => SurahDownloadsRepoImpl(
+      SurahDownloadsLocalDataSource(
+        Dio(
+          BaseOptions(
+            connectTimeout: const Duration(seconds: 20),
+            receiveTimeout: const Duration(seconds: 60),
+          ),
+        ),
+      ),
     ),
   );
+
+  getIt.registerLazySingleton<ReciterPhotosRepo>(ReciterPhotosRepoImpl.new);
   getIt.registerLazySingleton(() => GetReciterPhotosUseCase(getIt(), getIt()));
   // App-wide: the reciters' portraits are read once, when first needed, and
   // shown everywhere.
@@ -1785,7 +1799,18 @@ void _registerQuranHub() {
   getIt.registerLazySingleton(() => ToggleFavoriteSurahUseCase(getIt()));
   getIt.registerLazySingleton(() => GetReadingPreferencesUseCase(getIt()));
   getIt.registerLazySingleton(() => SaveReadingPreferencesUseCase(getIt()));
-  getIt.registerLazySingleton(() => StartListeningUseCase(getIt(), getIt()));
+  getIt.registerLazySingleton(
+    () => StartListeningUseCase(getIt(), getIt(), getIt()),
+  );
+  getIt.registerLazySingleton(() => GetDownloadedSurahsUseCase(getIt()));
+  getIt.registerLazySingleton(() => DownloadSurahUseCase(getIt(), getIt()));
+  getIt.registerLazySingleton(() => CancelSurahDownloadUseCase(getIt()));
+  getIt.registerLazySingleton(() => DeleteSurahDownloadUseCase(getIt()));
+  // App-wide: a download goes on from screen to screen, and every screen
+  // shows where it stands.
+  getIt.registerLazySingleton<SurahDownloadsCubit>(
+    () => SurahDownloadsCubit(getIt(), getIt(), getIt(), getIt())..load(),
+  );
   getIt.registerLazySingleton(() => PlayListenTracksUseCase(getIt()));
   getIt.registerLazySingleton(() => PauseListeningUseCase(getIt()));
   getIt.registerLazySingleton(() => ResumeListeningUseCase(getIt()));

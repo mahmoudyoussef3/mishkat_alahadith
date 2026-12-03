@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+const _illustrationBackground = Color(0xFFE8DDF3);
+
 enum OnboardingTopic { hadith, quran, worship }
 
 class OnboardingIllustration extends StatelessWidget {
@@ -49,7 +51,7 @@ class _HadithShelf extends StatelessWidget {
           width: 276,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: const Color(0xFFE8DDF3),
+              color: _illustrationBackground,
               borderRadius: BorderRadius.circular(100),
             ),
           ),
@@ -139,11 +141,7 @@ class _QuranSpread extends StatelessWidget {
           height: 210,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFFB5DCC9), Color(0xFFDFEFE5)],
-              ),
+              color: _illustrationBackground,
               borderRadius: BorderRadius.circular(105),
             ),
           ),
@@ -262,11 +260,7 @@ class _WorshipDial extends StatelessWidget {
           height: 184,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFFF2D3B3), Color(0xFFF7EDD9)],
-              ),
+              color: _illustrationBackground,
               borderRadius: BorderRadius.circular(95),
             ),
           ),

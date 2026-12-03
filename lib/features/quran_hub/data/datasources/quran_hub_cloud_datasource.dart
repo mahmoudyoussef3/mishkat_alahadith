@@ -314,6 +314,10 @@ class QuranHubCloudDataSource {
             ? 'Mujawwad'
             : 'Murattal',
     'ayah_audio_available': edition.type != 'surahbysurah',
+    // One file per surah: a surah-by-surah edition, or one paired with it.
+    'surah_audio_available':
+        edition.type == 'surahbysurah' ||
+        _fullSurahEditions.containsKey(edition.identifier),
     'edition': edition.identifier,
   };
 

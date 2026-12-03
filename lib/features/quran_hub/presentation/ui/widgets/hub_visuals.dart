@@ -11,6 +11,7 @@ import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 
 import '../../../domain/entities/hub_catalog.dart';
+import '../../../domain/entities/reciter_portrait.dart';
 import '../../../domain/services/tajweed_markup.dart';
 import '../../logic/reciter_photos/reciter_photos_cubit.dart';
 
@@ -50,14 +51,18 @@ class ReciterAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         border: ring ? Border.all(color: palette.goldBright, width: 2.5) : null,
       ),
-      child: BlocSelector<ReciterPhotosCubit, ReciterPhotos, String?>(
-        selector: (photos) => photos.urlOf(reciter.id),
-        builder: (context, url) {
-          if (url == null) return letters;
+      child: BlocSelector<ReciterPhotosCubit, ReciterPhotos, ReciterPortrait?>(
+        selector: (photos) => photos.portraitOf(reciter.id),
+        builder: (context, portrait) {
+          if (portrait == null) return letters;
           final photoSide = side - inset * 2;
           return ClipOval(
             child: CachedNetworkImage(
-              imageUrl: url,
+              imageUrl: portrait.imageUrl,
+              httpHeaders: const {
+                'User-Agent':
+                    'MishkatAlAhadith/1.0 (https://github.com/mahmoudyoussef3/mishkat_alahadith)',
+              },
               cacheManager: AppImageCache.instance,
               width: photoSide,
               height: photoSide,

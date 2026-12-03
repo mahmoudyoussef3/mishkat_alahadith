@@ -13,6 +13,7 @@ import 'package:mishkat_almasabih/core/theming/app_palette_scope.dart';
 import 'package:mishkat_almasabih/core/theming/app_theme.dart';
 import 'package:mishkat_almasabih/features/authentication/session/presentation/logic/session_cubit.dart';
 import 'package:mishkat_almasabih/features/azkar/presentation/logic/azkar_audio/azkar_audio_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/downloads/surah_downloads_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/listen/quran_listen_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/reciter_photos/reciter_photos_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_wird/presentation/logic/wird_progress_cubit.dart';
@@ -89,6 +90,8 @@ class _MishkatAlmasabihState extends State<MishkatAlmasabih> {
         BlocProvider.value(value: getIt<AzkarAudioCubit>()),
         // The Quran hub's listening, shown on the same mini player.
         BlocProvider.value(value: getIt<QuranListenCubit>()..init()),
+        // Surahs saved to listen to offline, downloading from any screen.
+        BlocProvider.value(value: getIt<SurahDownloadsCubit>()),
         // The reciters' portraits, drawn by every reciter avatar.
         BlocProvider.value(value: getIt<ReciterPhotosCubit>()),
         // Counts listening to the Quran from launch, wherever the reader is.

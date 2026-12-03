@@ -8,12 +8,14 @@ import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 
+import '../../../domain/entities/hub_catalog.dart';
 import '../../logic/catalog/quran_hub_cubits.dart';
 import '../../logic/listen/quran_listen_cubit.dart';
 import '../widgets/hub_visuals.dart';
 import '../widgets/listen_controls.dart';
 import '../widgets/player/player_sheets.dart';
 import '../widgets/player/player_text_view.dart';
+import '../widgets/surah_download_button.dart';
 
 /// The full player with an optional Mushaf reading view.
 class ListenPlayerScreen extends StatefulWidget {
@@ -398,6 +400,18 @@ class _ToolRow extends StatelessWidget {
     final sleeping = context.select<QuranListenCubit, bool>(
       (cubit) => cubit.sleepEndsAt != null,
     );
+    final (surah, reciter) = context
+        .select<QuranListenCubit, (int?, HubReciter?)>(
+          (cubit) => switch (cubit.state) {
+            ListenActive(:final surahNumber, :final reciter) ||
+            ListenPreparing(:final surahNumber, :final reciter) ||
+            ListenFailure(
+              :final surahNumber,
+              :final reciter,
+            ) => (surahNumber, reciter),
+            ListenIdle() => (null, null),
+          },
+        );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
@@ -422,6 +436,13 @@ class _ToolRow extends StatelessWidget {
           onTap: () => showReciterPickerSheet(context),
           child: Icon(Icons.record_voice_over_rounded, color: muted),
         ),
+        if (surah != null && reciter != null && reciter.supportsSurahAudio)
+          SurahDownloadButton(
+            surah: surah,
+            reciter: reciter,
+            color: muted,
+            activeColor: accent,
+          ),
       ],
     );
   }

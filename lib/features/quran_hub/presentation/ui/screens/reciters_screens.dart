@@ -13,13 +13,16 @@ import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_screen.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_search_field.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
+import 'package:url_launcher/link.dart';
 
 import '../../../domain/entities/hub_catalog.dart';
+import '../../../domain/entities/reciter_portrait.dart';
 import '../../../domain/entities/surah_collection.dart';
 import '../../../domain/services/surah_filter.dart';
 import '../../logic/catalog/quran_hub_cubits.dart';
 import '../../logic/common/hub_load.dart';
 import '../../logic/listen/quran_listen_cubit.dart';
+import '../../logic/reciter_photos/reciter_photos_cubit.dart';
 import '../helpers/hub_navigation.dart';
 import '../widgets/hub_surah_tile.dart';
 import '../widgets/hub_visuals.dart';
@@ -255,6 +258,7 @@ class _ReciterBodyState extends State<_ReciterBody> {
                       ),
                     ),
                     ReciterAvatar(reciter: reciter, size: 132.r, ring: true),
+                    _PortraitCredit(reciterId: reciter.id),
                     SizedBox(height: 12.h),
                     Text(
                       reciter.displayName,
@@ -359,6 +363,7 @@ class _ReciterBodyState extends State<_ReciterBody> {
                 final surah = surahs[index];
                 return HubSurahTile(
                   surah: surah,
+                  reciter: reciter,
                   onTap:
                       () => HubNavigation.play(
                         context,
@@ -485,6 +490,12 @@ class _CollectionBody extends StatelessWidget {
       for (final number in collection.surahs)
         if (catalog.surah(number) case final surah?) surah,
     ];
+    // Who the collection plays by, as HubNavigation.play picks them; the
+    // rows redraw when the listener picks another.
+    context.select<QuranListenCubit, int>(
+      (cubit) => cubit.state.preferences.reciterId,
+    );
+    final reciter = HubNavigation.preferredReciter(context, catalog);
     return SliverMainAxisGroup(
       slivers: [
         SliverPadding(
@@ -547,6 +558,7 @@ class _CollectionBody extends StatelessWidget {
               final surah = surahs[index];
               return HubSurahTile(
                 surah: surah,
+                reciter: reciter,
                 onTap:
                     () => HubNavigation.play(
                       context,
@@ -567,6 +579,50 @@ class _CollectionBody extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _PortraitCredit extends StatelessWidget {
+  const _PortraitCredit({required this.reciterId});
+
+  final int reciterId;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<ReciterPhotosCubit, ReciterPhotos, ReciterPortrait?>(
+      selector: (state) => state.portraitOf(reciterId),
+      builder: (context, portrait) {
+        if (portrait == null) return const SizedBox.shrink();
+        return TextButton(
+          style: TextButton.styleFrom(foregroundColor: Colors.white),
+          onPressed:
+              () => showDialog<void>(
+                context: context,
+                builder:
+                    (context) => AlertDialog(
+                      title: const Text('مصدر الصورة'),
+                      content: Text('${portrait.artist}\n${portrait.license}'),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: const Text('إغلاق'),
+                        ),
+                        Link(
+                          uri: Uri.parse(portrait.sourceUrl),
+                          target: LinkTarget.blank,
+                          builder:
+                              (context, followLink) => TextButton(
+                                onPressed: followLink,
+                                child: const Text('صفحة الصورة والترخيص'),
+                              ),
+                        ),
+                      ],
+                    ),
+              ),
+          child: const Text('مصدر الصورة'),
+        );
+      },
     );
   }
 }

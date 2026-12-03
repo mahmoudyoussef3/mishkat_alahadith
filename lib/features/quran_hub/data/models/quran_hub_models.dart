@@ -56,6 +56,7 @@ class ReciterModel {
   final String nameArabic;
   final String style;
   final bool supportsAyahAudio;
+  final bool supportsSurahAudio;
 
   const ReciterModel({
     required this.id,
@@ -63,6 +64,7 @@ class ReciterModel {
     required this.nameArabic,
     required this.style,
     required this.supportsAyahAudio,
+    this.supportsSurahAudio = true,
   });
 
   /// Reads both `{id, name, name_arabic}` and the verse audio's
@@ -74,6 +76,7 @@ class ReciterModel {
         json.stringOrNull('name_arabic') ?? json.stringOr('reciter_arabic'),
     style: json.stringOr('style', 'Murattal'),
     supportsAyahAudio: json['ayah_audio_available'] != false,
+    supportsSurahAudio: json['surah_audio_available'] != false,
   );
 
   static List<ReciterModel> listFrom(Map<String, dynamic> data) => [

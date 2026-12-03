@@ -28,6 +28,7 @@ extension ReciterModelMapper on ReciterModel {
     nameArabic: nameArabic,
     style: ReciterStyle.parse(style),
     supportsAyahAudio: supportsAyahAudio,
+    supportsSurahAudio: supportsSurahAudio,
   );
 }
 

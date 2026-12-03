@@ -2,28 +2,29 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
 
+import '../../../domain/entities/reciter_portrait.dart';
 import '../../../domain/usecases/reciter_photos_use_case.dart';
 
-/// The reciters' photo addresses by reciter id.
+/// The available portraits by reciter ID.
 ///
 /// There is no failed state on purpose: a reciter without a photo is drawn
 /// as a lettered avatar, so a load that fails and one that finds nothing
-/// look alike on screen. The cause is logged by the data layer.
+/// look alike on screen.
 @immutable
 class ReciterPhotos {
-  final Map<int, String> urls;
+  final Map<int, ReciterPortrait> portraits;
 
-  const ReciterPhotos([this.urls = const {}]);
+  const ReciterPhotos([this.portraits = const {}]);
 
-  String? urlOf(int reciterId) => urls[reciterId];
+  ReciterPortrait? portraitOf(int reciterId) => portraits[reciterId];
 
   @override
   bool operator ==(Object other) =>
-      other is ReciterPhotos && mapEquals(other.urls, urls);
+      other is ReciterPhotos && mapEquals(other.portraits, portraits);
 
   @override
   int get hashCode => Object.hashAllUnordered(
-    urls.entries.map((e) => Object.hash(e.key, e.value)),
+    portraits.entries.map((e) => Object.hash(e.key, e.value)),
   );
 }
 

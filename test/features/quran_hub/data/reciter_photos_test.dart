@@ -1,223 +1,70 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mishkat_almasabih/core/errors/failures.dart';
-import 'package:mishkat_almasabih/core/networking/api_result.dart';
-import 'package:mishkat_almasabih/features/quran_hub/data/datasources/reciter_photo_local_datasource.dart';
-import 'package:mishkat_almasabih/features/quran_hub/data/datasources/reciter_photo_remote_datasource.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/repos/reciter_photos_repo_impl.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/entities/hub_catalog.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../core/networking/ummah_api/ummah_api_test_doubles.dart';
-import '../quran_hub_fakes.dart';
+const _catalogNames = [
+  'Mishary Rashid Alafasy',
+  'Abdul Rahman Al-Sudais',
+  'Abdul Basit Abdul Samad',
+  'Abdul Basit Abdul Samad (Mujawwad)',
+  'Maher Al Muaiqly',
+  'Saad Al-Ghamdi',
+  'Hani Ar-Rifai',
+  'Abu Bakr Al Shatri',
+  'Yasser Al-Dosari',
+  'Saud Al-Shuraim',
+  'Abdullah Al-Juhany',
+  'Bandar Baleela',
+  'Abdullah Al-Buajan',
+];
 
-const _alafasyTitle = 'مشاري العفاسي';
-const _alafasyUrl =
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/a.jpg/480px-a.jpg';
-
-const _noPhoto = HubReciter(
-  id: 7,
-  name: 'Hani Ar-Rifai',
-  nameArabic: 'هاني الرفاعي',
+HubReciter _reciter(int id, String name) => HubReciter(
+  id: id,
+  name: name,
+  nameArabic: '',
   style: ReciterStyle.murattal,
 );
 
-class _FakeRemote extends ReciterPhotoRemoteDataSource {
-  _FakeRemote() : super(Dio(), FakeNetworkInfo());
-
-  final List<List<String>> requests = [];
-  Map<String, String> answer = {_alafasyTitle: _alafasyUrl};
-  Object? error;
-
-  @override
-  Future<Map<String, String>> thumbnails(List<String> titles) async {
-    requests.add(titles);
-    final failure = error;
-    if (failure != null) throw failure;
-    return answer;
-  }
-}
-
 void main() {
-  group('ReciterPhotoRemoteDataSource.parse', () {
-    test('pairs a requested title with its thumbnail', () {
-      final body = {
-        'query': {
-          'pages': {
-            '20263': {
-              'title': _alafasyTitle,
-              'thumbnail': {'source': _alafasyUrl},
-            },
-          },
-        },
-      };
+  final repo = ReciterPhotosRepoImpl();
 
-      expect(ReciterPhotoRemoteDataSource.parse(body, [_alafasyTitle]), {
-        _alafasyTitle: _alafasyUrl,
-      });
-    });
+  test('covers the current catalogue entries with sourced portraits', () {
+    final reciters = [
+      for (final (index, name) in _catalogNames.indexed)
+        _reciter(index + 100, name),
+    ];
 
-    test('follows a normalised and then redirected title', () {
-      final body = {
-        'query': {
-          'normalized': [
-            {'from': 'ماهر_المعيقلي', 'to': 'ماهر المعيقلي'},
-          ],
-          'redirects': [
-            {'from': 'ماهر المعيقلي', 'to': 'ماهر بن حمد المعيقلي'},
-          ],
-          'pages': {
-            '1': {
-              'title': 'ماهر بن حمد المعيقلي',
-              'thumbnail': {'source': _alafasyUrl},
-            },
-          },
-        },
-      };
+    final portraits = repo.getPortraits(reciters.reversed.toList());
 
-      expect(ReciterPhotoRemoteDataSource.parse(body, ['ماهر_المعيقلي']), {
-        'ماهر_المعيقلي': _alafasyUrl,
-      });
-    });
-
-    test('leaves out an article that has no photo', () {
-      final body = {
-        'query': {
-          'pages': {
-            '5': {'title': 'هاني الرفاعي'},
-          },
-        },
-      };
-
-      expect(
-        ReciterPhotoRemoteDataSource.parse(body, ['هاني الرفاعي']),
-        isEmpty,
-      );
-    });
-
-    test('refuses an address that is not https on wikimedia.org', () {
-      for (final url in [
-        'http://upload.wikimedia.org/a.jpg',
-        'https://evil.example.com/a.jpg',
-        'https://wikimedia.org.evil.com/a.jpg',
-      ]) {
-        final body = {
-          'query': {
-            'pages': {
-              '1': {
-                'title': 't',
-                'thumbnail': {'source': url},
-              },
-            },
-          },
-        };
-        expect(
-          ReciterPhotoRemoteDataSource.parse(body, ['t']),
-          isEmpty,
-          reason: url,
-        );
-      }
-    });
-
-    test('throws on an answer that is not a query result', () {
-      expect(
-        () => ReciterPhotoRemoteDataSource.parse({'error': 'x'}, ['t']),
-        throwsFormatException,
-      );
-    });
+    expect(
+      portraits.keys,
+      unorderedEquals([
+        for (final reciter in reciters)
+          if (reciter.name != 'Hani Ar-Rifai') reciter.id,
+      ]),
+    );
+    for (final portrait in portraits.values) {
+      final image = Uri.parse(portrait.imageUrl);
+      expect(image.scheme, 'https');
+      expect(image.host, 'upload.wikimedia.org');
+      expect(image.hasQuery, isFalse);
+      expect(Uri.parse(portrait.sourceUrl).scheme, 'https');
+      expect(portrait.artist, isNotEmpty);
+      expect(portrait.license, isNotEmpty);
+    }
   });
 
-  group('ReciterPhotosRepoImpl', () {
-    late _FakeRemote remote;
-    late DateTime now;
+  test('shares one portrait and cache URL across Abdul Basit recordings', () {
+    final portraits = repo.getPortraits([
+      _reciter(1, '  ABDUL BASIT ABDUL SAMAD  '),
+      _reciter(2, 'Abdul Basit Abdul Samad (Mujawwad)'),
+    ]);
 
-    ReciterPhotosRepoImpl repo() => ReciterPhotosRepoImpl(
-      remote,
-      ReciterPhotoLocalDataSource(),
-      now: () => now,
-    );
+    expect(portraits[1], isNotNull);
+    expect(portraits[2], same(portraits[1]));
+  });
 
-    setUp(() {
-      SharedPreferences.setMockInitialValues({});
-      remote = _FakeRemote();
-      now = DateTime(2026, 12, 1);
-    });
-
-    test(
-      'returns photo addresses by reciter id, omitting photo-less ones',
-      () async {
-        final result = await repo().getPhotoUrls([alafasy, _noPhoto]);
-
-        expect(result, isA<ApiSuccess<Map<int, String>>>());
-        expect((result as ApiSuccess<Map<int, String>>).data, {
-          alafasy.id: _alafasyUrl,
-        });
-      },
-    );
-
-    test('asks for each article once, in one request', () async {
-      await repo().getPhotoUrls([alafasy, _noPhoto]);
-
-      expect(remote.requests, hasLength(1));
-      expect(
-        remote.requests.single,
-        unorderedEquals([_alafasyTitle, 'هاني الرفاعي']),
-      );
-    });
-
-    test('does not ask again while the kept answer is fresh', () async {
-      await repo().getPhotoUrls([alafasy, _noPhoto]);
-      now = now.add(const Duration(days: 29));
-
-      final again = await repo().getPhotoUrls([alafasy, _noPhoto]);
-
-      expect(remote.requests, hasLength(1));
-      expect((again as ApiSuccess<Map<int, String>>).data, {
-        alafasy.id: _alafasyUrl,
-      });
-    });
-
-    test('asks again once the kept answer is older than a month', () async {
-      await repo().getPhotoUrls([alafasy]);
-      now = now.add(const Duration(days: 31));
-
-      await repo().getPhotoUrls([alafasy]);
-
-      expect(remote.requests, hasLength(2));
-    });
-
-    test('serves the old answer when a refresh fails', () async {
-      await repo().getPhotoUrls([alafasy]);
-      now = now.add(const Duration(days: 60));
-      remote.error = StateError('offline');
-
-      final result = await repo().getPhotoUrls([alafasy]);
-
-      expect((result as ApiSuccess<Map<int, String>>).data, {
-        alafasy.id: _alafasyUrl,
-      });
-    });
-
-    test('fails when nothing is kept and the request fails', () async {
-      remote.error = StateError('offline');
-
-      final result = await repo().getPhotoUrls([alafasy]);
-
-      expect(result, isA<ApiFailure<Map<int, String>>>());
-      expect((result as ApiFailure<Map<int, String>>).failure, isA<Failure>());
-    });
-
-    test('makes no request for a catalogue with no known reciter', () async {
-      const stranger = HubReciter(
-        id: 99,
-        name: 'Somebody New',
-        nameArabic: 'شخص جديد',
-        style: ReciterStyle.murattal,
-      );
-
-      final result = await repo().getPhotoUrls([stranger]);
-
-      expect((result as ApiSuccess<Map<int, String>>).data, isEmpty);
-    });
+  test('leaves unknown readers without a portrait even with a known ID', () {
+    expect(repo.getPortraits([_reciter(1, 'Unknown reader')]), isEmpty);
   });
 }

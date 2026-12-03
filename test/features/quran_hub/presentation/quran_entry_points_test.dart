@@ -17,6 +17,7 @@ import 'package:mishkat_almasabih/features/quran/presentation/ui/helpers/flowing
 import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/reader/flowing_page_item.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/entities/hub_listening.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_hub_use_cases.dart';
+import 'package:mishkat_almasabih/features/quran_hub/domain/entities/reciter_portrait.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/reciter_photos_use_case.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/catalog/quran_hub_cubits.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/player/player_mushaf_cubit.dart';
@@ -29,7 +30,7 @@ import '../quran_hub_fakes.dart';
 
 class _NoPhotos implements GetReciterPhotosUseCase {
   @override
-  Future<ApiResult<Map<int, String>>> call() async =>
+  Future<ApiResult<Map<int, ReciterPortrait>>> call() async =>
       const ApiResult.success({});
 }
 
@@ -139,6 +140,7 @@ void main() {
       final listen = listenCubit(player: audio);
       final hub = FakeQuranHubRepo();
       final photos = ReciterPhotosCubit(_NoPhotos());
+      final downloads = downloadsCubit(hub: hub);
       final catalog = QuranCatalogCubit(
         GetHubSurahsUseCase(hub),
         GetHubRecitersUseCase(hub),
@@ -149,6 +151,7 @@ void main() {
         await audio.dispose();
         await catalog.close();
         await photos.close();
+        await downloads.close();
       });
       await listen.preview(
         const ListenTrack(
@@ -168,6 +171,7 @@ void main() {
               BlocProvider.value(value: listen),
               BlocProvider.value(value: catalog),
               BlocProvider.value(value: photos),
+              BlocProvider.value(value: downloads),
             ],
             child: const ListenPlayerScreen(),
           ),

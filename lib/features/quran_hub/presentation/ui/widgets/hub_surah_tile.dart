@@ -8,6 +8,7 @@ import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import '../../../domain/entities/hub_catalog.dart';
 import '../../logic/listen/quran_listen_cubit.dart';
 import 'hub_visuals.dart';
+import 'surah_download_button.dart';
 
 /// What can be done with a surah from its row's menu.
 enum SurahAction { play, read, tafsir, reciters, favorite }
@@ -22,12 +23,17 @@ class HubSurahTile extends StatelessWidget {
     required this.onTap,
     required this.onAction,
     this.quickAction,
+    this.reciter,
   });
 
   final HubSurah surah;
   final VoidCallback onTap;
   final ValueChanged<SurahAction> onAction;
   final SurahAction? quickAction;
+
+  /// Who the row plays the surah by: offered for download when given and
+  /// recorded whole.
+  final HubReciter? reciter;
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +73,8 @@ class HubSurahTile extends StatelessWidget {
               onPressed: () => onAction(SurahAction.play),
               icon: const Icon(Icons.play_circle_outline_rounded),
             ),
+          if (reciter case final reciter? when reciter.supportsSurahAudio)
+            SurahDownloadButton(surah: surah.number, reciter: reciter),
           PopupMenuButton<SurahAction>(
             tooltip: 'خيارات السورة',
             icon: Icon(Icons.more_horiz_rounded, color: palette.secondaryText),

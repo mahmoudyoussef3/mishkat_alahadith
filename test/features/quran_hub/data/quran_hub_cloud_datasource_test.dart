@@ -130,6 +130,28 @@ void main() {
     },
   );
 
+  test('says which reciters recorded each surah as one file', () async {
+    adapter.reply =
+        (request) => switch (request.uri.path) {
+          '/v1/edition' => ok([
+            _audioEdition('ar.alafasy'),
+            _audioEdition('ar.alafasy-surah', whole: true),
+            _audioEdition('ar.husary'),
+            _audioEdition('ar.wholeonly', whole: true),
+          ]),
+          _ => throw StateError(request.path),
+        };
+
+    final reciters = QuranHubParsers.reciters(await remote.reciters());
+
+    expect({for (final r in reciters) r.id: r.supportsSurahAudio}, {
+      1: true,
+      reciters[1].id: false,
+      reciters[2].id: true,
+    });
+    expect(reciters.map((r) => r.supportsAyahAudio), [true, true, false]);
+  });
+
   test('loads juz text from the Cloud Uthmani edition', () async {
     adapter.reply = (_) => ok({
       'edition': edition('quran-uthmani', type: 'quran'),

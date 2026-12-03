@@ -60,4 +60,7 @@ abstract final class FailureMessages {
       'يرجى السماح بإشعارات التطبيق أولاً';
   static const String audio = 'تعذر تشغيل التلاوة، حاول مرة أخرى';
   static const String audioUnavailable = 'هذه التلاوة غير متوفرة حالياً';
+  static const String audioDownload = 'تعذر تنزيل التلاوة، حاول مرة أخرى';
+  static const String storageFull =
+      'لا توجد مساحة كافية على جهازك، أفرغ بعض المساحة ثم أعد المحاولة';
 }

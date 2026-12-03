@@ -4,15 +4,19 @@ import 'package:mishkat_almasabih/core/networking/api_result.dart';
 import '../entities/hub_audio.dart';
 import '../entities/hub_catalog.dart';
 import '../entities/hub_listening.dart';
+import '../entities/surah_download.dart';
 import '../repos/quran_hub_repos.dart';
+import '../repos/surah_downloads_repo.dart';
 
 /// The tracks to play for a surah: its one file, or its ayahs.
 class ListenTracksOf {
-  /// [audio] as [mode] plays it, from [fromAyah] when ayah by ayah.
+  /// [audio] as [mode] plays it, from [fromAyah] when ayah by ayah. The
+  /// whole surah plays from [savedUrl], its file on the device, when given.
   static ({List<ListenTrack> tracks, int startIndex}) build(
     SurahAudio audio,
     ListenMode mode, {
     int? fromAyah,
+    String? savedUrl,
   }) {
     ListenTrack track(String url, {int? ayah}) => ListenTrack(
       surahNumber: audio.surahNumber,
@@ -23,10 +27,11 @@ class ListenTracksOf {
       ayah: ayah,
     );
 
-    if (audio.fullSurahUrl.isNotEmpty &&
+    final fullSurahUrl = savedUrl ?? audio.fullSurahUrl;
+    if (fullSurahUrl.isNotEmpty &&
         ((mode == ListenMode.surah && fromAyah == null) ||
             audio.ayahs.isEmpty)) {
-      return (tracks: [track(audio.fullSurahUrl)], startIndex: 0);
+      return (tracks: [track(fullSurahUrl)], startIndex: 0);
     }
     final tracks = [
       for (final ref in audio.ayahs) track(ref.url, ayah: ref.ayah),
@@ -37,14 +42,33 @@ class ListenTracksOf {
             : audio.ayahs.indexWhere((a) => a.ayah == fromAyah);
     return (tracks: tracks, startIndex: start < 0 ? 0 : start);
   }
+
+  /// [saved], the whole surah on the device, as [reciter] recited it.
+  static ({List<ListenTrack> tracks, int startIndex}) saved(
+    DownloadedSurah saved,
+    HubReciter reciter,
+  ) => (
+    tracks: [
+      ListenTrack(
+        surahNumber: saved.surahNumber,
+        surahNameArabic: saved.surahNameArabic,
+        surahNameEnglish: saved.surahNameEnglish,
+        reciter: reciter,
+        url: saved.url,
+      ),
+    ],
+    startIndex: 0,
+  );
 }
 
-/// Fetches [surah] as [reciter] recited it and starts it on the player.
+/// Fetches [surah] as [reciter] recited it and starts it on the player —
+/// from the device when it was downloaded.
 class StartListeningUseCase {
   final QuranHubRepo _repo;
   final QuranListenPlayerRepo _player;
+  final SurahDownloadsRepo _downloads;
 
-  StartListeningUseCase(this._repo, this._player);
+  StartListeningUseCase(this._repo, this._player, this._downloads);
 
   /// The tracks queued and the one playing first.
   Future<ApiResult<({List<ListenTrack> tracks, int startIndex})>> call(
@@ -56,20 +80,13 @@ class StartListeningUseCase {
     int? fromAyah,
     bool Function()? isCurrent,
   }) async {
-    final audio = await _repo.getSurahAudio(surah, reciter.id);
-    final SurahAudio data;
-    switch (audio) {
+    final ({List<ListenTrack> tracks, int startIndex}) queued;
+    switch (await _queue(surah, reciter, mode, fromAyah)) {
       case ApiSuccess(data: final value):
-        data = value;
+        queued = value;
       case ApiFailure(:final failure):
         return ApiResult.failure(failure);
     }
-    if ((data.fullSurahUrl.isEmpty || fromAyah != null) && data.ayahs.isEmpty) {
-      return const ApiResult.failure(
-        UnexpectedFailure(FailureMessages.audioUnavailable),
-      );
-    }
-    final queued = ListenTracksOf.build(data, mode, fromAyah: fromAyah);
     if (isCurrent != null && !isCurrent()) {
       return const ApiResult.failure(UnexpectedFailure());
     }
@@ -82,6 +99,48 @@ class StartListeningUseCase {
     return switch (played) {
       ApiSuccess() => ApiResult.success(queued),
       ApiFailure(:final failure) => ApiResult.failure(failure),
+    };
+  }
+
+  /// What to play of [surah]: its file on the device when it was
+  /// downloaded and plays whole, else what the service streams.
+  Future<ApiResult<({List<ListenTrack> tracks, int startIndex})>> _queue(
+    int surah,
+    HubReciter reciter,
+    ListenMode mode,
+    int? fromAyah,
+  ) async {
+    // A download that cannot be read is no reason not to stream the surah.
+    final saved = switch (await _downloads.getDownload(surah, reciter.id)) {
+      ApiSuccess(:final data) => data,
+      ApiFailure() => null,
+    };
+    if (saved != null && mode == ListenMode.surah && fromAyah == null) {
+      // Nothing to ask the network for.
+      return ApiResult.success(ListenTracksOf.saved(saved, reciter));
+    }
+    return switch (await _repo.getSurahAudio(surah, reciter.id)) {
+      // Offline while ayah by ayah: the whole surah on the device rather
+      // than nothing.
+      ApiFailure() when saved != null && fromAyah == null => ApiResult.success(
+        ListenTracksOf.saved(saved, reciter),
+      ),
+      ApiFailure(:final failure) => ApiResult.failure(failure),
+      ApiSuccess(:final data)
+          when ((saved?.url ?? data.fullSurahUrl).isEmpty ||
+                  fromAyah != null) &&
+              data.ayahs.isEmpty =>
+        const ApiResult.failure(
+          UnexpectedFailure(FailureMessages.audioUnavailable),
+        ),
+      ApiSuccess(:final data) => ApiResult.success(
+        ListenTracksOf.build(
+          data,
+          mode,
+          fromAyah: fromAyah,
+          savedUrl: saved?.url,
+        ),
+      ),
     };
   }
 }
