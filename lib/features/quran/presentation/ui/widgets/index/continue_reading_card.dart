@@ -60,8 +60,9 @@ class _ContinueReadingHero extends StatelessWidget {
     final title = surah == null ? 'القرآن الكريم' : 'سورة ${surah.nameArabic}';
 
     final palette = AppPaletteOverride.of(context);
+    const foreground = Colors.white;
     final small = TextStyles.caption.copyWith(
-      color: palette.secondaryText,
+      color: foreground,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
 
@@ -74,13 +75,14 @@ class _ContinueReadingHero extends StatelessWidget {
       onTap: () => onOpenPage(page),
       excludeSemantics: true,
       child: Material(
-        color: palette.cardBackground,
+        color: palette.primaryPurple,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg.r),
-          side: BorderSide(color: palette.border),
         ),
         child: InkWell(
+          splashColor: foreground.withValues(alpha: 0.16),
+          highlightColor: foreground.withValues(alpha: 0.08),
           onTap: () => onOpenPage(page),
           child: Padding(
             padding: EdgeInsets.all(16.r),
@@ -98,7 +100,7 @@ class _ContinueReadingHero extends StatelessWidget {
                                 ? 'ابدأ القراءة'
                                 : 'تابع من حيث توقفت',
                             style: TextStyles.caption.copyWith(
-                              color: palette.gray,
+                              color: foreground,
                             ),
                           ),
                           Text(
@@ -107,7 +109,7 @@ class _ContinueReadingHero extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyles.arabicTitle.copyWith(
                               fontSize: 22.sp,
-                              color: palette.primaryGold,
+                              color: foreground,
                             ),
                           ),
                           Text(
@@ -115,7 +117,7 @@ class _ContinueReadingHero extends StatelessWidget {
                                 ? 'الصفحة ${toArabicNumerals(page)}'
                                 : juzTitle(juz),
                             style: TextStyles.titleSmall.copyWith(
-                              color: palette.secondaryText,
+                              color: foreground,
                             ),
                           ),
                         ],
@@ -126,13 +128,13 @@ class _ContinueReadingHero extends StatelessWidget {
                       width: 48.r,
                       height: 48.r,
                       decoration: BoxDecoration(
-                        color: palette.goldSoft,
+                        color: foreground.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(AppRadius.md.r),
                       ),
                       child: Icon(
                         Icons.auto_stories_rounded,
                         size: 24.r,
-                        color: palette.primaryGold,
+                        color: foreground,
                       ),
                     ),
                   ],
@@ -153,8 +155,8 @@ class _ContinueReadingHero extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: page / QuranMetrics.pageCount,
                       minHeight: 6.h,
-                      color: palette.primaryGold,
-                      backgroundColor: palette.lightGray,
+                      color: foreground,
+                      backgroundColor: foreground.withValues(alpha: 0.24),
                     ),
                   ),
                   SizedBox(height: 8.h),

@@ -11,7 +11,7 @@ abstract final class WirdLabels {
 
   /// «٣ أيام»; «ابدأ سلسلتك» before the first.
   static String streak(int days) =>
-      days == 0 ?'' : arabicCount(days, ArabicNoun.day);
+      days == 0 ? 'ابدأ سلسلتك' : arabicCount(days, ArabicNoun.day);
 
   /// The noun that follows a count of days: «يوم», «يومان», «أيام», «يوماً».
   static String dayUnit(int days) =>

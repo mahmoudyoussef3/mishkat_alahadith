@@ -47,7 +47,8 @@ class MushafPageItem extends StatelessWidget {
           (context, layout) => Padding(
             padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 4.h),
             child: MushafReadingFrame(
-              color: colors.gold,
+              colors: colors,
+              page: page,
               child: switch (layout) {
                 MushafLayoutMode.page => _PrintedPage(
                   page: page,
