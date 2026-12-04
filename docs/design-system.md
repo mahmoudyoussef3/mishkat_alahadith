@@ -11,11 +11,17 @@ https://claude.ai/artifact/4Ztp7XvZqjM3DQV84gvw4Z (private until shared).
    no photography behind sacred text.
 2. **Trust is visible.** Grade and source are always shown, never truncated.
    Grades are told apart by word + icon + lightness (`GradeBadge`).
-3. **One accent per job.** Indigo acts (buttons, links, the active tab).
-   Bronze, a warm ramp from cream `#F4EEDB` to deep bronze `#64512B`,
-   means Quran (Mushaf, wird, ayah markers, the lamp), carries the soft
-   tints and stays off buttons. Grade colours appear only inside a grade badge. Everything else
-   is a step on the parchment ramp.
+3. **One accent per job.** The brand violet from the store listing acts
+   (buttons, links, the active tab): `#5527CD` in light, `#6B4FD8` with
+   lavender `#B8A8F2` links in dark. A deep royal violet draws the header
+   (`#3F2796` light, `#2B2163` dark). Gold, the lamp's brass and the
+   mushaf's illumination, means Quran (Mushaf, wird, ayah markers, the
+   lamp) and stays off buttons (light: `#8F620F` as text, `#E3C27A` on the
+   header, `#F5ECD6` as a tint; dark: `#D9B465`). Grade colours appear only
+   inside a grade badge. Everything else is a step on a warm surface ramp:
+   in light a parchment page `#F8F3E8`, cream cards `#FFFCF5` and brown ink
+   `#2A2118`; in dark a lamp-lit brown-black night, page `#13110E`, cards
+   `#1C1915`, cream ink `#ECE4D3`.
 4. **RTL first.** `EdgeInsetsDirectional`, `AlignmentDirectional`,
    `PositionedDirectional`; Eastern Arabic numerals with their counted noun.
 
@@ -40,12 +46,12 @@ https://claude.ai/artifact/4Ztp7XvZqjM3DQV84gvw4Z (private until shared).
 | `primaryText` | ink | text, matn |
 | `secondaryText` | ink-muted | narrators, subtitles, icons in rows |
 | `gray` | ink-subtle | counts, timestamps, placeholders (never lighter) |
-| `primaryPurple` | primary (fill) | buttons, switches, selected pills; white text on it |
+| `primaryPurple` | primary (fill, violet) | buttons, switches, selected pills; white text on it |
 | `purpleText` | primary (ink) | links, inline actions, active tab |
 | `primarySoft` | primary-soft | icon tiles, selected chips, nav indicator |
 | `heroBackground` | header | the hadith of the day, featured header cards |
 | `onHeader` / `onHeaderMuted` | on-header | text on the header surface |
-| `primaryGold` / `goldSoft` / `goldInk` | accent (bronze) | Quran only |
+| `primaryGold` / `goldSoft` / `goldInk` | accent (gold) | Quran, the lamp |
 | `gradeAccent(g)` / `gradeSoft(g)` | grade-* | grade badges only |
 | `error` / `errorSoft`, `success` / `successSoft` | — | status |
 | `focus` | focus | 2px focus ring |
@@ -99,7 +105,7 @@ Weights stop at 700. Letter spacing on Arabic is always 0. No italics.
 | `AppIconButton` | icon actions; `plain` (default, headers), `outlined`, `tonal`, `filled`, `ghost`, `glass` (on the header surface) |
 | `SectionHeader` | section title + optional "عرض الكل" |
 | `SearchBarWidget` | every search field |
-| `FilterPill` | single-choice filters; selected = indigo fill |
+| `FilterPill` | single-choice filters; selected = violet fill |
 | `SegmentedTabs` | in-screen tabs |
 | `AppBadge` / `GradeBadge` | small labels; grades always via `GradeBadge` |
 | `HeroSurface` | header-surface card; `showArch` only for "light from the niche" moments |
@@ -112,7 +118,7 @@ Weights stop at 700. Letter spacing on Arabic is always 0. No italics.
 ## Rules for screens
 
 - Never hardcode `Color(0x…)` or `Colors.<hue>` in features; use palette
-  roles. `Colors.transparent` and `ColorsManager.white` on indigo/header fills
+  roles. `Colors.transparent` and `ColorsManager.white` on violet/header fills
   are fine.
 - Never set `fontFamily` in features; the theme supplies Plex and
   `TextStyles.reading*` supply Amiri.

@@ -114,6 +114,27 @@ void main() {
         );
       });
 
+      test('white button text meets WCAG AA on the action fill', () {
+        expect(
+          _contrast(Colors.white, palette.primaryPurple),
+          greaterThan(4.5),
+        );
+      });
+
+      test('muted header text meets WCAG AA on the header', () {
+        expect(
+          _contrast(palette.onHeaderMuted, palette.heroBackground),
+          greaterThan(4.5),
+        );
+      });
+
+      test('the lamp gold stays readable on the header', () {
+        expect(
+          _contrast(palette.goldBright, palette.heroBackground),
+          greaterThan(4.5),
+        );
+      });
+
       test('white header text meets WCAG AA across the header gradient', () {
         for (final stop in [palette.headerStart, palette.headerEnd]) {
           expect(_contrast(Colors.white, stop), greaterThan(4.5));

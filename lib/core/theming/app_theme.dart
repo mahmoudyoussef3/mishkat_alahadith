@@ -265,7 +265,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         // An ink surface in light mode; one step above the sheets in dark.
         backgroundColor:
-            isDark ? const Color(0xFF332E44) : palette.primaryText,
+            isDark ? const Color(0xFF35302A) : palette.primaryText,
         contentTextStyle: TextStyle(
           fontFamily: _fontFamily,
           fontSize: 14,
@@ -273,7 +273,8 @@ class AppTheme {
           fontWeight: FontWeight.w500,
           color: isDark ? palette.primaryText : palette.secondaryBackground,
         ),
-        actionTextColor: isDark ? palette.purpleText : const Color(0xFFC9BDF7),
+        actionTextColor:
+            isDark ? palette.purpleText : AppPalette.dark.purpleText,
         elevation: 0,
         insetPadding: const EdgeInsets.fromLTRB(
           AppSpacing.s4,

@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_grade.dart';
 
-/// Colour tokens of the مشكاة design system, in a light ("رَقّ", parchment)
-/// and a dark ("ليل", night ink) palette.
+/// Colour tokens of the مشكاة design system, in a light ("رَقّ", paper)
+/// and a dark ("ليل", night) palette.
 ///
-/// One parchment ramp carries every surface, border and text role; colour
-/// is reserved for meaning:
-/// * indigo ([primaryPurple], [purpleText]) acts: buttons, links, the
-///   active tab;
-/// * orchid ([primaryGold], [goldSoft]), a warmer step of the same purple
-///   family, means Quran and the lamp motif, and stays off buttons. The
-///   `gold` field names are kept from before the accent was changed;
+/// One warm surface ramp per palette (parchment in light, lamp-lit
+/// brown-black in dark) carries every surface, border and text role;
+/// colour is reserved for meaning:
+/// * royal violet ([primaryPurple], [purpleText]), the logo's family, acts:
+///   buttons, links, the active tab, and draws the header;
+/// * gold ([primaryGold], [goldSoft]), the lamp's brass and the mushaf's
+///   illumination, means Quran and the lamp motif, and stays off buttons;
 /// * grade colours appear only inside a grade badge.
 ///
 /// Field names predate the design system and are kept so the 1,700+ call
@@ -23,7 +23,7 @@ class AppPalette {
   /// White text sits on it in both themes.
   final Color primaryPurple;
 
-  /// `header`-strength indigo text: titles on [primarySoft], quoted speech.
+  /// `header`-strength violet text: titles on [primarySoft], quoted speech.
   final Color darkPurpleText;
 
   /// `primary` as text and icons: links, inline actions, the active tab.
@@ -32,7 +32,7 @@ class AppPalette {
   /// `grade-hasan` text, kept under its legacy name.
   final Color hadithGood;
 
-  /// `accent` (orchid): Quran entry points, the lamp, ayah markers.
+  /// `accent` (gold): Quran entry points, the lamp, ayah markers.
   /// Text-safe on cards and on [goldSoft].
   final Color primaryGold;
   final Color success;
@@ -99,7 +99,7 @@ class AppPalette {
   /// [onHeader] text.
   final Color heroBackground;
 
-  /// The lamp's orchid as drawn on [heroBackground].
+  /// The lamp's gold as drawn on [heroBackground].
   final Color goldBright;
 
   /// Text on [goldBright]; dark in both themes.
@@ -152,8 +152,8 @@ class AppPalette {
   /// `grade-sahih-soft`.
   final Color gradeSahihSoft;
 
-  /// `grade-hasan` as text or icon; amber, so a grade never reads as the
-  /// Quran accent.
+  /// `grade-hasan` as text or icon; amber, a browner step than the gold
+  /// accent. The badge's word and icon tell it apart.
   final Color gradeHasan;
 
   /// `grade-hasan-soft`.
@@ -252,117 +252,121 @@ class AppPalette {
     HadithGrade.daif => gradeDaifSoft,
   };
 
-  /// رَقّ: warm parchment and iron-gall ink. No pure white surface and no
-  /// pure black text; body text sits at 15:1 on the page.
+  /// رَقّ (light): a manuscript page. Warm parchment and iron-gall brown
+  /// ink, the logo's violet for actions, a deep royal violet header with a
+  /// gold lamp, and gold illumination for the Quran. No pure white surface
+  /// and no pure black text; body text sits at 14:1 on the page.
   static const AppPalette light = AppPalette._(
     brightness: Brightness.light,
-    primaryPurple: Color(0xFF3B2F7A),
-    darkPurpleText: Color(0xFF2E2566),
-    purpleText: Color(0xFF3B2F7A),
+    primaryPurple: Color(0xFF5527CD),
+    darkPurpleText: Color(0xFF3A1A94),
+    purpleText: Color(0xFF5527CD),
     hadithGood: Color(0xFF8A5A12),
-    primaryGold: Color(0xFF7A3E9D),
+    primaryGold: Color(0xFF8F620F),
     success: Color(0xFF1E6B47),
     warning: Color(0xFFA35F0F),
     error: Color(0xFFA33A2C),
     info: Color(0xFF2D6AA6),
-    primaryBackground: Color(0xFFF2EDE2),
-    secondaryBackground: Color(0xFFF7F3EA),
-    offWhite: Color(0xFFF3EEE4),
-    cardBackground: Color(0xFFFFFDF8),
-    elevatedSurface: Color(0xFFFFFEFB),
-    lightGray: Color(0xFFEFE9DC),
-    mediumGray: Color(0xFFE2DACA),
-    gray: Color(0xFF736B80),
-    darkGray: Color(0xFF5E566C),
-    primaryText: Color(0xFF1F1A2E),
-    secondaryText: Color(0xFF5E566C),
-    disabledText: Color(0xFFADA6B7),
-    shimmerBase: Color(0xFFEFE9DC),
-    shimmerHighlight: Color(0xFFF8F4EC),
-    primarySoft: Color(0xFFECE8F7),
-    goldSoft: Color(0xFFF4ECF8),
-    headerStart: Color(0xFF2E2566),
-    headerEnd: Color(0xFF2E2566),
-    shadow: Color(0x141F1A2E),
-    border: Color(0xFFE2DACA),
-    heroBackground: Color(0xFF2E2566),
-    goldBright: Color(0xFFE0B4F5),
-    onGoldBright: Color(0xFF2A1240),
-    goldInk: Color(0xFF5B2A78),
-    successSoft: Color(0xFFE3F1E9),
+    primaryBackground: Color(0xFFF1EADB),
+    secondaryBackground: Color(0xFFF8F3E8),
+    offWhite: Color(0xFFF4EEE2),
+    cardBackground: Color(0xFFFFFCF5),
+    elevatedSurface: Color(0xFFFFFDF9),
+    lightGray: Color(0xFFEFE7D6),
+    mediumGray: Color(0xFFE4D9C3),
+    gray: Color(0xFF786C5C),
+    darkGray: Color(0xFF5E5344),
+    primaryText: Color(0xFF2A2118),
+    secondaryText: Color(0xFF5E5344),
+    disabledText: Color(0xFFB5AA96),
+    shimmerBase: Color(0xFFEFE7D6),
+    shimmerHighlight: Color(0xFFF8F3EA),
+    primarySoft: Color(0xFFEDE6F5),
+    goldSoft: Color(0xFFF5ECD6),
+    headerStart: Color(0xFF3F2796),
+    headerEnd: Color(0xFF3F2796),
+    shadow: Color(0x142A2118),
+    border: Color(0xFFE4D9C3),
+    heroBackground: Color(0xFF3F2796),
+    goldBright: Color(0xFFE3C27A),
+    onGoldBright: Color(0xFF2E2108),
+    goldInk: Color(0xFF6B4A12),
+    successSoft: Color(0xFFE3F0E6),
     errorSoft: Color(0xFFF7E3DF),
-    coverShadow: Color(0x661F1A2E),
-    featuredBorder: Color(0xFFE2DACA),
-    featuredInnerBorder: Color(0xFFE2DACA),
-    featuredWash: Color(0xFFFFFDF8),
+    coverShadow: Color(0x662A2118),
+    featuredBorder: Color(0xFFE4D9C3),
+    featuredInnerBorder: Color(0xFFE4D9C3),
+    featuredWash: Color(0xFFFFFCF5),
     featuredGlow: Color(0x00000000),
-    ornament: Color(0xFFD8C2EA),
-    ornamentInk: Color(0xFF7A3E9D),
+    ornament: Color(0xFFE6D5AA),
+    ornamentInk: Color(0xFF8F620F),
     sand: Color(0xFFCDB48A),
     sandSoft: Color(0xFFEFE5D2),
     sandInk: Color(0xFF9E8254),
     gradeSahih: Color(0xFF1E6B47),
-    gradeSahihSoft: Color(0xFFE3F1E9),
+    gradeSahihSoft: Color(0xFFE3F0E6),
     gradeHasan: Color(0xFF8A5A12),
     gradeHasanSoft: Color(0xFFF6ECD9),
     gradeDaif: Color(0xFFA33A2C),
     gradeDaifSoft: Color(0xFFF7E3DF),
     onHeader: Color(0xFFFFFFFF),
-    onHeaderMuted: Color(0xFFD9C7F5),
-    focus: Color(0xFF6B5BD6),
-    scrim: Color(0x7A14121C),
+    onHeaderMuted: Color(0xFFE3D7B8),
+    focus: Color(0xFF8B6CF5),
+    scrim: Color(0x7A1A140C),
   );
 
-  /// ليل: warm night ink rather than black. Surfaces step up in lightness,
-  /// shadows fade out and hairlines carry the edges.
+  /// ليل (dark): a lamp-lit night, warm brown-black rather than black or
+  /// blue. Surfaces step up in lightness, shadows fade out and hairlines
+  /// carry the edges; the logo's violet acts and draws the header, and gold
+  /// marks the Quran and the lamp.
   ///
-  /// The action fill ([primaryPurple]) stays a mid indigo so the white text
-  /// used on buttons across the app keeps 4.9:1; indigo as text and icons
-  /// ([purpleText]) is the system's light lavender.
+  /// The action fill ([primaryPurple]) stays a mid violet so the white text
+  /// used on buttons across the app keeps 5.6:1; violet as text and icons
+  /// ([purpleText]) is a light lavender.
   static const AppPalette dark = AppPalette._(
     brightness: Brightness.dark,
-    primaryPurple: Color(0xFF6E5ED8),
-    darkPurpleText: Color(0xFFD2C8F7),
-    purpleText: Color(0xFFB7A8F0),
+    primaryPurple: Color(0xFF6B4FD8),
+    darkPurpleText: Color(0xFFD9CFFA),
+    purpleText: Color(0xFFB8A8F2),
     hadithGood: Color(0xFFE2B566),
-    primaryGold: Color(0xFFD6AEF2),
+    primaryGold: Color(0xFFD9B465),
     success: Color(0xFF7BC9A0),
     warning: Color(0xFFD9A05A),
     error: Color(0xFFE47F74),
     info: Color(0xFF7AA9D9),
-    primaryBackground: Color(0xFF110F18),
-    secondaryBackground: Color(0xFF14121C),
-    offWhite: Color(0xFF1A1724),
-    cardBackground: Color(0xFF1E1B29),
-    elevatedSurface: Color(0xFF24202F),
-    lightGray: Color(0xFF282436),
-    mediumGray: Color(0xFF363146),
-    gray: Color(0xFF958DA3),
-    darkGray: Color(0xFFB5ADC2),
-    primaryText: Color(0xFFF2EDE3),
-    secondaryText: Color(0xFFB5ADC2),
-    disabledText: Color(0xFF5D5868),
-    shimmerBase: Color(0xFF232030),
-    shimmerHighlight: Color(0xFF2C2839),
-    primarySoft: Color(0xFF2A2445),
-    goldSoft: Color(0xFF2C2238),
-    headerStart: Color(0xFF1C1930),
-    headerEnd: Color(0xFF1C1930),
+    primaryBackground: Color(0xFF0F0D0A),
+    secondaryBackground: Color(0xFF13110E),
+    offWhite: Color(0xFF181512),
+    cardBackground: Color(0xFF1C1915),
+    elevatedSurface: Color(0xFF23201B),
+    lightGray: Color(0xFF2A2620),
+    mediumGray: Color(0xFF38332B),
+    gray: Color(0xFF978E7E),
+    darkGray: Color(0xFFBEB4A2),
+    primaryText: Color(0xFFECE4D3),
+    secondaryText: Color(0xFFBEB4A2),
+    disabledText: Color(0xFF5E584E),
+    shimmerBase: Color(0xFF24211C),
+    shimmerHighlight: Color(0xFF2D2923),
+    primarySoft: Color(0xFF2A2440),
+    goldSoft: Color(0xFF2B2416),
+    headerStart: Color(0xFF2B2163),
+    headerEnd: Color(0xFF2B2163),
     shadow: Color(0x33000000),
-    border: Color(0xFF363146),
-    heroBackground: Color(0xFF1C1930),
-    goldBright: Color(0xFFE0B4F5),
-    onGoldBright: Color(0xFF2A1240),
-    goldInk: Color(0xFFEBD3FA),
+    border: Color(0xFF38332B),
+    heroBackground: Color(0xFF2B2163),
+    goldBright: Color(0xFFE3C27A),
+    onGoldBright: Color(0xFF2E2108),
+    goldInk: Color(0xFFECD49E),
     successSoft: Color(0xFF1A2E24),
     errorSoft: Color(0xFF33201D),
     coverShadow: Color(0x99000000),
-    featuredBorder: Color(0xFF363146),
-    featuredInnerBorder: Color(0xFF363146),
-    featuredWash: Color(0xFF1E1B29),
+    featuredBorder: Color(0xFF38332B),
+    featuredInnerBorder: Color(0xFF38332B),
+    featuredWash: Color(0xFF1C1915),
     featuredGlow: Color(0x00000000),
-    ornament: Color(0xFF6B4C86),
-    ornamentInk: Color(0xFFD6AEF2),
+    ornament: Color(0xFF5E4C26),
+    ornamentInk: Color(0xFFD9B465),
     sand: Color(0xFF7E6C4F),
     sandSoft: Color(0xFF26211B),
     sandInk: Color(0xFFC4AA7E),
@@ -372,9 +376,9 @@ class AppPalette {
     gradeHasanSoft: Color(0xFF2E2414),
     gradeDaif: Color(0xFFF0948A),
     gradeDaifSoft: Color(0xFF33201D),
-    onHeader: Color(0xFFF2EDE3),
-    onHeaderMuted: Color(0xFFB9AEDC),
-    focus: Color(0xFFC9BDF7),
+    onHeader: Color(0xFFECE4D3),
+    onHeaderMuted: Color(0xFFCBC09F),
+    focus: Color(0xFFC4B5FF),
     scrim: Color(0x99000000),
   );
 }

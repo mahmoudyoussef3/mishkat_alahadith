@@ -4,32 +4,32 @@
      home screens. -->
 <resources>
     <!-- Surfaces -->
-    <color name="dashboard_bg_start">#1C1930</color>
-    <color name="dashboard_bg_end">#1C1930</color>
+    <color name="dashboard_bg_start">#1C1915</color>
+    <color name="dashboard_bg_end">#1C1915</color>
     <color name="dashboard_glow">#00000000</color>
     <color name="dashboard_glow_fade">#00000000</color>
-    <color name="dashboard_border">#363146</color>
-    <color name="dashboard_card">#24202F</color>
+    <color name="dashboard_border">#38332B</color>
+    <color name="dashboard_card">#23201B</color>
     <color name="dashboard_card_border">#1FFFFFFF</color>
-    <color name="dashboard_hero_start">#2E2566</color>
-    <color name="dashboard_hero_end">#2E2566</color>
+    <color name="dashboard_hero_start">#3F2796</color>
+    <color name="dashboard_hero_end">#3F2796</color>
     <color name="dashboard_hero_border">#40FFFFFF</color>
     <color name="dashboard_chip">#14FFFFFF</color>
     <color name="dashboard_chip_border">#1FFFFFFF</color>
-    <color name="dashboard_chip_next">#2EE0B4F5</color>
+    <color name="dashboard_chip_next">#2EE3C27A</color>
     <color name="dashboard_badge">#26FFFFFF</color>
-    <color name="dashboard_badge_gold">#2EE0B4F5</color>
-    <color name="dashboard_tab_border">#99E0B4F5</color>
+    <color name="dashboard_badge_gold">#2EE3C27A</color>
+    <color name="dashboard_tab_border">#99E3C27A</color>
     <color name="dashboard_track">#26FFFFFF</color>
 
     <!-- Text and accents -->
-    <color name="dashboard_text_primary">#F2EDE3</color>
-    <color name="dashboard_text_secondary">#B9AEDC</color>
-    <color name="dashboard_text_muted">#958DA3</color>
-    <color name="dashboard_text_on_hero">#D9C7F5</color>
-    <color name="dashboard_accent">#E0B4F5</color>
-    <color name="dashboard_accent_soft">#E0B4F5</color>
-    <color name="dashboard_accent_deep">#E0B4F5</color>
-    <color name="dashboard_on_accent">#2A1240</color>
-    <color name="dashboard_listening">#B7A8F0</color>
+    <color name="dashboard_text_primary">#ECE4D3</color>
+    <color name="dashboard_text_secondary">#BEB4A2</color>
+    <color name="dashboard_text_muted">#978E7E</color>
+    <color name="dashboard_text_on_hero">#E3D7B8</color>
+    <color name="dashboard_accent">#E3C27A</color>
+    <color name="dashboard_accent_soft">#E3C27A</color>
+    <color name="dashboard_accent_deep">#E3C27A</color>
+    <color name="dashboard_on_accent">#2E2108</color>
+    <color name="dashboard_listening">#B8A8F2</color>
 </resources>

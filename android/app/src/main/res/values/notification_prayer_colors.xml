@@ -3,9 +3,9 @@
      The card paints its own brand surface, so the same values work on both
      light and dark system notification shades. -->
 <resources>
-    <color name="notification_prayer_card_start">#2E2566</color>
-    <color name="notification_prayer_card_center">#2E2566</color>
-    <color name="notification_prayer_card_end">#2E2566</color>
+    <color name="notification_prayer_card_start">#3F2796</color>
+    <color name="notification_prayer_card_center">#3F2796</color>
+    <color name="notification_prayer_card_end">#3F2796</color>
     <color name="notification_prayer_card_glow">#00FFFFFF</color>
     <color name="notification_prayer_card_glow_fade">#00FFFFFF</color>
     <color name="notification_prayer_card_stroke">#26FFFFFF</color>
@@ -13,9 +13,9 @@
     <color name="notification_prayer_badge_stroke">#4DFFFFFF</color>
     <color name="notification_prayer_divider">#29FFFFFF</color>
     <color name="notification_prayer_text_primary">#FFFFFFFF</color>
-    <color name="notification_prayer_text_secondary">#D9C7F5</color>
-    <color name="notification_prayer_text_muted">#D9C7F5</color>
-    <color name="notification_prayer_accent">#E0B4F5</color>
-    <color name="notification_prayer_accent_deep">#E0B4F5</color>
-    <color name="notification_prayer_on_accent">#2A1240</color>
+    <color name="notification_prayer_text_secondary">#E3D7B8</color>
+    <color name="notification_prayer_text_muted">#E3D7B8</color>
+    <color name="notification_prayer_accent">#E3C27A</color>
+    <color name="notification_prayer_accent_deep">#E3C27A</color>
+    <color name="notification_prayer_on_accent">#2E2108</color>
 </resources>

@@ -5,7 +5,7 @@ import 'app_palette.dart';
 
 /// The mushaf page in the app's colours: the reading surface as paper, the
 /// app's ink for the text, sand for the page frame and the surah banners'
-/// ground and rule, the orchid accent for banner titles and ayah rosettes,
+/// ground and rule, the gold accent for banner titles and ayah rosettes,
 /// and a brand wash behind a selected ayah.
 abstract final class MushafPalette {
   static final MushafColors light = _from(AppPalette.light);
