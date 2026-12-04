@@ -48,10 +48,13 @@ class QuranEdition {
 /// The editions picked when the reader has not chosen any, so every screen
 /// works — and can name what it plays — before the edition lists load.
 abstract final class DefaultQuranEditions {
+  static const reciterId = 'ar.minshawi';
+  static const reciterName = 'محمد صديق المنشاوي';
+
   static const QuranEdition reciter = QuranEdition(
-    identifier: 'ar.alafasy',
-    name: 'مشاري العفاسي',
-    englishName: 'Alafasy',
+    identifier: reciterId,
+    name: reciterName,
+    englishName: 'Minshawi',
     language: 'ar',
     type: QuranEditionType.recitation,
     isRightToLeft: true,

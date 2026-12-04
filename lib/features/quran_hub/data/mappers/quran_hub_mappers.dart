@@ -1,4 +1,5 @@
 import 'package:mishkat_almasabih/core/networking/ummah_api/json_read.dart';
+import 'package:mushaf_text/mushaf_text.dart' show Quran;
 
 import '../../domain/entities/hub_audio.dart';
 import '../../domain/entities/hub_catalog.dart';
@@ -7,18 +8,26 @@ import '../../domain/entities/hub_study.dart';
 import '../models/quran_hub_models.dart';
 
 extension SurahModelMapper on SurahModel {
-  HubSurah toEntity() => HubSurah(
-    number: number,
-    nameArabic: nameArabic,
-    nameEnglish: nameEnglish,
-    nameComplex: nameComplex,
-    revelationPlace: RevelationPlace.parse(revelationPlace),
-    revelationOrder: revelationOrder,
-    versesCount: versesCount,
-    startPage: pages.firstOrNull ?? 0,
-    endPage: pages.lastOrNull ?? 0,
-    bismillahPre: bismillahPre,
-  );
+  HubSurah toEntity() {
+    // AlQuran Cloud's surah list names no pages; the mushaf the reader opens
+    // is the bundled one, so its pages stand in.
+    final bundled =
+        number >= 1 && number <= Quran.surahs.length
+            ? Quran.surah(number)
+            : null;
+    return HubSurah(
+      number: number,
+      nameArabic: nameArabic,
+      nameEnglish: nameEnglish,
+      nameComplex: nameComplex,
+      revelationPlace: RevelationPlace.parse(revelationPlace),
+      revelationOrder: revelationOrder,
+      versesCount: versesCount,
+      startPage: pages.firstOrNull ?? bundled?.startPage ?? 0,
+      endPage: pages.lastOrNull ?? bundled?.endPage ?? 0,
+      bismillahPre: bismillahPre,
+    );
+  }
 }
 
 extension ReciterModelMapper on ReciterModel {

@@ -15,9 +15,9 @@ import '../helpers/wird_labels.dart';
 import 'wird_week_strip.dart';
 
 /// Home's daily wird on the card surface: today's listening and reading
-/// against the goals as accent bars, the streak, the week, and a way back
-/// into each (reading is the primary action). Tapping the header opens the
-/// insights.
+/// against the goals as two accent rings side by side, the streak, the
+/// week, and a way back into each (reading is the primary action). Tapping
+/// the header opens the insights.
 ///
 /// [compact] draws only the figures — the streak and today's two goals —
 /// in a short card that opens the insights, for screens where the wird is
@@ -108,32 +108,28 @@ class _WirdCardBody extends StatelessWidget {
         children: [
           _Header(insights: insights),
           SizedBox(height: 12.h),
-          _TrackRow(
-            title: 'الاستماع',
-            unit: 'دقيقة',
-            icon: Icons.headphones_rounded,
-            fraction: today.listeningFraction,
-            value: WirdLabels.ratio(
-              today.listenedMinutes,
-              today.goals.listeningMinutes,
-            ),
-            met: today.listeningMet,
-            action: listenAction,
-            onTap: listen,
+          // Each ring sits above its button.
+          Row(
+            children: [
+              Expanded(
+                child: _GoalButton(
+                  goal: _listeningGoal(today),
+                  action: listenAction,
+                  onTap: listen,
+                ),
+              ),
+              SizedBox(width: 8.w),
+              Expanded(
+                child: _GoalButton(
+                  goal: _readingGoal(today),
+                  action: readAction,
+                  onTap: read,
+                ),
+              ),
+            ],
           ),
           SizedBox(height: 12.h),
-          _TrackRow(
-            title: 'القراءة',
-            unit: 'صفحة',
-            icon: Icons.menu_book_rounded,
-            fraction: today.readingFraction,
-            value: WirdLabels.ratio(today.pagesRead, today.goals.readingPages),
-            met: today.readingMet,
-            action: readAction,
-            onTap: read,
-          ),
-          SizedBox(height: 12.h),
-          // The rows above carry these actions for screen readers.
+          // The rings above carry these actions for screen readers.
           ExcludeSemantics(
             child: Row(
               children: [
@@ -174,16 +170,13 @@ class _CompactWirdBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     final insights = state.insights;
-    final today = insights.today;
-    final listening = WirdLabels.ratio(
-      today.listenedMinutes,
-      today.goals.listeningMinutes,
-    );
-    final reading = WirdLabels.ratio(today.pagesRead, today.goals.readingPages);
+    final listening = _listeningGoal(insights.today);
+    final reading = _readingGoal(insights.today);
     return Semantics(
       button: true,
       label:
-          'وردك اليوم: الاستماع $listening دقيقة، القراءة $reading صفحة، '
+          'وردك اليوم: الاستماع ${listening.value} دقيقة، '
+          'القراءة ${reading.value} صفحة، '
           '${WirdLabels.streak(insights.currentStreak)}. عرض التفاصيل',
       excludeSemantics: true,
       child: Material(
@@ -223,27 +216,9 @@ class _CompactWirdBody extends StatelessWidget {
                 SizedBox(height: 10.h),
                 Row(
                   children: [
-                    Expanded(
-                      child: _GoalRing(
-                        icon: Icons.headphones_rounded,
-                        label: 'الاستماع',
-                        value: listening,
-                        unit: 'دقيقة',
-                        fraction: today.listeningFraction,
-                        met: today.listeningMet,
-                      ),
-                    ),
+                    Expanded(child: _GoalRing(goal: listening)),
                     SizedBox(width: 8.w),
-                    Expanded(
-                      child: _GoalRing(
-                        icon: Icons.menu_book_rounded,
-                        label: 'القراءة',
-                        value: reading,
-                        unit: 'صفحة',
-                        fraction: today.readingFraction,
-                        met: today.readingMet,
-                      ),
-                    ),
+                    Expanded(child: _GoalRing(goal: reading)),
                   ],
                 ),
               ],
@@ -255,98 +230,186 @@ class _CompactWirdBody extends StatelessWidget {
   }
 }
 
-/// One goal at a glance: a small ring around its icon, its name, and how
-/// far today has come, on a sunken tile.
-class _GoalRing extends StatelessWidget {
-  const _GoalRing({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.unit,
-    required this.fraction,
-    required this.met,
-  });
+/// One of today's two goals, as the card draws it.
+typedef _Goal =
+    ({
+      IconData icon,
+      String label,
+      String value,
+      String unit,
+      double fraction,
+      bool met,
+    });
 
-  final IconData icon;
-  final String label;
-  final String value;
-  final String unit;
-  final double fraction;
-  final bool met;
+_Goal _listeningGoal(WirdDayProgress today) => (
+  icon: Icons.headphones_rounded,
+  label: 'الاستماع',
+  value: WirdLabels.ratio(today.listenedMinutes, today.goals.listeningMinutes),
+  unit: 'دقيقة',
+  fraction: today.listeningFraction,
+  met: today.listeningMet,
+);
+
+_Goal _readingGoal(WirdDayProgress today) => (
+  icon: Icons.menu_book_rounded,
+  label: 'القراءة',
+  value: WirdLabels.ratio(today.pagesRead, today.goals.readingPages),
+  unit: 'صفحة',
+  fraction: today.readingFraction,
+  met: today.readingMet,
+);
+
+/// One goal at a glance, on a sunken tile.
+class _GoalRing extends StatelessWidget {
+  const _GoalRing({required this.goal});
+
+  final _Goal goal;
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final ring = 36.r;
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
       decoration: AppSurfaces.sunken(palette, radius: AppRadius.md.r),
-      child: Row(
-        children: [
-          SizedBox.square(
-            dimension: ring,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                TweenAnimationBuilder<double>(
-                  tween: Tween(end: fraction.clamp(0.0, 1.0)),
-                  duration: AppMotion.base,
-                  curve: AppMotion.curve,
-                  builder:
-                      (context, value, _) => CircularProgressIndicator(
-                        value: value,
-                        strokeWidth: 3.5,
-                        strokeCap: StrokeCap.round,
-                        color: palette.primaryPurple,
-                        backgroundColor: palette.mediumGray,
-                      ),
-                ),
-                Icon(
-                  met ? Icons.check_rounded : icon,
-                  size: 16.r,
-                  color: palette.purpleText,
-                ),
-              ],
-            ),
-          ),
-          SizedBox(width: 8.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyles.caption.copyWith(color: palette.gray),
-                ),
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: value,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      TextSpan(
-                        text: ' $unit',
-                        style: TextStyles.caption.copyWith(color: palette.gray),
-                      ),
-                    ],
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyles.titleSmall.copyWith(
-                    color: palette.primaryText,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+      child: _GoalFigure(
+        goal: goal,
+        ringSize: 36.r,
+        strokeWidth: 3.5,
+        iconSize: 16.r,
+        trackColor: palette.mediumGray,
       ),
+    );
+  }
+}
+
+/// One goal on the full card, straight on its surface. Tapping it does
+/// what its action says, and screen readers hear the goal, its value and
+/// the action together.
+class _GoalButton extends StatelessWidget {
+  const _GoalButton({
+    required this.goal,
+    required this.action,
+    required this.onTap,
+  });
+
+  final _Goal goal;
+  final String action;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    return Semantics(
+      button: true,
+      label: '${goal.label}: ${goal.value} ${goal.unit}، $action',
+      excludeSemantics: true,
+      // Its own ink layer, so the ripple shows above the card's fill.
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.md.r),
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.all(4.r),
+            child: _GoalFigure(
+              goal: goal,
+              ringSize: 44.r,
+              strokeWidth: 4.5,
+              iconSize: 20.r,
+              trackColor: palette.lightGray,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A goal's ring around its icon (a check once met), easing to how far
+/// today has come, with its name and "done / goal" value beside it.
+class _GoalFigure extends StatelessWidget {
+  const _GoalFigure({
+    required this.goal,
+    required this.ringSize,
+    required this.strokeWidth,
+    required this.iconSize,
+    required this.trackColor,
+  });
+
+  final _Goal goal;
+  final double ringSize;
+  final double strokeWidth;
+  final double iconSize;
+  final Color trackColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    return Row(
+      children: [
+        SizedBox.square(
+          dimension: ringSize,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              TweenAnimationBuilder<double>(
+                tween: Tween(end: goal.fraction.clamp(0.0, 1.0)),
+                duration: AppMotion.base,
+                curve: AppMotion.curve,
+                builder:
+                    (context, value, _) => CircularProgressIndicator(
+                      value: value,
+                      strokeWidth: strokeWidth,
+                      strokeCap: StrokeCap.round,
+                      color: palette.primaryPurple,
+                      backgroundColor: trackColor,
+                    ),
+              ),
+              Icon(
+                goal.met ? Icons.check_rounded : goal.icon,
+                size: iconSize,
+                color: palette.purpleText,
+              ),
+            ],
+          ),
+        ),
+        SizedBox(width: 8.w),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                goal.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyles.caption.copyWith(color: palette.gray),
+              ),
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: goal.value,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    TextSpan(
+                      text: ' ${goal.unit}',
+                      style: TextStyles.caption.copyWith(color: palette.gray),
+                    ),
+                  ],
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyles.titleSmall.copyWith(
+                  color: palette.primaryText,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -436,115 +499,6 @@ class _StreakBadge extends StatelessWidget {
   }
 }
 
-/// One goal: its name, how far today has come, and a progress bar on the
-/// sunken track. Tapping it does what its action says.
-class _TrackRow extends StatelessWidget {
-  const _TrackRow({
-    required this.title,
-    required this.unit,
-    required this.icon,
-    required this.fraction,
-    required this.value,
-    required this.met,
-    required this.action,
-    required this.onTap,
-  });
-
-  final String title;
-  final String unit;
-  final IconData icon;
-  final double fraction;
-  final String value;
-  final bool met;
-  final String action;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    return Semantics(
-      button: true,
-      label: '$title: $value $unit، $action',
-      excludeSemantics: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.sm.r),
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 4.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    met ? Icons.check_circle_rounded : icon,
-                    size: 20.r,
-                    color: palette.purpleText,
-                  ),
-                  SizedBox(width: 8.w),
-                  Expanded(
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyles.titleSmall.copyWith(
-                        color: palette.primaryText,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 8.w),
-                  Text(
-                    value,
-                    style: TextStyles.titleSmall.copyWith(
-                      color: palette.primaryText,
-                      fontWeight: FontWeight.w700,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                  SizedBox(width: 4.w),
-                  Text(
-                    unit,
-                    style: TextStyles.caption.copyWith(color: palette.gray),
-                  ),
-                ],
-              ),
-              SizedBox(height: 8.h),
-              _WirdBar(fraction: fraction),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Today's progress toward a goal, easing to its value.
-class _WirdBar extends StatelessWidget {
-  const _WirdBar({required this.fraction});
-
-  final double fraction;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.pill),
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(end: fraction.clamp(0.0, 1.0)),
-        duration: AppMotion.base,
-        curve: AppMotion.curve,
-        builder:
-            (context, value, _) => LinearProgressIndicator(
-              value: value,
-              minHeight: 6.h,
-              color: palette.primaryPurple,
-              backgroundColor: palette.lightGray,
-            ),
-      ),
-    );
-  }
-}
-
 /// Holds the card's place while the progress loads, so Home does not jump.
 class _WirdCardPlaceholder extends StatelessWidget {
   const _WirdCardPlaceholder({this.compact = false});
@@ -592,11 +546,15 @@ class _WirdCardPlaceholder extends StatelessWidget {
             block(20.h, width: 120.w),
             SizedBox(height: 8.h),
             block(12.h, width: 180.w),
-            SizedBox(height: 20.h),
-            block(6.h),
-            SizedBox(height: 24.h),
-            block(6.h),
-            SizedBox(height: 20.h),
+            SizedBox(height: 16.h),
+            Row(
+              children: [
+                Expanded(child: block(52.h)),
+                SizedBox(width: 8.w),
+                Expanded(child: block(52.h)),
+              ],
+            ),
+            SizedBox(height: 16.h),
             block(AppSizes.button.h),
             SizedBox(height: 16.h),
             block(44.h),

@@ -1,3 +1,5 @@
+import 'quran_edition.dart';
+
 /// How many times each ayah is recited before the next.
 enum AyahRepeat {
   once(1),
@@ -50,8 +52,8 @@ class RecitationSettings {
   final bool continuous;
 
   const RecitationSettings({
-    this.reciterId = 'ar.alafasy',
-    this.reciterName = 'مشاري العفاسي',
+    this.reciterId = DefaultQuranEditions.reciterId,
+    this.reciterName = DefaultQuranEditions.reciterName,
     this.repeat = AyahRepeat.once,
     this.speed = RecitationSpeed.normal,
     this.quality = RecitationQuality.high,

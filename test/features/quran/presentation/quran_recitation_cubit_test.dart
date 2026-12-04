@@ -358,7 +358,7 @@ void main() {
     await pumpEventQueue();
 
     expect(cloud.recitationRequests.map((r) => r.reciter), [
-      'ar.alafasy',
+      'ar.minshawi',
       'ar.husary',
     ]);
     // Only the fetch for the reciter picked reaches the player.

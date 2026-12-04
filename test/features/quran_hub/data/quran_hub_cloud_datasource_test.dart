@@ -130,6 +130,46 @@ void main() {
     },
   );
 
+  test(
+    'places each surah of the catalogue on its pages of the bundled mushaf',
+    () async {
+      // The Cloud's surah list names no pages.
+      adapter.reply =
+          (request) => switch (request.uri.path) {
+            '/v1/surah' => ok([
+              {
+                'number': 19,
+                'name': 'سُورَةُ مَرۡيَمَ',
+                'englishName': 'Maryam',
+                'revelationType': 'Meccan',
+                'numberOfAyahs': 98,
+              },
+            ]),
+            _ => throw StateError(request.path),
+          };
+
+      final maryam = QuranHubParsers.surahs(await remote.surahs()).single;
+
+      expect((maryam.startPage, maryam.endPage), (305, 312));
+    },
+  );
+
+  test('lists the default Minshawi reciter first', () async {
+    adapter.reply = (_) => ok([
+      _audioEdition('ar.alafasy'),
+      {
+        ..._audioEdition('ar.minshawi'),
+        'name': 'محمد صديق المنشاوي',
+      },
+      _audioEdition('ar.minshawimujawwad'),
+    ]);
+
+    final reciters = QuranHubParsers.reciters(await remote.reciters());
+
+    expect(reciters.first.nameArabic, 'محمد صديق المنشاوي');
+    expect(reciters.first.id, const ListenPreferences().reciterId);
+  });
+
   test('says which reciters recorded each surah as one file', () async {
     adapter.reply =
         (request) => switch (request.uri.path) {

@@ -131,12 +131,37 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('وردك اليوم'), findsOneWidget);
-        expect(find.text('٠ / ١٥'), findsOneWidget);
-        expect(find.text('١ / ٢'), findsOneWidget);
+        expect(find.text('٠ / ١٥ دقيقة'), findsOneWidget);
+        expect(find.text('١ / ٢ صفحة'), findsOneWidget);
         expect(find.text('يوم'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets('draws each goal as a labelled ring, not a bar', (
+      tester,
+    ) async {
+      _usePhone(tester);
+      final semantics = tester.ensureSemantics();
+      await cubit.start();
+
+      await tester.pumpWidget(
+        _host(cubit, const SingleChildScrollView(child: HomeWirdCard())),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsNWidgets(2));
+      expect(
+        find.bySemanticsLabel('الاستماع: ٠ / ١٥ دقيقة، استمع'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('القراءة: ١ / ٢ صفحة، ابدأ القراءة'),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
 
     testWidgets('holds its place while loading', (tester) async {
       _usePhone(tester);

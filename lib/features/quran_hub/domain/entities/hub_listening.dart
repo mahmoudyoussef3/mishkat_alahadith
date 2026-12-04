@@ -85,8 +85,8 @@ class ListenHistory {
 
 /// How the listener likes to listen; kept on the device.
 class ListenPreferences {
-  /// Mishary Rashid Alafasy, the API's first reciter.
-  static const int defaultReciterId = 1;
+  /// The stable catalog ID for the Murattal edition of Muhammad Siddiq Al-Minshawi.
+  static const int defaultReciterId = 676151042;
 
   final int reciterId;
   final ListenMode mode;

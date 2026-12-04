@@ -168,7 +168,7 @@ void main() {
       final start = dataOf(result);
       expect(start.playlist.scope, const RecitationScope.surah(1));
       expect(start.startIndex, 1);
-      expect(cloud.recitationRequests.single.reciter, 'ar.alafasy');
+      expect(cloud.recitationRequests.single.reciter, 'ar.minshawi');
     });
 
     test('places each track on its page with its surah name', () async {

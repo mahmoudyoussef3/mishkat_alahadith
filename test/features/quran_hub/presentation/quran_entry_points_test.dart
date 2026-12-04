@@ -135,13 +135,72 @@ void main() {
 
     expect(find.text('mushaf 2 2'), findsOneWidget);
   });
+
+  testWidgets('the player offers no mushaf for a surah of unknown page', (
+    tester,
+  ) async {
+    final audio = FakeListenPlayerRepo();
+    final listen = listenCubit(player: audio);
+    final hub = _CatalogRepo(_baqarahWithoutPage);
+    final photos = ReciterPhotosCubit(_NoPhotos());
+    final downloads = downloadsCubit(hub: hub);
+    final catalog = QuranCatalogCubit(
+      GetHubSurahsUseCase(hub),
+      GetHubRecitersUseCase(hub),
+      GetQuranLibraryInfoUseCase(hub),
+    );
+    addTearDown(() async {
+      await listen.close();
+      await audio.dispose();
+      await catalog.close();
+      await photos.close();
+      await downloads.close();
+    });
+    await catalog.load();
+    await listen.playSurah(2, reciter: alafasy);
+
+    await tester.pumpWidget(
+      _host(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: listen),
+            BlocProvider.value(value: catalog),
+            BlocProvider.value(value: photos),
+            BlocProvider.value(value: downloads),
+          ],
+          child: const ListenPlayerScreen(),
+        ),
+        const {},
+      ),
+    );
+
+    expect(find.byTooltip('قراءة السورة في المصحف'), findsNothing);
+  });
 }
 
-/// The catalogue of Al-Baqarah alone, which opens on page 2.
+/// Al-Baqarah as a catalogue that names no pages leaves it.
+const _baqarahWithoutPage = HubSurah(
+  number: 2,
+  nameArabic: 'البقرة',
+  nameEnglish: 'Al-Baqarah',
+  nameComplex: 'Al-Baqarah',
+  revelationPlace: RevelationPlace.madinah,
+  revelationOrder: 87,
+  versesCount: 286,
+  startPage: 0,
+  endPage: 0,
+  bismillahPre: true,
+);
+
+/// The catalogue of Al-Baqarah alone — by default as it opens on page 2.
 class _CatalogRepo extends FakeQuranHubRepo {
+  final HubSurah surah;
+
+  _CatalogRepo([this.surah = baqarah]);
+
   @override
   Future<ApiResult<List<HubSurah>>> getSurahs() async =>
-      const ApiResult.success([baqarah]);
+      ApiResult.success([surah]);
 
   @override
   Future<ApiResult<List<HubReciter>>> getReciters() async =>

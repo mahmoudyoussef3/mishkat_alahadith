@@ -1,6 +1,7 @@
 import 'package:mishkat_almasabih/core/networking/ummah_api/json_read.dart';
 import 'package:mishkat_almasabih/features/quran/data/datasources/quran_cloud_remote_datasource.dart';
 import 'package:mishkat_almasabih/features/quran/data/models/quran_cloud_models.dart';
+import 'package:mishkat_almasabih/features/quran/domain/entities/quran_edition.dart';
 
 /// Adapts AlQuran Cloud responses to the hub's cached payloads.
 class QuranHubCloudDataSource {
@@ -187,9 +188,9 @@ class QuranHubCloudDataSource {
     };
     return [
       for (final edition in editions)
-        if (edition.identifier == 'ar.alafasy') edition,
+        if (edition.identifier == DefaultQuranEditions.reciterId) edition,
       for (final edition in editions)
-        if (edition.identifier != 'ar.alafasy' &&
+        if (edition.identifier != DefaultQuranEditions.reciterId &&
             !paired.contains(edition.identifier))
           edition,
     ];
@@ -321,7 +322,7 @@ class QuranHubCloudDataSource {
     'edition': edition.identifier,
   };
 
-  // Keep the default reciter and reserve a distinct range for cloud editions.
+  // Keep Alafasy's original ID and reserve a distinct range for other editions.
   // An edition keeps its ID even if the API reorders or expands its catalog.
   static int _reciterId(String edition) {
     if (edition == 'ar.alafasy') return 1;

@@ -13,17 +13,18 @@ import '../../logic/listen/quran_listen_cubit.dart';
 /// repeat. The play button is the one filled action; the rest are plain
 /// icons in ink, and a toggle that is on is drawn in the action colour.
 class ListenTransport extends StatelessWidget {
-  const ListenTransport({super.key, this.paper = false});
+  const ListenTransport({super.key, this.paper = false, this.onDark = false});
 
   /// Compact, for the dock under the Mushaf text.
   final bool paper;
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final ink = palette.primaryText;
-    final muted = palette.secondaryText;
-    final accent = palette.purpleText;
+    final ink = onDark ? ColorsManager.white : palette.primaryText;
+    final muted = onDark ? Colors.white70 : palette.secondaryText;
+    final accent = onDark ? palette.goldBright : palette.purpleText;
     final cubit = context.read<QuranListenCubit>();
     return BlocBuilder<QuranListenCubit, QuranListenState>(
       buildWhen:
@@ -58,15 +59,20 @@ class ListenTransport extends StatelessWidget {
               tooltip: 'السابق',
               iconSize: paper ? 30.r : 36.r,
               color: ink,
-              disabledColor: palette.disabledText,
+              disabledColor: onDark ? Colors.white38 : palette.disabledText,
               onPressed: active == null ? null : cubit.previous,
               icon: const Icon(Icons.skip_next_rounded),
             ),
             _PlayButton(
               busy: busy,
-              size: paper ? 56.r : 64.r,
-              background: palette.primaryPurple,
-              foreground: ColorsManager.white,
+              size:
+                  onDark
+                      ? 72.0
+                      : paper
+                      ? 56.r
+                      : 64.r,
+              background: onDark ? ColorsManager.white : palette.primaryPurple,
+              foreground: onDark ? ColorsManager.black : ColorsManager.white,
               playing: playing,
               onPressed:
                   state is ListenIdle || state is ListenPreparing
@@ -77,7 +83,7 @@ class ListenTransport extends StatelessWidget {
               tooltip: 'التالي',
               iconSize: paper ? 30.r : 36.r,
               color: ink,
-              disabledColor: palette.disabledText,
+              disabledColor: onDark ? Colors.white38 : palette.disabledText,
               onPressed: active != null && active.hasNext ? cubit.next : null,
               icon: const Icon(Icons.skip_previous_rounded),
             ),
@@ -198,10 +204,11 @@ class _Toggle extends StatelessWidget {
 /// The surah's progress bar with elapsed and remaining time, polled from
 /// the player while this widget is on screen.
 class ListenScrubber extends StatefulWidget {
-  const ListenScrubber({super.key, this.compact = false});
+  const ListenScrubber({super.key, this.compact = false, this.onDark = false});
 
   /// A thinner track, for the dock under the Mushaf text.
   final bool compact;
+  final bool onDark;
 
   @override
   State<ListenScrubber> createState() => _ListenScrubberState();
@@ -226,8 +233,9 @@ class _ListenScrubberState extends State<ListenScrubber> {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
+    final accent = widget.onDark ? ColorsManager.white : palette.primaryPurple;
     final caption = TextStyles.caption.copyWith(
-      color: palette.secondaryText,
+      color: widget.onDark ? Colors.white70 : palette.secondaryText,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     return StreamBuilder<ListenProgress?>(
@@ -249,9 +257,10 @@ class _ListenScrubberState extends State<ListenScrubber> {
               child: SliderTheme(
                 data: SliderTheme.of(context).copyWith(
                   trackHeight: widget.compact ? 3 : 4,
-                  activeTrackColor: palette.primaryPurple,
-                  inactiveTrackColor: palette.lightGray,
-                  thumbColor: palette.primaryPurple,
+                  activeTrackColor: accent,
+                  inactiveTrackColor:
+                      widget.onDark ? Colors.white24 : palette.lightGray,
+                  thumbColor: accent,
                   overlayShape: SliderComponentShape.noOverlay,
                   thumbShape: const RoundSliderThumbShape(
                     enabledThumbRadius: 6,
