@@ -1,6 +1,6 @@
 # مشكاة design system
 
-The design system for مشكاة الأحاديث. The canvas with the audit, foundations,
+The design system for مشكاة. The canvas with the audit, foundations,
 components and redesigned screens lives at
 https://claude.ai/artifact/4Ztp7XvZqjM3DQV84gvw4Z (private until shared).
 

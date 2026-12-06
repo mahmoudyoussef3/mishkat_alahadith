@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette.dart';
+import 'package:mishkat_almasabih/core/utils/app_name.dart';
 import 'package:mishkat_almasabih/core/widgets/welcome_artwork.dart';
 import 'package:mishkat_almasabih/features/onboarding/presentation/logic/onboarding_cubit.dart';
 
@@ -135,7 +136,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             const SizedBox(width: AppSpacing.s2),
                             Expanded(
                               child: Text(
-                                'مشكاة الأحاديث',
+                                mishkatAppName,
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   color: palette.primaryText,
                                 ),

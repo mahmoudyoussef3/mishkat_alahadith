@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mishkat_almasabih/core/utils/app_name.dart';
 import 'package:mishkat_almasabih/features/authentication/session/presentation/ui/session_builder.dart';
 import 'package:mishkat_almasabih/features/authentication/session/presentation/ui/sign_out_dialog.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -58,7 +59,7 @@ class _MishkatDrawerState extends State<MishkatDrawer> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'مشكاة الأحاديث',
+                        mishkatAppName,
                         style: TextStyles.sectionTitle.copyWith(
                           color: palette.onHeader,
                         ),

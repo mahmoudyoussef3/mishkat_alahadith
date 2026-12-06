@@ -1,7 +1,7 @@
 # Islamic Library 17 Books - API Endpoints with Authentication
 
 ## 📚 Overview
-This document outlines the API endpoints for the 17 books Islamic library (مشكاة المصابيح) with integrated authentication. The library contains authentic Islamic texts including Hadith collections, Quranic studies, and Islamic jurisprudence.
+This document outlines the API endpoints for the 17 books Islamic library (مشكاة) with integrated authentication. The library contains authentic Islamic texts including Hadith collections, Quranic studies, and Islamic jurisprudence.
 
 ## 🔐 Authentication Endpoints
 
@@ -568,4 +568,4 @@ All list endpoints support pagination with:
 
 ---
 
-**Note**: This API structure is designed for the Mishkat Al-Masabih Islamic Library app. All endpoints require authentication except for public content previews. The 17 books include major Hadith collections, Quranic studies, and Islamic jurisprudence texts.
+**Note**: This API structure is designed for the مشكاة Islamic Library app. All endpoints require authentication except for public content previews. The 17 books include major Hadith collections, Quranic studies, and Islamic jurisprudence texts.

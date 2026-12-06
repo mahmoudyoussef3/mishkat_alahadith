@@ -6,6 +6,7 @@ import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette.dart';
 import 'package:mishkat_almasabih/core/theming/app_theme.dart';
 import 'package:mishkat_almasabih/core/theming/splash_decorations.dart';
+import 'package:mishkat_almasabih/core/utils/app_name.dart';
 import 'package:mishkat_almasabih/core/widgets/welcome_artwork.dart';
 import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 
@@ -87,7 +88,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       Semantics(
                         header: true,
                         child: Text(
-                          'مشكاة الأحاديث',
+                          mishkatAppName,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: AppFonts.ui,

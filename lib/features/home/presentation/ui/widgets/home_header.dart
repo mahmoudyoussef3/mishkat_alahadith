@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/utils/app_name.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/welcome_artwork.dart';
 import 'package:mishkat_almasabih/features/theme/presentation/ui/widgets/theme_toggle_button.dart';
@@ -32,7 +33,7 @@ class HomeHeader extends StatelessWidget {
               Semantics(
                 header: true,
                 child: Text(
-                  'مشكاة الأحاديث',
+                  mishkatAppName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyles.sectionTitle,

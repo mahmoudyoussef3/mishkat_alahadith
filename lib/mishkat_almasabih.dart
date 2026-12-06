@@ -11,6 +11,7 @@ import 'package:mishkat_almasabih/core/helpers/deep_linker_helper.dart';
 import 'package:mishkat_almasabih/core/notification/firebase_service/notification_handler.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_scope.dart';
 import 'package:mishkat_almasabih/core/theming/app_theme.dart';
+import 'package:mishkat_almasabih/core/utils/app_name.dart';
 import 'package:mishkat_almasabih/features/authentication/session/presentation/logic/session_cubit.dart';
 import 'package:mishkat_almasabih/features/azkar/presentation/logic/azkar_audio/azkar_audio_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/downloads/surah_downloads_cubit.dart';
@@ -106,6 +107,7 @@ class _MishkatAlmasabihState extends State<MishkatAlmasabih> {
           return BlocBuilder<ThemeCubit, AppThemeMode>(
             builder: (context, themeMode) {
               return MaterialApp(
+                title: mishkatAppName,
                 locale: const Locale('ar'),
                 supportedLocales: const [Locale('ar')],
                 localizationsDelegates: GlobalMaterialLocalizations.delegates,

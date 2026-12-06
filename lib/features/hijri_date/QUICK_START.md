@@ -34,7 +34,7 @@ flutter pub get
 
 ### Step 2: Setup Firebase Console
 1. Go to [Firebase Console](https://console.firebase.google.com)
-2. Select your project: **Mishkat Al-Masabih**
+2. Select your project: `mishkat-50a1c`
 3. Navigate to **Remote Config** in the left sidebar
 4. Click **Add parameter**
 5. Configure:

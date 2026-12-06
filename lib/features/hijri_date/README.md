@@ -345,4 +345,4 @@ FirebaseCrashlytics.instance.log('Hijri offset applied: $offset');
 
 ## 📄 License
 
-Part of the Mishkat Al-Masabih app.
+Part of the مشكاة app.

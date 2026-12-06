@@ -12,6 +12,7 @@ import '../../helpers/hadith_text.dart';
 import '../../theming/colors.dart';
 import '../../theming/mishkat_tokens.dart';
 import '../../theming/styles.dart';
+import '../../utils/app_name.dart';
 import '../../widgets/app_icon_button.dart';
 import '../../widgets/hero_surface.dart';
 import '../../widgets/segmented_tabs.dart';
@@ -58,7 +59,7 @@ class _ShareImageEditorBottomSheetState
   String get _caption {
     final link = widget.deepLink;
     return [
-      'من تطبيق مشكاة الأحاديث',
+      'من تطبيق $mishkatAppName',
       if (link != null && link.isNotEmpty) link,
     ].join('\n');
   }

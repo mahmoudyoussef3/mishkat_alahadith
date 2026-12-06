@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/utils/app_name.dart';
 import 'package:mishkat_almasabih/core/widgets/answer_view.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
@@ -107,7 +108,9 @@ class _Answer extends StatelessWidget {
                     icon: Icons.share_rounded,
                     onTap:
                         () => SharePlus.instance.share(
-                          ShareParams(text: '$text\n\n— سراج · مشكاة الأحاديث'),
+                          ShareParams(
+                            text: '$text\n\n— سراج · $mishkatAppName',
+                          ),
                         ),
                   ),
                 ],

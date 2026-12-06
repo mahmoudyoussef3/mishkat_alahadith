@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">مشكاة الأحاديث</string>
+    <string name="app_name">مشكاة</string>
     <string name="widget_description">عرض حديث اليوم على الشاشة الرئيسية</string>
     <string name="prayer_widget_description">عرض مواقيت الصلاة اليومية على الشاشة الرئيسية</string>
     <string name="daily_ayah_widget_description">آية من القرآن الكريم كل يوم على الشاشة الرئيسية</string>

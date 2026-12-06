@@ -1,7 +1,7 @@
 <div align="center">
-<img src="screenshots/app_identiy_logo.png" width="520" alt="Mishkat Al-Ahadith app identity"/>
+<img src="assets/images/app_logo.png" width="120" alt="مشكاة"/>
 
-# مشكاة— Mishkat Al-Ahadith
+# مشكاة
 
 ### Reviving the Sunnah, one authentic hadith at a time 🌙
 
@@ -15,10 +15,6 @@
 **A modern, offline-capable Islamic Hadith library built with Flutter** — 17 authenticated books, 51,000+ hadiths, an AI companion, prayer times, Qiblah direction, and home-screen widgets, wrapped in a clean, Arabic-first design.
 
 [📥 Get it on Google Play](https://play.google.com/store/apps/details?id=com.mishkat_almasabih.app&hl=ar) · [🌐 Official Website](https://hadith-shareef.com/islamic-library)
-
-<br/>
-
-<img src="screenshots/full_app.png" width="850" alt="Mishkat Al-Ahadith app overview"/>
 
 </div>
 
@@ -49,7 +45,7 @@
 
 ## 🌟 Overview
 
-**Mishkat Al-Ahadith** ("The Niche of Lamps") is a full-featured Islamic Hadith library built with Flutter. It's more than a static book reader — it pairs a huge, well-organized corpus of authenticated hadiths with modern tools: an AI assistant grounded in trusted sources, live prayer times, a Qiblah compass, and home-screen widgets, so users can read, search, save, and act on the Sunnah every day.
+**مشكاة** is a full-featured Islamic Hadith library built with Flutter. It's more than a static book reader — it pairs a huge, well-organized corpus of authenticated hadiths with modern tools: an AI assistant grounded in trusted sources, live prayer times, a Qiblah compass, and home-screen widgets, so users can read, search, save, and act on the Sunnah every day.
 
 <div align="center">
 

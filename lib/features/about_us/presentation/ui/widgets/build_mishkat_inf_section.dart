@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/utils/app_name.dart';
 import 'package:mishkat_almasabih/features/about_us/presentation/ui/widgets/social_icons_row.dart';
 
 /// The page footer: the app mark, what it is, where to follow it and the
@@ -44,7 +45,7 @@ class BuildMishkatInfSection extends StatelessWidget {
             const SocialIconsRow(),
             SizedBox(height: AppSpacing.s4.h),
             Text(
-              "© جميع الحقوق محفوظة لتطبيق مشكاة2026",
+              "© جميع الحقوق محفوظة لتطبيق $mishkatAppName 2026",
               style: TextStyles.caption,
               textAlign: TextAlign.center,
             ),

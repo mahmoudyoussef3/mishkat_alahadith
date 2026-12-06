@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_text.dart';
 import 'package:mishkat_almasabih/core/ui/widgets/share/share_card_style.dart';
+import 'package:mishkat_almasabih/core/utils/app_name.dart';
 import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
 import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 
@@ -107,7 +108,7 @@ class ShareCard extends StatelessWidget {
                           ),
                           SizedBox(width: 6 * scale),
                           Text(
-                            'مشكاة الأحاديث',
+                            mishkatAppName,
                             style: TextStyle(
                               fontFamily: AppFonts.ui,
                               fontSize: 10 * scale,
