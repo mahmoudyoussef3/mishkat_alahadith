@@ -45,7 +45,7 @@ void main() {
       }),
     );
 
-    await tester.tap(find.text('المصحف'));
+    await tester.tap(find.text('المصحف الكامل'));
     await tester.pumpAndSettle();
 
     expect(find.text('Quran hub'), findsOneWidget);

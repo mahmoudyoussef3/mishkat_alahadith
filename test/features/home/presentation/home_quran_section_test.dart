@@ -47,8 +47,10 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
+      expect(find.text('مصحف المدينة · حفص عن عاصم'), findsOneWidget);
       for (final (label, route) in [
-        ('المصحف', Routes.quranScreen),
+        ('المصحف الكامل', Routes.quranScreen),
+        ('القرّاء', Routes.quranHubReciters),
         ('بحث الآيات', Routes.quranSearch),
         ('التجويد', Routes.tajweedGuide),
       ]) {
