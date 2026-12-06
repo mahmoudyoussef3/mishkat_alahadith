@@ -47,7 +47,7 @@ class PrayerTimesList extends StatelessWidget {
     ];
 
     return DecoratedBox(
-      decoration: AppSurfaces.card(palette),
+      decoration: AppSurfaces.card(palette, shadow: false),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.lg.r),
         child: Column(
@@ -114,10 +114,12 @@ class _PrayerRow extends StatelessWidget {
           '${alerts ? '، التنبيه مفعّل' : ''}',
       excludeSemantics: true,
       child: Container(
-        height: 60.h,
-        padding: EdgeInsetsDirectional.only(
-          start: AppSpacing.s4.w,
-          end: AppSpacing.s1.w,
+        constraints: BoxConstraints(minHeight: 54.h),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.s4.w,
+          6.h,
+          AppSpacing.s1.w,
+          6.h,
         ),
         decoration: BoxDecoration(
           color: next ? palette.primarySoft : null,
@@ -129,41 +131,41 @@ class _PrayerRow extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Row(
+              flex: 2,
+              child: Wrap(
+                spacing: AppSpacing.s2.w,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Flexible(
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyles.bodyLarge.copyWith(
-                        fontSize: 15.sp,
-                        height: 1.4,
-                        fontWeight:
-                            isSunrise ? FontWeight.w400 : FontWeight.w600,
-                        color: ink,
-                      ),
+                  Text(
+                    name,
+                    style: TextStyles.bodyLarge.copyWith(
+                      fontSize: 15.sp,
+                      height: 1.4,
+                      fontWeight: isSunrise ? FontWeight.w400 : FontWeight.w600,
+                      color: ink,
                     ),
                   ),
-                  if (next) ...[
-                    SizedBox(width: AppSpacing.s2.w),
+                  if (next)
                     AppBadge(
                       label: 'التالية',
                       background: palette.cardBackground,
                       foreground: palette.purpleText,
                     ),
-                  ],
                 ],
               ),
             ),
-            Text(
-              formatArabicClock(time),
-              style: TextStyles.bodyLarge.copyWith(
-                fontSize: 15.sp,
-                height: 1.4,
-                fontWeight: next ? FontWeight.w600 : FontWeight.w400,
-                color: ink,
-                fontFeatures: const [FontFeature.tabularFigures()],
+            SizedBox(width: 8.w),
+            Expanded(
+              child: Text(
+                formatArabicClock(time),
+                textAlign: TextAlign.end,
+                style: TextStyles.bodyLarge.copyWith(
+                  fontSize: 15.sp,
+                  height: 1.4,
+                  fontWeight: next ? FontWeight.w600 : FontWeight.w400,
+                  color: ink,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
             ),
             // The bell shows whether this prayer's alert is on; sunrise has

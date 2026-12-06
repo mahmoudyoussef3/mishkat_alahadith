@@ -7,6 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_text_fold.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
@@ -52,84 +53,67 @@ class _RecitersScreenState extends State<RecitersScreen> {
     ];
   }
 
-  double get _avatarSize => 92.r;
-
-  /// A card's height: the portrait, half its badge, and two lines of name
-  /// at the reader's text size.
-  double _cardExtent(BuildContext context) {
-    final lineHeight =
-        MediaQuery.textScalerOf(
-          context,
-        ).scale(TextStyles.labelLarge.fontSize!) *
-        1.3;
-    return _avatarSize + 11.r + 8.h + lineHeight * 2 + 4.h;
-  }
-
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return UmmahScreen(
       title: 'القرّاء',
-     // subtitle: 'تلاوات حفص من Qurani.ai',
-      onRefresh: context.read<QuranCatalogCubit>().load,
-      slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            child: UmmahSearchField(
-              controller: _search,
-              hint: 'ابحث عن قارئ',
-              onChanged:
-                  (value) => setState(() {
-                    _query = ArabicTextFold.foldSpelling(
-                      value.trim().toLowerCase(),
-                    );
-                  }),
-            ),
+      headerBottom: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 728),
+          child: UmmahSearchField(
+            controller: _search,
+            hint: 'ابحث عن قارئ',
+            onChanged:
+                (value) => setState(() {
+                  _query = ArabicTextFold.foldSpelling(
+                    value.trim().toLowerCase(),
+                  );
+                }),
           ),
         ),
+      ),
+      onRefresh: context.read<QuranCatalogCubit>().load,
+      slivers: [
         BlocBuilder<QuranCatalogCubit, HubLoad<QuranCatalog>>(
           builder:
               (context, state) => switch (state) {
-                HubLoaded(:final data) => switch (_filter(data.reciters)) {
-                  [] => const UmmahEmptySliver(
-                    title: 'لا يوجد قارئ بهذا الاسم',
-                  ),
-                  final reciters => SliverPadding(
-                    padding: EdgeInsets.fromLTRB(16.w, 20.h, 16.w, 16.h),
-                    sliver: SliverGrid.builder(
-                      itemCount: reciters.length,
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        mainAxisSpacing: 16.h,
-                        crossAxisSpacing: 12.w,
-                        mainAxisExtent: _cardExtent(context),
-                      ),
-                      itemBuilder: (context, index) {
-                        final reciter = reciters[index];
-                        return BlocSelector<
-                          QuranListenCubit,
-                          QuranListenState,
-                          bool
-                        >(
-                          selector:
-                              (state) =>
-                                  state.preferences.reciterId == reciter.id,
-                          builder:
-                              (context, selected) => ReciterCircleCard(
-                                reciter: reciter,
-                                selected: selected,
-                                size: _avatarSize,
-                                onTap:
-                                    () => HubNavigation.openReciter(
-                                      context,
-                                      reciter,
-                                    ),
-                              ),
-                        );
-                      },
+                HubLoaded(:final data) || HubLoading(previous: final data?) =>
+                  switch (_filter(data.reciters)) {
+                    [] => const UmmahEmptySliver(
+                      title: 'لا يوجد قارئ بهذا الاسم',
                     ),
-                  ),
-                },
+                    final reciters => SliverPadding(
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        16.w,
+                        12.h,
+                        16.w,
+                        0,
+                      ),
+                      sliver: SliverList.separated(
+                        itemCount: reciters.length,
+                        separatorBuilder:
+                            (_, _) => Divider(height: 1, color: palette.border),
+                        itemBuilder: (context, index) {
+                          final reciter = reciters[index];
+                          return BlocSelector<
+                            QuranListenCubit,
+                            QuranListenState,
+                            bool
+                          >(
+                            selector:
+                                (state) =>
+                                    state.preferences.reciterId == reciter.id,
+                            builder:
+                                (context, selected) => _ReciterDirectoryRow(
+                                  reciter: reciter,
+                                  selected: selected,
+                                ),
+                          );
+                        },
+                      ),
+                    ),
+                  },
                 HubLoadFailed(:final message) => UmmahErrorSliver(
                   message: message,
                   onRetry: context.read<QuranCatalogCubit>().load,
@@ -138,6 +122,74 @@ class _RecitersScreenState extends State<RecitersScreen> {
               },
         ),
       ],
+    );
+  }
+}
+
+/// A directory entry that gives the reciter's name room to wrap.
+class _ReciterDirectoryRow extends StatelessWidget {
+  const _ReciterDirectoryRow({required this.reciter, required this.selected});
+
+  final HubReciter reciter;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final style = reciter.style == ReciterStyle.mujawwad ? 'مجوّد' : 'مرتّل';
+    final subtitle = selected ? 'قارئك · $style' : style;
+    final radius = BorderRadius.circular(AppRadius.md.r);
+
+    return Material(
+      color:
+          selected
+              ? (palette.isDark ? palette.primarySoft : palette.goldSoft)
+              : Colors.transparent,
+      borderRadius: radius,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: () => HubNavigation.openReciter(context, reciter),
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(10.w, 10.h, 12.w, 10.h),
+          child: Row(
+            children: [
+              ExcludeSemantics(
+                child: ReciterAvatar(reciter: reciter, size: 52.r),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      reciter.displayName,
+                      style: TextStyles.titleMedium.copyWith(
+                        color: palette.primaryText,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      subtitle,
+                      style: TextStyles.caption.copyWith(
+                        color:
+                            selected
+                                ? palette.purpleText
+                                : palette.secondaryText,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 8.w),
+              Icon(
+                Icons.arrow_forward_rounded,
+                size: 18.r,
+                color: palette.purpleText,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

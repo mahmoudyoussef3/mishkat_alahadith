@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/detail_header.dart';
 import 'package:mishkat_almasabih/core/widgets/screen_title_header.dart';
@@ -50,57 +51,89 @@ class QuranHubScreen extends StatelessWidget {
         backgroundColor: palette.secondaryBackground,
         body: SafeArea(
           bottom: false,
-          child: RefreshIndicator(
-            color: palette.primaryPurple,
-            onRefresh:
-                () => Future.wait([
-                  context.read<QuranCatalogCubit>().load(),
-                  context.read<FeaturedAyahCubit>().load(),
-                ]),
-            child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              slivers: [
-                const SliverToBoxAdapter(child: _HubHeader()),
-                SliverPadding(
-                  padding: EdgeInsetsDirectional.fromSTEB(16.w, 8.h, 16.w, 0),
-                  sliver: const SliverToBoxAdapter(child: HubReadingActions()),
-                ),
-                SliverPadding(
-                  padding: EdgeInsetsDirectional.fromSTEB(16.w, 16.h, 16.w, 0),
-                  sliver: const SliverToBoxAdapter(
-                    child: HomeWirdCard(
-                      listeningRoute: Routes.quranHubReciters,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: RefreshIndicator(
+                color: palette.primaryPurple,
+                onRefresh:
+                    () => Future.wait([
+                      context.read<QuranCatalogCubit>().load(),
+                      context.read<FeaturedAyahCubit>().load(),
+                    ]),
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  slivers: [
+                    const SliverToBoxAdapter(child: _HubHeader()),
+                    SliverPadding(
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        16.w,
+                        8.h,
+                        16.w,
+                        0,
+                      ),
+                      sliver: const SliverToBoxAdapter(
+                        child: HubReadingActions(),
+                      ),
                     ),
-                  ),
-                ),
-                BlocBuilder<QuranCatalogCubit, HubLoad<QuranCatalog>>(
-                  builder:
-                      (context, state) => switch (state) {
-                        HubLoaded(:final data) ||
-                        HubLoading(
-                          previous: final data?,
-                        ) => HubListeningSections(catalog: data),
-                        HubLoading() => const UmmahLoadingSliver(count: 4),
-                        HubLoadFailed(:final message) => UmmahErrorSliver(
-                          message: message,
-                          onRetry: context.read<QuranCatalogCubit>().load,
+                    SliverPadding(
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        16.w,
+                        16.h,
+                        16.w,
+                        0,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: DecoratedBox(
+                          decoration: AppSurfaces.card(
+                            palette,
+                            radius: AppRadius.lg.r,
+                            shadow: false,
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 12.w,
+                              vertical: 6.h,
+                            ),
+                            child: const HomeWirdCard(
+                              embedded: true,
+                              listeningRoute: Routes.quranHubReciters,
+                            ),
+                          ),
                         ),
-                      },
+                      ),
+                    ),
+                    BlocBuilder<QuranCatalogCubit, HubLoad<QuranCatalog>>(
+                      builder:
+                          (context, state) => switch (state) {
+                            HubLoaded(:final data) ||
+                            HubLoading(
+                              previous: final data?,
+                            ) => HubListeningSections(catalog: data),
+                            HubLoading() => const UmmahLoadingSliver(count: 4),
+                            HubLoadFailed(:final message) => UmmahErrorSliver(
+                              message: message,
+                              onRetry: context.read<QuranCatalogCubit>().load,
+                            ),
+                          },
+                    ),
+                    SliverPadding(
+                      padding: EdgeInsetsDirectional.only(top: 20.h),
+                      sliver: const SliverToBoxAdapter(
+                        child: HubFeaturedAyahCard(),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: HubCollectionsGrid()),
+                    SliverToBoxAdapter(
+                      child: SizedBox(
+                        height: 24.h + MediaQuery.paddingOf(context).bottom,
+                      ),
+                    ),
+                  ],
                 ),
-                SliverPadding(
-                  padding: EdgeInsetsDirectional.only(top: 20.h),
-                  sliver: const SliverToBoxAdapter(
-                    child: HubFeaturedAyahCard(),
-                  ),
-                ),
-                const SliverToBoxAdapter(child: HubCollectionsGrid()),
-                SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: 24.h + MediaQuery.paddingOf(context).bottom,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -117,7 +150,6 @@ class _HubHeader extends StatelessWidget {
     final player = AppIconButton(
       tooltip: 'مشغّل القرآن',
       icon: Icons.graphic_eq_rounded,
-     // icon: Icons.graphic_eq_rounded,
       variant: AppIconButtonVariant.tonal,
       onPressed: () => HubNavigation.openPlayer(context),
     );

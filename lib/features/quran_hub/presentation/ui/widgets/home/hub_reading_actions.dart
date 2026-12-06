@@ -11,40 +11,49 @@ class HubReadingActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const _MushafHero(),
-        SizedBox(height: 12.h),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final palette = AppPaletteOverride.of(context);
+    return Material(
+      color: palette.cardBackground,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
+        side: BorderSide(color: palette.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: EdgeInsets.all(10.r),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Expanded(
-              child: _HubShortcut(
-                icon: Icons.headphones_rounded,
-                label: 'القرّاء',
-                route: Routes.quranHubReciters,
-              ),
-            ),
-            SizedBox(width: 8.w),
-            const Expanded(
-              child: _HubShortcut(
-                icon: Icons.search_rounded,
-                label: 'بحث الآيات',
-                route: Routes.quranSearch,
-              ),
-            ),
-            SizedBox(width: 8.w),
-            const Expanded(
-              child: _HubShortcut(
-                icon: Icons.school_outlined,
-                label: 'التجويد',
-                route: Routes.tajweedGuide,
-              ),
+            const _MushafHero(),
+            SizedBox(height: 6.h),
+            const Row(
+              children: [
+                Expanded(
+                  child: _HubShortcut(
+                    icon: Icons.headphones_rounded,
+                    label: 'القرّاء',
+                    route: Routes.quranHubReciters,
+                  ),
+                ),
+                Expanded(
+                  child: _HubShortcut(
+                    icon: Icons.search_rounded,
+                    label: 'بحث الآيات',
+                    route: Routes.quranSearch,
+                  ),
+                ),
+                Expanded(
+                  child: _HubShortcut(
+                    icon: Icons.school_outlined,
+                    label: 'التجويد',
+                    route: Routes.tajweedGuide,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -55,54 +64,71 @@ class _MushafHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
+    final color = palette.isDark ? palette.onHeader : palette.primaryText;
     return Material(
-      color: palette.heroBackground,
-      borderRadius: BorderRadius.circular(AppRadius.lg.r),
+      color: palette.isDark ? palette.heroBackground : palette.goldSoft,
+      borderRadius: BorderRadius.circular(AppRadius.md.r),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => context.pushNamed(Routes.offlineMushaf),
         child: Padding(
-          padding: EdgeInsets.all(20.r),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: EdgeInsets.all(12.r),
+          child: Row(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppRadius.md.r),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.all(10.r),
-                      child: Icon(
-                        Icons.menu_book_rounded,
-                        size: 26.r,
-                        color: palette.primaryPurple,
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: palette.cardBackground,
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(22.r),
+                    bottom: Radius.circular(8.r),
+                  ),
+                  border: Border.all(
+                    color: palette.isDark ? palette.border : palette.ornament,
+                  ),
+                ),
+                child: SizedBox(
+                  width: 44.r,
+                  height: 48.r,
+                  child: Icon(
+                    Icons.menu_book_rounded,
+                    size: 24.r,
+                    color:
+                        palette.isDark ? palette.purpleText : palette.goldInk,
+                  ),
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'المصحف الكامل',
+                        style: TextStyles.arabicTitle.copyWith(
+                          fontSize: 24.sp,
+                          color: color,
+                        ),
                       ),
                     ),
-                  ),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    color: palette.onHeader,
-                    size: 22.r,
-                  ),
-                ],
-              ),
-              SizedBox(height: 14.h),
-              Text(
-                'المصحف الكامل',
-                style: TextStyles.headlineSmall.copyWith(
-                  color: palette.onHeader,
+                    Text(
+                      'مصحف المدينة · حفص عن عاصم',
+                      style: TextStyles.caption.copyWith(
+                        color:
+                            palette.isDark
+                                ? palette.onHeaderMuted
+                                : palette.secondaryText,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              SizedBox(height: 4.h),
-              Text(
-                'مصحف المدينة · حفص عن عاصم',
-                style: TextStyles.bodyMedium.copyWith(
-                  color: palette.onHeaderMuted,
-                ),
+              SizedBox(width: 8.w),
+              Icon(
+                Icons.arrow_forward_rounded,
+                color: palette.purpleText,
+                size: 20.r,
               ),
             ],
           ),
@@ -126,24 +152,26 @@ class _HubShortcut extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    return OutlinedButton(
-      onPressed: () => context.pushNamed(route),
-      style: OutlinedButton.styleFrom(
-        backgroundColor: palette.cardBackground,
-        foregroundColor: palette.purpleText,
-        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 12.h),
-        side: BorderSide(color: palette.border),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md.r),
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppRadius.sm.r),
+      onTap: () => context.pushNamed(route),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: AppSizes.touchTarget.r),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 8.h),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 20.r, color: palette.purpleText),
+              SizedBox(height: 4.h),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyles.labelMedium,
+              ),
+            ],
+          ),
         ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 22.r),
-          SizedBox(height: 6.h),
-          Text(label, textAlign: TextAlign.center),
-        ],
       ),
     );
   }

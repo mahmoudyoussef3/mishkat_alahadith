@@ -5,7 +5,7 @@ import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
-import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
+import 'package:mishkat_almasabih/core/widgets/mishkat_arch.dart';
 
 const _tabular = [FontFeature.tabularFigures()];
 
@@ -47,7 +47,8 @@ class NextPrayerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final muted = palette.onHeaderMuted;
+    final ink = palette.isDark ? palette.onHeader : palette.primaryText;
+    final muted = palette.isDark ? palette.onHeaderMuted : palette.goldInk;
     final small = TextStyles.caption.copyWith(
       fontSize: 13.sp,
       color: muted,
@@ -62,78 +63,100 @@ class NextPrayerCard extends StatelessWidget {
           'الصلاة القادمة $nextPrayerLabel ${formatArabicClock(nextPrayerTime)}، '
           'بعد ${formatArabicCountdown(remaining)}',
       excludeSemantics: true,
-      child: HeroSurface(
-        padding: EdgeInsets.all(AppSpacing.s5.r),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('الصلاة القادمة', style: small),
-            SizedBox(height: AppSpacing.s1.h),
-            Text(
-              nextPrayerLabel,
-              style: TextStyles.screenTitle.copyWith(color: palette.onHeader),
-            ),
-            Text(
-              formatArabicClock(nextPrayerTime),
-              style: TextStyle(
-                fontSize: 40.sp,
-                height: 1.2,
-                fontWeight: FontWeight.w600,
-                color: palette.onHeader,
-                fontFeatures: _tabular,
-              ),
-            ),
-            SizedBox(height: AppSpacing.s1.h),
-            Row(
-              children: [
-                Text(
-                  'متبقٍ',
-                  style: TextStyles.bodyMedium.copyWith(
-                    fontSize: 15.sp,
-                    color: muted,
-                  ),
-                ),
-                SizedBox(width: AppSpacing.s2.w),
-                Text(
-                  _countdown(remaining),
-                  textDirection: TextDirection.ltr,
-                  style: TextStyles.titleLarge.copyWith(
-                    height: 1.4,
-                    color: palette.onHeader,
-                    fontFeatures: _tabular,
-                  ),
-                ),
-              ],
-            ),
-            if (progress != null &&
-                previousLabel != null &&
-                previousTime != null) ...[
-              SizedBox(height: AppSpacing.s4.h),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(2.r),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 4.h,
-                  color: palette.onHeader,
-                  backgroundColor: muted.withValues(alpha: 0.24),
-                ),
-              ),
-              SizedBox(height: AppSpacing.s2.h),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: palette.isDark ? palette.heroBackground : palette.goldSoft,
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
+          border: Border.all(
+            color: palette.isDark ? palette.border : palette.ornament,
+          ),
+        ),
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacing.s4.r),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '$previousLabel ${formatArabicClock(previousTime)}',
-                    style: small,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('الصلاة القادمة', style: small),
+                        Text(
+                          nextPrayerLabel,
+                          style: TextStyles.arabicTitle.copyWith(
+                            fontSize: 29.sp,
+                            color: ink,
+                          ),
+                        ),
+                        Text(
+                          formatArabicClock(nextPrayerTime),
+                          style: TextStyles.titleLarge.copyWith(
+                            color: ink,
+                            fontFeatures: _tabular,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  Text(
-                    '$nextPrayerLabel ${formatArabicClock(nextPrayerTime)}',
-                    style: small,
+                  SizedBox(width: 12.w),
+                  MishkatArch(
+                    width: 52.r,
+                    color:
+                        palette.isDark ? palette.goldBright : palette.goldInk,
                   ),
                 ],
               ),
+              SizedBox(height: AppSpacing.s3.h),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 10.w,
+                runSpacing: 4.h,
+                children: [
+                  Text('الوقت المتبقي', style: small),
+                  Text(
+                    _countdown(remaining),
+                    textDirection: TextDirection.ltr,
+                    style: TextStyles.titleLarge.copyWith(
+                      height: 1.3,
+                      color: ink,
+                      fontFeatures: _tabular,
+                    ),
+                  ),
+                ],
+              ),
+              if (progress != null &&
+                  previousLabel != null &&
+                  previousTime != null) ...[
+                SizedBox(height: AppSpacing.s2.h),
+                LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 3.h,
+                  borderRadius: BorderRadius.circular(3.r),
+                  color: palette.isDark ? palette.onHeader : palette.goldInk,
+                  backgroundColor: muted.withValues(alpha: 0.24),
+                ),
+                SizedBox(height: AppSpacing.s2.h),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 8.w,
+                  runSpacing: 4.h,
+                  children: [
+                    Text(
+                      '$previousLabel ${formatArabicClock(previousTime)}',
+                      style: small,
+                    ),
+                    Text(
+                      '$nextPrayerLabel ${formatArabicClock(nextPrayerTime)}',
+                      style: small,
+                    ),
+                  ],
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

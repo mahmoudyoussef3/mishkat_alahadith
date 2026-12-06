@@ -90,18 +90,24 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                       showDivider: false,
                     ),
                     Expanded(
-                      child: switch (state) {
-                        PrayerTimesLoaded() => _Timetable(
-                          state: state,
-                          city: cubit.currentLocation.cityName,
-                          onChangeLocation: _chooseLocation,
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 560),
+                          child: switch (state) {
+                            PrayerTimesLoaded() => _Timetable(
+                              state: state,
+                              city: cubit.currentLocation.cityName,
+                              onChangeLocation: _chooseLocation,
+                            ),
+                            PrayerTimesError(:final message) =>
+                              StateMessage.error(
+                                message: message,
+                                onRetry: cubit.init,
+                              ),
+                            _ => loadingProgressIndicator(),
+                          },
                         ),
-                        PrayerTimesError(:final message) => StateMessage.error(
-                          message: message,
-                          onRetry: cubit.init,
-                        ),
-                        _ => loadingProgressIndicator(),
-                      },
+                      ),
                     ),
                   ],
                 );
@@ -137,9 +143,9 @@ class _Timetable extends StatelessWidget {
         AppSpacing.s6.h,
       ),
       children: [
-        const _Countdown(),
-        SizedBox(height: AppSpacing.s4.h),
         _LocationRow(city: city, onTap: onChangeLocation),
+        SizedBox(height: AppSpacing.s2.h),
+        const _Countdown(),
         SizedBox(height: AppSpacing.s6.h),
         _DayNavigator(
           date: state.selectedDate,
@@ -207,14 +213,14 @@ class _LocationRow extends StatelessWidget {
     final palette = AppPaletteOverride.of(context);
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadius.md.r),
-      side: BorderSide(color: palette.border),
     );
     return Semantics(
+      onTap: onTap,
       button: true,
       label: 'موقع المواقيت: $city، تغيير',
       excludeSemantics: true,
       child: Material(
-        color: palette.cardBackground,
+        type: MaterialType.transparency,
         shape: shape,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -223,7 +229,7 @@ class _LocationRow extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: AppSizes.button.h),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.s4.w),
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.s2.w),
               child: Row(
                 children: [
                   Icon(
@@ -281,7 +287,8 @@ class _DayNavigator extends StatelessWidget {
       children: [
         AppIconButton(
           tooltip: 'اليوم السابق',
-          icon: Icons.chevron_left_rounded,
+          icon: Icons.arrow_back_rounded,
+          variant: AppIconButtonVariant.outlined,
           onPressed: onPrevious,
         ),
         Expanded(
@@ -303,6 +310,7 @@ class _DayNavigator extends StatelessWidget {
                   isToday
                       ? '${formatArabicGregorianDate(date)} · اليوم'
                       : '${formatArabicGregorianDate(date)} · العودة لليوم',
+                  textAlign: TextAlign.center,
                   style: TextStyles.caption.copyWith(
                     color: isToday ? palette.gray : palette.purpleText,
                     fontWeight: isToday ? FontWeight.w500 : FontWeight.w600,
@@ -314,7 +322,8 @@ class _DayNavigator extends StatelessWidget {
         ),
         AppIconButton(
           tooltip: 'اليوم التالي',
-          icon: Icons.chevron_right_rounded,
+          icon: Icons.arrow_forward_rounded,
+          variant: AppIconButtonVariant.outlined,
           onPressed: onNext,
         ),
       ],
