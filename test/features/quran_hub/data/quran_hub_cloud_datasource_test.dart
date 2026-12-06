@@ -124,13 +124,14 @@ void main() {
         await remote.surahAudio(2, reciterId: reciter.id),
       );
 
+      expect(adapter.requests.first.uri.queryParameters['format'], 'audio');
       expect(reciter.id, 1);
       expect(audio.fullSurahUrl, _whole);
       expect(audio.ayahs.single.url, endsWith('/8.mp3'));
     },
   );
 
-  test('queues Al-Sudais as one track in whole-surah mode', () async {
+  test('uses Cloud ayah recordings for the solo Al-Sudais edition', () async {
     const id = 'ar.abdurrahmaansudais';
     adapter.reply =
         (request) => switch (request.uri.path) {
@@ -156,13 +157,13 @@ void main() {
     );
     final queue = ListenTracksOf.build(audio, ListenMode.surah);
 
-    expect(
-      queue.tracks.single.url,
-      'https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/003.mp3',
-    );
-    expect(queue.tracks.single.ayah, isNull);
-    expect(reciter.supportsSurahAudio, isTrue);
-    expect(audio.ayahs, hasLength(2));
+    expect(audio.fullSurahUrl, isEmpty);
+    expect(reciter.supportsSurahAudio, isFalse);
+    expect(queue.tracks.map((track) => track.ayah), [1, 2]);
+    expect(queue.tracks.map((track) => track.url), [
+      endsWith('/294.mp3'),
+      endsWith('/295.mp3'),
+    ]);
   });
 
   test(

@@ -13,8 +13,8 @@ import '../../../domain/usecases/quran_listen_use_cases.dart';
 
 part 'quran_listen_state.dart';
 
-/// The Quran hub's listening, Quranify-style: whole surahs from the
-/// UmmahAPI reciters, one after another, with shuffle, repeat and speed.
+/// The Quran hub's listening: recitations from AlQuran Cloud, with
+/// shuffle, repeat and speed.
 ///
 /// App-wide, like the mushaf's recitation: what plays goes on from screen
 /// to screen on the mini player. It shares the app's one player with the

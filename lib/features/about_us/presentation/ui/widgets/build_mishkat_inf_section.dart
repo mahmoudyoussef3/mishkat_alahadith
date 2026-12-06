@@ -44,7 +44,7 @@ class BuildMishkatInfSection extends StatelessWidget {
             const SocialIconsRow(),
             SizedBox(height: AppSpacing.s4.h),
             Text(
-              "© جميع الحقوق محفوظة لتطبيق مشكاة الأحاديث 2026",
+              "© جميع الحقوق محفوظة لتطبيق مشكاة2026",
               style: TextStyles.caption,
               textAlign: TextAlign.center,
             ),

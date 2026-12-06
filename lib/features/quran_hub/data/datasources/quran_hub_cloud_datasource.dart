@@ -125,9 +125,7 @@ class QuranHubCloudDataSource {
     return {
       'surah': _surahInfo(data),
       'reciter': _reciter(edition),
-      'full_surah_audio':
-          _audioUrl(fullSurah ?? data) ??
-          _fullSurahRecording(edition.identifier, surah),
+      'full_surah_audio': _audioUrl(fullSurah ?? data),
       'ayah_by_ayah': [
         for (final verse in data.objects('ayahs'))
           if (_audioUrl(verse) case final String url)
@@ -177,18 +175,6 @@ class QuranHubCloudDataSource {
     'ar.minshawimujawwad': 'ar.muhammadsiddiqalminshawimujawwad',
     'ar.saoodshuraym': 'ar.saudalshuraim',
   };
-
-  // AlQuran Cloud lists this edition by ayah. MP3Quran has the full surahs.
-  static const _fullSurahRecordingDirectories = {
-    'ar.abdurrahmaansudais':
-        'https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1',
-  };
-
-  static String? _fullSurahRecording(String edition, int surah) {
-    final directory = _fullSurahRecordingDirectories[edition];
-    if (directory == null) return null;
-    return '$directory/${surah.toString().padLeft(3, '0')}.mp3';
-  }
 
   Future<List<QuranEditionModel>> _listedEditions() async =>
       _listed(await _editions());
@@ -332,8 +318,7 @@ class QuranHubCloudDataSource {
     // One file per surah: a surah-by-surah edition, or one paired with it.
     'surah_audio_available':
         edition.type == 'surahbysurah' ||
-        _fullSurahEditions.containsKey(edition.identifier) ||
-        _fullSurahRecordingDirectories.containsKey(edition.identifier),
+        _fullSurahEditions.containsKey(edition.identifier),
     'edition': edition.identifier,
   };
 

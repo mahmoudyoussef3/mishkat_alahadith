@@ -1,7 +1,7 @@
 <div align="center">
 <img src="screenshots/app_identiy_logo.png" width="520" alt="Mishkat Al-Ahadith app identity"/>
 
-# مشكاة الأحاديث — Mishkat Al-Ahadith
+# مشكاة— Mishkat Al-Ahadith
 
 ### Reviving the Sunnah, one authentic hadith at a time 🌙
 
