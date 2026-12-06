@@ -10,8 +10,8 @@ import 'app_palette.dart';
 
 /// Type families. Two only: one for the interface, one for sacred text.
 abstract final class AppFonts {
-  /// IBM Plex Sans Arabic: every interface string.
-  static const String ui = 'IBMPlexSansArabic';
+  /// Almarai: the website’s interface family.
+  static const String ui = 'Almarai';
 
   /// Amiri: hadith matn, Quranic and chapter titles. Its tall leading is
   /// deliberate: tashkeel needs room.
@@ -43,10 +43,10 @@ abstract final class AppRadius {
   static const double sm = 8;
 
   /// Fields, buttons, icon tiles, tab segments.
-  static const double md = 14;
+  static const double md = 12;
 
   /// Cards, sheets, dialogs.
-  static const double lg = 20;
+  static const double lg = 16;
 
   /// Grade badges, filter pills, the nav indicator.
   static const double pill = 999;
@@ -135,8 +135,7 @@ abstract final class AppSurfaces {
   }) => BoxDecoration(
     color: palette.heroBackground,
     borderRadius: borderRadius ?? BorderRadius.circular(AppRadius.lg),
-    border:
-        palette.isDark ? Border.all(color: palette.border) : null,
+    border: palette.isDark ? Border.all(color: palette.border) : null,
   );
 
   /// A sunken chip or tile: surface-200, no border.

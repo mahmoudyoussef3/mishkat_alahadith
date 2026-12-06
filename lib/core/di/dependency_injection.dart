@@ -277,8 +277,10 @@ import 'package:mishkat_almasabih/features/quran/data/datasources/quran_reading_
 import 'package:mishkat_almasabih/features/quran/data/datasources/quran_text_local_datasource.dart';
 import 'package:mishkat_almasabih/features/quran/data/repos/quran_reading_repo_impl.dart';
 import 'package:mishkat_almasabih/features/quran/data/repos/quran_repo_impl.dart';
+import 'package:mishkat_almasabih/features/quran/data/repos/quran_search_history_repo_impl.dart';
 import 'package:mishkat_almasabih/features/quran/domain/repos/quran_reading_repo.dart';
 import 'package:mishkat_almasabih/features/quran/domain/repos/quran_repo.dart';
+import 'package:mishkat_almasabih/features/quran/domain/repos/quran_search_history_repo.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/filter_surahs_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/get_ayah_details_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/get_flowing_page_use_case.dart';
@@ -289,6 +291,7 @@ import 'package:mishkat_almasabih/features/quran/domain/usecases/get_page_info_u
 import 'package:mishkat_almasabih/features/quran/domain/usecases/get_page_tajweed_counts_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/get_quran_bookmarks_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/get_surahs_use_case.dart';
+import 'package:mishkat_almasabih/features/quran/domain/usecases/quran_search_history_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/remove_quran_bookmark_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/save_last_read_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/save_mushaf_settings_use_case.dart';
@@ -321,6 +324,7 @@ import 'package:mishkat_almasabih/features/quran/domain/usecases/search_quran_ed
 import 'package:mishkat_almasabih/features/quran/presentation/logic/ayah_commentary/ayah_commentary_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/hizb_index/quran_hizb_index_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_editions/quran_editions_cubit.dart';
+import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_search_history/quran_search_history_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/recitation/quran_recitation_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/reflection/quran_reflection_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/surah_tafsir/surah_tafsir_cubit.dart';
@@ -1319,6 +1323,15 @@ void _registerQuran() {
   getIt.registerFactory<AyahDetailsCubit>(() => AyahDetailsCubit(getIt()));
   getIt.registerFactory<FlowingPageCubit>(() => FlowingPageCubit(getIt()));
   getIt.registerFactory<QuranSearchCubit>(() => QuranSearchCubit(getIt()));
+  getIt.registerLazySingleton<QuranSearchHistoryRepo>(
+    QuranSearchHistoryRepoImpl.new,
+  );
+  getIt.registerLazySingleton<QuranSearchHistoryUseCase>(
+    () => QuranSearchHistoryUseCase(getIt()),
+  );
+  getIt.registerFactory<QuranSearchHistoryCubit>(
+    () => QuranSearchHistoryCubit(getIt()),
+  );
 
   _registerQuranCloud();
 }

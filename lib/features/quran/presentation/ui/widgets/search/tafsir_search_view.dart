@@ -8,10 +8,10 @@ import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/quran_styles.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
-import 'package:mishkat_almasabih/core/widgets/filter_pill.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/features/quran/domain/entities/quran_edition.dart';
 import 'package:mishkat_almasabih/features/quran/domain/entities/quran_edition_search.dart';
+import 'package:mishkat_almasabih/features/quran/domain/repos/quran_search_history_repo.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_editions/quran_editions_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/tafsir_search/quran_tafsir_search_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/helpers/quran_ui_helpers.dart';
@@ -146,39 +146,15 @@ class _Suggestions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
-      children: [
-        const StateMessage(
-          icon: Icons.travel_explore_rounded,
-          title: 'ابحث في معاني الآيات',
-          subtitle:
-              'اكتب موضوعًا أو كلمة، فتظهر الآيات التي يذكرها تفسيرها '
-              'وإن لم ترد الكلمة في نصها. يحتاج البحث إلى الإنترنت.',
-        ),
-        Text(
-          'جرّب',
-          textAlign: TextAlign.center,
-          style: TextStyles.chipLabel.copyWith(
-            color: AppPaletteOverride.of(context).secondaryText,
-          ),
-        ),
-        SizedBox(height: 12.h),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8.w,
-          runSpacing: 8.h,
-          children: [
-            for (final topic in _topics)
-              FilterPill(
-                label: topic,
-                selected: false,
-                onTap: () => onPick(topic),
-              ),
-          ],
-        ),
-      ],
+    return QuranSearchSuggestions(
+      icon: Icons.travel_explore_rounded,
+      title: 'ابحث في معاني الآيات',
+      description:
+          'ابحث عن كلماتٍ وردت في التفسير. يتطلب البحث اتصالًا بالإنترنت.',
+      scope: QuranSearchScope.tafsir,
+      examplesLabel: 'موضوعات للبحث',
+      examples: _topics,
+      onPick: onPick,
     );
   }
 }

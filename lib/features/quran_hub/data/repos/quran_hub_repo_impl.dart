@@ -38,7 +38,7 @@ class QuranHubRepoImpl implements QuranHubRepo {
 
   @override
   Future<ApiResult<List<HubReciter>>> getReciters() => _fetcher.fetch(
-    cacheKey: 'alquran-cloud/reciters',
+    cacheKey: 'alquran-cloud/reciters-v2',
     request: _remote.reciters,
     parse: QuranHubParsers.reciters,
     maxAge: _catalog,
@@ -93,7 +93,7 @@ class QuranHubRepoImpl implements QuranHubRepo {
   @override
   Future<ApiResult<SurahAudio>> getSurahAudio(int surah, int reciterId) =>
       _fetcher.fetch(
-        cacheKey: 'alquran-cloud/audio/$surah?r=$reciterId',
+        cacheKey: 'alquran-cloud/audio-v2/$surah?r=$reciterId',
         request: () => _remote.surahAudio(surah, reciterId: reciterId),
         parse: QuranHubParsers.surahAudio,
         maxAge: _catalog,
@@ -102,7 +102,7 @@ class QuranHubRepoImpl implements QuranHubRepo {
   @override
   Future<ApiResult<SurahRecitations>> getSurahRecitations(int surah) =>
       _fetcher.fetch(
-        cacheKey: 'alquran-cloud/audio/$surah',
+        cacheKey: 'alquran-cloud/audio-v2/$surah',
         request: () => _remote.surahAudio(surah),
         parse: QuranHubParsers.surahRecitations,
         maxAge: _catalog,

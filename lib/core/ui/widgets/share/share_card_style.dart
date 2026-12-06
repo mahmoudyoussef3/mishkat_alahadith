@@ -141,7 +141,6 @@ class ShareCardStyle {
     this.lineHeight = 1.9,
     this.align = TextAlign.right,
     this.aspect = ShareAspect.square,
-    this.showIsnad = false,
   });
 
   static const minFontSize = 14.0;
@@ -163,7 +162,6 @@ class ShareCardStyle {
   final double lineHeight;
   final TextAlign align;
   final ShareAspect aspect;
-  final bool showIsnad;
 
   bool get hasImage => mosqueImage || photo != null;
 
@@ -204,7 +202,6 @@ class ShareCardStyle {
     double? lineHeight,
     TextAlign? align,
     ShareAspect? aspect,
-    bool? showIsnad,
   }) => _copy(
     ink: ink,
     font: font,
@@ -212,7 +209,6 @@ class ShareCardStyle {
     lineHeight: lineHeight?.clamp(minLineHeight, maxLineHeight),
     align: align,
     aspect: aspect,
-    showIsnad: showIsnad,
   );
 
   ShareCardStyle _copy({
@@ -229,7 +225,6 @@ class ShareCardStyle {
     double? lineHeight,
     TextAlign? align,
     ShareAspect? aspect,
-    bool? showIsnad,
   }) => ShareCardStyle(
     templateId: clearTemplate ? null : templateId ?? this.templateId,
     background: background ?? this.background,
@@ -242,6 +237,5 @@ class ShareCardStyle {
     lineHeight: lineHeight ?? this.lineHeight,
     align: align ?? this.align,
     aspect: aspect ?? this.aspect,
-    showIsnad: showIsnad ?? this.showIsnad,
   );
 }

@@ -129,7 +129,7 @@ class ShareCard extends StatelessWidget {
   }
 }
 
-/// The isnad (when shown) above the matn, centred vertically, at the
+/// The isnad (when present) above the matn, centred vertically, at the
 /// chosen size or smaller when that would not fit.
 class _FittedText extends StatelessWidget {
   const _FittedText({
@@ -150,7 +150,7 @@ class _FittedText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isnad = style.showIsnad ? parts.isnad : null;
+    final isnad = parts.isnad;
     final aspectScale = style.aspect == ShareAspect.story ? 0.8 : 1.0;
     final size = _fittingSize(
       style.fontSize * aspectScale * scale,

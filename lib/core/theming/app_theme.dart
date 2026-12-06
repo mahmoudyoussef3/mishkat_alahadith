@@ -13,8 +13,8 @@ class AppTheme {
   static const double radiusMd = AppRadius.md;
   static const double radiusLg = AppRadius.lg;
 
-  /// Sheets and dialogs share the card radius in the design system.
-  static const double radiusXl = AppRadius.lg;
+  /// Extra rounding for sheets and dialogs.
+  static const double radiusXl = 20;
 
   static ThemeData get lightTheme => _build(AppPalette.light);
 
@@ -36,6 +36,7 @@ class AppTheme {
 
   static ThemeData _build(AppPalette palette) {
     final isDark = palette.isDark;
+    final onError = isDark ? palette.primaryBackground : Colors.white;
     final colorScheme = ColorScheme.fromSeed(
       seedColor: palette.primaryPurple,
       brightness: palette.brightness,
@@ -47,8 +48,7 @@ class AppTheme {
       secondary: palette.primaryGold,
       onSecondary: isDark ? const Color(0xFF261A00) : Colors.white,
       secondaryContainer: palette.goldSoft,
-      onSecondaryContainer:
-          isDark ? palette.primaryGold : palette.goldInk,
+      onSecondaryContainer: isDark ? palette.primaryGold : palette.goldInk,
       surface: palette.cardBackground,
       onSurface: palette.primaryText,
       onSurfaceVariant: palette.secondaryText,
@@ -66,15 +66,16 @@ class AppTheme {
       outline: palette.gray,
       outlineVariant: palette.mediumGray,
       error: palette.error,
-      onError: Colors.white,
+      onError: onError,
       inverseSurface: isDark ? palette.darkGray : palette.primaryText,
       onInverseSurface:
           isDark ? palette.secondaryBackground : palette.cardBackground,
-      inversePrimary: isDark ? palette.headerEnd : palette.darkPurpleText,
+      inversePrimary:
+          isDark ? AppPalette.light.purpleText : AppPalette.dark.purpleText,
     );
 
     final buttonShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(radiusMd),
+      borderRadius: BorderRadius.circular(AppRadius.pill),
     );
     const buttonText = TextStyle(
       fontFamily: _fontFamily,
@@ -264,8 +265,7 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         // An ink surface in light mode; one step above the sheets in dark.
-        backgroundColor:
-            isDark ? const Color(0xFF35302A) : palette.primaryText,
+        backgroundColor: isDark ? palette.lightGray : palette.primaryText,
         contentTextStyle: TextStyle(
           fontFamily: _fontFamily,
           fontSize: 14,
@@ -433,12 +433,12 @@ class AppTheme {
       ),
       badgeTheme: BadgeThemeData(
         backgroundColor: palette.error,
-        textColor: Colors.white,
+        textColor: onError,
       ),
     );
   }
 
-  /// IBM Plex Sans Arabic for interface text, on the design system's scale
+  /// Almarai for interface text, on the design system's scale
   /// (display 28, title 20, heading 17, body 15, label 14, caption 12).
   /// Letter spacing is zeroed because any spacing pulls apart joined Arabic
   /// letters; line heights leave room for dots and marks.

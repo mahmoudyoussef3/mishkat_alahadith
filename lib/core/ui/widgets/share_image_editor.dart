@@ -164,11 +164,7 @@ class _ShareImageEditorBottomSheetState
                 source: widget.source,
               ),
             ),
-            _AspectRow(
-              style: _style,
-              hasIsnad: _parts.isnad != null,
-              onChanged: _update,
-            ),
+            _AspectRow(style: _style, onChanged: _update),
             Padding(
               padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
               child: SegmentedTabs(
@@ -337,70 +333,31 @@ class _Preview extends StatelessWidget {
 }
 
 class _AspectRow extends StatelessWidget {
-  const _AspectRow({
-    required this.style,
-    required this.hasIsnad,
-    required this.onChanged,
-  });
+  const _AspectRow({required this.style, required this.onChanged});
 
   final ShareCardStyle style;
-  final bool hasIsnad;
   final ValueChanged<ShareCardStyle> onChanged;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
-      child: Row(
-        children: [
-          _Segments<ShareAspect>(
-            values: ShareAspect.values,
-            selected: style.aspect,
-            builder:
-                (aspect, selected) => Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(aspect.icon, size: 16.r),
-                    SizedBox(width: 4.w),
-                    Text(aspect.label),
-                  ],
-                ),
-            onSelected: (aspect) => onChanged(style.copyWith(aspect: aspect)),
-          ),
-          const Spacer(),
-          if (hasIsnad)
-            Semantics(
-              toggled: style.showIsnad,
-              button: true,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(AppRadius.md.r),
-                onTap:
-                    () =>
-                        onChanged(style.copyWith(showIsnad: !style.showIsnad)),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 6.h),
-                  child: Row(
-                    children: [
-                      Text(
-                        'السند',
-                        style: TextStyles.chipLabel.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      SizedBox(width: 8.w),
-                      Switch(
-                        value: style.showIsnad,
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        onChanged:
-                            (value) =>
-                                onChanged(style.copyWith(showIsnad: value)),
-                      ),
-                    ],
-                  ),
-                ),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: _Segments<ShareAspect>(
+          values: ShareAspect.values,
+          selected: style.aspect,
+          builder:
+              (aspect, selected) => Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(aspect.icon, size: 16.r),
+                  SizedBox(width: 4.w),
+                  Text(aspect.label),
+                ],
               ),
-            ),
-        ],
+          onSelected: (aspect) => onChanged(style.copyWith(aspect: aspect)),
+        ),
       ),
     );
   }

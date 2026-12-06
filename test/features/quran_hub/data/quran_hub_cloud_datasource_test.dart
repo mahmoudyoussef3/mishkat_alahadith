@@ -130,6 +130,41 @@ void main() {
     },
   );
 
+  test('queues Al-Sudais as one track in whole-surah mode', () async {
+    const id = 'ar.abdurrahmaansudais';
+    adapter.reply =
+        (request) => switch (request.uri.path) {
+          '/v1/edition' => ok([_audioEdition(id)]),
+          '/v1/surah/3/$id' => ok({
+            ..._surah,
+            'number': 3,
+            'name': 'آل عمران',
+            'englishName': 'Ali Imran',
+            'numberOfAyahs': 200,
+            'edition': _audioEdition(id),
+            'ayahs': [
+              {...audioAyah(294), 'numberInSurah': 1},
+              {...audioAyah(295), 'numberInSurah': 2},
+            ],
+          }),
+          _ => throw StateError(request.path),
+        };
+
+    final reciter = QuranHubParsers.reciters(await remote.reciters()).single;
+    final audio = QuranHubParsers.surahAudio(
+      await remote.surahAudio(3, reciterId: reciter.id),
+    );
+    final queue = ListenTracksOf.build(audio, ListenMode.surah);
+
+    expect(
+      queue.tracks.single.url,
+      'https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/003.mp3',
+    );
+    expect(queue.tracks.single.ayah, isNull);
+    expect(reciter.supportsSurahAudio, isTrue);
+    expect(audio.ayahs, hasLength(2));
+  });
+
   test(
     'places each surah of the catalogue on its pages of the bundled mushaf',
     () async {

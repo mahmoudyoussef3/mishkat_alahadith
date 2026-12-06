@@ -48,6 +48,7 @@ import 'package:mishkat_almasabih/features/quran/presentation/logic/mushaf_reade
 import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_editions/quran_editions_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_index/quran_index_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_search/quran_search_cubit.dart';
+import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_search_history/quran_search_history_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/surah_tafsir/surah_tafsir_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/tafsir_search/quran_tafsir_search_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/models/mushaf_reader_args.dart';
@@ -593,6 +594,9 @@ class AppRouter {
               (_) => MultiBlocProvider(
                 providers: [
                   BlocProvider(create: (context) => getIt<QuranSearchCubit>()),
+                  BlocProvider(
+                    create: (_) => getIt<QuranSearchHistoryCubit>()..load(),
+                  ),
                   BlocProvider(
                     create:
                         (context) => getIt<QuranTafsirSearchCubit>()..init(),

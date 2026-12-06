@@ -7,13 +7,14 @@ import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/detail_header.dart';
-import 'package:mishkat_almasabih/core/widgets/filter_pill.dart';
 import 'package:mishkat_almasabih/core/widgets/search_bar_widget.dart';
 import 'package:mishkat_almasabih/core/widgets/segmented_tabs.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/features/quran/domain/entities/quran_metrics.dart';
 import 'package:mishkat_almasabih/features/quran/domain/entities/quran_search_results.dart';
+import 'package:mishkat_almasabih/features/quran/domain/repos/quran_search_history_repo.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_search/quran_search_cubit.dart';
+import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_search_history/quran_search_history_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/tafsir_search/quran_tafsir_search_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/models/mushaf_reader_args.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/search/quran_search_hit_tile.dart';
@@ -60,15 +61,13 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
   }
 
   void _searchFor(String query) {
+    FocusScope.of(context).unfocus();
     _controller.value = TextEditingValue(
       text: query,
       selection: TextSelection.collapsed(offset: query.length),
     );
     _search(query);
   }
-
-  // Only the cubit of the mode shown is read: the tafsir search is opened
-  // on demand.
 
   void _onQueryChanged(String query) => switch (_mode) {
     _SearchMode.text =>
@@ -117,60 +116,92 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: AppPaletteOverride.of(context).secondaryBackground,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              DetailHeader(
-                title: 'البحث في القرآن',
-                subtitle: switch (_mode) {
-                  _SearchMode.text =>
-                    'في ${arabicCount(QuranMetrics.ayahCount, ArabicNoun.ayah)}'
-                        '، بالتشكيل وبدونه',
-                  _SearchMode.tafsir => 'في معاني الآيات من كتب التفسير',
-                },
-                bottom: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SearchBarWidget(
-                      controller: _controller,
-                      autofocus: true,
-                      hintText: switch (_mode) {
-                        _SearchMode.text => 'اكتب كلمة أو جزءًا من آية…',
-                        _SearchMode.tafsir => 'اكتب موضوعًا أو كلمة…',
-                      },
-                      // Clearing the field returns to the suggestions at once.
-                      onChanged: _onQueryChanged,
-                      onSearch: _search,
-                    ),
-                    SizedBox(height: 12.h),
-                    SegmentedTabs(
-                      labels: [
-                        for (final mode in _SearchMode.values) mode.label,
-                      ],
-                      selectedIndex: _mode.index,
-                      onChanged: (i) => _setMode(_SearchMode.values[i]),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: switch (_mode) {
-                  _SearchMode.text => _textResults(),
-                  _SearchMode.tafsir => TafsirSearchView(
-                    onPick: _searchFor,
-                    onOpenHit:
-                        (hit) => _openAyah(
-                          page: hit.ayah.page,
-                          ayahId: hit.ayah.id,
-                          surah: hit.ayah.surahNumber,
-                        ),
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<QuranSearchCubit, QuranSearchState>(
+            listener: (context, state) {
+              if (state case QuranSearchLoading(:final query)) {
+                context.read<QuranSearchHistoryCubit>().record(
+                  QuranSearchScope.verseText,
+                  query,
+                );
+              }
+            },
+          ),
+          BlocListener<QuranTafsirSearchCubit, QuranTafsirSearchState>(
+            listener: (context, state) {
+              if (state case QuranTafsirSearchLoading(:final query)) {
+                context.read<QuranSearchHistoryCubit>().record(
+                  QuranSearchScope.tafsir,
+                  query,
+                );
+              }
+            },
+          ),
+          BlocListener<QuranSearchHistoryCubit, QuranSearchHistoryState>(
+            listenWhen:
+                (previous, current) =>
+                    current.error != null && previous.error != current.error,
+            listener: (context, state) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(state.error!)));
+            },
+          ),
+        ],
+        child: Scaffold(
+          backgroundColor: AppPaletteOverride.of(context).secondaryBackground,
+          body: SafeArea(
+            child: Column(
+              children: [
+                DetailHeader(
+                  title: 'البحث في القرآن',
+                  subtitle: switch (_mode) {
+                    _SearchMode.text =>
+                      'في ${arabicCount(QuranMetrics.ayahCount, ArabicNoun.ayah)}'
+                          '، بالتشكيل وبدونه',
+                    _SearchMode.tafsir => 'في معاني الآيات من كتب التفسير',
+                  },
+                  bottom: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SearchBarWidget(
+                        controller: _controller,
+                        hintText: switch (_mode) {
+                          _SearchMode.text => 'ابحث في نص الآيات',
+                          _SearchMode.tafsir => 'ابحث في نص التفسير',
+                        },
+                        // Clearing the field returns to the suggestions at once.
+                        onChanged: _onQueryChanged,
+                        onSearch: _search,
+                      ),
+                      SizedBox(height: 12.h),
+                      SegmentedTabs(
+                        labels: [
+                          for (final mode in _SearchMode.values) mode.label,
+                        ],
+                        selectedIndex: _mode.index,
+                        onChanged: (i) => _setMode(_SearchMode.values[i]),
+                      ),
+                    ],
                   ),
-                },
-              ),
-            ],
+                ),
+                Expanded(
+                  child: switch (_mode) {
+                    _SearchMode.text => _textResults(),
+                    _SearchMode.tafsir => TafsirSearchView(
+                      onPick: _searchFor,
+                      onOpenHit:
+                          (hit) => _openAyah(
+                            page: hit.ayah.page,
+                            ayahId: hit.ayah.id,
+                            surah: hit.ayah.surahNumber,
+                          ),
+                    ),
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -225,39 +256,14 @@ class _SearchSuggestions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
-      children: [
-        const StateMessage(
-          icon: Icons.manage_search_rounded,
-          title: 'اكتب كلمة أو جزءًا من آية',
-          subtitle:
-              'لا حاجة إلى التشكيل ولا إلى الرسم العثماني؛ '
-              'تُطابَق الكلمات مهما اختلف رسمها.',
-        ),
-        Text(
-          'جرّب',
-          textAlign: TextAlign.center,
-          style: TextStyles.chipLabel.copyWith(
-            color: AppPaletteOverride.of(context).secondaryText,
-          ),
-        ),
-        SizedBox(height: 12.h),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8.w,
-          runSpacing: 8.h,
-          children: [
-            for (final example in _examples)
-              FilterPill(
-                label: example,
-                selected: false,
-                onTap: () => onPick(example),
-              ),
-          ],
-        ),
-      ],
+    return QuranSearchSuggestions(
+      icon: Icons.manage_search_rounded,
+      title: 'اكتب كلمة أو جزءًا من آية',
+      description: 'يمكنك البحث بدون تشكيل وبالإملاء المعتاد.',
+      scope: QuranSearchScope.verseText,
+      examplesLabel: 'عبارات للبحث',
+      examples: _examples,
+      onPick: onPick,
     );
   }
 }

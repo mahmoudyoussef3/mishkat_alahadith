@@ -7,6 +7,7 @@ import 'package:mishkat_almasabih/core/theming/app_palette.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_scope.dart';
 import 'package:mishkat_almasabih/core/theming/app_theme.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/features/quran/data/repos/quran_search_history_repo_impl.dart';
 import 'package:mishkat_almasabih/features/quran/domain/entities/quran_last_read.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/filter_surahs_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/get_hizb_index_use_case.dart';
@@ -15,14 +16,20 @@ import 'package:mishkat_almasabih/features/quran/domain/usecases/get_last_read_u
 import 'package:mishkat_almasabih/features/quran/domain/usecases/get_page_info_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/get_quran_bookmarks_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/get_surahs_use_case.dart';
+import 'package:mishkat_almasabih/features/quran/domain/usecases/quran_search_history_use_case.dart';
+import 'package:mishkat_almasabih/features/quran/domain/usecases/quran_study_settings_use_cases.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/remove_quran_bookmark_use_case.dart';
+import 'package:mishkat_almasabih/features/quran/domain/usecases/search_quran_edition_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/search_quran_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/hizb_index/quran_hizb_index_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_index/quran_index_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_search/quran_search_cubit.dart';
+import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_search_history/quran_search_history_cubit.dart';
+import 'package:mishkat_almasabih/features/quran/presentation/logic/tafsir_search/quran_tafsir_search_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/screens/quran_home_screen.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/screens/quran_search_screen.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/screens/tajweed_guide_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../quran_fakes.dart';
 
@@ -190,21 +197,99 @@ void main() {
   });
 
   group('search', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
     Future<QuranSearchCubit> pumpSearch(WidgetTester tester) async {
       _usePhoneScreen(tester);
       final cubit = QuranSearchCubit(
         SearchQuranUseCase(FakeQuranRepo()),
         debounce: Duration.zero,
       );
+      final reading = FakeQuranReadingRepo();
       await tester.pumpWidget(
         _app(
-          BlocProvider.value(value: cubit, child: const QuranSearchScreen()),
+          MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: cubit),
+              BlocProvider(
+                create:
+                    (_) => QuranTafsirSearchCubit(
+                      GetCommentarySettingsUseCase(reading),
+                      SaveCommentarySettingsUseCase(reading),
+                      SearchQuranEditionUseCase(
+                        FakeQuranCloudRepo(),
+                        FakeQuranRepo(),
+                      ),
+                    ),
+              ),
+              BlocProvider(
+                create:
+                    (_) => QuranSearchHistoryCubit(
+                      QuranSearchHistoryUseCase(QuranSearchHistoryRepoImpl()),
+                    )..load(),
+              ),
+            ],
+            child: const QuranSearchScreen(),
+          ),
           brightness: Brightness.light,
         ),
       );
       await tester.pumpAndSettle();
       return cubit;
     }
+
+    testWidgets('suggestions share a row and start a search without focus', (
+      tester,
+    ) async {
+      final cubit = await pumpSearch(tester);
+      final field = tester.widget<EditableText>(find.byType(EditableText));
+      expect(field.focusNode.hasFocus, isFalse);
+      expect(
+        tester.getTopLeft(find.text('الرحمن')).dy,
+        tester.getTopLeft(find.text('الصبر')).dy,
+      );
+
+      await tester.tap(find.byType(TextField));
+      await tester.pumpAndSettle();
+      expect(field.focusNode.hasFocus, isTrue);
+
+      await tester.tap(find.text('الرحمن'));
+      await tester.pumpAndSettle();
+
+      expect(field.controller.text, 'الرحمن');
+      expect(field.focusNode.hasFocus, isFalse);
+      expect(cubit.state, isNot(isA<QuranSearchIdle>()));
+      expect(tester.takeException(), isNull);
+      await cubit.close();
+    });
+
+    testWidgets('restores a query after reopening and persists clearing', (
+      tester,
+    ) async {
+      final first = await pumpSearch(tester);
+      await tester.enterText(find.byType(TextField), 'زخرف');
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await first.close();
+
+      final reopened = await pumpSearch(tester);
+      expect(find.text('عمليات البحث الأخيرة'), findsOneWidget);
+      await tester.tap(find.widgetWithText(ActionChip, 'زخرف'));
+      await tester.pumpAndSettle();
+      expect(find.text('لا توجد نتائج'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('مسح'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('مسح السجل'));
+      await tester.pumpAndSettle();
+      expect(find.text('عمليات البحث الأخيرة'), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await reopened.close();
+
+      final afterClear = await pumpSearch(tester);
+      expect(find.text('عمليات البحث الأخيرة'), findsNothing);
+      await afterClear.close();
+    });
 
     testWidgets('says so when no ayah contains the words', (tester) async {
       final cubit = await pumpSearch(tester);
