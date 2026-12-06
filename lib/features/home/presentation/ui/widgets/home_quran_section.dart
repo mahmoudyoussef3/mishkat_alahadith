@@ -5,10 +5,13 @@ import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/features/quran_wird/presentation/ui/widgets/home_wird_card.dart';
 
 /// The Home shortcuts to the Quran hub, verse search, and tajweed guide.
 class HomeQuranSection extends StatelessWidget {
-  const HomeQuranSection({super.key});
+  const HomeQuranSection({super.key, this.showDailyProgress = false});
+
+  final bool showDailyProgress;
 
   @override
   Widget build(BuildContext context) {
@@ -19,33 +22,18 @@ class HomeQuranSection extends StatelessWidget {
         palette,
         radius: AppRadius.lg.r,
         shadow: false,
-      ).copyWith(color: palette.isDark ? null : palette.goldSoft),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          const mushaf = _MushafPanel();
-          const shortcuts = _QuranShortcuts();
-          final labelSize = TextStyles.titleSmall.fontSize!;
-          final minSideBySideWidth =
-              11 * MediaQuery.textScalerOf(context).scale(labelSize) + 96.w;
-
-          if (constraints.maxWidth < minSideBySideWidth) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [mushaf, SizedBox(height: 8.h), shortcuts],
-            );
-          }
-
-          return IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Expanded(flex: 5, child: mushaf),
-                SizedBox(width: 8.w),
-                const Expanded(flex: 4, child: Center(child: shortcuts)),
-              ],
-            ),
-          );
-        },
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const _MushafPanel(),
+          SizedBox(height: 6.h),
+          const _QuranShortcuts(),
+          if (showDailyProgress) ...[
+            Divider(height: 16.h, color: palette.border),
+            const HomeWirdCard(embedded: true),
+          ],
+        ],
       ),
     );
   }
@@ -58,23 +46,18 @@ class _MushafPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Material(
-      color: palette.isDark ? palette.offWhite : palette.cardBackground,
+      color: palette.isDark ? palette.offWhite : palette.primarySoft,
       borderRadius: BorderRadius.circular(AppRadius.md.r),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => context.pushNamed(Routes.quranScreen),
         child: Padding(
           padding: EdgeInsets.all(12.r),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color:
-                      palette.isDark
-                          ? palette.cardBackground
-                          : palette.goldSoft,
+                  color: palette.cardBackground,
                   borderRadius: BorderRadius.vertical(
                     top: Radius.circular(24.r),
                     bottom: Radius.circular(8.r),
@@ -82,43 +65,44 @@ class _MushafPanel extends StatelessWidget {
                   border: Border.all(color: palette.border),
                 ),
                 child: SizedBox(
-                  width: 46.r,
-                  height: 50.r,
+                  width: 44.r,
+                  height: 48.r,
                   child: Icon(
                     Icons.menu_book_rounded,
                     size: 24.r,
-                    color:
-                        palette.isDark ? palette.purpleText : palette.goldInk,
+                    color: palette.purpleText,
                   ),
                 ),
               ),
-              SizedBox(height: 8.h),
-              Semantics(
-                header: true,
-                child: Text(
-                  'القرآن الكريم',
-                  style: TextStyles.arabicTitle.copyWith(
-                    color: palette.primaryText,
-                    fontSize: 21.sp,
-                  ),
-                ),
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'القرآن الكريم',
+                        style: TextStyles.arabicTitle.copyWith(
+                          color: palette.primaryText,
+                          fontSize: 23.sp,
+                        ),
+                      ),
+                    ),
+                    Text(
                       'المصحف',
                       style: TextStyles.labelMedium.copyWith(
                         color: palette.purpleText,
                       ),
                     ),
-                  ),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 18.r,
-                    color: palette.purpleText,
-                  ),
-                ],
+                  ],
+                ),
+              ),
+              SizedBox(width: 8.w),
+              Icon(
+                Icons.arrow_forward_rounded,
+                size: 18.r,
+                color: palette.purpleText,
               ),
             ],
           ),
@@ -133,29 +117,42 @@ class _QuranShortcuts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
     return Material(
-      color: Colors.transparent,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const _QuranShortcut(
-            icon: Icons.search_rounded,
-            label: 'بحث الآيات',
-            route: Routes.quranSearch,
-          ),
-          Divider(
-            height: 1,
-            indent: 8.w,
-            endIndent: 8.w,
-            color: palette.border,
-          ),
-          const _QuranShortcut(
-            icon: Icons.school_outlined,
-            label: 'التجويد',
-            route: Routes.tajweedGuide,
-          ),
-        ],
+      type: MaterialType.transparency,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final scaledLabelSize = MediaQuery.textScalerOf(
+            context,
+          ).scale(TextStyles.titleSmall.fontSize!);
+          final gap = 8.w;
+          final halfWidth = (constraints.maxWidth - gap) / 2;
+          final width =
+              halfWidth >= 8 * scaledLabelSize + 36.r
+                  ? halfWidth
+                  : constraints.maxWidth;
+
+          return Wrap(
+            spacing: gap,
+            children: [
+              SizedBox(
+                width: width,
+                child: const _QuranShortcut(
+                  icon: Icons.search_rounded,
+                  label: 'بحث الآيات',
+                  route: Routes.quranSearch,
+                ),
+              ),
+              SizedBox(
+                width: width,
+                child: const _QuranShortcut(
+                  icon: Icons.school_outlined,
+                  label: 'التجويد',
+                  route: Routes.tajweedGuide,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -184,7 +181,12 @@ class _QuranShortcut extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
           child: Row(
             children: [
-              Icon(icon, size: 20.r, color: palette.purpleText),
+              Icon(
+                icon,
+                size: 20.r,
+                color:
+                    palette.isDark ? palette.purpleText : palette.secondaryText,
+              ),
               SizedBox(width: 8.w),
               Expanded(
                 child: Text(

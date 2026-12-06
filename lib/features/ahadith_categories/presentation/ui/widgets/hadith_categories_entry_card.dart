@@ -8,11 +8,34 @@ import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 /// Entry point for browsing hadith by topic from Home and Library.
 class HadithCategoriesEntryCard extends StatelessWidget {
-  const HadithCategoriesEntryCard({super.key});
+  const HadithCategoriesEntryCard({super.key, this.compact = false});
+
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
+    if (compact) {
+      return Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md.r),
+          ),
+          contentPadding: EdgeInsets.symmetric(horizontal: 12.w),
+          leading: Icon(Icons.grid_view_rounded, color: palette.purpleText),
+          title: Text(
+            'تصنيفات الأحاديث',
+            style: TextStyles.titleSmall.copyWith(color: palette.primaryText),
+          ),
+          trailing: Icon(
+            Icons.arrow_forward_rounded,
+            color: palette.purpleText,
+          ),
+          onTap: () => context.pushNamed(Routes.categoriesScreen),
+        ),
+      );
+    }
     return Material(
       color: palette.cardBackground,
       shape: RoundedRectangleBorder(

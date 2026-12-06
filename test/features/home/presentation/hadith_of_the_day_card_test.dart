@@ -103,9 +103,15 @@ Future<void> _pumpCard(
 }
 
 void main() {
-  for (final scale in [1.0, 1.3]) {
+  for (final scale in [1.0, 1.3, 2.0]) {
     testWidgets('lays out the framed hadith without overflow at text scale '
         '$scale', (tester) async {
+      if (scale == 2) {
+        tester.view.physicalSize = const Size(320, 680);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+      }
       final cubit = _cubit(_bareQuote);
       await _pumpCard(tester, cubit, textScale: scale);
 

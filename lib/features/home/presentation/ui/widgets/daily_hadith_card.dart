@@ -21,9 +21,7 @@ import 'package:mishkat_almasabih/features/hadith_daily/presentation/logic/daily
 import 'package:mishkat_almasabih/features/hadith_details/presentation/ui/widgets/bookmark_appbar_action.dart';
 import 'package:shimmer/shimmer.dart';
 
-/// "حديث اليوم": Home's one indigo moment. The day's hadith on the header
-/// surface under the line-drawn niche, with its source and grade, quick
-/// actions and a way into its explanation.
+/// The daily hadith with its source, grade, and a link to its explanation.
 class HadithOfTheDayCard extends StatefulWidget {
   const HadithOfTheDayCard({super.key});
 
@@ -93,17 +91,14 @@ class _FeaturedHadith extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
-        boxShadow: AppShadows.raised(palette),
+        boxShadow: palette.isDark ? AppShadows.raised(palette) : null,
       ),
       child: Material(
-        color: palette.heroBackground,
+        color: palette.isDark ? palette.heroBackground : palette.cardBackground,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
-          side:
-              palette.isDark
-                  ? BorderSide(color: palette.border)
-                  : BorderSide.none,
+          side: BorderSide(color: palette.border),
         ),
         child: Stack(
           children: [
@@ -112,7 +107,10 @@ class _FeaturedHadith extends StatelessWidget {
               top: 12.h,
               end: 16.w,
               child: MishkatArch(
-                color: palette.goldBright.withValues(alpha: 0.4),
+                color:
+                    palette.isDark
+                        ? palette.goldBright.withValues(alpha: 0.4)
+                        : palette.ornament.withValues(alpha: 0.52),
                 width: 96.r,
               ),
             ),
@@ -142,7 +140,10 @@ class _FeaturedHadith extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyles.readingLarge.copyWith(
                             fontSize: 22.sp,
-                            color: palette.onHeader,
+                            color:
+                                palette.isDark
+                                    ? palette.onHeader
+                                    : palette.primaryText,
                           ),
                         ),
                         if (source.isNotEmpty || grade != null) ...[
@@ -156,7 +157,10 @@ class _FeaturedHadith extends StatelessWidget {
                 Divider(
                   height: 1,
                   thickness: 1,
-                  color: palette.onHeaderMuted.withValues(alpha: 0.2),
+                  color:
+                      palette.isDark
+                          ? palette.onHeaderMuted.withValues(alpha: 0.2)
+                          : palette.border,
                 ),
                 Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(8.w, 8.h, 16.w, 8.h),
@@ -189,20 +193,18 @@ class _Label extends StatelessWidget {
     final style = TextStyles.caption.copyWith(
       fontSize: 13.sp,
       fontWeight: FontWeight.w600,
-      color: palette.onHeaderMuted,
+      color: palette.isDark ? palette.onHeaderMuted : palette.goldInk,
     );
 
-    return Row(
+    return Wrap(
+      spacing: 8.w,
+      runSpacing: 2.h,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Semantics(header: true, child: Text('حديث اليوم', style: style)),
-        Text(' · ', style: style),
-        Flexible(
-          child: Text(
-            formatArabicGregorianDate(today),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: style.copyWith(fontWeight: FontWeight.w500),
-          ),
+        Text(
+          formatArabicGregorianDate(today),
+          style: style.copyWith(fontWeight: FontWeight.w500),
         ),
       ],
     );
@@ -232,6 +234,12 @@ class _FooterActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final iconVariant =
+        palette.isDark
+            ? AppIconButtonVariant.onHeader
+            : AppIconButtonVariant.ghost;
+
     return Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -248,13 +256,13 @@ class _FooterActions extends StatelessWidget {
               hadithNumber: '',
               bookmarkId: hadithId,
               hadithText: rawText,
-              variant: AppIconButtonVariant.onHeader,
+              variant: iconVariant,
               icon: Icons.bookmark_border_rounded,
             ),
             AppIconButton(
               tooltip: 'مشاركة الحديث',
               icon: Icons.share_outlined,
-              variant: AppIconButtonVariant.onHeader,
+              variant: iconVariant,
               onPressed:
                   text.isEmpty
                       ? null
@@ -267,7 +275,7 @@ class _FooterActions extends StatelessWidget {
             AppIconButton(
               tooltip: 'نسخ الحديث',
               icon: Icons.content_copy_outlined,
-              variant: AppIconButtonVariant.onHeader,
+              variant: iconVariant,
               onPressed:
                   text.isEmpty ? null : () => copyHadithText(context, text),
             ),
@@ -303,7 +311,10 @@ class _SourceLine extends StatelessWidget {
                     source,
                     style: TextStyles.caption.copyWith(
                       fontSize: 13.sp,
-                      color: palette.onHeaderMuted,
+                      color:
+                          palette.isDark
+                              ? palette.onHeaderMuted
+                              : palette.secondaryText,
                     ),
                   ),
         ),
@@ -313,7 +324,7 @@ class _SourceLine extends StatelessWidget {
   }
 }
 
-/// "الشرح": the light primary action on the header surface.
+/// Opens the explanation for the daily hadith.
 class _ExplainButton extends StatelessWidget {
   const _ExplainButton({required this.onPressed});
 
@@ -323,11 +334,13 @@ class _ExplainButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     final radius = BorderRadius.circular(AppRadius.md.r);
+    final foreground =
+        palette.isDark ? palette.heroBackground : palette.purpleText;
 
     return Semantics(
       button: true,
       child: Material(
-        color: palette.onHeader,
+        color: palette.isDark ? palette.onHeader : palette.primarySoft,
         borderRadius: radius,
         child: InkWell(
           onTap: onPressed,
@@ -341,15 +354,13 @@ class _ExplainButton extends StatelessWidget {
                 children: [
                   Text(
                     'الشرح',
-                    style: TextStyles.actionLabel.copyWith(
-                      color: palette.heroBackground,
-                    ),
+                    style: TextStyles.actionLabel.copyWith(color: foreground),
                   ),
                   SizedBox(width: 2.w),
                   Icon(
                     Icons.chevron_right_rounded,
                     size: 20.r,
-                    color: palette.heroBackground,
+                    color: foreground,
                   ),
                 ],
               ),

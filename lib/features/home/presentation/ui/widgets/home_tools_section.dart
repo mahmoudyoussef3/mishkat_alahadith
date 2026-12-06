@@ -15,7 +15,6 @@ class HomeToolsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return HomeActionSection(
       title: 'أدوات المسلم',
-      subtitle: 'الأذكار · القبلة · المواقيت',
       actionLabel: 'عرض الكل',
       onAction: () => context.pushNamed(Routes.islamicTools),
       actions: [

@@ -27,10 +27,14 @@ class HomeWirdCard extends StatefulWidget {
     super.key,
     this.listeningRoute = Routes.quranHub,
     this.compact = false,
+    this.embedded = false,
   });
 
   final String listeningRoute;
   final bool compact;
+
+  /// Draws the daily progress and actions inside another card.
+  final bool embedded;
 
   @override
   State<HomeWirdCard> createState() => _HomeWirdCardState();
@@ -67,15 +71,18 @@ class _HomeWirdCardState extends State<HomeWirdCard>
             child: switch (state) {
               WirdProgressLoading() => _WirdCardPlaceholder(
                 compact: widget.compact,
+                embedded: widget.embedded,
               ),
               WirdProgressFailed(:final message) => _WirdCardError(
                 message: message,
+                embedded: widget.embedded,
               ),
               final WirdProgressLoaded loaded when widget.compact =>
                 _CompactWirdBody(state: loaded),
               final WirdProgressLoaded loaded => _WirdCardBody(
                 state: loaded,
                 listeningRoute: widget.listeningRoute,
+                embedded: widget.embedded,
               ),
             },
           ),
@@ -84,11 +91,16 @@ class _HomeWirdCardState extends State<HomeWirdCard>
 }
 
 class _WirdCardBody extends StatelessWidget {
-  const _WirdCardBody({required this.state, required this.listeningRoute});
+  const _WirdCardBody({
+    required this.state,
+    required this.listeningRoute,
+    required this.embedded,
+  });
 
   final String listeningRoute;
 
   final WirdProgressLoaded state;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -103,6 +115,7 @@ class _WirdCardBody extends StatelessWidget {
     final readAction = state.lastReadPage == null ? 'ابدأ القراءة' : 'تابع';
 
     return _WirdCardSurface(
+      embedded: embedded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -151,8 +164,10 @@ class _WirdCardBody extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(height: 12.h),
-          WirdWeekStrip(week: insights.week),
+          if (!embedded) ...[
+            SizedBox(height: 12.h),
+            WirdWeekStrip(week: insights.week),
+          ],
         ],
       ),
     );
@@ -416,12 +431,19 @@ class _GoalFigure extends StatelessWidget {
 
 /// The card surface the wird is drawn on, in every state.
 class _WirdCardSurface extends StatelessWidget {
-  const _WirdCardSurface({required this.child});
+  const _WirdCardSurface({required this.child, required this.embedded});
 
   final Widget child;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
+    if (embedded) {
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
+        child: child,
+      );
+    }
     final palette = AppPaletteOverride.of(context);
     return Container(
       padding: EdgeInsets.all(AppSpacing.s4.r),
@@ -501,7 +523,9 @@ class _StreakBadge extends StatelessWidget {
 
 /// Holds the card's place while the progress loads, so Home does not jump.
 class _WirdCardPlaceholder extends StatelessWidget {
-  const _WirdCardPlaceholder({this.compact = false});
+  const _WirdCardPlaceholder({required this.compact, required this.embedded});
+
+  final bool embedded;
 
   final bool compact;
 
@@ -520,6 +544,7 @@ class _WirdCardPlaceholder extends StatelessWidget {
       return Semantics(
         label: 'جارٍ التحميل',
         child: _WirdCardSurface(
+          embedded: embedded,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -540,6 +565,7 @@ class _WirdCardPlaceholder extends StatelessWidget {
     return Semantics(
       label: 'جارٍ التحميل',
       child: _WirdCardSurface(
+        embedded: embedded,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -556,8 +582,7 @@ class _WirdCardPlaceholder extends StatelessWidget {
             ),
             SizedBox(height: 16.h),
             block(AppSizes.button.h),
-            SizedBox(height: 16.h),
-            block(44.h),
+            if (!embedded) ...[SizedBox(height: 16.h), block(44.h)],
           ],
         ),
       ),
@@ -566,7 +591,9 @@ class _WirdCardPlaceholder extends StatelessWidget {
 }
 
 class _WirdCardError extends StatelessWidget {
-  const _WirdCardError({required this.message});
+  const _WirdCardError({required this.message, required this.embedded});
+
+  final bool embedded;
 
   final String message;
 
@@ -574,6 +601,7 @@ class _WirdCardError extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return _WirdCardSurface(
+      embedded: embedded,
       child: Row(
         children: [
           Icon(Icons.error_outline_rounded, color: palette.error),
