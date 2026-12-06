@@ -18,14 +18,34 @@ const _surah = {
 };
 
 const _whole =
-    'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy-surah/2.mp3';
+    'https://quranhub.b-cdn.net/quran/audio/surah/128/ar.alafasy.hafs/2.mp3';
 
-Map<String, dynamic> _audioEdition(String id, {bool whole = false}) => edition(
-  id,
-  format: 'audio',
-  type: whole ? 'surahbysurah' : 'versebyverse',
-  name: 'قارئ',
-);
+const _catalogPath = '/gw/qh/v1/edition/audio/narrator/quran-hafs';
+
+Map<String, dynamic> _audioEdition(
+  String id, {
+  bool verses = true,
+  bool whole = false,
+}) => {
+  ...edition(
+    '$id.hafs',
+    format: 'audio',
+    type: verses ? 'versebyverse' : 'surah',
+    name: 'قارئ',
+  ),
+  'types': [
+    if (verses)
+      {
+        'type': 'versebyverse',
+        'bitrates': [128],
+      },
+    if (whole)
+      {
+        'type': 'surah',
+        'bitrates': [128],
+      },
+  ],
+};
 
 void main() {
   late FakeQuranCloudAdapter adapter;
@@ -100,21 +120,14 @@ void main() {
     () async {
       adapter.reply =
           (request) => switch (request.uri.path) {
-            '/v1/edition' => ok([
-              _audioEdition('ar.alafasy'),
-              _audioEdition('ar.alafasy-surah', whole: true),
-            ]),
-            '/v1/surah/2/ar.alafasy' => ok({
+            _catalogPath => ok([_audioEdition('ar.alafasy', whole: true)]),
+            '/gw/qh/v1/surah/2/ar.alafasy.hafs' => ok({
               ..._surah,
-              'edition': _audioEdition('ar.alafasy'),
+              'edition': _audioEdition('ar.alafasy', whole: true),
+              'audio': _whole,
               'ayahs': [
                 {...audioAyah(8), 'numberInSurah': 1},
               ],
-            }),
-            '/v1/surah/2/ar.alafasy-surah' => ok({
-              ..._surah,
-              'edition': _audioEdition('ar.alafasy-surah', whole: true),
-              'audio': _whole,
             }),
             _ => throw StateError(request.path),
           };
@@ -124,47 +137,50 @@ void main() {
         await remote.surahAudio(2, reciterId: reciter.id),
       );
 
-      expect(adapter.requests.first.uri.queryParameters['format'], 'audio');
+      expect(adapter.requests.first.uri.path, _catalogPath);
       expect(reciter.id, 1);
       expect(audio.fullSurahUrl, _whole);
       expect(audio.ayahs.single.url, endsWith('/8.mp3'));
     },
   );
 
-  test('uses Cloud ayah recordings for the solo Al-Sudais edition', () async {
-    const id = 'ar.abdurrahmaansudais';
-    adapter.reply =
-        (request) => switch (request.uri.path) {
-          '/v1/edition' => ok([_audioEdition(id)]),
-          '/v1/surah/3/$id' => ok({
-            ..._surah,
-            'number': 3,
-            'name': 'آل عمران',
-            'englishName': 'Ali Imran',
-            'numberOfAyahs': 200,
-            'edition': _audioEdition(id),
-            'ayahs': [
-              {...audioAyah(294), 'numberInSurah': 1},
-              {...audioAyah(295), 'numberInSurah': 2},
-            ],
-          }),
-          _ => throw StateError(request.path),
-        };
+  test(
+    'uses Qurani.ai ayah recordings for the solo Al-Sudais edition',
+    () async {
+      const id = 'ar.abdurrahmaansudais';
+      adapter.reply =
+          (request) => switch (request.uri.path) {
+            _catalogPath => ok([_audioEdition(id)]),
+            '/gw/qh/v1/surah/3/$id.hafs' => ok({
+              ..._surah,
+              'number': 3,
+              'name': 'آل عمران',
+              'englishName': 'Ali Imran',
+              'numberOfAyahs': 200,
+              'edition': _audioEdition(id),
+              'ayahs': [
+                {...audioAyah(294), 'numberInSurah': 1},
+                {...audioAyah(295), 'numberInSurah': 2},
+              ],
+            }),
+            _ => throw StateError(request.path),
+          };
 
-    final reciter = QuranHubParsers.reciters(await remote.reciters()).single;
-    final audio = QuranHubParsers.surahAudio(
-      await remote.surahAudio(3, reciterId: reciter.id),
-    );
-    final queue = ListenTracksOf.build(audio, ListenMode.surah);
+      final reciter = QuranHubParsers.reciters(await remote.reciters()).single;
+      final audio = QuranHubParsers.surahAudio(
+        await remote.surahAudio(3, reciterId: reciter.id),
+      );
+      final queue = ListenTracksOf.build(audio, ListenMode.surah);
 
-    expect(audio.fullSurahUrl, isEmpty);
-    expect(reciter.supportsSurahAudio, isFalse);
-    expect(queue.tracks.map((track) => track.ayah), [1, 2]);
-    expect(queue.tracks.map((track) => track.url), [
-      endsWith('/294.mp3'),
-      endsWith('/295.mp3'),
-    ]);
-  });
+      expect(audio.fullSurahUrl, isEmpty);
+      expect(reciter.supportsSurahAudio, isFalse);
+      expect(queue.tracks.map((track) => track.ayah), [1, 2]);
+      expect(queue.tracks.map((track) => track.url), [
+        endsWith('/294.mp3'),
+        endsWith('/295.mp3'),
+      ]);
+    },
+  );
 
   test(
     'places each surah of the catalogue on its pages of the bundled mushaf',
@@ -191,14 +207,12 @@ void main() {
   );
 
   test('lists the default Minshawi reciter first', () async {
-    adapter.reply = (_) => ok([
-      _audioEdition('ar.alafasy'),
-      {
-        ..._audioEdition('ar.minshawi'),
-        'name': 'محمد صديق المنشاوي',
-      },
-      _audioEdition('ar.minshawimujawwad'),
-    ]);
+    adapter.reply =
+        (_) => ok([
+          _audioEdition('ar.alafasy'),
+          {..._audioEdition('ar.minshawi'), 'name': 'محمد صديق المنشاوي'},
+          _audioEdition('ar.minshawimujawwad'),
+        ]);
 
     final reciters = QuranHubParsers.reciters(await remote.reciters());
 
@@ -209,32 +223,54 @@ void main() {
   test('says which reciters recorded each surah as one file', () async {
     adapter.reply =
         (request) => switch (request.uri.path) {
-          '/v1/edition' => ok([
-            _audioEdition('ar.alafasy'),
-            _audioEdition('ar.alafasy-surah', whole: true),
+          _catalogPath => ok([
+            _audioEdition('ar.alafasy', whole: true),
             _audioEdition('ar.husary'),
-            _audioEdition('ar.wholeonly', whole: true),
+            _audioEdition('ar.wholeonly', whole: true, verses: false),
           ]),
           _ => throw StateError(request.path),
         };
 
     final reciters = QuranHubParsers.reciters(await remote.reciters());
 
-    expect({for (final r in reciters) r.id: r.supportsSurahAudio}, {
-      1: true,
-      reciters[1].id: false,
-      reciters[2].id: true,
-    });
+    expect(
+      {for (final r in reciters) r.id: r.supportsSurahAudio},
+      {1: true, reciters[1].id: false, reciters[2].id: true},
+    );
     expect(reciters.map((r) => r.supportsAyahAudio), [true, true, false]);
   });
 
+  test('requests ayah audio only for verse-by-verse reciters', () async {
+    const id = 'ar.alafasy';
+    adapter.reply =
+        (request) => switch (request.uri.path) {
+          _catalogPath => ok([
+            _audioEdition(id, whole: true),
+            _audioEdition('ar.wholeonly', whole: true, verses: false),
+          ]),
+          '/gw/qh/v1/ayah/2:1/editions/$id.hafs' => ok({
+            ...audioAyah(8),
+            'edition': _audioEdition(id),
+          }),
+          _ => throw StateError(request.path),
+        };
+
+    final recordings = QuranHubParsers.ayahRecitations(
+      await remote.ayahAudio(2, 1),
+    );
+
+    expect(recordings.single.reciterId, 1);
+    expect(recordings.single.url, endsWith('/8.mp3'));
+  });
+
   test('loads juz text from the Cloud Uthmani edition', () async {
-    adapter.reply = (_) => ok({
-      'edition': edition('quran-uthmani', type: 'quran'),
-      'ayahs': [
-        {'surah': _surah, 'numberInSurah': 1, 'text': 'الٓمٓ', 'page': 2},
-      ],
-    });
+    adapter.reply =
+        (_) => ok({
+          'edition': edition('quran-uthmani', type: 'quran'),
+          'ayahs': [
+            {'surah': _surah, 'numberInSurah': 1, 'text': 'الٓمٓ', 'page': 2},
+          ],
+        });
 
     final reading = QuranHubParsers.juz(await remote.juz(1));
 
@@ -244,21 +280,27 @@ void main() {
   });
 
   test('loads Mushaf pages from the Cloud tajweed edition', () async {
-    adapter.reply = (_) => ok({
-      'edition': edition('quran-tajweed', type: 'quran'),
-      'ayahs': [
-        {'surah': _surah, 'numberInSurah': 1, 'text': 'ا[m[لٓمٓ]', 'page': 2},
-      ],
-    });
+    adapter.reply =
+        (_) => ok({
+          'edition': edition('quran-tajweed', type: 'quran'),
+          'ayahs': [
+            {
+              'surah': _surah,
+              'numberInSurah': 1,
+              'text': 'ا[m[لٓمٓ]',
+              'page': 2,
+            },
+          ],
+        });
 
     final reading = QuranHubParsers.page(await remote.page(2));
 
     expect(adapter.requests.single.uri.path, '/v1/page/2/quran-tajweed');
     expect(reading.page, 2);
     expect(
-      TajweedMarkup.parseVerse(reading.words.first.tajweedText)
-          .map((run) => run.text)
-          .join(),
+      TajweedMarkup.parseVerse(
+        reading.words.first.tajweedText,
+      ).map((run) => run.text).join(),
       'الٓمٓ',
     );
     expect(reading.words.last.kind, 'end');
@@ -269,8 +311,8 @@ void main() {
     () async {
       adapter.reply =
           (request) => switch (request.uri.path) {
-            '/v1/edition' => ok([_audioEdition('ar.alafasy')]),
-            '/v1/surah/2/ar.alafasy' => ok({
+            _catalogPath => ok([_audioEdition('ar.alafasy')]),
+            '/gw/qh/v1/surah/2/ar.alafasy.hafs' => ok({
               ..._surah,
               'edition': _audioEdition('ar.alafasy'),
               'ayahs': [

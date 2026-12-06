@@ -6,8 +6,7 @@ import '../entities/hub_listening.dart';
 import '../entities/hub_reading.dart';
 import '../entities/hub_study.dart';
 
-/// The Quran as AlQuran Cloud serves it: the catalogue, verses, and audio from
-/// its reciters.
+/// The Quran catalog and verses from AlQuran Cloud, with Qurani.ai audio.
 abstract class QuranHubRepo {
   Future<ApiResult<QuranLibraryInfo>> getLibraryInfo();
 

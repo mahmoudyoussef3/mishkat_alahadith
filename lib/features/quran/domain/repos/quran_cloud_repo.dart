@@ -6,14 +6,7 @@ import '../entities/quran_edition_search.dart';
 import '../entities/quran_hizb_quarter.dart';
 import '../entities/recitation.dart';
 
-/// UmmahAPI: ALREADY IMPLEMENTED here, through AlQuran Cloud — the
-/// equivalents of `GET /api/quran/reciters`, `/api/quran/audio/{surah}`,
-/// `/api/tafsir/...` and `/api/quran/random`. The UmmahAPI versions (13
-/// reciters' whole-surah files, four tafsir sources) live in
-/// `features/quran_hub`.
-///
-/// The online Quran service (AlQuran Cloud): recitations and tafsir the
-/// bundled mushaf does not carry.
+/// Online recitations from Qurani.ai and tafsir from AlQuran Cloud.
 ///
 /// Ayahs are named by their number in the whole mushaf, 1‥6236 — the same
 /// numbering as the bundled text, so the two can be put side by side.

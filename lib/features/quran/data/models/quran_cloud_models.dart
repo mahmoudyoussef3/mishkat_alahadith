@@ -17,6 +17,16 @@ class QuranEditionModel {
   /// `rtl`, `ltr`, or null for audio editions.
   final String? direction;
 
+  final Set<String> audioTypes;
+  final String? recitationType;
+
+  bool get hasAyahAudio =>
+      audioTypes.isEmpty
+          ? type == 'versebyverse'
+          : audioTypes.contains('versebyverse');
+  bool get hasSurahAudio =>
+      audioTypes.isEmpty ? type == 'surah' : audioTypes.contains('surah');
+
   const QuranEditionModel({
     required this.identifier,
     required this.language,
@@ -25,6 +35,8 @@ class QuranEditionModel {
     required this.format,
     required this.type,
     this.direction,
+    this.audioTypes = const {},
+    this.recitationType,
   });
 
   /// Null when [json] is not an edition. Search results leave out `format`
@@ -37,6 +49,7 @@ class QuranEditionModel {
       final String value => value,
       _ => '',
     };
+    final types = json['types'];
     return QuranEditionModel(
       identifier: identifier,
       language: text('language'),
@@ -44,6 +57,18 @@ class QuranEditionModel {
       englishName: text('englishName'),
       format: text('format'),
       type: text('type'),
+      audioTypes:
+          types is List
+              ? {
+                for (final item in types)
+                  if (item is Map && item['type'] is String)
+                    item['type'] as String,
+              }
+              : const {},
+      recitationType:
+          json['recitationType'] is String
+              ? json['recitationType'] as String
+              : null,
       direction:
           json['direction'] is String ? json['direction'] as String : null,
     );
@@ -57,6 +82,11 @@ class QuranEditionModel {
     'format': format,
     'type': type,
     'direction': direction,
+    if (audioTypes.isNotEmpty)
+      'types': [
+        for (final type in audioTypes) {'type': type},
+      ],
+    if (recitationType != null) 'recitationType': recitationType,
   };
 }
 

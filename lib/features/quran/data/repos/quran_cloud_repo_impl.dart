@@ -61,7 +61,8 @@ class QuranCloudRepoImpl implements QuranCloudRepo {
   Future<ApiResult<List<QuranEdition>>> _loadEditions(
     QuranEditionType type,
   ) async {
-    final key = type.name;
+    final key =
+        type == QuranEditionType.recitation ? 'qurani_reciters' : type.name;
     final stored = await _guardCache(() => _cache.getEditions(key));
     final storedEditions =
         stored == null
@@ -74,11 +75,16 @@ class QuranCloudRepoImpl implements QuranCloudRepo {
     }
 
     try {
-      final (format, apiType) = switch (type) {
-        QuranEditionType.recitation => ('audio', 'versebyverse'),
-        QuranEditionType.tafsir => ('text', 'tafsir'),
+      final models = switch (type) {
+        QuranEditionType.recitation =>
+          (await _remote.audioEditions())
+              .where((edition) => edition.hasAyahAudio)
+              .toList(),
+        QuranEditionType.tafsir => await _remote.getEditions(
+          format: 'text',
+          type: 'tafsir',
+        ),
       };
-      final models = await _remote.getEditions(format: format, type: apiType);
       final editions = _editionsOf(models, type);
       if (editions.isEmpty) {
         throw const QuranCloudFormatException('no usable editions');
@@ -118,19 +124,14 @@ class QuranCloudRepoImpl implements QuranCloudRepo {
     if (cached != null) return ApiResult.success(cached);
 
     try {
-      final group = await _remote.getDivision(
+      final data = await _remote.audioDivision(
         _divisionOf(scope.kind),
         scope.number,
         reciterId,
       );
-      // An unknown reciter comes back as the default text: another
-      // edition, and no audio.
-      final edition = group.edition;
-      if (edition != null && edition.identifier != reciterId) {
-        return const ApiResult.failure(
-          ServerFailure(FailureMessages.audioUnavailable),
-        );
-      }
+      final group =
+          CloudAyahGroupModel.tryFromJson(data) ??
+          (throw const QuranCloudFormatException('audio division'));
       final audio = List<RecitationAudio>.unmodifiable([
         for (final ayah in group.ayahs)
           if (ayah.toRecitationAudio() case final entry?) entry,

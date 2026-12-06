@@ -51,6 +51,10 @@ class _QuranAudioScreenState extends State<QuranAudioScreen> {
         backgroundColor: palette.secondaryBackground,
         appBar: AppBar(
           title: const Text('مشغّل القرآن'),
+          bottom: const PreferredSize(
+            preferredSize: Size.fromHeight(24),
+            child: Text('تلاوات حفص من Qurani.ai'),
+          ),
           actions: [
             Padding(
               padding: EdgeInsetsDirectional.only(end: 12.w),

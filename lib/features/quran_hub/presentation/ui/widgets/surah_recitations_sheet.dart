@@ -74,7 +74,7 @@ class _RecitationsBody extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
                 child: QuranSheetHeader(
                   title: 'سورة ${surah.nameArabic} بأصوات القرّاء',
-                  subtitle: 'اختر قارئاً لتستمع إلى السورة كاملة',
+                  subtitle: 'تلاوات حفص من Qurani.ai',
                 ),
               ),
               Expanded(

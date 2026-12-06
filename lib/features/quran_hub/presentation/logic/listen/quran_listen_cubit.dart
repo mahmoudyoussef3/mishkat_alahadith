@@ -13,7 +13,7 @@ import '../../../domain/usecases/quran_listen_use_cases.dart';
 
 part 'quran_listen_state.dart';
 
-/// The Quran hub's listening: recitations from AlQuran Cloud, with
+/// The Quran hub's listening: recitations from Qurani.ai, with
 /// shuffle, repeat and speed.
 ///
 /// App-wide, like the mushaf's recitation: what plays goes on from screen

@@ -69,7 +69,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
   Widget build(BuildContext context) {
     return UmmahScreen(
       title: 'القرّاء',
-      subtitle: 'اختر صوتاً تحبه لتستمع إليه',
+      subtitle: 'تلاوات حفص من Qurani.ai',
       onRefresh: context.read<QuranCatalogCubit>().load,
       slivers: [
         SliverToBoxAdapter(

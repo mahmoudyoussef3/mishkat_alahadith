@@ -3,17 +3,16 @@ import 'package:mishkat_almasabih/features/quran/data/datasources/quran_cloud_re
 import 'package:mishkat_almasabih/features/quran/data/models/quran_cloud_models.dart';
 import 'package:mishkat_almasabih/features/quran/domain/entities/quran_edition.dart';
 
-/// Adapts AlQuran Cloud responses to the hub's cached payloads.
+/// Adapts AlQuran Cloud text and Qurani.ai audio to the hub's cached payloads.
 class QuranHubCloudDataSource {
   final QuranCloudRemoteDataSource _cloud;
-  Future<List<QuranEditionModel>>? _audioCatalog;
 
   QuranHubCloudDataSource(this._cloud);
 
   Future<Map<String, dynamic>> info() async => {
     'scripts_available': ['uthmani', 'tajweed'],
     'reciters_available': (await _listedEditions()).length,
-    'attribution': 'AlQuran Cloud',
+    'attribution': 'AlQuran Cloud · Qurani.ai',
   };
 
   Future<Map<String, dynamic>> surahs() async => {
@@ -102,30 +101,23 @@ class QuranHubCloudDataSource {
 
   Future<Map<String, dynamic>> surahAudio(int surah, {int? reciterId}) async {
     _checkRange(surah, 114);
-    final editions = await _editions();
+    final editions = await _listedEditions();
     if (reciterId == null) {
       final data = await _division('surah', surah, 114, 'quran-uthmani');
       return {
         'surah': _surahInfo(data),
-        'reciters': _listed(editions).map(_reciter).toList(),
+        'reciters': editions.map(_reciter).toList(),
       };
     }
 
     final edition = editions.firstWhere(
       (edition) => _reciterId(edition.identifier) == reciterId,
     );
-    final matchingEdition = _fullSurahEditions[edition.identifier];
-    final (data, fullSurah) =
-        await (
-          _division('surah', surah, 114, edition.identifier),
-          editions.any((item) => item.identifier == matchingEdition)
-              ? _division('surah', surah, 114, matchingEdition!)
-              : Future<Map<String, dynamic>?>.value(),
-        ).wait;
+    final data = await _cloud.audioDivision('surah', surah, edition.identifier);
     return {
       'surah': _surahInfo(data),
       'reciter': _reciter(edition),
-      'full_surah_audio': _audioUrl(fullSurah ?? data),
+      'full_surah_audio': _audioUrl(data),
       'ayah_by_ayah': [
         for (final verse in data.objects('ayahs'))
           if (_audioUrl(verse) case final String url)
@@ -142,9 +134,9 @@ class QuranHubCloudDataSource {
     _reference(surah, ayah);
     final editions = {
       for (final edition in await _listedEditions())
-        if (edition.type != 'surahbysurah') edition.identifier: edition,
+        if (edition.hasAyahAudio) edition.identifier: edition,
     };
-    final audio = await _cloud.verseEditions(
+    final audio = await _cloud.ayahAudioEditions(
       surah,
       ayah,
       editions.keys.toList(),
@@ -153,7 +145,9 @@ class QuranHubCloudDataSource {
       'reciters': [
         for (final verse in audio)
           if ((
-                editions[verse.object('edition').string('identifier')],
+                editions[QuranCloudRemoteDataSource.reciterId(
+                  verse.object('edition').string('identifier'),
+                )],
                 _audioUrl(verse),
               )
               case (final edition?, final url?))
@@ -162,65 +156,14 @@ class QuranHubCloudDataSource {
     };
   }
 
-  // Explicit pairs keep a reciter's two playback formats under one entry.
-  // Distinct styles and readings stay separate.
-  static const _fullSurahEditions = {
-    'ar.alafasy': 'ar.alafasy-surah',
-    'ar.abdulbasitmurattal': 'ar.abdulbasitmurattal-surah',
-    'ar.abdulsamad': 'ar.abdulbasitmujawwad',
-    'ar.abdullahbasfar': 'ar.abdullahbasfar-surah',
-    'ar.hanirifai': 'ar.haniarrifai',
-    'ar.hudhaify': 'ar.aliabdurrahmanalhuthaify',
-    'ar.ibrahimakhbar': 'ar.ibrahimalakhdar',
-    'ar.minshawimujawwad': 'ar.muhammadsiddiqalminshawimujawwad',
-    'ar.saoodshuraym': 'ar.saudalshuraim',
-  };
-
-  Future<List<QuranEditionModel>> _listedEditions() async =>
-      _listed(await _editions());
-
-  static List<QuranEditionModel> _listed(List<QuranEditionModel> editions) {
-    final ids = editions.map((edition) => edition.identifier).toSet();
-    final paired = {
-      for (final entry in _fullSurahEditions.entries)
-        if (ids.contains(entry.key)) entry.value,
-      if (ids.contains('ar.alafasy-surah')) 'ar.misharyrashidalafasy',
-    };
+  Future<List<QuranEditionModel>> _listedEditions() async {
+    final editions = await _cloud.audioEditions();
     return [
       for (final edition in editions)
         if (edition.identifier == DefaultQuranEditions.reciterId) edition,
       for (final edition in editions)
-        if (edition.identifier != DefaultQuranEditions.reciterId &&
-            !paired.contains(edition.identifier))
-          edition,
+        if (edition.identifier != DefaultQuranEditions.reciterId) edition,
     ];
-  }
-
-  Future<List<QuranEditionModel>> _editions() =>
-      _audioCatalog ??= _loadEditions();
-
-  Future<List<QuranEditionModel>> _loadEditions() async {
-    try {
-      final editions = await _cloud.getEditions(format: 'audio');
-      final arabic = [
-        for (final edition in editions)
-          if (edition.language == 'ar' &&
-              !edition.identifier.endsWith('-2') &&
-              edition.name != edition.identifier)
-            edition,
-      ];
-      if (arabic.isEmpty) throw const FormatException('No Arabic audio');
-      final ids = <int>{};
-      for (final edition in arabic) {
-        if (!ids.add(_reciterId(edition.identifier))) {
-          throw const FormatException('Duplicate reciter IDs');
-        }
-      }
-      return arabic;
-    } catch (_) {
-      _audioCatalog = null;
-      rethrow;
-    }
   }
 
   Future<Map<String, dynamic>> _division(
@@ -309,16 +252,9 @@ class QuranHubCloudDataSource {
     'id': _reciterId(edition.identifier),
     'name': edition.englishName,
     'name_arabic': edition.name,
-    'style':
-        edition.identifier.contains('mujawwad') ||
-                edition.identifier == 'ar.abdulsamad'
-            ? 'Mujawwad'
-            : 'Murattal',
-    'ayah_audio_available': edition.type != 'surahbysurah',
-    // One file per surah: a surah-by-surah edition, or one paired with it.
-    'surah_audio_available':
-        edition.type == 'surahbysurah' ||
-        _fullSurahEditions.containsKey(edition.identifier),
+    'style': edition.recitationType ?? 'Murattal',
+    'ayah_audio_available': edition.hasAyahAudio,
+    'surah_audio_available': edition.hasSurahAudio,
     'edition': edition.identifier,
   };
 

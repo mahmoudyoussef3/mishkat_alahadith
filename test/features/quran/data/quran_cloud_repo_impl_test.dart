@@ -68,17 +68,21 @@ void main() {
 
     test('asks for verse-by-verse audio for the reciters', () async {
       answer(
-        ok([edition('ar.alafasy', format: 'audio', type: 'versebyverse')]),
+        ok([
+          edition('ar.alafasy.hafs', format: 'audio', type: 'versebyverse'),
+          edition('ar.wholeonly.hafs', format: 'audio', type: 'surah'),
+        ]),
       );
 
       final reciters = dataOf(
         await newRepo().getEditions(QuranEditionType.recitation),
       );
 
-      expect(adapter.requests.single.uri.queryParameters, {
-        'format': 'audio',
-        'type': 'versebyverse',
-      });
+      expect(
+        adapter.requests.single.uri.path,
+        '/gw/qh/v1/edition/audio/narrator/quran-hafs',
+      );
+      expect(reciters.single.identifier, 'ar.alafasy');
       expect(reciters.single.type, QuranEditionType.recitation);
     });
 
@@ -221,7 +225,7 @@ void main() {
       'ayahs': ayahs,
       'edition':
           withEdition ??
-          edition('ar.alafasy', format: 'audio', type: 'versebyverse'),
+          edition('ar.alafasy.hafs', format: 'audio', type: 'versebyverse'),
     };
 
     test('asks for the division by its name in the service', () async {
@@ -234,7 +238,7 @@ void main() {
 
       expect(
         adapter.requests.single.uri.path,
-        '/v1/hizbQuarter/240/ar.alafasy',
+        '/gw/qh/v1/hizbQuarter/240/ar.alafasy.hafs',
       );
     });
 
@@ -311,7 +315,7 @@ void main() {
           surahOf(
             [audioAyah(6222, reciter: 'ar.husary')],
             withEdition: edition(
-              'ar.husary',
+              'ar.husary.hafs',
               format: 'audio',
               type: 'versebyverse',
             ),
@@ -380,12 +384,7 @@ void main() {
     });
 
     test('keeps the order the editions were asked in', () async {
-      answer(
-        ok([
-          passageOf('ar.muyassar'),
-          passageOf('ar.jalalayn'),
-        ]),
-      );
+      answer(ok([passageOf('ar.muyassar'), passageOf('ar.jalalayn')]));
 
       final texts = dataOf(
         await newRepo().getAyahTexts(255, ['ar.jalalayn', 'ar.muyassar']),

@@ -1336,7 +1336,7 @@ void _registerQuran() {
   _registerQuranCloud();
 }
 
-/// Quran reading, recitations, tafsir and translations from AlQuran Cloud.
+/// Quran text from AlQuran Cloud and recitations from Qurani.ai.
 void _registerQuranCloud() {
   // A client of its own: the service is a third party, which must never
   // see the app's headers or session token. The Quran recites on the app's
