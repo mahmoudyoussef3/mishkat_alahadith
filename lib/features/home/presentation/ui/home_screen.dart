@@ -29,7 +29,10 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: ColorsManager.secondaryBackground,
+      color:
+          ColorsManager.isDark
+              ? ColorsManager.secondaryBackground
+              : ColorsManager.primaryBackground,
       child: SafeArea(
         bottom: false,
         child: RefreshIndicator(

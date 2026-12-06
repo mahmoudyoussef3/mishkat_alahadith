@@ -19,7 +19,7 @@ class HomeQuranSection extends StatelessWidget {
         palette,
         radius: AppRadius.lg.r,
         shadow: false,
-      ),
+      ).copyWith(color: palette.isDark ? null : palette.goldSoft),
       child: LayoutBuilder(
         builder: (context, constraints) {
           const mushaf = _MushafPanel();
@@ -58,7 +58,7 @@ class _MushafPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Material(
-      color: palette.offWhite,
+      color: palette.isDark ? palette.offWhite : palette.cardBackground,
       borderRadius: BorderRadius.circular(AppRadius.md.r),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -71,7 +71,10 @@ class _MushafPanel extends StatelessWidget {
             children: [
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: palette.cardBackground,
+                  color:
+                      palette.isDark
+                          ? palette.cardBackground
+                          : palette.goldSoft,
                   borderRadius: BorderRadius.vertical(
                     top: Radius.circular(24.r),
                     bottom: Radius.circular(8.r),
@@ -84,7 +87,8 @@ class _MushafPanel extends StatelessWidget {
                   child: Icon(
                     Icons.menu_book_rounded,
                     size: 24.r,
-                    color: palette.purpleText,
+                    color:
+                        palette.isDark ? palette.purpleText : palette.goldInk,
                   ),
                 ),
               ),

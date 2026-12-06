@@ -36,7 +36,12 @@ class HomeHeader extends StatelessWidget {
                   mishkatAppName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyles.sectionTitle,
+                  style:
+                      ColorsManager.isDark
+                          ? TextStyles.sectionTitle
+                          : TextStyles.arabicTitle.copyWith(
+                            color: ColorsManager.purpleText,
+                          ),
                 ),
               ),
               Text(

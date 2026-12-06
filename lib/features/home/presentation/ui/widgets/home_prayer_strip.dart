@@ -4,9 +4,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/mishkat_arch.dart';
 import 'package:mishkat_almasabih/features/prayer_times/presentation/logic/prayer_times_cubit.dart';
 
 /// Opens the prayer times screen, then reloads Home's countdown in case the
@@ -17,8 +19,7 @@ Future<void> openPrayerTimesFromHome(BuildContext context) async {
   if (!cubit.isClosed) await cubit.init();
 }
 
-/// Quiet row with the next prayer countdown and today's Hijri date. Not
-/// gold: gold is reserved for the Quran.
+/// The next prayer countdown and today's Hijri date.
 class HomePrayerStrip extends StatelessWidget {
   const HomePrayerStrip({super.key});
 
@@ -34,6 +35,10 @@ class HomePrayerStrip extends StatelessWidget {
       builder: (context, state) {
         final label = _label(state);
         final hijriDate = formatArabicHijriDate(_date(state) ?? DateTime.now());
+
+        if (!AppPaletteOverride.of(context).isDark) {
+          return _LightPrayerCard(label: label, hijriDate: hijriDate);
+        }
 
         return Semantics(
           button: true,
@@ -110,5 +115,82 @@ class HomePrayerStrip extends StatelessWidget {
           ' · $clock';
     }
     return 'مواقيت الصلاة';
+  }
+}
+
+/// A brass lamp inside the entrance to the daily prayer timetable.
+class _LightPrayerCard extends StatelessWidget {
+  const _LightPrayerCard({required this.label, required this.hijriDate});
+
+  final String label;
+  final String hijriDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final radius = BorderRadius.circular(AppRadius.lg.r);
+    return Material(
+      color: palette.cardBackground,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: palette.ornament),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: [palette.cardBackground, palette.sandSoft],
+          ),
+          borderRadius: radius,
+        ),
+        child: InkWell(
+          onTap: () => openPrayerTimesFromHome(context),
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(18.w, 14.h, 12.w, 14.h),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        hijriDate,
+                        style: TextStyles.caption.copyWith(
+                          color: palette.goldInk,
+                        ),
+                      ),
+                      SizedBox(height: 4.h),
+                      Text(
+                        label,
+                        style: TextStyles.arabicTitle.copyWith(
+                          color: palette.purpleText,
+                          fontSize: 23.sp,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                ExcludeSemantics(
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      MishkatArch(
+                        width: 62.r,
+                        color: palette.sand,
+                        showLamp: false,
+                      ),
+                      MishkatArch(width: 48.r, color: palette.goldInk),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
