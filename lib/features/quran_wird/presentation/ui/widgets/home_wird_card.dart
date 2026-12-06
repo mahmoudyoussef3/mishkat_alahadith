@@ -114,8 +114,23 @@ class _WirdCardBody extends StatelessWidget {
     final listenAction = state.isListening ? 'يُتلى الآن' : 'استمع';
     final readAction = state.lastReadPage == null ? 'ابدأ القراءة' : 'تابع';
 
+    if (embedded) {
+      return _WirdCardSurface(
+        embedded: true,
+        child: _EmbeddedWird(
+          insights: insights,
+          listening: _listeningGoal(today),
+          reading: _readingGoal(today),
+          listenAction: listenAction,
+          readAction: readAction,
+          onListen: listen,
+          onRead: read,
+        ),
+      );
+    }
+
     return _WirdCardSurface(
-      embedded: embedded,
+      embedded: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -164,11 +179,149 @@ class _WirdCardBody extends StatelessWidget {
               ],
             ),
           ),
-          if (!embedded) ...[
-            SizedBox(height: 12.h),
-            WirdWeekStrip(week: insights.week),
-          ],
+          SizedBox(height: 12.h),
+          WirdWeekStrip(week: insights.week),
         ],
+      ),
+    );
+  }
+}
+
+/// A small daily overview inside the Home Quran panel.
+class _EmbeddedWird extends StatelessWidget {
+  const _EmbeddedWird({
+    required this.insights,
+    required this.listening,
+    required this.reading,
+    required this.listenAction,
+    required this.readAction,
+    required this.onListen,
+    required this.onRead,
+  });
+
+  final WirdInsights insights;
+  final _Goal listening;
+  final _Goal reading;
+  final String listenAction;
+  final String readAction;
+  final VoidCallback onListen;
+  final VoidCallback onRead;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.sm.r),
+            onTap: () => context.pushNamed(Routes.quranWird),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: AppSizes.touchTarget.r),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text('وردك اليوم', style: TextStyles.titleMedium),
+                    ),
+                  ),
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: Text(
+                      WirdLabels.streak(insights.currentStreak),
+                      textAlign: TextAlign.end,
+                      style: TextStyles.caption.copyWith(color: palette.gray),
+                    ),
+                  ),
+                  SizedBox(width: 6.w),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 16.r,
+                    color: palette.gray,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          _EmbeddedGoal(goal: reading, action: readAction, onTap: onRead),
+          SizedBox(height: 6.h),
+          _EmbeddedGoal(goal: listening, action: listenAction, onTap: onListen),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmbeddedGoal extends StatelessWidget {
+  const _EmbeddedGoal({
+    required this.goal,
+    required this.action,
+    required this.onTap,
+  });
+
+  final _Goal goal;
+  final String action;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final progress = '${goal.value} ${goal.unit}';
+    return Semantics(
+      button: true,
+      label: '${goal.label}: $progress، $action',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.sm.r),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 6.h),
+          child: Row(
+            children: [
+              Icon(
+                goal.met ? Icons.check_rounded : goal.icon,
+                size: 18.r,
+                color: palette.secondaryText,
+              ),
+              SizedBox(width: 10.w),
+              Expanded(
+                flex: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(goal.label, style: TextStyles.titleSmall),
+                    SizedBox(height: 2.h),
+                    Text(
+                      progress,
+                      style: TextStyles.caption.copyWith(color: palette.gray),
+                    ),
+                    SizedBox(height: 5.h),
+                    LinearProgressIndicator(
+                      value: goal.fraction,
+                      minHeight: 3.r,
+                      borderRadius: BorderRadius.circular(3.r),
+                      color: palette.purpleText,
+                      backgroundColor: palette.lightGray,
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 16.w),
+              Expanded(
+                child: Text(
+                  action,
+                  textAlign: TextAlign.end,
+                  style: TextStyles.actionLabel.copyWith(
+                    color: palette.purpleText,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -540,6 +693,24 @@ class _WirdCardPlaceholder extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.sm.r),
       ),
     );
+    if (embedded) {
+      return Semantics(
+        label: 'جارٍ التحميل',
+        child: _WirdCardSurface(
+          embedded: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              block(18.h, width: 100.w),
+              SizedBox(height: 14.h),
+              block(46.h),
+              SizedBox(height: 6.h),
+              block(46.h),
+            ],
+          ),
+        ),
+      );
+    }
     if (compact) {
       return Semantics(
         label: 'جارٍ التحميل',
@@ -582,7 +753,8 @@ class _WirdCardPlaceholder extends StatelessWidget {
             ),
             SizedBox(height: 16.h),
             block(AppSizes.button.h),
-            if (!embedded) ...[SizedBox(height: 16.h), block(44.h)],
+            SizedBox(height: 16.h),
+            block(44.h),
           ],
         ),
       ),

@@ -53,7 +53,7 @@ class _QuranAudioScreenState extends State<QuranAudioScreen> {
           title: const Text('مشغّل القرآن'),
           bottom: const PreferredSize(
             preferredSize: Size.fromHeight(24),
-            child: Text('تلاوات حفص من Qurani.ai'),
+            child: Text('تلاوات حفص  '),
           ),
           actions: [
             Padding(

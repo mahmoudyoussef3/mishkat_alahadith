@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mishkat_almasabih/core/errors/failures.dart';
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
+import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/get_last_read_use_case.dart';
 import 'package:mishkat_almasabih/features/quran_wird/domain/entities/wird_day.dart';
 import 'package:mishkat_almasabih/features/quran_wird/domain/entities/wird_goals.dart';
@@ -66,27 +67,32 @@ QuranWirdReminderCubit _reminder() {
   );
 }
 
-Widget _host(WirdProgressCubit cubit, Widget child, {double scale = 1.0}) =>
-    ScreenUtilInit(
-      designSize: const Size(375, 812),
-      builder:
-          (_, __) => MaterialApp(
-            home: MediaQuery.withClampedTextScaling(
-              minScaleFactor: scale,
-              maxScaleFactor: scale,
-              child: Directionality(
-                textDirection: TextDirection.rtl,
-                child: MultiBlocProvider(
-                  providers: [
-                    BlocProvider.value(value: cubit),
-                    BlocProvider(create: (_) => _reminder()),
-                  ],
-                  child: Scaffold(body: child),
-                ),
-              ),
+Widget _host(
+  WirdProgressCubit cubit,
+  Widget child, {
+  double scale = 1.0,
+  RouteFactory? onGenerateRoute,
+}) => ScreenUtilInit(
+  designSize: const Size(375, 812),
+  builder:
+      (_, __) => MaterialApp(
+        onGenerateRoute: onGenerateRoute,
+        home: MediaQuery.withClampedTextScaling(
+          minScaleFactor: scale,
+          maxScaleFactor: scale,
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: MultiBlocProvider(
+              providers: [
+                BlocProvider.value(value: cubit),
+                BlocProvider(create: (_) => _reminder()),
+              ],
+              child: Scaffold(body: child),
             ),
           ),
-    );
+        ),
+      ),
+);
 
 /// A phone-sized screen, which the layouts are designed for.
 void _usePhone(WidgetTester tester) {
@@ -161,6 +167,42 @@ void main() {
         findsOneWidget,
       );
       semantics.dispose();
+    });
+
+    testWidgets('embedded progress keeps all three actions at large text', (
+      tester,
+    ) async {
+      _usePhone(tester);
+      tester.view.physicalSize = const Size(320, 680);
+      await cubit.start();
+
+      await tester.pumpWidget(
+        _host(
+          cubit,
+          const SingleChildScrollView(child: HomeWirdCard(embedded: true)),
+          scale: 2,
+          onGenerateRoute:
+              (settings) => MaterialPageRoute<void>(
+                builder: (_) => Scaffold(body: Text(settings.name!)),
+              ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
+      for (final (label, route) in [
+        ('وردك اليوم', Routes.quranWird),
+        ('ابدأ القراءة', Routes.mushafReader),
+        ('استمع', Routes.quranHub),
+      ]) {
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+        final destination = find.text(route);
+        expect(destination, findsOneWidget);
+        Navigator.of(tester.element(destination)).pop();
+        await tester.pumpAndSettle();
+      }
     });
 
     testWidgets('holds its place while loading', (tester) async {

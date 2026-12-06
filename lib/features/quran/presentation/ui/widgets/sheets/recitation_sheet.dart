@@ -66,7 +66,7 @@ class _RecitationSheetContent extends StatelessWidget {
         const QuranSheetHandle(),
         const QuranSheetHeader(
           title: 'الاستماع إلى التلاوة',
-          subtitle: 'تلاوات حفص من Qurani.ai، مع تمييز الآية أثناء الاستماع',
+          subtitle: 'تلاوات حفص .، مع تمييز الآية أثناء الاستماع',
         ),
         SizedBox(height: 16.h),
         const _ReciterGroup(),

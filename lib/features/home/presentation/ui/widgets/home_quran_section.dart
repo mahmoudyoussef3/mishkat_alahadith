@@ -17,7 +17,7 @@ class HomeQuranSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Container(
-      padding: EdgeInsets.all(12.r),
+      padding: EdgeInsetsDirectional.fromSTEB(14.w, 10.h, 14.w, 12.h),
       decoration: AppSurfaces.card(
         palette,
         radius: AppRadius.lg.r,
@@ -27,10 +27,10 @@ class HomeQuranSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const _MushafPanel(),
-          SizedBox(height: 6.h),
+          SizedBox(height: 2.h),
           const _QuranShortcuts(),
           if (showDailyProgress) ...[
-            Divider(height: 16.h, color: palette.border),
+            Divider(height: 12.h, color: palette.border),
             const HomeWirdCard(embedded: true),
           ],
         ],
@@ -46,18 +46,18 @@ class _MushafPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Material(
-      color: palette.isDark ? palette.offWhite : palette.primarySoft,
+      type: MaterialType.transparency,
       borderRadius: BorderRadius.circular(AppRadius.md.r),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => context.pushNamed(Routes.quranScreen),
         child: Padding(
-          padding: EdgeInsets.all(12.r),
+          padding: EdgeInsetsDirectional.fromSTEB(4.w, 6.h, 4.w, 6.h),
           child: Row(
             children: [
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: palette.cardBackground,
+                  color: palette.isDark ? palette.offWhite : palette.goldSoft,
                   borderRadius: BorderRadius.vertical(
                     top: Radius.circular(24.r),
                     bottom: Radius.circular(8.r),
@@ -70,7 +70,8 @@ class _MushafPanel extends StatelessWidget {
                   child: Icon(
                     Icons.menu_book_rounded,
                     size: 24.r,
-                    color: palette.purpleText,
+                    color:
+                        palette.isDark ? palette.purpleText : palette.goldInk,
                   ),
                 ),
               ),
@@ -92,7 +93,7 @@ class _MushafPanel extends StatelessWidget {
                     Text(
                       'المصحف',
                       style: TextStyles.labelMedium.copyWith(
-                        color: palette.purpleText,
+                        color: palette.secondaryText,
                       ),
                     ),
                   ],
@@ -181,12 +182,7 @@ class _QuranShortcut extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
           child: Row(
             children: [
-              Icon(
-                icon,
-                size: 20.r,
-                color:
-                    palette.isDark ? palette.purpleText : palette.secondaryText,
-              ),
+              Icon(icon, size: 20.r, color: palette.secondaryText),
               SizedBox(width: 8.w),
               Expanded(
                 child: Text(
