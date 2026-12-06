@@ -427,10 +427,6 @@ class _ToolRow extends StatelessWidget {
         _ => null,
       },
     );
-    final speed = context.select<QuranListenCubit, double>(
-      (cubit) => cubit.state.preferences.speed.factor,
-    );
-    final speedLabel = speed == 1 ? '1' : speed.toString();
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
@@ -457,23 +453,6 @@ class _ToolRow extends StatelessWidget {
               ),
             ),
           ),
-        IconButton(
-          tooltip: 'سرعة التشغيل',
-          onPressed: () async {
-            final saved = await context.read<QuranListenCubit>().cycleSpeed();
-            if (!saved && context.mounted) {
-              showErrorSnackbar(context, 'تعذر حفظ اختيارك لمرة قادمة');
-            }
-          },
-          icon: Text(
-            '$speedLabel×',
-            textDirection: TextDirection.ltr,
-            style: TextStyles.caption.copyWith(
-              color: _playerMuted,
-              fontSize: 14,
-            ),
-          ),
-        ),
         IconButton(
           tooltip: 'اختيار القارئ',
           color: _playerMuted,
