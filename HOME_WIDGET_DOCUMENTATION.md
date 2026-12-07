@@ -349,7 +349,7 @@ class HadithWidgetProvider : AppWidgetProvider() {
         android:text="جاري تحميل الحديث..."
         android:textColor="#FFFFFF"
         android:textSize="18sp"
-        android:fontFamily="@font/ya_modernpro_bold"
+        android:fontFamily="@font/cairo_bold"
         android:maxLines="4"
         android:ellipsize="end" />
 

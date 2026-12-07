@@ -99,70 +99,37 @@ flutter_launcher_icons:
 flutter:
   uses-material-design: true
 
-
-
   assets:
-    - assets/images/
-    - screenshots/
-    - assets/images/first_onboardin.jpeg
-    - assets/images/search_logo.jpg
-    - assets/images/icons/search_icon.png
+    - assets/images/app_logo.png
     - assets/images/book_covers/
     - assets/images/islamic_pattern.jpg
     - assets/images/moon-light-shine-through-window-into-islamic-mosque-interior.jpg
-    - assets/images/book_covers/riyadiah40.jpeg
     - shorebird.yaml
-    - assets/audio/yaamsallyallaelnaby.mp3
     - assets/azkar/
 
   fonts:
-  # Design system: IBM Plex Sans Arabic for the interface, Amiri for matn.
-  - family: IBMPlexSansArabic
-    fonts:
-      - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
-        weight: 400
-      - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
-        weight: 500
-      - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
-        weight: 600
-      - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
-        weight: 700
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/Amiri-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Amiri-Bold.ttf
+          weight: 700
 
-  - family: Amiri
-    fonts:
-      - asset: assets/fonts/Amiri-Regular.ttf
-        weight: 400
-      - asset: assets/fonts/Amiri-Bold.ttf
-        weight: 700
+    - family: Almarai
+      fonts:
+        - asset: assets/fonts/Almarai-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Almarai-Bold.ttf
+          weight: 700
 
-  - family: Almarai
-    fonts:
-      - asset: assets/fonts/Almarai-Regular.ttf
-      - asset: assets/fonts/Almarai-Bold.ttf
-        weight: 700
-
-
-  - family: Cairo
-    fonts:
-      - asset: assets/fonts/Cairo-Regular.ttf
-      - asset: assets/fonts/Cairo-Light.ttf
-        weight: 300
-      - asset: assets/fonts/Cairo-ExtraLight.ttf
-        weight: 200
-      - asset: assets/fonts/Cairo-Medium.ttf
-        weight: 500
-      - asset: assets/fonts/Cairo-SemiBold.ttf
-        weight: 600
-      - asset: assets/fonts/Cairo-Bold.ttf
-        weight: 700
-      - asset: assets/fonts/Cairo-ExtraBold.ttf
-        weight: 800
-      - asset: assets/fonts/Cairo-Black.ttf
-        weight: 900
-
-            
-
-
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Cairo-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo-Bold.ttf
+          weight: 700
 
 sentry:
   upload_debug_symbols: true
