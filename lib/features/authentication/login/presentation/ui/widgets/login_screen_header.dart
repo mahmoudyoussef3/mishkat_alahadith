@@ -20,16 +20,13 @@ class LoginScreenHeader extends StatelessWidget {
           fit: BoxFit.contain,
           excludeFromSemantics: true,
         ),
-        SizedBox(height: AppSpacing.s6.h),
+        SizedBox(height: AppSpacing.s3.h),
         Semantics(
           header: true,
-          child: Text('مرحباً بك مرة أخرى', style: AuthTextStyles.headerTitle),
+          child: Text('تسجيل الدخول', style: AuthTextStyles.headerTitle),
         ),
         SizedBox(height: AppSpacing.s2.h),
-        Text(
-          "سجل دخولك وابدء رحلتك مع الأحاديث والعلوم الإسلامية",
-          style: AuthTextStyles.headerSubtitle,
-        ),
+        Text("أهلاً بك مجددًا في مشكاة", style: AuthTextStyles.headerSubtitle),
       ],
     );
   }

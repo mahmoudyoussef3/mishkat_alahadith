@@ -16,19 +16,12 @@ class _SignupFormState extends State<SignupForm> {
   bool isPasswordObscureText = false;
   bool isPasswordConfirmationObscureText = false;
 
-  late TextEditingController passwordController;
-  @override
-  void initState() {
-    super.initState();
-    passwordController = context.read<SignupCubit>().passwordController;
-  }
-
   @override
   Widget build(BuildContext context) {
-    var signupCubit = context.read<SignupCubit>();
+    final signupCubit = context.read<SignupCubit>();
 
     return Form(
-      key: context.read<SignupCubit>().formKey,
+      key: signupCubit.formKey,
       child: Column(
         children: [
           AppTextFormField(
@@ -36,6 +29,7 @@ class _SignupFormState extends State<SignupForm> {
 
             label: 'الاسم الكامل',
             hintText: '',
+            textInputAction: TextInputAction.next,
             validator: (value) {
               if (value == null || value.isEmpty) {
                 return 'يرجى إدخال الاسم الكامل';
@@ -52,8 +46,9 @@ class _SignupFormState extends State<SignupForm> {
           AppTextFormField(
             controller: signupCubit.emailController,
             label: 'البريد الإلكتروني',
-            hintText: '',
+            hintText: 'name@example.com',
             keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
             validator: (value) {
               if (value == null || value.isEmpty) {
                 return 'يرجى إدخال البريد الإلكتروني';
@@ -73,6 +68,8 @@ class _SignupFormState extends State<SignupForm> {
             controller: signupCubit.passwordController,
             label: 'كلمة المرور',
             hintText: '',
+            helperText: '٦ أحرف على الأقل',
+            textInputAction: TextInputAction.next,
             isObscureText: !isPasswordObscureText,
             suffixIcon: IconButton(
               tooltip:
@@ -80,7 +77,7 @@ class _SignupFormState extends State<SignupForm> {
                       ? 'إخفاء كلمة المرور'
                       : 'إظهار كلمة المرور',
               icon: Icon(
-                isPasswordObscureText ? Icons.visibility : Icons.visibility_off,
+                isPasswordObscureText ? Icons.visibility_off : Icons.visibility,
                 size: 20.r,
               ),
               onPressed: () {
@@ -114,8 +111,8 @@ class _SignupFormState extends State<SignupForm> {
                       : 'إظهار كلمة المرور',
               icon: Icon(
                 isPasswordConfirmationObscureText
-                    ? Icons.visibility
-                    : Icons.visibility_off,
+                    ? Icons.visibility_off
+                    : Icons.visibility,
                 size: 20.r,
               ),
               onPressed: () {

@@ -15,14 +15,6 @@ class EmailAndPassword extends StatefulWidget {
 class _EmailAndPasswordState extends State<EmailAndPassword> {
   bool isObscureText = false;
 
-  late TextEditingController passwordController;
-
-  @override
-  void initState() {
-    super.initState();
-    passwordController = context.read<LoginCubit>().passwordController;
-  }
-
   @override
   Widget build(BuildContext context) {
     return Form(
@@ -32,8 +24,9 @@ class _EmailAndPasswordState extends State<EmailAndPassword> {
           AppTextFormField(
             controller: context.read<LoginCubit>().emailController,
             label: 'البريد الإلكتروني',
-            hintText: '',
+            hintText: 'name@example.com',
             keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
             validator: (value) {
               if (value == null || value.isEmpty) {
                 return 'يرجى إدخال البريد الإلكتروني';
@@ -58,7 +51,7 @@ class _EmailAndPasswordState extends State<EmailAndPassword> {
               tooltip:
                   isObscureText ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور',
               icon: Icon(
-                isObscureText ? Icons.visibility : Icons.visibility_off,
+                isObscureText ? Icons.visibility_off : Icons.visibility,
                 size: 20.r,
               ),
               onPressed: () {

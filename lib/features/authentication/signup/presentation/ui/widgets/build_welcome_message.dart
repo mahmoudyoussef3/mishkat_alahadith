@@ -14,11 +14,11 @@ class BuildWelcomeMessage extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text('انضم إلي مشكاة ', style: AuthTextStyles.headerTitle),
+          child: Text('إنشاء حساب', style: AuthTextStyles.headerTitle),
         ),
         SizedBox(height: AppSpacing.s2.h),
         Text(
-          'أنشئ حسابك وابدأ رحلتك مع الأحاديث والعلوم الإسلامية',
+          'أنشئ حسابك في مشكاة لحفظ مفضّلاتك ومتابعة قراءتك',
           style: AuthTextStyles.headerSubtitle,
         ),
       ],

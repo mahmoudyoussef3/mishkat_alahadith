@@ -18,6 +18,7 @@ class AppTextFormField extends StatelessWidget {
   final TextStyle? inputTextStyle;
   final TextStyle? hintStyle;
   final String hintText;
+  final String? helperText;
 
   /// Shown above the field. Without it, [hintText] is the only label.
   final String? label;
@@ -26,6 +27,7 @@ class AppTextFormField extends StatelessWidget {
   final Color? backgroundColor;
   final TextEditingController? controller;
   final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
   final Function(String?) validator;
   const AppTextFormField({
     super.key,
@@ -35,12 +37,14 @@ class AppTextFormField extends StatelessWidget {
     this.inputTextStyle,
     this.hintStyle,
     required this.hintText,
+    this.helperText,
     this.label,
     this.isObscureText,
     this.suffixIcon,
     this.backgroundColor,
     this.controller,
     this.keyboardType,
+    this.textInputAction,
     required this.validator,
   });
 
@@ -52,6 +56,7 @@ class AppTextFormField extends StatelessWidget {
     final field = TextFormField(
       controller: controller,
       keyboardType: keyboardType,
+      textInputAction: textInputAction,
       decoration: InputDecoration(
         contentPadding:
             contentPadding ??
@@ -60,6 +65,8 @@ class AppTextFormField extends StatelessWidget {
         enabledBorder: enabledBorder,
         hintStyle: hintStyle,
         hintText: hintText,
+        helperText: helperText,
+        helperMaxLines: 2,
         suffixIcon: suffixIcon,
         fillColor: backgroundColor,
         errorMaxLines: 2,
