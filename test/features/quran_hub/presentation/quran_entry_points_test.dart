@@ -9,19 +9,10 @@ import 'package:mishkat_almasabih/features/home/presentation/ui/widgets/home_qur
 import 'package:mishkat_almasabih/features/quran/presentation/ui/models/mushaf_reader_args.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/entities/hub_catalog.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_hub_use_cases.dart';
-import 'package:mishkat_almasabih/features/quran_hub/domain/entities/reciter_portrait.dart';
-import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/reciter_photos_use_case.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/catalog/quran_hub_cubits.dart';
-import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/reciter_photos/reciter_photos_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/presentation/ui/screens/listen_player_screen.dart';
 
 import '../quran_hub_fakes.dart';
-
-class _NoPhotos implements GetReciterPhotosUseCase {
-  @override
-  Future<ApiResult<Map<int, ReciterPortrait>>> call() async =>
-      const ApiResult.success({});
-}
 
 Widget _host(Widget child, Map<String, WidgetBuilder> routes) => ScreenUtilInit(
   designSize: const Size(375, 812),
@@ -90,7 +81,6 @@ void main() {
     final audio = FakeListenPlayerRepo();
     final listen = listenCubit(player: audio);
     final hub = _CatalogRepo();
-    final photos = ReciterPhotosCubit(_NoPhotos());
     final downloads = downloadsCubit(hub: hub);
     final catalog = QuranCatalogCubit(
       GetHubSurahsUseCase(hub),
@@ -101,7 +91,6 @@ void main() {
       await listen.close();
       await audio.dispose();
       await catalog.close();
-      await photos.close();
       await downloads.close();
     });
     await catalog.load();
@@ -113,7 +102,6 @@ void main() {
           providers: [
             BlocProvider.value(value: listen),
             BlocProvider.value(value: catalog),
-            BlocProvider.value(value: photos),
             BlocProvider.value(value: downloads),
           ],
           child: const ListenPlayerScreen(),
@@ -142,7 +130,6 @@ void main() {
     final audio = FakeListenPlayerRepo();
     final listen = listenCubit(player: audio);
     final hub = _CatalogRepo(_baqarahWithoutPage);
-    final photos = ReciterPhotosCubit(_NoPhotos());
     final downloads = downloadsCubit(hub: hub);
     final catalog = QuranCatalogCubit(
       GetHubSurahsUseCase(hub),
@@ -153,7 +140,6 @@ void main() {
       await listen.close();
       await audio.dispose();
       await catalog.close();
-      await photos.close();
       await downloads.close();
     });
     await catalog.load();
@@ -165,7 +151,6 @@ void main() {
           providers: [
             BlocProvider.value(value: listen),
             BlocProvider.value(value: catalog),
-            BlocProvider.value(value: photos),
             BlocProvider.value(value: downloads),
           ],
           child: const ListenPlayerScreen(),

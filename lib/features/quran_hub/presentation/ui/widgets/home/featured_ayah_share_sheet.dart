@@ -252,11 +252,11 @@ class _AyahShareCard extends StatelessWidget {
                 const Divider(color: _line, height: 1),
                 const SizedBox(height: 12),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: const Image(image: _logo, width: 28, height: 28),
+                      borderRadius: BorderRadius.circular(4),
+                      child: const Image(image: _logo, width: 20, height: 20),
                     ),
                     const SizedBox(width: 7),
                     const Text(

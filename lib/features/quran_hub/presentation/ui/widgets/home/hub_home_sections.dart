@@ -117,7 +117,7 @@ class _YourReciterCard extends StatelessWidget {
   }
 }
 
-/// The reciters as round portraits, the listener's marked.
+/// The reciters as round avatars, the listener's marked.
 class _RecitersCarousel extends StatelessWidget {
   const _RecitersCarousel({required this.catalog});
 
@@ -142,7 +142,7 @@ class _RecitersCarousel extends StatelessWidget {
       actionLabel: 'عرض الكل',
       onAction: () => Navigator.of(context).pushNamed(Routes.quranHubReciters),
       child: SizedBox(
-        // The portrait, half its badge, and two lines of name.
+        // The avatar, half its badge, and two lines of name.
         height: avatarSize + 11.r + 8.h + nameLine * 2 + 8.h,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,

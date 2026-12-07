@@ -194,7 +194,7 @@ class _ReciterDirectoryRow extends StatelessWidget {
   }
 }
 
-/// A reciter's page: their portrait on the header surface, shuffle and
+/// A reciter's page: their avatar on the header surface, shuffle and
 /// play, and every surah in their voice.
 class ReciterScreen extends StatelessWidget {
   const ReciterScreen({super.key, required this.reciterId});
@@ -378,9 +378,7 @@ class _ReciterBodyState extends State<_ReciterBody> {
   }
 }
 
-/// The reciter's portrait across the top of the page, under the status
-/// bar, fading into the page with their name over it; as the list scrolls
-/// it folds into a bar with their name.
+/// A compact reciter header that collapses to the reciter's name.
 class _ReciterHero extends StatelessWidget {
   const _ReciterHero({required this.reciter});
 
@@ -389,155 +387,41 @@ class _ReciterHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final media = MediaQuery.of(context);
-    final width = media.size.width;
-    final height = min(width * 0.95, media.size.height * 0.55);
-    final collapsedHeight = kToolbarHeight + media.padding.top;
-    final page = palette.secondaryBackground;
     return SliverAppBar(
       pinned: true,
-      expandedHeight: height,
-      automaticallyImplyLeading: false,
-      backgroundColor: page,
+      expandedHeight: kToolbarHeight + 104.r,
+      backgroundColor: palette.secondaryBackground,
       surfaceTintColor: Colors.transparent,
       foregroundColor: palette.primaryText,
-      flexibleSpace: LayoutBuilder(
-        builder: (context, constraints) {
-          // Over the photo the status bar and the back button are light;
-          // folded onto the page they take the page's ink.
-          final folded = constraints.maxHeight <= collapsedHeight + 24;
-          return AnnotatedRegion<SystemUiOverlayStyle>(
-            value:
-                folded && !palette.isDark
-                    ? SystemUiOverlayStyle.dark
-                    : SystemUiOverlayStyle.light,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                FlexibleSpaceBar(
-                  centerTitle: true,
-                  expandedTitleScale: 1.5,
-                  titlePadding: EdgeInsetsDirectional.fromSTEB(
-                    64.w,
-                    0,
-                    64.w,
-                    14.h,
-                  ),
-                  title: Text(
-                    reciter.displayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: TextStyles.titleLarge.copyWith(
-                      color: palette.primaryText,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  background: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      // Stops just short of the edge, where the fade below
-                      // is already solid page: a photo reaching the very
-                      // edge shows as a seam under the name.
-                      Positioned(
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        bottom: 2,
-                        child: ColoredBox(
-                          color: palette.heroBackground,
-                          child: ReciterPhoto(
-                            reciter: reciter,
-                            width: width,
-                            height: height - 2,
-                            fallback: _HeroInitial(reciter: reciter),
-                          ),
-                        ),
-                      ),
-                      // A shade under the status bar and the back button.
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            stops: [0, 0.3],
-                            colors: [Color(0x73000000), Color(0x00000000)],
-                          ),
-                        ),
-                      ),
-                      // The photo fading into the page beneath the name.
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            // Solid page well before the edge, so no seam
-                            // of the photo shows under the name.
-                            stops: const [0.45, 0.8, 0.96],
-                            colors: [
-                              page.withValues(alpha: 0),
-                              page.withValues(alpha: 0.82),
-                              page,
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                PositionedDirectional(
-                  top: media.padding.top + 6.h,
-                  start: 12.w,
-                  child: AppIconButton(
-                    tooltip: 'رجوع',
-                    icon: Icons.arrow_back_rounded,
-                    variant:
-                        folded
-                            ? AppIconButtonVariant.plain
-                            : AppIconButtonVariant.glass,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
+      systemOverlayStyle:
+          palette.isDark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark,
+      leading: AppIconButton(
+        tooltip: 'رجوع',
+        icon: Icons.arrow_back_rounded,
+        variant: AppIconButtonVariant.plain,
+        onPressed: () => Navigator.of(context).maybePop(),
       ),
-    );
-  }
-}
-
-/// A reciter without a portrait: their initial, large, on the header.
-class _HeroInitial extends StatelessWidget {
-  const _HeroInitial({required this.reciter});
-
-  final HubReciter reciter;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    return DecoratedBox(
-      // Indigo easing into the soft tint, so the fade into the page below
-      // passes through the brand's hues rather than grey.
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            palette.heroBackground,
-            palette.primaryPurple,
-            palette.primarySoft,
-          ],
+      flexibleSpace: FlexibleSpaceBar(
+        centerTitle: true,
+        expandedTitleScale: 1.2,
+        titlePadding: EdgeInsetsDirectional.fromSTEB(64.w, 0, 64.w, 14.h),
+        title: Text(
+          reciter.displayName,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: TextStyles.titleLarge.copyWith(
+            color: palette.primaryText,
+            fontWeight: FontWeight.w700,
+          ),
         ),
-      ),
-      child: Align(
-        alignment: const Alignment(0, -0.2),
-        child: Text(
-          reciterInitial(reciter),
-          style: TextStyles.arabicTitle.copyWith(
-            fontSize: 140.sp,
-            color: palette.goldBright,
-            height: 1.1,
+        background: SafeArea(
+          bottom: false,
+          child: Align(
+            alignment: const Alignment(0, -0.55),
+            child: ReciterAvatar(reciter: reciter, size: 80.r),
           ),
         ),
       ),

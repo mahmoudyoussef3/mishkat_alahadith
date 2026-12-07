@@ -453,10 +453,6 @@ import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/r
 import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/timetable_home/prayer_timetable_home_cubit.dart';
 import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/timetable_settings/timetable_settings_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_hub_preferences_local_datasource.dart';
-import 'package:mishkat_almasabih/features/quran_hub/data/repos/reciter_photos_repo_impl.dart';
-import 'package:mishkat_almasabih/features/quran_hub/domain/repos/reciter_photos_repo.dart';
-import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/reciter_photos_use_case.dart';
-import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/reciter_photos/reciter_photos_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_hub_cloud_datasource.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_hub_remote_datasource.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_listen_player_datasource.dart';
@@ -1792,14 +1788,6 @@ void _registerQuranHub() {
         ),
       ),
     ),
-  );
-
-  getIt.registerLazySingleton<ReciterPhotosRepo>(ReciterPhotosRepoImpl.new);
-  getIt.registerLazySingleton(() => GetReciterPhotosUseCase(getIt(), getIt()));
-  // App-wide: the reciters' portraits are read once, when first needed, and
-  // shown everywhere.
-  getIt.registerLazySingleton<ReciterPhotosCubit>(
-    () => ReciterPhotosCubit(getIt())..load(),
   );
 
   // Suggestions of a curated collection at its time, such as Al-Kahf on
