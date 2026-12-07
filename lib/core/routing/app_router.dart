@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
@@ -62,7 +61,6 @@ import 'package:mishkat_almasabih/features/quran/presentation/ui/screens/quran_s
 import 'package:mishkat_almasabih/features/quran/presentation/ui/screens/surah_tafsir_screen.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/screens/tajweed_guide_screen.dart';
 import 'package:mishkat_almasabih/features/remaining_questions/presentation/logic/cubit/remaining_questions_cubit.dart';
-import 'package:mishkat_almasabih/features/search/enhanced_public_search/presentation/logic/enhanced_search_cubit.dart';
 import 'package:mishkat_almasabih/features/search/search_history/presentation/logic/search_history_cubit.dart';
 import 'package:mishkat_almasabih/features/search_with_filters/presentation/logic/search_with_filters_cubit.dart';
 import 'package:mishkat_almasabih/features/search_with_filters/presentation/ui/screens/filter_serch_result_screen.dart';
@@ -77,7 +75,6 @@ import 'package:mishkat_almasabih/features/serag/presentation/ui/serag_chat_scre
 import 'package:mishkat_almasabih/features/hadith_analysis/presentation/logic/cubit/hadith_analysis_cubit.dart';
 import 'package:mishkat_almasabih/features/hadith_analysis/presentation/ui/siraj_analysis_args.dart';
 import 'package:mishkat_almasabih/features/hadith_analysis/presentation/ui/siraj_analysis_screen.dart';
-import '../../features/search/enhanced_public_search/presentation/ui/screens/public_search_result.dart';
 import '../di/dependency_injection.dart';
 import 'routes.dart';
 import '../../features/authentication/login/presentation/logic/cubit/login_cubit.dart';
@@ -370,27 +367,15 @@ class AppRouter {
               ),
         );
       case Routes.publicSearchSCreen:
-        _logScreenView('publicSearchSCreen');
-
-        final query = settings.arguments as String;
-        log(query);
-
-        return MaterialPageRoute(
-          builder:
-              (_) => BlocProvider(
-                create:
-                    (context) =>
-                        getIt<EnhancedSearchCubit>()
-                          ..fetchEnhancedSearchResults(query),
-
-                child: PublicSearchResult(searchQuery: query),
-              ),
-        );
-
       case Routes.filterResultSearch:
-        _logScreenView('FilterResultSearch');
-
-        final query = settings.arguments as Map<String, dynamic>;
+        final Map<String, dynamic> query;
+        if (routeName == Routes.publicSearchSCreen) {
+          _logScreenView('publicSearchSCreen');
+          query = {'search': settings.arguments as String};
+        } else {
+          _logScreenView('FilterResultSearch');
+          query = settings.arguments as Map<String, dynamic>;
+        }
         return MaterialPageRoute(
           builder:
               (_) => BlocProvider(

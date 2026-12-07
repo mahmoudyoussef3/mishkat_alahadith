@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
 import 'package:adhan/adhan.dart';
 import 'package:mishkat_almasabih/core/prayer/prayer_location_store.dart';
@@ -130,10 +132,9 @@ class PrayerTimesHomeWidgetSync {
         tomorrowNext.key,
       );
 
-      await HomeWidget.updateWidget(
-        name: 'PrayerTimesWidgetProvider',
-        iOSName: 'PrayerTimesWidget',
-      );
+      if (Platform.isIOS) {
+        await HomeWidget.updateWidget(iOSName: 'PrayerTimesWidget');
+      }
       await DashboardHomeWidget.refresh();
     } catch (_) {
     }

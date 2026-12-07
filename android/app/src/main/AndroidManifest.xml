@@ -40,43 +40,6 @@
             android:name="flutterEmbedding"
             android:value="2" />
 
-        <!-- App Widget -->
-        <receiver
-            android:name=".HadithWidgetProvider"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/hadith_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name=".PrayerTimesWidgetProvider"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/prayer_times_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name=".DailyAyahWidgetProvider"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <!-- Both are exempt from the background broadcast limits. -->
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/daily_ayah_widget_info" />
-        </receiver>
-
         <!-- "مشكاة اليوم": the prayer times, daily ayah, daily hadith and
              the Quran wird or recitation together. -->
         <receiver

@@ -186,7 +186,7 @@ class MainActivity : AudioServiceActivity() {
             // The "آية اليوم" widget passes its ayah under an extra of its own.
             "payload" to (
                 intent.getStringExtra(EXTRA_WIDGET_PAYLOAD)
-                    ?: intent.getStringExtra(DailyAyahWidgetProvider.EXTRA_PAYLOAD)
+                    ?: intent.getStringExtra("daily_ayah_payload")
                 ),
         )
         if (isLaunch) {

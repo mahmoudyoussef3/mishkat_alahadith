@@ -16,27 +16,35 @@ class HomeQuranSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    return Container(
-      padding: EdgeInsetsDirectional.fromSTEB(14.w, 10.h, 14.w, 12.h),
-      decoration: AppSurfaces.card(
-        palette,
-        radius: AppRadius.lg.r,
-        shadow: false,
+    return Card(
+      elevation: 1,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const MushafEntryCard(route: Routes.quranScreen),
-          SizedBox(height: 2.h),
-          const Material(
-            type: MaterialType.transparency,
-            child: QuranShortcuts(),
-          ),
-          if (showDailyProgress) ...[
-            Divider(height: 12.h, color: palette.border),
-            const HomeWirdCard(embedded: true),
+      color: palette.cardBackground,
+      
+      child: Container(
+        padding: EdgeInsetsDirectional.fromSTEB(14.w, 10.h, 14.w, 12.h),
+        decoration: AppSurfaces.card(
+          palette,
+          radius: AppRadius.lg.r,
+          shadow: false,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const MushafEntryCard(route: Routes.quranScreen),
+            SizedBox(height: 2.h),
+            const Material(
+              type: MaterialType.transparency,
+              child: QuranShortcuts(),
+            ),
+            if (showDailyProgress) ...[
+              Divider(height: 12.h, color: palette.border),
+              const HomeWirdCard(embedded: true),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

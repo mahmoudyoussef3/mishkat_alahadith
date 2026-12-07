@@ -7,15 +7,14 @@ import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
-import 'package:mishkat_almasabih/core/widgets/ummah/ummah_search_field.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../../domain/entities/hub_reading.dart';
-import '../../../../domain/services/tajweed_markup.dart';
 import '../../../logic/catalog/quran_hub_cubits.dart';
 import '../../../logic/common/hub_load.dart';
 import '../../helpers/hub_navigation.dart';
 import '../hub_visuals.dart';
+import 'featured_ayah_share_sheet.dart';
 
 /// The same daily ayah featured in the app's widgets and reminders.
 class HubFeaturedAyahCard extends StatefulWidget {
@@ -137,9 +136,11 @@ class _Card extends StatelessWidget {
                 variant: AppIconButtonVariant.outlined,
                 size: 48.r,
                 onPressed:
-                    () => UmmahShare.share(
-                      '${TajweedMarkup.strip(ayah.verse.arabic)}\n\n'
-                      '﴿$reference﴾',
+                    () => showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      useSafeArea: true,
+                      builder: (_) => FeaturedAyahShareSheet(ayah: ayah),
                     ),
               ),
             ],

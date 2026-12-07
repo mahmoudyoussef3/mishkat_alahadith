@@ -3,9 +3,8 @@ import 'dart:io';
 import 'package:home_widget/home_widget.dart';
 
 /// The Android "مشكاة اليوم" home screen widget. It shows the prayer times,
-/// the daily ayah and the daily hadith from what each writes for its own
-/// widget, so whatever writes one of them asks it to redraw too. iOS has no
-/// such widget.
+/// the daily ayah, the daily hadith, and Quran progress or recitation.
+/// Each shared data source asks the Dashboard to redraw after a write.
 abstract final class DashboardHomeWidget {
   /// Fully qualified, so it still resolves if a flavour suffixes the
   /// application id.

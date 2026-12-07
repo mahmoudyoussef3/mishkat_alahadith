@@ -1,12 +1,8 @@
 <resources>
     <string name="app_name">مشكاة</string>
-    <string name="widget_description">عرض حديث اليوم على الشاشة الرئيسية</string>
-    <string name="prayer_widget_description">عرض مواقيت الصلاة اليومية على الشاشة الرئيسية</string>
-    <string name="daily_ayah_widget_description">آية من القرآن الكريم كل يوم على الشاشة الرئيسية</string>
-    <!-- Daily ayah widget before the app first writes its data: Ar-Ra'd 13:28 -->
+    <!-- Dashboard ayah before the app first writes its data: Ar-Ra'd 13:28 -->
     <string name="daily_ayah_widget_fallback_text">﴿ٱلَّذِينَ ءَامَنُواْ وَتَطۡمَئِنُّ قُلُوبُهُم بِذِكۡرِ ٱللَّهِۗ أَلَا بِذِكۡرِ ٱللَّهِ تَطۡمَئِنُّ ٱلۡقُلُوبُ﴾</string>
     <string name="daily_ayah_widget_fallback_reference">سورة الرعد · الآية ٢٨</string>
-    <string name="daily_ayah_widget_fallback_page">الصفحة ٢٥٢</string>
     <!-- The "مشكاة اليوم" dashboard widget -->
     <string name="dashboard_widget_label">مشكاة اليوم</string>
     <string name="dashboard_widget_description">مواقيت الصلاة وآية اليوم وحديث اليوم ووردك من القرآن في لوحة واحدة</string>

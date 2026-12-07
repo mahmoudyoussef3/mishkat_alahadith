@@ -8,7 +8,7 @@ package com.mishkat_almasabih.app
 internal object WidgetScreens {
     const val PRAYER_TIMES = "prayer_times"
     const val HADITH_OF_THE_DAY = "hadith_of_the_day"
-    const val DAILY_AYAH = DailyAyahWidgetProvider.OPEN_SCREEN
+    const val DAILY_AYAH = "daily_ayah"
     const val QURAN_WIRD = "quran_wird"
     const val CONTINUE_READING = "quran_continue_reading"
     const val QURAN_LISTEN = "quran_listen"

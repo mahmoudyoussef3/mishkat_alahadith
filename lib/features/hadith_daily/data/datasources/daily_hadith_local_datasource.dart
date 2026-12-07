@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:mishkat_almasabih/core/data/models/new_daily_hadith_model.dart';
@@ -13,7 +14,6 @@ class DailyHadithLocalDataSource {
   static const String _widgetTextKey = 'hadith_text';
   static const String _widgetAttributionKey = 'hadith_attribution';
   static const String _widgetGradeKey = 'hadith_grade';
-  static const String _androidWidgetName = 'HadithWidgetProvider';
   static const String _iOSWidgetName = 'HadithWidget';
 
   Future<void> saveHadith(NewDailyHadithModel model) async {
@@ -38,10 +38,9 @@ class DailyHadithLocalDataSource {
         model.attribution,
       );
       await HomeWidget.saveWidgetData<String>(_widgetGradeKey, model.grade);
-      await HomeWidget.updateWidget(
-        name: _androidWidgetName,
-        iOSName: _iOSWidgetName,
-      );
+      if (Platform.isIOS) {
+        await HomeWidget.updateWidget(iOSName: _iOSWidgetName);
+      }
       await DashboardHomeWidget.refresh();
       debugPrint('⬆️ Hadith home widget updated');
     } catch (e) {

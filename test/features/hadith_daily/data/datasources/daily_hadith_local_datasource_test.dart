@@ -32,18 +32,17 @@ void main() {
   });
 
   group('DailyHadithLocalDataSource.saveHadith', () {
-    test('pushes the new hadith text to the home screen widget', () async {
+    test('writes the hadith to shared widget storage', () async {
       final calls = _mockHomeWidget();
 
       await DailyHadithLocalDataSource().saveHadith(
         const NewDailyHadithModel(id: '1', hadeeth: 'حديث جديد'),
       );
 
-      expect(calls.map((call) => call.method).last, 'updateWidget');
-      expect(calls.first.arguments, {'id': 'hadith_text', 'data': 'حديث جديد'});
+      final saved = calls.where((call) => call.method == 'saveWidgetData');
       expect(
-        calls.last.arguments,
-        containsPair('name', 'HadithWidgetProvider'),
+        saved.map((call) => call.arguments),
+        contains(equals({'id': 'hadith_text', 'data': 'حديث جديد'})),
       );
     });
 
