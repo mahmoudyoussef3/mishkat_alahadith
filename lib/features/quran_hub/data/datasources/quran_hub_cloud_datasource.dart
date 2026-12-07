@@ -210,9 +210,7 @@ class QuranHubCloudDataSource {
     final number = data.integer('number');
     return {
       'number': number,
-      'name_arabic': data
-          .string('name')
-          .replaceFirst(RegExp(r'^سُورَةُ\s+'), ''),
+      'name_arabic': data.string('name'),
       'name_english': data.string('englishName'),
       'revelation_place': data.string('revelationType'),
       'verses_count': data.integer('numberOfAyahs'),

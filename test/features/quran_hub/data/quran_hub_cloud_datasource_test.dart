@@ -66,6 +66,7 @@ void main() {
       adapter.reply =
           (_) => ok({
             ..._surah,
+            'name': 'سورة البَقَرَةِ',
             'edition': edition('quran-tajweed', type: 'quran'),
             'ayahs': [
               {'numberInSurah': 1, 'text': 'ا[m[لٓ][m[مٓ]', 'page': 2},
@@ -123,6 +124,7 @@ void main() {
             _catalogPath => ok([_audioEdition('ar.alafasy', whole: true)]),
             '/gw/qh/v1/surah/2/ar.alafasy.hafs' => ok({
               ..._surah,
+              'name': 'سوره البقرة',
               'edition': _audioEdition('ar.alafasy', whole: true),
               'audio': _whole,
               'ayahs': [
@@ -140,6 +142,9 @@ void main() {
       expect(adapter.requests.first.uri.path, _catalogPath);
       expect(reciter.id, 1);
       expect(audio.fullSurahUrl, _whole);
+      final track = ListenTracksOf.build(audio, ListenMode.surah).tracks.single;
+      expect(track.surahNameArabic, 'البقرة');
+      expect(track.surahTitle, 'سورة البقرة');
       expect(audio.ayahs.single.url, endsWith('/8.mp3'));
     },
   );
@@ -202,6 +207,7 @@ void main() {
 
       final maryam = QuranHubParsers.surahs(await remote.surahs()).single;
 
+      expect(maryam.nameArabic, 'مَرۡيَمَ');
       expect((maryam.startPage, maryam.endPage), (305, 312));
     },
   );

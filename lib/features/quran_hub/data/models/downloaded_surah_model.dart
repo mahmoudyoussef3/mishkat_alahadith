@@ -1,3 +1,4 @@
+import 'package:mishkat_almasabih/core/helpers/arabic_surah_name.dart';
 import 'package:mishkat_almasabih/core/networking/ummah_api/json_read.dart';
 
 import '../../domain/entities/surah_download.dart';
@@ -49,7 +50,7 @@ class DownloadedSurahModel {
   DownloadedSurah toEntity() => DownloadedSurah(
     surahNumber: surah,
     reciterId: reciterId,
-    surahNameArabic: nameArabic,
+    surahNameArabic: bareArabicSurahName(nameArabic),
     surahNameEnglish: nameEnglish,
     url: Uri.file(path).toString(),
     sizeBytes: sizeBytes,

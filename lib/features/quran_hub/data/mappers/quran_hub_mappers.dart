@@ -1,3 +1,4 @@
+import 'package:mishkat_almasabih/core/helpers/arabic_surah_name.dart';
 import 'package:mishkat_almasabih/core/networking/ummah_api/json_read.dart';
 import 'package:mushaf_text/mushaf_text.dart' show Quran;
 
@@ -17,7 +18,7 @@ extension SurahModelMapper on SurahModel {
             : null;
     return HubSurah(
       number: number,
-      nameArabic: nameArabic,
+      nameArabic: bareArabicSurahName(nameArabic),
       nameEnglish: nameEnglish,
       nameComplex: nameComplex,
       revelationPlace: RevelationPlace.parse(revelationPlace),
@@ -137,7 +138,7 @@ abstract final class QuranHubParsers {
     final number = surah.integer('number');
     return AyahDetail(
       surahNumber: number,
-      surahNameArabic: surah.stringOr('name_arabic'),
+      surahNameArabic: bareArabicSurahName(surah.stringOr('name_arabic')),
       surahNameEnglish: surah.stringOr('name_english'),
       verse: VerseModel.fromJson(
         data.object('verse'),
@@ -178,7 +179,7 @@ abstract final class QuranHubParsers {
     final surah = data.object('surah');
     return SurahAudio(
       surahNumber: surah.integer('number'),
-      surahNameArabic: surah.stringOr('name_arabic'),
+      surahNameArabic: bareArabicSurahName(surah.stringOr('name_arabic')),
       surahNameEnglish: surah.stringOr('name_english'),
       reciter: ReciterModel.fromJson(data.object('reciter')).toEntity(),
       fullSurahUrl: data.stringOr('full_surah_audio'),
@@ -197,7 +198,7 @@ abstract final class QuranHubParsers {
     final surah = data.object('surah');
     return SurahRecitations(
       surahNumber: surah.integer('number'),
-      surahNameArabic: surah.stringOr('name_arabic'),
+      surahNameArabic: bareArabicSurahName(surah.stringOr('name_arabic')),
       surahNameEnglish: surah.stringOr('name_english'),
       versesCount: surah.intOrNull('verses_count') ?? 0,
       recordings: [

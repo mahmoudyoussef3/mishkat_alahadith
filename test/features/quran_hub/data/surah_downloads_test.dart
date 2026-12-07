@@ -130,7 +130,7 @@ void main() {
 
     expect(listed, hasLength(1));
     expect(found, isA<DownloadedSurah>());
-    expect(found!.surahNameArabic, 'سورة 36');
+    expect(found!.surahNameArabic, '36');
     expect(found.surahNameEnglish, 'Surah 36');
   });
 
