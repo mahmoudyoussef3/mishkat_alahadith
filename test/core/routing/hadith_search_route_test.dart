@@ -7,8 +7,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mishkat_almasabih/core/routing/app_router.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
-import 'package:mishkat_almasabih/features/search_with_filters/presentation/logic/search_with_filters_cubit.dart';
-import 'package:mishkat_almasabih/features/search_with_filters/presentation/ui/screens/filter_serch_result_screen.dart';
+import 'package:mishkat_almasabih/features/search/enhanced_public_search/presentation/logic/enhanced_search_cubit.dart';
+import 'package:mishkat_almasabih/features/search/enhanced_public_search/presentation/ui/screens/public_search_result.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -26,7 +26,7 @@ void main() {
   });
 
   test(
-    'public hadith search opens library results for the submitted query',
+    'public hadith search opens enhanced results for the submitted query',
     () {
       const query = 'الصلاة';
       final route =
@@ -40,10 +40,10 @@ void main() {
 
       final provider =
           route.builder(_UnusedBuildContext())
-              as BlocProvider<SearchWithFiltersCubit>;
+              as BlocProvider<EnhancedSearchCubit>;
       expect(
         provider.child,
-        isA<FilterSerchResultScreen>().having(
+        isA<PublicSearchResult>().having(
           (screen) => screen.searchQuery,
           'search query',
           query,
