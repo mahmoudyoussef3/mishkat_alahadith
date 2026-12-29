@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -10,7 +11,7 @@ class BuildSocialIcon extends StatelessWidget {
     required this.url,
     this.label,
   });
-  final IconData icon;
+  final FaIconData icon;
   final String url;
 
   /// Read by screen readers and shown on long press.
@@ -20,12 +21,12 @@ class BuildSocialIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppIconButton(
       tooltip: label,
-      icon: icon,
       variant: AppIconButtonVariant.outlined,
       onPressed: () async {
         final Uri uri = Uri.parse(url);
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       },
+      child: FaIcon(icon),
     );
   }
 }

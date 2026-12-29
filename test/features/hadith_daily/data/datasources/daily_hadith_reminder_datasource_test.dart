@@ -54,6 +54,13 @@ DailyHadithNotification _notification(int id, DateTime fireAt) =>
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  const legacyReminder = PendingNotificationRequest(
+    1001,
+    'الحديث اليومي',
+    'هل قرأت الحديث اليوم؟ خذ لحظة للتأمل.',
+    'hadithDaily',
+  );
+
   late _FakePlugin plugin;
   late DateTime now;
   late DailyHadithReminderDataSource dataSource;
@@ -91,15 +98,37 @@ void main() {
     expect(plugin.pending.keys, [1]);
   });
 
+  test('sync replaces the legacy minute reminder with the daily one', () async {
+    plugin.pending[legacyReminder.id] = legacyReminder;
+
+    await dataSource.schedule([
+      _notification(1, now.add(const Duration(days: 1))),
+    ]);
+
+    expect(plugin.pending.keys, [1]);
+  });
+
+  test(
+    'turning reminders off also cancels the legacy minute reminder',
+    () async {
+      plugin.pending[legacyReminder.id] = legacyReminder;
+
+      await dataSource.cancelAll();
+
+      expect(plugin.pending, isEmpty);
+    },
+  );
+
   test('cancelling leaves every other kind of notification alone', () async {
     plugin.pending
       ..[1] = const PendingNotificationRequest(1, '', '', 'daily_hadith:20788')
       ..[2] = const PendingNotificationRequest(2, '', '', 'daily_ayah:2:1:1')
-      ..[3] = const PendingNotificationRequest(3, '', '', null);
+      ..[3] = const PendingNotificationRequest(3, '', '', null)
+      ..[1001] = const PendingNotificationRequest(1001, '', '', 'quran_wird');
 
     await dataSource.cancelAll();
 
-    expect(plugin.pending.keys, unorderedEquals([2, 3]));
+    expect(plugin.pending.keys, unorderedEquals([2, 3, 1001]));
   });
 
   test("keeps the reader's choice from the server-sent notification", () async {

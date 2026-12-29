@@ -14,6 +14,10 @@ analyzer:
     # These nested checkouts are separate Flutter projects.
     - clean-repo/**
     - "clean-repo 15-24-11-398/**"
+    - build/**
+    - android/**
+    - ios/**
+    - macos/**
 
 linter:
   # The lint rules applied to this project can be customized in the
