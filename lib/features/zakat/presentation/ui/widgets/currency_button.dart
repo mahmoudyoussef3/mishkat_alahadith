@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/features/zakat/presentation/logic/zakat_home/zakat_home_cubit.dart';
 import 'package:mishkat_almasabih/features/zakat/presentation/ui/helpers/zakat_format.dart';
@@ -29,11 +30,9 @@ class CurrencyButton extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: () => _pick(context, currency),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 8.h,
-                  ),
+                child: Container(
+                  constraints: BoxConstraints(minHeight: AppSizes.chip.r),
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.s3.w),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [

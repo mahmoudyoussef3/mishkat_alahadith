@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 
 /// The small colour square that keys a tajweed rule.
 class RuleSwatch extends StatelessWidget {
@@ -21,7 +23,7 @@ class RuleSwatch extends StatelessWidget {
   }
 }
 
-/// A rule's swatch in a well tinted with its colour, at the start of a row.
+/// A rule's swatch in a sunken well, at the start of a row.
 class RuleWell extends StatelessWidget {
   final Color color;
   final double size;
@@ -35,8 +37,8 @@ class RuleWell extends StatelessWidget {
       height: size.r,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(size.r * 0.32),
+        color: AppPaletteOverride.of(context).lightGray,
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
       ),
       child: RuleSwatch(color: color, size: size * 0.37),
     );

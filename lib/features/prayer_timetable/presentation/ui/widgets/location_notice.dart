@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/features/prayer_timetable/domain/entities/timetable_context.dart';
 import 'package:mishkat_almasabih/features/prayer_timetable/presentation/ui/helpers/prayer_timetable_labels.dart';
@@ -25,9 +26,12 @@ class LocationNotice extends StatelessWidget {
     if (location.isSaved) {
       return InkWell(
         onTap: onSetLocation,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(AppRadius.sm.r),
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 4.w),
+          padding: EdgeInsets.symmetric(
+            vertical: AppSpacing.s2.h,
+            horizontal: AppSpacing.s1.w,
+          ),
           child: Row(
             children: [
               Icon(
@@ -35,7 +39,7 @@ class LocationNotice extends StatelessWidget {
                 size: 16.r,
                 color: palette.secondaryText,
               ),
-              SizedBox(width: 6.w),
+              SizedBox(width: AppSpacing.s2.w),
               Expanded(
                 child: Text(
                   'الموقع: $city — يمكنك تغييره من شاشة مواقيت الصلاة',
@@ -53,17 +57,25 @@ class LocationNotice extends StatelessWidget {
     }
 
     return Container(
-      padding: EdgeInsets.all(14.r),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.s4.w,
+        AppSpacing.s4.h,
+        AppSpacing.s4.w,
+        AppSpacing.s1.h,
+      ),
       decoration: BoxDecoration(
-        color: palette.goldSoft,
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: palette.primaryGold.withValues(alpha: 0.4)),
+        color: palette.primarySoft,
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded, color: palette.goldInk, size: 20.r),
-          SizedBox(width: 10.w),
+          Icon(
+            Icons.info_outline_rounded,
+            color: palette.purpleText,
+            size: 20.r,
+          ),
+          SizedBox(width: AppSpacing.s3.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,12 +95,12 @@ class LocationNotice extends StatelessWidget {
                     icon: Icon(
                       Icons.my_location_rounded,
                       size: 18.r,
-                      color: palette.goldInk,
+                      color: palette.purpleText,
                     ),
                     label: Text(
                       'تحديد الموقع',
                       style: TextStyles.actionLabel.copyWith(
-                        color: palette.goldInk,
+                        color: palette.purpleText,
                       ),
                     ),
                   ),

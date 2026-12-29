@@ -14,21 +14,27 @@ void main() {
     search = SearchDuasUseCase(repo);
   });
 
-  test('sends a Latin query to the service, trimmed', () async {
-    final result = await search('  sleep  ');
-
-    expect((result as ApiSuccess).data.duas.single.id, 14);
-    expect(repo.searches, ['sleep']);
-  });
-
-  test('matches an Arabic query against the Arabic text, harakat aside', () async {
+  test('matches the Arabic text, harakat aside', () async {
     final result = await search('اللهم');
 
     expect((result as ApiSuccess).data.duas.map((d) => d.id), [2, 14]);
-    expect(repo.searches, isEmpty);
   });
 
-  test('folds the Arabic text once for every later Arabic query', () async {
+  test('matches a hamza typed as a plain alef', () async {
+    final result = await search('  اموت  ');
+
+    final data = (result as ApiSuccess).data;
+    expect(data.query, 'اموت');
+    expect(data.duas.single.id, 14);
+  });
+
+  test('finds nothing for a query not in the Arabic text', () async {
+    final result = await search('sleep');
+
+    expect((result as ApiSuccess).data.isEmpty, isTrue);
+  });
+
+  test('folds the Arabic text once for every later query', () async {
     await search('اللهم');
 
     await search('رضيت');
@@ -37,20 +43,22 @@ void main() {
   });
 
   test('answers a one-letter query with nothing, asking no one', () async {
-    final result = await search('a');
+    final result = await search('ا');
 
     expect((result as ApiSuccess).data.isEmpty, isTrue);
-    expect(repo.searches, isEmpty);
     expect(repo.allCalls, 0);
   });
 
-  test('cuts an overlong query to the longest the service is sent', () async {
-    await search('b' * 200);
+  test('cuts an overlong query to the longest searched', () async {
+    final result = await search('ب' * 200);
 
-    expect(repo.searches.single, hasLength(SearchDuasUseCase.maxQueryLength));
+    expect(
+      (result as ApiSuccess).data.query,
+      hasLength(SearchDuasUseCase.maxQueryLength),
+    );
   });
 
-  test('passes on the failure to load the duas for an Arabic query', () async {
+  test('passes on the failure to load the duas', () async {
     repo.failure = const NetworkFailure();
 
     final result = await search('اللهم');
@@ -59,7 +67,7 @@ void main() {
   });
 
   test('canSearch needs two characters', () {
-    expect(search.canSearch(' a '), isFalse);
-    expect(search.canSearch('ab'), isTrue);
+    expect(search.canSearch(' ا '), isFalse);
+    expect(search.canSearch('اب'), isTrue);
   });
 }

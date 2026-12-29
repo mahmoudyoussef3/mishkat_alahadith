@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 class RamadanProgress extends StatelessWidget {
@@ -27,31 +28,18 @@ class RamadanProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [ColorsManager.headerStart, ColorsManager.headerEnd],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20.r),
-        boxShadow: [
-          BoxShadow(
-            color: ColorsManager.primaryPurple.withOpacity(0.3),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      padding: EdgeInsetsDirectional.all(16.w),
+      decoration: AppSurfaces.card(palette, radius: AppRadius.lg.r),
+      padding: EdgeInsetsDirectional.all(AppSpacing.s4.w),
       child: Column(
         children: [
           Row(
             children: [
               TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0, end: dailyPercent.clamp(0.0, 1.0)),
-                duration: const Duration(milliseconds: 600),
-                curve: Curves.easeOutCubic,
+                duration: AppMotion.base,
+                curve: AppMotion.curve,
                 builder: (_, value, __) {
                   return SizedBox(
                     width: 72.w,
@@ -66,30 +54,23 @@ class RamadanProgress extends StatelessWidget {
                             value: value,
                             strokeWidth: 6.w,
                             strokeCap: StrokeCap.round,
-                            backgroundColor: ColorsManager.white.withOpacity(
-                              0.15,
-                            ),
-                            color: ColorsManager.primaryGold,
+                            backgroundColor: palette.lightGray,
+                            color: palette.primaryPurple,
                           ),
                         ),
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              '${(value * 100).toInt()}%',
-                              style: TextStyles.headlineSmall.copyWith(
-                                color: ColorsManager.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
+                        Text(
+                          '${(value * 100).toInt()}%',
+                          style: TextStyles.headlineSmall.copyWith(
+                            color: palette.primaryText,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ],
                     ),
                   );
                 },
               ),
-              SizedBox(width: 16.w),
+              SizedBox(width: AppSpacing.s4.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,14 +78,14 @@ class RamadanProgress extends StatelessWidget {
                     Text(
                       'اليوم $hijriDateString',
                       style: TextStyles.titleLarge.copyWith(
-                        color: ColorsManager.white,
+                        color: palette.primaryText,
                       ),
                     ),
-                    SizedBox(height: 4.h),
+                    SizedBox(height: AppSpacing.s1.h),
                     Text(
                       '$dailyCompleted من $dailyTotal مهمة مكتملة',
                       style: TextStyles.bodyMedium.copyWith(
-                        color: ColorsManager.white.withOpacity(0.8),
+                        color: palette.secondaryText,
                       ),
                     ),
                   ],
@@ -113,46 +94,46 @@ class RamadanProgress extends StatelessWidget {
             ],
           ),
 
-          SizedBox(height: 16.h),
+          SizedBox(height: AppSpacing.s4.h),
 
           _ProgressBar(
             label: 'التقدّم الكلي',
             percent: overallPercent,
-            barColor: ColorsManager.primaryGold,
+            barColor: palette.primaryPurple,
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: AppSpacing.s3.h),
           _ProgressBar(
             label: 'تقدّم الأسبوع',
             percent: weeklyPercent,
-            barColor: ColorsManager.secondaryPurple,
+            barColor: palette.primaryPurple,
           ),
 
           if (motivationalText != null) ...[
-            SizedBox(height: 14.h),
+            SizedBox(height: AppSpacing.s3.h),
             Container(
               width: double.infinity,
               padding: EdgeInsetsDirectional.symmetric(
-                vertical: 10.h,
-                horizontal: 14.w,
+                vertical: AppSpacing.s2.h,
+                horizontal: AppSpacing.s3.w,
               ),
               decoration: BoxDecoration(
-                color: ColorsManager.primaryGold.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(12.r),
+                color: palette.primarySoft,
+                borderRadius: BorderRadius.circular(AppRadius.md.r),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.auto_awesome,
-                    color: ColorsManager.primaryGold,
-                    size: 18.sp,
+                    color: palette.purpleText,
+                    size: 18.r,
                   ),
-                  SizedBox(width: 8.w),
+                  SizedBox(width: AppSpacing.s2.w),
                   Flexible(
                     child: Text(
                       motivationalText!,
                       style: TextStyles.titleSmall.copyWith(
-                        color: ColorsManager.white,
+                        color: palette.darkPurpleText,
                         fontWeight: FontWeight.w600,
                       ),
                       textAlign: TextAlign.center,
@@ -181,6 +162,7 @@ class _ProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final capped = percent.clamp(0.0, 1.0);
     return Column(
       children: [
@@ -190,31 +172,29 @@ class _ProgressBar extends StatelessWidget {
               child: Text(
                 label,
                 style: TextStyles.titleSmall.copyWith(
-                  color: ColorsManager.white.withOpacity(0.9),
+                  color: palette.secondaryText,
                 ),
               ),
             ),
             Text(
               '${(capped * 100).toStringAsFixed(0)}%',
-              style: TextStyles.titleSmall.copyWith(
-                color: ColorsManager.white.withOpacity(0.7),
-              ),
+              style: TextStyles.caption.copyWith(color: palette.gray),
             ),
           ],
         ),
-        SizedBox(height: 6.h),
+        SizedBox(height: AppSpacing.s2.h),
         ClipRRect(
-          borderRadius: BorderRadius.circular(6.r),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           child: TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: capped),
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeOutCubic,
+            duration: AppMotion.base,
+            curve: AppMotion.curve,
             builder: (_, value, __) {
               return LinearProgressIndicator(
                 value: value,
                 minHeight: 8.h,
                 color: barColor,
-                backgroundColor: ColorsManager.white.withOpacity(0.15),
+                backgroundColor: palette.lightGray,
               );
             },
           ),

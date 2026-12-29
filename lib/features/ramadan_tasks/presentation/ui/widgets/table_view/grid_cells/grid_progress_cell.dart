@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 class GridProgressCell extends StatelessWidget {
@@ -20,36 +21,38 @@ class GridProgressCell extends StatelessWidget {
     return Center(
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: percent),
-        duration: const Duration(milliseconds: 600),
-        curve: Curves.easeOutCubic,
+        duration: AppMotion.base,
+        curve: AppMotion.curve,
         builder: (_, value, __) {
           final color =
               value >= 1.0
                   ? ColorsManager.success
                   : value >= 0.5
-                  ? ColorsManager.primaryGold
+                  ? ColorsManager.purpleText
                   : ColorsManager.secondaryText;
           return SizedBox(
-            width: 38.w,
-            height: 38.w,
+            width: 38.r,
+            height: 38.r,
             child: Stack(
               alignment: Alignment.center,
               children: [
-                CircularProgressIndicator(
-                  value: value,
-                  strokeWidth: 3.5,
-                  strokeCap: StrokeCap.round,
-                  backgroundColor: ColorsManager.mediumGray.withValues(
-                    alpha: 0.25,
+                SizedBox.expand(
+                  child: CircularProgressIndicator(
+                    value: value,
+                    strokeWidth: 3.5,
+                    strokeCap: StrokeCap.round,
+                    backgroundColor: ColorsManager.lightGray,
+                    color: color,
                   ),
-                  color: color,
                 ),
                 Text(
                   '${(value * 100).toInt()}%',
-                  style: TextStyles.labelSmall.copyWith(
+                  // Below the 12pt floor on purpose: it fits inside the ring.
+                  style: TextStyles.caption.copyWith(
                     color: color,
                     fontWeight: FontWeight.w700,
                     fontSize: 10.sp,
+                    height: 1,
                   ),
                 ),
               ],

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_grade.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
-/// Small pill label: categories, grades, hadith numbers.
+/// Small pill label, 28 tall: categories, grades, hadith numbers.
 class AppBadge extends StatelessWidget {
   const AppBadge({
     super.key,
@@ -12,7 +13,7 @@ class AppBadge extends StatelessWidget {
     required this.background,
     required this.foreground,
     this.icon,
-    this.fontWeight = FontWeight.w700,
+    this.fontWeight = FontWeight.w600,
   });
 
   /// Brand-tinted badge for a category or topic.
@@ -41,7 +42,7 @@ class AppBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 2.h),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
       decoration: ShapeDecoration(
         color: background,
         shape: const StadiumBorder(),
@@ -50,7 +51,7 @@ class AppBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 15.r, color: foreground),
+            Icon(icon, size: 14.r, color: foreground),
             SizedBox(width: 4.w),
           ],
           Flexible(
@@ -70,27 +71,37 @@ class AppBadge extends StatelessWidget {
   }
 }
 
-/// Hadith grade in its semantic colour: green authentic, gold good, red weak.
+/// A hadith's grade: the word and an icon on the grade's own soft ground,
+/// so grades are told apart by word, shape and lightness, never colour
+/// alone. Green check صحيح, amber ring حسن, red mark ضعيف.
 class GradeBadge extends StatelessWidget {
-  const GradeBadge({super.key, required this.grade, this.withIcon = false});
+  const GradeBadge({super.key, required this.grade, this.withIcon = true});
 
   final HadithGrade grade;
 
-  /// Adds a seal before the label, for the hadith being read.
+  /// The icon is part of the grade's identity; pass false only where space
+  /// is too tight for it.
   final bool withIcon;
+
+  static IconData iconFor(HadithGrade grade) => switch (grade) {
+    HadithGrade.sahih => Icons.check_rounded,
+    HadithGrade.hasan => Icons.radio_button_unchecked_rounded,
+    HadithGrade.daif => Icons.priority_high_rounded,
+  };
 
   @override
   Widget build(BuildContext context) {
-    final (background, foreground) = switch (grade) {
-      HadithGrade.sahih => (ColorsManager.successSoft, ColorsManager.success),
-      HadithGrade.hasan => (ColorsManager.goldSoft, ColorsManager.hadithGood),
-      HadithGrade.daif => (ColorsManager.errorSoft, ColorsManager.error),
-    };
-    return AppBadge(
-      label: grade.arabicLabel,
-      icon: withIcon ? Icons.verified_rounded : null,
-      background: background,
-      foreground: foreground,
+    final palette = AppPaletteOverride.of(context);
+    return Semantics(
+      label: 'درجة الحديث: ${grade.arabicLabel}',
+      excludeSemantics: true,
+      child: AppBadge(
+        label: grade.arabicLabel,
+        icon: withIcon ? iconFor(grade) : null,
+        background: palette.gradeSoft(grade),
+        foreground: palette.gradeAccent(grade),
+        fontWeight: FontWeight.w600,
+      ),
     );
   }
 }

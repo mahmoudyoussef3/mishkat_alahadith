@@ -23,7 +23,7 @@ class TimetableErrorCard extends StatelessWidget {
       child: Row(
         children: [
           Icon(Icons.cloud_off_rounded, color: palette.error, size: 22.r),
-          SizedBox(width: 10.w),
+          SizedBox(width: 12.w),
           Expanded(
             child: Text(
               message,

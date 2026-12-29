@@ -3,6 +3,7 @@ import 'package:mishkat_almasabih/core/errors/failures.dart';
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
 import 'package:mishkat_almasabih/core/networking/ummah_api/ummah_api_client.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_hub_preferences_local_datasource.dart';
+import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_hub_cloud_datasource.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/datasources/quran_hub_remote_datasource.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/mappers/quran_hub_mappers.dart';
 import 'package:mishkat_almasabih/features/quran_hub/data/repos/quran_hub_preferences_repo_impl.dart';
@@ -64,7 +65,11 @@ Map<String, dynamic> _surahReadingJson() => {
 };
 
 Map<String, dynamic> _surahAudioJson() => {
-  'surah': {'number': 1, 'name_arabic': 'الفاتحة', 'name_english': 'Al-Fatihah'},
+  'surah': {
+    'number': 1,
+    'name_arabic': 'الفاتحة',
+    'name_english': 'Al-Fatihah',
+  },
   'reciter': {
     'id': 1,
     'name': 'Mishary Rashid Alafasy',
@@ -79,22 +84,6 @@ Map<String, dynamic> _surahAudioJson() => {
       'ayah': 1,
       'audio_url': 'https://everyayah.com/data/Alafasy_128kbps/001001.mp3',
     },
-  ],
-};
-
-Map<String, dynamic> _wordsJson() => {
-  'surah': 1,
-  'ayah': 1,
-  'verse_key': '1:1',
-  'words': [
-    {
-      'position': 1,
-      'arabic': 'بِسْمِ',
-      'transliteration': {'text': "bis'mi", 'language_name': 'english'},
-      'translation': 'In (the) name',
-      'type': 'word',
-    },
-    {'position': 5, 'arabic': '١', 'type': 'end'},
   ],
 };
 
@@ -134,7 +123,7 @@ Map<String, dynamic> _tafsirAllJson() => {
 };
 
 /// Answers from memory, or the error a test sets.
-class _FakeRemote implements QuranHubRemoteDataSource {
+class _FakeRemote implements QuranHubRemoteDataSource, QuranHubCloudDataSource {
   Object? error;
   int calls = 0;
 
@@ -178,19 +167,17 @@ void main() {
       );
     });
 
-    test('reads a surah with one translation and its verse audio', () {
+    test('reads a surah\'s Arabic and its verse audio', () {
       final reading = QuranHubParsers.surahReading(
         _surahReadingJson(),
         script: QuranScript.tajweed,
-        translation: QuranTranslation.sahihInternational,
         reciterId: 1,
       );
       final verse = reading.verses.single;
 
       expect(reading.surah.number, 1);
       expect(verse.surahNumber, 1);
-      expect(verse.translationIn(QuranTranslation.sahihInternational),
-          'In the name of Allāh');
+      expect(verse.arabic, startsWith('بِسْمِ'));
       expect(verse.audioUrl, endsWith('001001.mp3'));
     });
 
@@ -200,13 +187,6 @@ void main() {
       expect(audio.reciter.nameArabic, 'مشاري راشد العفاسي');
       expect(audio.fullSurahUrl, endsWith('/001.mp3'));
       expect(audio.ayahs.single.ayah, 1);
-    });
-
-    test('reads the words of an ayah, leaving out the end marker', () {
-      final words = QuranHubParsers.ayahWords(_wordsJson());
-
-      expect(words.words.single.transliteration, "bis'mi");
-      expect(words.words.single.translation, 'In (the) name');
     });
 
     test('reads a verse and the verses similar to it', () {
@@ -242,9 +222,7 @@ void main() {
     });
 
     test('serves kept surah audio when offline', () async {
-      final cache = InMemoryUmmahApiCache(
-        now: () => DateTime(2026),
-      );
+      final cache = InMemoryUmmahApiCache(now: () => DateTime(2026));
       final fetcher = inMemoryFetcher(cache: cache);
       final offlineRepo = QuranHubRepoImpl(remote, fetcher);
       await offlineRepo.getSurahAudio(1, 1);
@@ -283,10 +261,7 @@ void main() {
 
       final result = await repo.getAyahMutashabihat(2, 2);
 
-      expect(
-        (result as ApiSuccess<MutashabihEntry?>).data?.similar.length,
-        1,
-      );
+      expect((result as ApiSuccess<MutashabihEntry?>).data?.similar.length, 1);
     });
   });
 
@@ -325,8 +300,6 @@ void main() {
     test('keeps the reading preferences', () async {
       const preferences = ReadingPreferences(
         script: QuranScript.indopak,
-        translation: QuranTranslation.urdu,
-        showTransliteration: true,
         arabicScale: 1.2,
       );
 
@@ -334,6 +307,22 @@ void main() {
       final result = await repo().getReadingPreferences();
 
       expect((result as ApiSuccess<ReadingPreferences>).data, preferences);
+    });
+
+    test('ignores the translation settings kept by older versions', () async {
+      SharedPreferences.setMockInitialValues({
+        QuranHubPreferencesLocalDataSource.readingKey:
+            '{"script":"indopak","translation":"urdu",'
+            '"showTranslation":true,"showTransliteration":true,'
+            '"arabicScale":1.2}',
+      });
+
+      final result = await repo().getReadingPreferences();
+
+      expect(
+        (result as ApiSuccess<ReadingPreferences>).data,
+        const ReadingPreferences(script: QuranScript.indopak, arabicScale: 1.2),
+      );
     });
 
     test('reads damaged values as defaults', () async {
@@ -356,9 +345,6 @@ void main() {
       UmmahApiClient.create(FakeNetworkInfo()),
     );
 
-    expect(
-      () => remote.surah(115, script: 'uthmani', translation: 'pickthall'),
-      throwsArgumentError,
-    );
+    expect(() => remote.mutashabihatOfAyah(115, 1), throwsArgumentError);
   });
 }

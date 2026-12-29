@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
@@ -23,11 +24,10 @@ import '../helpers/hub_navigation.dart';
 import '../models/quran_hub_args.dart';
 import '../widgets/hub_visuals.dart';
 
-/// One ayah studied in depth: every translation
-/// (`GET /api/quran/surah/{s}/ayah/{a}`), its words
-/// (`/api/quran/words/{s}/{a}`), every tafsir (`/api/tafsir/all/…`), the
-/// verses it resembles (`/api/quran/mutashabihat/{s}/{a}`) and every
-/// reciter's recitation (`/api/quran/audio/{s}/{a}`).
+/// One ayah studied in depth (`GET /api/quran/surah/{s}/ayah/{a}`): every
+/// tafsir (`/api/tafsir/all/…`), the verses it resembles
+/// (`/api/quran/mutashabihat/{s}/{a}`) and every reciter's recitation
+/// (`/api/quran/audio/{s}/{a}`).
 ///
 /// Expects [AyahStudyCubit], opened on the ayah, from its route.
 class AyahStudyScreen extends StatefulWidget {
@@ -38,15 +38,20 @@ class AyahStudyScreen extends StatefulWidget {
 }
 
 class _AyahStudyScreenState extends State<AyahStudyScreen> {
-  AyahStudySection _section = AyahStudySection.translations;
+  AyahStudySection _section = AyahStudySection.tafsir;
 
   static const _labels = {
-    AyahStudySection.translations: ('الترجمات', Icons.translate_rounded),
-    AyahStudySection.words: ('كلمة بكلمة', Icons.text_fields_rounded),
     AyahStudySection.tafsir: ('التفسير', Icons.menu_book_rounded),
     AyahStudySection.similar: ('المتشابهات', Icons.compare_arrows_rounded),
     AyahStudySection.reciters: ('القرّاء', Icons.record_voice_over_rounded),
   };
+
+  @override
+  void initState() {
+    super.initState();
+    // The first section shows on arrival, so it loads with the ayah.
+    context.read<AyahStudyCubit>().openSection(_section);
+  }
 
   void _open(AyahStudySection section) {
     setState(() => _section = section);
@@ -66,32 +71,33 @@ class _AyahStudyScreenState extends State<AyahStudyScreen> {
       actions: [
         AppIconButton(
           tooltip: 'الآية السابقة',
-          icon: Icons.chevron_right_rounded,
+          icon: Icons.chevron_left_rounded,
           onPressed: ayah > 1 ? () => _move(surah, ayah - 1) : null,
         ),
         AppIconButton(
           tooltip: 'الآية التالية',
-          icon: Icons.chevron_left_rounded,
+          icon: Icons.chevron_right_rounded,
           onPressed: () => _move(surah, ayah + 1),
         ),
       ],
       slivers: [
         SliverToBoxAdapter(
-          child: BlocSelector<AyahStudyCubit, AyahStudyState, HubLoad<AyahDetail>>(
-            selector: (state) => state.detail,
-            builder:
-                (context, detail) => switch (detail) {
-                  HubLoaded(:final data) => _AyahHeader(detail: data),
-                  HubLoadFailed(:final message) => StateMessage.error(
-                    message: message,
-                    onRetry: cubit.retryDetail,
-                  ),
-                  HubLoading() => const Padding(
-                    padding: EdgeInsets.only(top: 12),
-                    child: UmmahLoadingList(count: 1, itemHeight: 180),
-                  ),
-                },
-          ),
+          child:
+              BlocSelector<AyahStudyCubit, AyahStudyState, HubLoad<AyahDetail>>(
+                selector: (state) => state.detail,
+                builder:
+                    (context, detail) => switch (detail) {
+                      HubLoaded(:final data) => _AyahHeader(detail: data),
+                      HubLoadFailed(:final message) => StateMessage.error(
+                        message: message,
+                        onRetry: cubit.retryDetail,
+                      ),
+                      HubLoading() => const Padding(
+                        padding: EdgeInsets.only(top: 12),
+                        child: UmmahLoadingList(count: 1, itemHeight: 180),
+                      ),
+                    },
+              ),
         ),
         SliverToBoxAdapter(
           child: SizedBox(
@@ -119,22 +125,11 @@ class _AyahStudyScreenState extends State<AyahStudyScreen> {
           sliver: BlocBuilder<AyahStudyCubit, AyahStudyState>(
             builder:
                 (context, state) => switch (_section) {
-                  AyahStudySection.translations => _Translations(
-                    detail: state.detail,
-                  ),
-                  AyahStudySection.words => _Section(
-                    load: state.words,
-                    onRetry: () => cubit.openSection(_section, force: true),
-                    builder: (words) => _Words(words: words),
-                  ),
                   AyahStudySection.tafsir => _Section(
                     load: state.tafsir,
                     onRetry: () => cubit.openSection(_section, force: true),
                     builder:
-                        (tafsir) => _Tafsir(
-                          tafsir: tafsir,
-                          surah: state.surah,
-                        ),
+                        (tafsir) => _Tafsir(tafsir: tafsir, surah: state.surah),
                   ),
                   AyahStudySection.similar => _Section(
                     load: state.similar,
@@ -173,7 +168,8 @@ class _AyahHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final reference = 'سورة ${detail.surahNameArabic} · ${ayahLabel(detail.verse.ayah)}';
+    final reference =
+        'سورة ${detail.surahNameArabic} · ${ayahLabel(detail.verse.ayah)}';
     return Padding(
       padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
       child: UmmahCard(
@@ -182,7 +178,12 @@ class _AyahHeader extends StatelessWidget {
           children: [
             Row(
               children: [
-                UmmahChip(label: detail.verse.verseKey, icon: Icons.tag_rounded),
+                AppBadge(
+                  label: detail.verse.verseKey,
+                  icon: Icons.tag_rounded,
+                  background: palette.goldSoft,
+                  foreground: palette.goldInk,
+                ),
                 SizedBox(width: 8.w),
                 Expanded(
                   child: Text(
@@ -192,16 +193,17 @@ class _AyahHeader extends StatelessWidget {
                     ),
                   ),
                 ),
-                IconButton(
-                  tooltip: 'فتح في السورة',
-                  onPressed:
-                      () => HubNavigation.openReader(
-                        context,
-                        detail.surahNumber,
-                        ayah: detail.verse.ayah,
-                      ),
-                  icon: const Icon(Icons.open_in_new_rounded),
-                ),
+                if (detail.verse.page case final page?)
+                  IconButton(
+                    tooltip: 'فتح في المصحف',
+                    onPressed:
+                        () => HubNavigation.openReader(
+                          context,
+                          page: page,
+                          surah: detail.surahNumber,
+                        ),
+                    icon: const Icon(Icons.open_in_new_rounded),
+                  ),
               ],
             ),
             SizedBox(height: 8.h),
@@ -210,16 +212,6 @@ class _AyahHeader extends StatelessWidget {
               size: 26.sp,
               textAlign: TextAlign.center,
             ),
-            if (detail.verse.transliteration.isNotEmpty) ...[
-              SizedBox(height: 10.h),
-              LatinText(
-                detail.verse.transliteration,
-                style: TextStyles.bodySmall.copyWith(
-                  color: palette.purpleText,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-            ],
             SizedBox(height: 8.h),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
@@ -237,8 +229,7 @@ class _AyahHeader extends StatelessWidget {
                   onPressed:
                       () => UmmahShare.share(
                         '${TajweedMarkup.strip(detail.verse.arabic)}\n\n'
-                        '${detail.verse.translationIn(QuranTranslation.sahihInternational) ?? ''}'
-                        '\n\n﴿$reference﴾',
+                        '﴿$reference﴾',
                       ),
                   icon: const Icon(Icons.share_rounded),
                   label: const Text('مشاركة'),
@@ -275,131 +266,6 @@ class _Section<T> extends StatelessWidget {
   };
 }
 
-class _Translations extends StatelessWidget {
-  const _Translations({required this.detail});
-
-  final HubLoad<AyahDetail> detail;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    final verse = detail.dataOrNull?.verse;
-    if (verse == null) return const UmmahLoadingSliver(count: 3);
-    final entries = [
-      for (final translation in QuranTranslation.values)
-        if (verse.translations[translation.key] case final text?)
-          (translation, text),
-    ];
-    return SliverList.builder(
-      itemCount: entries.length,
-      itemBuilder: (context, index) {
-        final (translation, text) = entries[index];
-        return Padding(
-          padding: EdgeInsets.only(bottom: 10.h),
-          child: UmmahCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    UmmahChip(label: translation.language),
-                    SizedBox(width: 8.w),
-                    Expanded(
-                      child: LatinText(
-                        translation.label,
-                        style: TextStyles.caption.copyWith(
-                          color: palette.secondaryText,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 8.h),
-                LatinText(
-                  text,
-                  rtl: translation.rtl,
-                  style: TextStyles.bodyLarge.copyWith(
-                    color: palette.primaryText,
-                    height: 1.6,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _Words extends StatelessWidget {
-  const _Words({required this.words});
-
-  final AyahWords words;
-
-  @override
-  Widget build(BuildContext context) {
-    if (words.words.isEmpty) {
-      return const UmmahEmptySliver(title: 'لا تتوفر معاني الكلمات لهذه الآية');
-    }
-    return SliverToBoxAdapter(
-      child: Wrap(
-        spacing: 8.w,
-        runSpacing: 8.h,
-        children: [for (final word in words.words) WordCard(word: word)],
-      ),
-    );
-  }
-}
-
-/// One word: the Arabic, how it is said, and what it means.
-class WordCard extends StatelessWidget {
-  const WordCard({super.key, required this.word});
-
-  final QuranWord word;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    return Container(
-      constraints: BoxConstraints(minWidth: 84.w, maxWidth: 160.w),
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
-      decoration: BoxDecoration(
-        color: palette.cardBackground,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: palette.border),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          QuranVerseText(
-            text: word.arabic,
-            size: 22.sp,
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: 4.h),
-          Text(
-            word.transliteration,
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.ltr,
-            style: TextStyles.labelSmall.copyWith(
-              color: palette.purpleText,
-              fontStyle: FontStyle.italic,
-            ),
-          ),
-          SizedBox(height: 2.h),
-          Text(
-            word.translation,
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.ltr,
-            style: TextStyles.caption.copyWith(color: palette.secondaryText),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _Tafsir extends StatelessWidget {
   const _Tafsir({required this.tafsir, required this.surah});
 
@@ -412,31 +278,26 @@ class _Tafsir extends StatelessWidget {
     if (tafsir.isEmpty) {
       return const UmmahEmptySliver(title: 'لا يتوفر تفسير لهذه الآية');
     }
-    // Arabic sources first.
-    final ordered = [
-      ...tafsir.where((t) => t.source.isArabic),
-      ...tafsir.where((t) => !t.source.isArabic),
-    ];
     return SliverList.builder(
-      itemCount: ordered.length,
+      itemCount: tafsir.length,
       itemBuilder: (context, index) {
-        final item = ordered[index];
+        final item = tafsir[index];
         return Padding(
-          padding: EdgeInsets.only(bottom: 10.h),
+          padding: EdgeInsets.only(bottom: 12.h),
           child: UmmahCard(
             child: Theme(
-              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+              data: Theme.of(
+                context,
+              ).copyWith(dividerColor: Colors.transparent),
               child: ExpansionTile(
                 initiallyExpanded: index == 0,
                 tilePadding: EdgeInsets.zero,
                 childrenPadding: EdgeInsets.zero,
                 title: Text(
                   item.source.name,
-                  textDirection:
-                      item.source.isArabic ? TextDirection.rtl : TextDirection.ltr,
                   style: TextStyles.titleSmall.copyWith(
                     color: palette.primaryText,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 subtitle: Text(
@@ -446,22 +307,13 @@ class _Tafsir extends StatelessWidget {
                   ),
                 ),
                 children: [
-                  if (item.source.isArabic)
-                    Text(
-                      item.text,
-                      textAlign: TextAlign.justify,
-                      style: TextStyles.readingMedium.copyWith(
-                        color: palette.primaryText,
-                      ),
-                    )
-                  else
-                    LatinText(
-                      item.text,
-                      style: TextStyles.bodyMedium.copyWith(
-                        color: palette.primaryText,
-                        height: 1.7,
-                      ),
+                  Text(
+                    item.text,
+                    textAlign: TextAlign.justify,
+                    style: TextStyles.readingMedium.copyWith(
+                      color: palette.primaryText,
                     ),
+                  ),
                   Align(
                     alignment: AlignmentDirectional.centerEnd,
                     child: TextButton(
@@ -519,7 +371,7 @@ class SimilarVerseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.only(bottom: 10.h),
+      padding: EdgeInsets.only(bottom: 12.h),
       child: UmmahCard(
         onTap: () => HubNavigation.openAyah(context, verse.surah, verse.ayah),
         child: Column(
@@ -527,7 +379,12 @@ class SimilarVerseCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                UmmahChip(label: verse.verseKey, icon: Icons.tag_rounded),
+                AppBadge(
+                  label: verse.verseKey,
+                  icon: Icons.tag_rounded,
+                  background: palette.goldSoft,
+                  foreground: palette.goldInk,
+                ),
                 SizedBox(width: 8.w),
                 Text(
                   'سورة ${verse.surahNameArabic} · ${ayahLabel(verse.ayah)}',
@@ -539,10 +396,6 @@ class SimilarVerseCard extends StatelessWidget {
             ),
             SizedBox(height: 8.h),
             QuranVerseText(text: verse.arabic, size: 21.sp),
-            if (verse.translation.isNotEmpty) ...[
-              SizedBox(height: 6.h),
-              LatinText(verse.translation, maxLines: 3),
-            ],
           ],
         ),
       ),
@@ -591,7 +444,7 @@ class _Reciters extends StatelessWidget {
                       ? Icons.pause_circle_filled_rounded
                       : Icons.play_circle_fill_rounded,
                   size: 34.r,
-                  color: palette.primaryPurple,
+                  color: palette.purpleText,
                 ),
               ),
         );

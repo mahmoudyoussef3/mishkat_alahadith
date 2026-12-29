@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import '../../../domain/entities/ramadan_task_entity.dart';
 
 class RamadanTaskItem extends StatelessWidget {
@@ -22,45 +26,32 @@ class RamadanTaskItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final isDaily = task.type == TaskType.daily;
     final relevantDay = isDaily ? todayDay : task.createdForDay;
     final isCompleted = task.completedDays.contains(relevantDay);
+    final radius = BorderRadius.circular(AppRadius.lg.r);
 
     return RepaintBoundary(
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        decoration: BoxDecoration(
-          color: ColorsManager.cardBackground,
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(
-            color:
-                isCompleted
-                    ? ColorsManager.success.withOpacity(0.25)
-                    : ColorsManager.mediumGray.withOpacity(0.2),
-            width: 1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: ColorsManager.black.withOpacity(0.02),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+      child: Container(
+        decoration: AppSurfaces.card(palette, radius: AppRadius.lg.r),
         child: Material(
           color: Colors.transparent,
+          borderRadius: radius,
           child: InkWell(
-            borderRadius: BorderRadius.circular(14.r),
+            borderRadius: radius,
             onTap: readOnly ? null : onToggle,
             child: Padding(
-              padding: EdgeInsetsDirectional.symmetric(
-                horizontal: 14.w,
-                vertical: 14.h,
+              padding: EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.s4.w,
+                AppSpacing.s3.h,
+                AppSpacing.s1.w,
+                AppSpacing.s3.h,
               ),
               child: Row(
                 children: [
                   _AnimatedCheckbox(isCompleted: isCompleted),
-                  SizedBox(width: 14.w),
+                  SizedBox(width: AppSpacing.s3.w),
 
                   Expanded(
                     child: Column(
@@ -68,15 +59,15 @@ class RamadanTaskItem extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         AnimatedDefaultTextStyle(
-                          duration: const Duration(milliseconds: 200),
+                          duration: AppMotion.fast,
                           style: TextStyles.titleMedium.copyWith(
                             decoration:
                                 isCompleted ? TextDecoration.lineThrough : null,
                             color:
                                 isCompleted
-                                    ? ColorsManager.secondaryText
-                                    : ColorsManager.primaryText,
-                            decorationColor: ColorsManager.secondaryText,
+                                    ? palette.secondaryText
+                                    : palette.primaryText,
+                            decorationColor: palette.secondaryText,
                           ),
                           child: Text(
                             task.title,
@@ -85,23 +76,22 @@ class RamadanTaskItem extends StatelessWidget {
                           ),
                         ),
                         if (task.description.isNotEmpty) ...[
-                          SizedBox(height: 3.h),
+                          SizedBox(height: AppSpacing.s1.h),
                           Text(
                             task.description,
                             style: TextStyles.bodySmall.copyWith(
-                              color: ColorsManager.secondaryText,
-                              height: 1.4,
+                              color: palette.secondaryText,
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ],
-                        SizedBox(height: 6.h),
+                        SizedBox(height: AppSpacing.s2.h),
                         Row(
                           children: [
                             _TypeBadge(task: task),
                             if (!readOnly) ...[
-                              SizedBox(width: 8.w),
+                              SizedBox(width: AppSpacing.s2.w),
                               _StatusIndicator(isCompleted: isCompleted),
                             ],
                           ],
@@ -111,20 +101,11 @@ class RamadanTaskItem extends StatelessWidget {
                   ),
 
                   if (!readOnly)
-                    IconButton(
-                      onPressed: onDelete,
-                      icon: Icon(
-                        Icons.delete_outline_rounded,
-                        color: ColorsManager.error.withOpacity(0.6),
-                        size: 20.sp,
-                      ),
-                      iconSize: 20.sp,
-                      padding: EdgeInsetsDirectional.all(8.w),
-                      constraints: BoxConstraints(
-                        minWidth: 36.w,
-                        minHeight: 36.w,
-                      ),
+                    AppIconButton(
                       tooltip: 'حذف',
+                      icon: Icons.delete_outline_rounded,
+                      variant: AppIconButtonVariant.ghost,
+                      onPressed: onDelete,
                     ),
                 ],
               ),
@@ -143,29 +124,28 @@ class _AnimatedCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOutCubic,
-      width: 28.w,
-      height: 28.w,
+      duration: AppMotion.fast,
+      curve: AppMotion.curve,
+      width: 28.r,
+      height: 28.r,
       decoration: BoxDecoration(
-        color: isCompleted ? ColorsManager.success : Colors.transparent,
+        color: isCompleted ? palette.success : Colors.transparent,
         shape: BoxShape.circle,
         border: Border.all(
-          color: isCompleted ? ColorsManager.success : ColorsManager.mediumGray,
+          color: isCompleted ? palette.success : palette.mediumGray,
           width: 2,
         ),
       ),
       child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 200),
-        transitionBuilder:
-            (child, anim) => ScaleTransition(scale: anim, child: child),
+        duration: AppMotion.fast,
         child:
             isCompleted
                 ? Icon(
                   Icons.check_rounded,
                   key: const ValueKey('check'),
-                  size: 16.sp,
+                  size: 16.r,
                   color: ColorsManager.white,
                 )
                 : const SizedBox.shrink(key: ValueKey('empty')),
@@ -181,27 +161,16 @@ class _TypeBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final isDaily = task.type == TaskType.daily;
     final label = isDaily ? 'يومياً' : 'اليوم ${task.createdForDay} فقط';
-    return Container(
-      padding: EdgeInsetsDirectional.symmetric(horizontal: 8.w, vertical: 3.h),
-      decoration: BoxDecoration(
-        color:
-            isDaily
-                ? ColorsManager.primaryPurple.withOpacity(0.1)
-                : ColorsManager.primaryGold.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(6.r),
-      ),
-      child: Text(
-        label,
-        style: TextStyles.bodySmall.copyWith(
-          color:
-              isDaily ? ColorsManager.primaryPurple : ColorsManager.primaryGold,
-          fontWeight: FontWeight.w600,
-          fontSize: 11.sp,
-        ),
-      ),
-    );
+    return isDaily
+        ? AppBadge.tag(label)
+        : AppBadge(
+          label: label,
+          background: palette.lightGray,
+          foreground: palette.secondaryText,
+        );
   }
 }
 
@@ -212,28 +181,23 @@ class _StatusIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 6.w,
-          height: 6.w,
+          width: 6.r,
+          height: 6.r,
           decoration: BoxDecoration(
-            color:
-                isCompleted ? ColorsManager.success : ColorsManager.mediumGray,
+            color: isCompleted ? palette.success : palette.mediumGray,
             shape: BoxShape.circle,
           ),
         ),
-        SizedBox(width: 4.w),
+        SizedBox(width: AppSpacing.s1.w),
         Text(
           isCompleted ? 'مكتملة' : 'غير مكتملة',
-          style: TextStyles.bodySmall.copyWith(
-            color:
-                isCompleted
-                    ? ColorsManager.success
-                    : ColorsManager.secondaryText,
-            fontSize: 11.sp,
-            fontWeight: FontWeight.w500,
+          style: TextStyles.caption.copyWith(
+            color: isCompleted ? palette.success : palette.secondaryText,
           ),
         ),
       ],

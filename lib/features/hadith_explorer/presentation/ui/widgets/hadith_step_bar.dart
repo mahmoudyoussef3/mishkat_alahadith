@@ -39,7 +39,7 @@ class HadithStepBar extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyles.titleSmall.copyWith(
                   color: palette.primaryText,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),

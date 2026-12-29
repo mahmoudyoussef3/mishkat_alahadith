@@ -144,6 +144,24 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('١٤٤٨ هـ'), findsOneWidget);
     expect(find.text('من الأشهر الحُرُم'), findsOneWidget);
+
+    final previous = find.byTooltip('السنة السابقة');
+    final next = find.byTooltip('السنة التالية');
+    final previousIcon = find.descendant(
+      of: previous,
+      matching: find.byIcon(Icons.chevron_left_rounded),
+    );
+    final nextIcon = find.descendant(
+      of: next,
+      matching: find.byIcon(Icons.chevron_right_rounded),
+    );
+
+    expect(Directionality.of(tester.element(previousIcon)), TextDirection.rtl);
+    expect(Directionality.of(tester.element(nextIcon)), TextDirection.rtl);
+    expect(
+      tester.getCenter(previous).dx,
+      greaterThan(tester.getCenter(next).dx),
+    );
   });
 
   testWidgets('the events screen highlights the next event', (tester) async {

@@ -5,17 +5,13 @@ import '../entities/dua.dart';
 import '../entities/dua_search_results.dart';
 import '../repos/duas_repo.dart';
 
-/// Searches the duas in English or in Arabic.
+/// Searches the Arabic text of every dua, harakat and letter variants
+/// aside: «اللهم» finds «اللَّهُمَّ».
 ///
-/// The service searches the Latin fields only (title, translation,
-/// transliteration, category), so an Arabic query is matched here against
-/// the Arabic text of every dua instead, harakat and letter variants aside:
-/// «اللهم» finds «اللَّهُمَّ».
+/// The duas are loaded and folded once, then every query is a plain scan.
 class SearchDuasUseCase {
   static const int minQueryLength = 2;
   static const int maxQueryLength = 80;
-
-  static final RegExp _arabicLetter = RegExp(r'[ء-يٱ-ۓ]');
 
   final DuasRepo _repo;
 
@@ -32,7 +28,6 @@ class SearchDuasUseCase {
     if (cleaned.length < minQueryLength) {
       return ApiResult.success(DuaSearchResults(query: cleaned, duas: const []));
     }
-    if (!_arabicLetter.hasMatch(cleaned)) return _repo.searchDuas(cleaned);
 
     final index = await _loadArabicIndex();
     switch (index) {

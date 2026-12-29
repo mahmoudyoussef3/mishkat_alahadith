@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/features/asma_ul_husna/domain/entities/asma_name_detail.dart';
 
-/// One name in full: very large on the night panel between steps to the
+/// One name in full: very large on the header surface between steps to the
 /// names around it, with its meaning under it.
 class AsmaNameDetailView extends StatelessWidget {
   const AsmaNameDetailView({
@@ -30,12 +30,22 @@ class AsmaNameDetailView extends StatelessWidget {
     final palette = AppPaletteOverride.of(context);
     final name = detail.name;
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.gutter.w,
+        AppSpacing.s4.h,
+        AppSpacing.gutter.w,
+        0,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           HeroSurface(
-            padding: EdgeInsets.fromLTRB(14.w, 16.h, 14.w, 24.h),
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.s3.w,
+              AppSpacing.s3.h,
+              AppSpacing.s3.w,
+              AppSpacing.s6.h,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -58,7 +68,7 @@ class AsmaNameDetailView extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: 18.h),
+                SizedBox(height: AppSpacing.s4.h),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
@@ -67,7 +77,7 @@ class AsmaNameDetailView extends StatelessWidget {
                     style: TextStyles.arabicTitle.copyWith(
                       fontSize: 60.sp,
                       height: 1.5,
-                      color: palette.goldBright,
+                      color: palette.onHeader,
                     ),
                   ),
                 ),
@@ -77,43 +87,41 @@ class AsmaNameDetailView extends StatelessWidget {
                     textAlign: TextAlign.center,
                     textDirection: TextDirection.ltr,
                     style: TextStyles.titleLarge.copyWith(
-                      color: ColorsManager.white,
-                      fontWeight: FontWeight.w700,
+                      color: palette.onHeader,
                     ),
                   ),
                 if (name.english.isNotEmpty) ...[
-                  SizedBox(height: 4.h),
+                  SizedBox(height: AppSpacing.s1.h),
                   Text(
                     name.english,
                     textAlign: TextAlign.center,
                     textDirection: TextDirection.ltr,
                     style: TextStyles.bodyLarge.copyWith(
-                      color: ColorsManager.white.withValues(alpha: 0.8),
+                      color: palette.onHeaderMuted,
                     ),
                   ),
                 ],
               ],
             ),
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: AppSpacing.s3.h),
           Text(
             'الاسم ${toArabicDigits('${name.number}')} من '
             '${toArabicDigits('${detail.total}')}',
             textAlign: TextAlign.center,
-            style: TextStyles.caption.copyWith(
-              color: palette.secondaryText,
-              fontWeight: FontWeight.w700,
-            ),
+            style: TextStyles.caption.copyWith(color: palette.gray),
           ),
           if (name.meaning.isNotEmpty) ...[
             Padding(
-              padding: EdgeInsets.only(top: 18.h, bottom: 8.h),
+              padding: EdgeInsets.only(
+                top: AppSpacing.s6.h,
+                bottom: AppSpacing.s2.h,
+              ),
               child: Semantics(
                 header: true,
                 child: Text(
                   'المعنى',
-                  style: TextStyles.sectionTitle.copyWith(
-                    fontSize: 15.sp,
+                  style: TextStyles.titleMedium.copyWith(
                     color: palette.primaryText,
                   ),
                 ),
@@ -145,20 +153,27 @@ class _NumberBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Container(
-      width: 52.r,
-      height: 52.r,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: palette.goldBright.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: palette.goldBright.withValues(alpha: 0.5)),
+      constraints: BoxConstraints(
+        minWidth: AppSizes.chip.r,
+        minHeight: AppSizes.chip.r,
       ),
-      child: Text(
-        toArabicDigits('$number'),
-        style: TextStyles.titleLarge.copyWith(
-          color: palette.goldBright,
-          fontWeight: FontWeight.w800,
-        ),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.s3.w),
+      decoration: ShapeDecoration(
+        color: palette.onHeader.withValues(alpha: 0.12),
+        shape: const StadiumBorder(),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            toArabicDigits('$number'),
+            style: TextStyles.titleMedium.copyWith(
+              color: palette.onHeader,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
       ),
     );
   }

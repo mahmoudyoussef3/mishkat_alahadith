@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/widgets/screen_title_header.dart';
 import 'package:mishkat_almasabih/features/authentication/session/presentation/logic/session_cubit.dart';
 import 'package:mishkat_almasabih/features/authentication/session/presentation/ui/session_builder.dart';
@@ -65,7 +66,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: ScreenTitleHeader(title: 'حسابي'),
                 ),
                 SliverPadding(
-                  padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 28.h),
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.gutter.w,
+                    AppSpacing.s4.h,
+                    AppSpacing.gutter.w,
+                    AppSpacing.s8.h,
+                  ),
                   sliver: SessionBuilder(
                     builder:
                         (context, isSignedIn) => SliverList.list(
@@ -77,11 +83,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 onLogin:
                                     () => context.pushNamed(Routes.loginScreen),
                               ),
-                            SizedBox(height: 18.h),
+                            SizedBox(height: AppSpacing.s5.h),
                             const AppearanceSection(),
-                            SizedBox(height: 18.h),
+                            SizedBox(height: AppSpacing.s5.h),
                             const NotificationSettingsSection(),
-                            SizedBox(height: 18.h),
+                            SizedBox(height: AppSpacing.s5.h),
                             AccountSection(isSignedIn: isSignedIn),
                           ],
                         ),

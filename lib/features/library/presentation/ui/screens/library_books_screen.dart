@@ -2,19 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
-import 'package:mishkat_almasabih/core/helpers/extensions.dart';
-import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
-import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/filter_pill.dart';
 import 'package:mishkat_almasabih/core/widgets/screen_title_header.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
+import 'package:mishkat_almasabih/features/ahadith_categories/presentation/ui/widgets/hadith_categories_entry_card.dart';
 import 'package:mishkat_almasabih/features/library/domain/entities/library_book.dart';
 import 'package:mishkat_almasabih/features/library/domain/entities/library_statistics.dart';
 import 'package:mishkat_almasabih/features/library/presentation/logic/library_books/library_books_cubit.dart';
 import 'package:mishkat_almasabih/features/library/presentation/logic/library_statistics/get_library_statistics_cubit.dart';
 import 'package:mishkat_almasabih/features/library/presentation/ui/widgets/book_cover_tile.dart';
-import 'package:mishkat_almasabih/features/main_navigation/presentation/logic/main_navigation_cubit.dart';
+import 'package:mishkat_almasabih/features/library/presentation/ui/widgets/library_hadith_search.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// The library: every book as a cover grid, filterable by category.
@@ -29,16 +27,6 @@ class LibraryBooksScreen extends StatefulWidget {
 }
 
 class _LibraryBooksScreenState extends State<LibraryBooksScreen> {
-  /// Search is a tab in the app shell; outside it, open the search screen.
-  void _openSearch(BuildContext context) {
-    final navigation = context.read<MainNavigationCubit?>();
-    if (navigation != null) {
-      navigation.select(MainTab.search);
-    } else {
-      context.pushNamed(Routes.searchScreen);
-    }
-  }
-
   /// Selected category id; null shows every category.
   String? _category;
 
@@ -100,64 +88,94 @@ class _LibraryBooksScreenState extends State<LibraryBooksScreen> {
                   (state as GetLivraryStatisticsSuccess).statistics,
                 ),
             builder:
-                (context, state) => switch (state) {
-                  GetLivraryStatisticsSuccess(:final statistics) =>
-                    RefreshIndicator(
-                      onRefresh: () => _refresh(statistics),
-                      child: CustomScrollView(
-                        slivers: [
-                          SliverToBoxAdapter(
-                            child: ScreenTitleHeader(
-                              title: 'المكتبة',
-                              subtitle:
-                                  '${arabicCount(statistics.totalBooks, ArabicNoun.book)}'
-                                  ' · ${approximateHadithCount(statistics.totalHadiths)}',
-                              trailing: AppIconButton(
-                                tooltip: 'البحث في الأحاديث',
-                                icon: Icons.search_rounded,
-                                onPressed: () => _openSearch(context),
+                (context, state) => Column(
+                  children: [
+                    ScreenTitleHeader(
+                      title: 'مكتبة الأحاديث',
+                      subtitle: switch (state) {
+                        GetLivraryStatisticsSuccess(:final statistics) =>
+                          '${arabicCount(statistics.totalBooks, ArabicNoun.book)}'
+                              ' · ${approximateHadithCount(statistics.totalHadiths)}',
+                        _ => null,
+                      },
+                    ),
+                    Padding(
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        16.w,
+                        12.h,
+                        16.w,
+                        4.h,
+                      ),
+                      child: const LibraryHadithSearch(),
+                    ),
+                    Expanded(
+                      child: RefreshIndicator(
+                        onRefresh:
+                            () => switch (state) {
+                              GetLivraryStatisticsSuccess(:final statistics) =>
+                                _refresh(statistics),
+                              _ =>
+                                context
+                                    .read<GetLibraryStatisticsCubit>()
+                                    .emitGetStatisticsCubit(),
+                            },
+                        child: CustomScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          slivers: [
+                            SliverPadding(
+                              padding: EdgeInsetsDirectional.fromSTEB(
+                                16.w,
+                                12.h,
+                                16.w,
+                                4.h,
+                              ),
+                              sliver: const SliverToBoxAdapter(
+                                child: HadithCategoriesEntryCard(),
                               ),
                             ),
-                          ),
-                          SliverToBoxAdapter(
-                            child: _CategoryFilter(
-                              categories: statistics.booksByCategory,
-                              selected: _category,
-                              onSelected:
-                                  (category) => _select(category, statistics),
-                            ),
-                          ),
-                          _BooksGrid(onRetry: () => _loadBooks(statistics)),
-                        ],
-                      ),
-                    ),
-                  GetLivraryStatisticsError(:final errorMessage) => Column(
-                    children: [
-                      const ScreenTitleHeader(title: 'المكتبة'),
-                      Expanded(
-                        child: Center(
-                          child: StateMessage.error(
-                            message: errorMessage,
-                            onRetry:
-                                () =>
-                                    context
-                                        .read<GetLibraryStatisticsCubit>()
-                                        .emitGetStatisticsCubit(),
-                          ),
+                            ...switch (state) {
+                              GetLivraryStatisticsSuccess(:final statistics) =>
+                                [
+                                  SliverToBoxAdapter(
+                                    child: _CategoryFilter(
+                                      categories: statistics.booksByCategory,
+                                      selected: _category,
+                                      onSelected:
+                                          (category) =>
+                                              _select(category, statistics),
+                                    ),
+                                  ),
+                                  _BooksGrid(
+                                    onRetry: () => _loadBooks(statistics),
+                                  ),
+                                ],
+                              GetLivraryStatisticsError(:final errorMessage) =>
+                                [
+                                  SliverFillRemaining(
+                                    hasScrollBody: false,
+                                    child: Center(
+                                      child: StateMessage.error(
+                                        message: errorMessage,
+                                        onRetry:
+                                            context
+                                                .read<
+                                                  GetLibraryStatisticsCubit
+                                                >()
+                                                .emitGetStatisticsCubit,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              _ => const [_GridShimmer()],
+                            },
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                  _ => const CustomScrollView(
-                    physics: NeverScrollableScrollPhysics(),
-                    slivers: [
-                      SliverToBoxAdapter(
-                        child: ScreenTitleHeader(title: 'المكتبة'),
-                      ),
-                      _GridShimmer(),
-                    ],
-                  ),
-                },
+                    ),
+                  ],
+                ),
           ),
         ),
       ),
@@ -183,7 +201,7 @@ class _CategoryFilter extends StatelessWidget {
       height: 56.h,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 4.h),
+        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 4.h),
         itemCount: entries.length + 1,
         separatorBuilder: (_, __) => SizedBox(width: 8.w),
         itemBuilder: (context, index) {
@@ -217,9 +235,9 @@ class _BookGridLayout {
   final double _textHeight;
   final double _width;
 
-  static double get padding => 20.w;
-  static double get columnGap => 14.w;
-  static double get rowGap => 18.h;
+  static double get padding => 16.w;
+  static double get columnGap => 12.w;
+  static double get rowGap => 20.h;
 
   double get _tileWidth =>
       (_width - padding * 2 - columnGap * (columns - 1)) / columns;
@@ -317,17 +335,23 @@ class _GridShimmer extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14.r),
                         ),
                       ),
-                      SizedBox(height: 10.h),
+                      SizedBox(height: 8.h),
                       Container(
                         width: 110.w,
-                        height: 12.h,
-                        color: ColorsManager.shimmerBase,
+                        height: 14.h,
+                        decoration: BoxDecoration(
+                          color: ColorsManager.shimmerBase,
+                          borderRadius: BorderRadius.circular(7.r),
+                        ),
                       ),
-                      SizedBox(height: 6.h),
+                      SizedBox(height: 8.h),
                       Container(
                         width: 80.w,
-                        height: 10.h,
-                        color: ColorsManager.shimmerBase,
+                        height: 12.h,
+                        decoration: BoxDecoration(
+                          color: ColorsManager.shimmerBase,
+                          borderRadius: BorderRadius.circular(6.r),
+                        ),
                       ),
                     ],
                   ),

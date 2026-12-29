@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/features/read_aloud/domain/entities/hadith_speech_request.dart';
 import 'package:mishkat_almasabih/features/read_aloud/presentation/logic/read_aloud_cubit.dart';
@@ -37,10 +39,11 @@ class ReadAloudButton extends StatelessWidget {
       ReadAloudStatus.completed => 'إعادة',
       _ => 'استماع',
     };
+    final palette = AppPaletteOverride.of(context);
     final (background, foreground) =
         active
-            ? (ColorsManager.primaryPurple, ColorsManager.white)
-            : (ColorsManager.primarySoft, ColorsManager.purpleText);
+            ? (palette.primaryPurple, ColorsManager.white)
+            : (palette.primarySoft, palette.purpleText);
     final iconSize = 18.r;
 
     final Widget icon = switch (status) {
@@ -69,16 +72,16 @@ class ReadAloudButton extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: background,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12.r),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           onTap: busy ? cubit.pause : () => cubit.play(owner, request),
           child: AnimatedSize(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
+            duration: AppMotion.fast,
+            curve: AppMotion.curve,
             child: Container(
-              height: 32.r,
-              padding: EdgeInsets.symmetric(horizontal: 11.w),
+              height: AppSizes.chip.r,
+              padding: EdgeInsets.symmetric(horizontal: 12.w),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -86,14 +89,10 @@ class ReadAloudButton extends StatelessWidget {
                     dimension: iconSize,
                     child: Center(child: icon),
                   ),
-                  SizedBox(width: 6.w),
+                  SizedBox(width: 4.w),
                   Text(
                     label,
-                    style: TextStyles.chipLabel.copyWith(
-                      fontSize: 12.5.sp,
-                      fontWeight: FontWeight.w700,
-                      color: foreground,
-                    ),
+                    style: TextStyles.chipLabel.copyWith(color: foreground),
                   ),
                 ],
               ),

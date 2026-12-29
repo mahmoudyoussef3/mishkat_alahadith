@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 
@@ -11,7 +13,7 @@ import 'calendar_card_states.dart';
 import 'event_name_text.dart';
 
 /// An event with its Hijri day and description; the next one is set apart
-/// in gold with the days left until it.
+/// on primary-soft with the days left until it.
 class IslamicEventCard extends StatelessWidget {
   const IslamicEventCard({super.key, required this.event, this.upcoming});
 
@@ -29,21 +31,20 @@ class IslamicEventCard extends StatelessWidget {
     final hasArabicName = arabicEventName(event.name) != null;
 
     return Container(
-      margin: EdgeInsets.only(bottom: 10.h),
-      padding: EdgeInsets.all(14.r),
+      margin: EdgeInsets.only(bottom: AppSpacing.s3.h),
+      padding: EdgeInsets.all(AppSpacing.s4.r),
       decoration: BoxDecoration(
-        color: isNext ? palette.goldSoft : palette.cardBackground,
-        borderRadius: BorderRadius.circular(20.r),
+        color: isNext ? palette.primarySoft : palette.cardBackground,
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
         border: Border.all(
-          color: isNext ? palette.primaryGold : palette.border,
-          width: isNext ? 1.5 : 1,
+          color: isNext ? palette.primaryPurple : palette.border,
         ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _DayBlock(month: event.month, day: event.day, highlighted: isNext),
-          SizedBox(width: 12.w),
+          SizedBox(width: AppSpacing.s3.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,7 +52,6 @@ class IslamicEventCard extends StatelessWidget {
                 EventNameText(
                   event.name,
                   style: TextStyles.titleMedium.copyWith(
-                    fontWeight: FontWeight.w800,
                     color: palette.primaryText,
                   ),
                 ),
@@ -64,19 +64,19 @@ class IslamicEventCard extends StatelessWidget {
                     ),
                   ),
                 if (isNext) ...[
-                  SizedBox(height: 6.h),
+                  SizedBox(height: AppSpacing.s2.h),
                   UmmahChip(
-                    icon: Icons.upcoming_rounded,
+                    icon: Icons.upcoming_outlined,
                     label:
                         days == null
                             ? 'المناسبة القادمة'
                             : 'القادمة · ${formatDaysRemaining(days)}',
-                    foreground: palette.goldInk,
+                    foreground: palette.purpleText,
                     background: palette.cardBackground,
                   ),
                 ],
                 if (event.description.isNotEmpty) ...[
-                  SizedBox(height: 8.h),
+                  SizedBox(height: AppSpacing.s2.h),
                   CalendarLatinText(
                     event.description,
                     style: TextStyles.bodySmall.copyWith(
@@ -110,22 +110,22 @@ class _DayBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final foreground = highlighted ? palette.onGoldBright : palette.purpleText;
+    final foreground = highlighted ? ColorsManager.white : palette.purpleText;
     return Container(
-      width: 62.r,
-      padding: EdgeInsets.symmetric(vertical: 8.h),
+      width: 64.r,
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.s2.h),
       decoration: BoxDecoration(
-        color: highlighted ? palette.goldBright : palette.primarySoft,
-        borderRadius: BorderRadius.circular(16.r),
+        color: highlighted ? palette.primaryPurple : palette.primarySoft,
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
       ),
       child: Column(
         children: [
           Text(
             toArabicDigits('$day'),
             style: TextStyles.sectionTitle.copyWith(
-              fontSize: 20.sp,
               height: 1.2,
               color: foreground,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           Text(
@@ -133,9 +133,8 @@ class _DayBlock extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: TextStyles.labelSmall.copyWith(
-              fontSize: 10.sp,
-              fontWeight: FontWeight.w700,
+            style: TextStyles.caption.copyWith(
+              fontWeight: FontWeight.w600,
               color: foreground,
             ),
           ),

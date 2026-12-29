@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_screen.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_search_field.dart';
@@ -106,7 +107,12 @@ class _IslamicNamesHomeScreenState extends State<IslamicNamesHomeScreen> {
                         SizedBox(height: 8.h),
                         const NamesOriginFilter(),
                         Padding(
-                          padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 6.h),
+                          padding: EdgeInsets.fromLTRB(
+                            AppSpacing.gutter.w,
+                            AppSpacing.s3.h,
+                            AppSpacing.gutter.w,
+                            AppSpacing.s2.h,
+                          ),
                           child: const NamesCountLabel(),
                         ),
                       ],

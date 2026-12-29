@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart' show Routes;
 import 'package:mishkat_almasabih/core/theming/colors.dart';
@@ -10,8 +9,9 @@ class DontHaveAccountText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text('ليس لديك حساب ؟ ', style: AuthTextStyles.prompt14),
         TextButton(
@@ -20,10 +20,10 @@ class DontHaveAccountText extends StatelessWidget {
           },
           child: Text(
             'أنشئ حساب',
-            style: AuthTextStyles.actionLink14(ColorsManager.primaryGreen),
+            style: AuthTextStyles.actionLink14(ColorsManager.purpleText),
           ),
         ),
       ],
-    ).animate().fadeIn(delay: 2600.ms, duration: 600.ms);
+    );
   }
 }

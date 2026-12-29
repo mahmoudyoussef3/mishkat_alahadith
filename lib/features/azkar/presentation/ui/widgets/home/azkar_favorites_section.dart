@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/section_header.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_category.dart';
@@ -45,13 +46,13 @@ class AzkarFavoritesSection extends StatelessWidget {
             // the reader picks the favourites, so there are never many.
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
               child: IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final (i, category) in favorites.indexed) ...[
-                      if (i > 0) SizedBox(width: 10.w),
+                      if (i > 0) SizedBox(width: AppSpacing.s3.w),
                       _FavoriteCard(
                         category: category,
                         progress: state.progressOf(category),
@@ -91,21 +92,21 @@ class _FavoriteCard extends StatelessWidget {
         color: palette.cardBackground,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18.r),
+          borderRadius: BorderRadius.circular(AppRadius.md.r),
           side: BorderSide(color: palette.border),
         ),
         child: InkWell(
           onTap: () => openAzkarReader(context, categoryId: category.id),
           child: Padding(
-            padding: EdgeInsets.all(12.r),
+            padding: EdgeInsets.all(AppSpacing.s3.r),
             child: Row(
               children: [
                 Icon(
                   Icons.star_rounded,
-                  color: palette.primaryGold,
-                  size: 22.r,
+                  color: palette.purpleText,
+                  size: AppSizes.icon.r,
                 ),
-                SizedBox(width: 8.w),
+                SizedBox(width: AppSpacing.s2.w),
                 Expanded(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -116,7 +117,6 @@ class _FavoriteCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyles.titleSmall.copyWith(
-                          fontWeight: FontWeight.w700,
                           height: 1.4,
                           color: palette.primaryText,
                         ),
@@ -129,7 +129,7 @@ class _FavoriteCard extends StatelessWidget {
                           color:
                               progress.isComplete
                                   ? palette.success
-                                  : palette.secondaryText,
+                                  : palette.gray,
                         ),
                       ),
                     ],

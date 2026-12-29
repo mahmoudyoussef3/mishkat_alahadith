@@ -1,13 +1,14 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mishkat_almasabih/core/audio/app_audio_player.dart';
+import 'package:mishkat_almasabih/core/audio/quran_recitation_owner.dart';
 import 'package:mishkat_almasabih/core/domain/entities/media_command.dart';
 
 /// The Quran hub's hold on the app's one player, which the mushaf's
 /// recitation and the azkar also play on, so two can never play over each
 /// other. Calls made after another took the player do nothing, and only
 /// what the player reports while playing for the hub is heard here.
-class QuranListenPlayerDataSource {
+class QuranListenPlayerDataSource implements QuranRecitationOwner {
   final AppAudioPlayer _player;
 
   QuranListenPlayerDataSource(this._player);

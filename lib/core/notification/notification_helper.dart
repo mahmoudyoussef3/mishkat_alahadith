@@ -23,9 +23,7 @@ class NotificationHelper {
     }
 
     try {
-      const androidSettings = AndroidInitializationSettings(
-        '@mipmap/launcher_icon',
-      );
+      const androidSettings = AndroidInitializationSettings('ic_notification');
 
       const iosSettings = DarwinInitializationSettings(
         requestAlertPermission: false,
@@ -312,7 +310,7 @@ class NotificationHelper {
         importance: Importance.max,
         priority: Priority.high,
         styleInformation: bigPictureStyle,
-        icon: '@mipmap/launcher_icon',
+        icon: 'ic_notification',
       );
 
       final iosDetails = DarwinNotificationDetails(
@@ -359,7 +357,7 @@ class NotificationHelper {
         priority: Priority.high,
         styleInformation: bigPictureStyle,
         largeIcon: DrawableResourceAndroidBitmap(drawableName),
-        icon: '@mipmap/launcher_icon',
+        icon: 'ic_notification',
       );
 
       final iosDetails = DarwinNotificationDetails(
@@ -403,7 +401,7 @@ class NotificationHelper {
         indeterminate: indeterminate,
         ongoing: progress < maxProgress,
         autoCancel: progress >= maxProgress,
-        icon: '@mipmap/launcher_icon',
+        icon: 'ic_notification',
       );
 
       final iosDetails = DarwinNotificationDetails(
@@ -477,7 +475,7 @@ class NotificationHelper {
         importance: Importance.max,
         priority: Priority.high,
         actions: actions,
-        icon: '@mipmap/launcher_icon',
+        icon: 'ic_notification',
       );
 
       const iosDetails = DarwinNotificationDetails(
@@ -537,7 +535,7 @@ class NotificationHelper {
         groupKey: groupKey,
         setAsGroupSummary: isSummary,
         styleInformation: styleInformation,
-        icon: '@mipmap/launcher_icon',
+        icon: 'ic_notification',
       );
 
       const iosDetails = DarwinNotificationDetails(
@@ -658,7 +656,7 @@ class NotificationHelper {
           htmlFormatContent: true,
           htmlFormatTitle: true,
         ),
-        icon: '@mipmap/launcher_icon',
+        icon: 'ic_notification',
         largeIcon:
             albumArt != null
                 ? FilePathAndroidBitmap(albumArt)
@@ -709,7 +707,7 @@ class NotificationHelper {
           htmlFormatContent: true,
           htmlFormatTitle: true,
         ),
-        icon: '@mipmap/launcher_icon',
+        icon: 'ic_notification',
       );
 
       const iosDetails = DarwinNotificationDetails(
@@ -754,7 +752,7 @@ class NotificationHelper {
               ? RawResourceAndroidNotificationSound(soundName)
               : null,
       enableVibration: !silent,
-      icon: '@mipmap/launcher_icon',
+      icon: 'ic_notification',
     );
 
     final iosDetails = DarwinNotificationDetails(

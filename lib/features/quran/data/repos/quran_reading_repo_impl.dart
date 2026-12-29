@@ -190,18 +190,12 @@ class QuranReadingRepoImpl implements QuranReadingRepo {
     try {
       final stored = await _local.getCommentarySettings();
       final tafsir = stored.tafsir;
-      final translation = stored.translation;
       return ApiResult.success(
         CommentarySettings(
           tafsirId:
               tafsir != null && RecitationSettings.isValidEditionId(tafsir)
                   ? tafsir
                   : CommentarySettings.defaults.tafsirId,
-          translationId:
-              translation != null &&
-                      RecitationSettings.isValidEditionId(translation)
-                  ? translation
-                  : null,
         ),
       );
     } catch (_) {
@@ -214,10 +208,7 @@ class QuranReadingRepoImpl implements QuranReadingRepo {
     CommentarySettings settings,
   ) async {
     try {
-      await _local.saveCommentarySettings(
-        tafsir: settings.tafsirId,
-        translation: settings.translationId,
-      );
+      await _local.saveCommentarySettings(tafsir: settings.tafsirId);
       return const ApiResult.success(null);
     } catch (_) {
       return const ApiResult.failure(CacheFailure());

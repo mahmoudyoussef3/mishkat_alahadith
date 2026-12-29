@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
@@ -54,18 +55,20 @@ class _Results extends StatelessWidget {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 10.h),
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.gutter.w,
+              AppSpacing.s4.h,
+              AppSpacing.gutter.w,
+              AppSpacing.s2.h,
+            ),
             child: Text(
               arabicCount(results.names.length, asmaNameNoun),
-              style: TextStyles.caption.copyWith(
-                color: palette.secondaryText,
-                fontWeight: FontWeight.w700,
-              ),
+              style: TextStyles.caption.copyWith(color: palette.gray),
             ),
           ),
         ),
         SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
           sliver: SliverList.builder(
             itemCount: results.names.length,
             itemBuilder: (context, index) {
@@ -93,14 +96,17 @@ class _NameRow extends StatelessWidget {
       name.english,
     ].where((part) => part.isNotEmpty).join(' · ');
     return Padding(
-      padding: EdgeInsets.only(bottom: 10.h),
+      padding: EdgeInsets.only(bottom: AppSpacing.s2.h),
       child: UmmahCard(
         onTap: onTap,
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.s4.w,
+          vertical: AppSpacing.s3.h,
+        ),
         child: Row(
           children: [
-            UmmahNumberBadge(number: name.number, size: 40.r),
-            SizedBox(width: 12.w),
+            UmmahNumberBadge(number: name.number),
+            SizedBox(width: AppSpacing.s3.w),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -108,7 +114,7 @@ class _NameRow extends StatelessWidget {
                   Text(
                     name.arabic,
                     style: TextStyles.arabicTitle.copyWith(
-                      color: palette.purpleText,
+                      color: palette.primaryText,
                     ),
                   ),
                   Text(
@@ -124,11 +130,7 @@ class _NameRow extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(
-              Icons.arrow_forward_rounded,
-              size: 18.r,
-              color: palette.secondaryText,
-            ),
+            Icon(Icons.chevron_right_rounded, size: 20.r, color: palette.gray),
           ],
         ),
       ),

@@ -1,99 +1,128 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
-import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/routing/routes.dart';
+import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
-import 'package:mishkat_almasabih/core/widgets/ummah/ummah_search_field.dart';
 
-import '../../../domain/entities/hub_listening.dart';
+import '../../../domain/entities/hub_catalog.dart';
 import '../../logic/catalog/quran_hub_cubits.dart';
 import '../../logic/listen/quran_listen_cubit.dart';
-import '../../logic/reader/surah_reader_cubit.dart';
+import '../helpers/hub_navigation.dart';
 import '../widgets/hub_visuals.dart';
 import '../widgets/listen_controls.dart';
 import '../widgets/player/player_sheets.dart';
-import '../widgets/player/player_text_view.dart';
+import '../widgets/surah_download_button.dart';
 
-/// The full player, as Quranify's: the surah's artwork — or its text,
-/// following the ayah when played ayah by ayah — the reciter, the scrubber,
-/// the transport, and the tools: speed, sleep timer, text, mode, queue and
-/// reciter.
-///
-/// Expects [QuranCatalogCubit] and [SurahReaderCubit] from its route.
-class ListenPlayerScreen extends StatefulWidget {
+const _playerViolet = Color(0xFF4E38A5);
+const _playerBlack = Color(0xFF090810);
+const _playerMuted = Color(0xFFB8B4C4);
+const _coverGold = Color(0xFFF2CD70);
+
+/// The full player: what plays, its controls, and a way into the mushaf
+/// to read along. Listening is to whole surahs; reading lives in the
+/// mushaf.
+class ListenPlayerScreen extends StatelessWidget {
   const ListenPlayerScreen({super.key});
 
   @override
-  State<ListenPlayerScreen> createState() => _ListenPlayerScreenState();
-}
-
-class _ListenPlayerScreenState extends State<ListenPlayerScreen> {
-  bool _showText = false;
-  int? _textSurah;
-
-  @override
-  void initState() {
-    super.initState();
-    _syncText(context.read<QuranListenCubit>().state);
-  }
-
-  /// Loads the text of the surah playing, once the text is shown.
-  void _syncText(QuranListenState state) {
-    final surah = state.surahNumber;
-    if (!_showText || surah == null || surah == _textSurah) return;
-    _textSurah = surah;
-    context.read<SurahReaderCubit>().open(surah);
-  }
-
-  void _toggleText() {
-    setState(() => _showText = !_showText);
-    _syncText(context.read<QuranListenCubit>().state);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
+    final hasTrack = context.select<QuranListenCubit, bool>(
+      (cubit) => cubit.state.surahNumber != null,
+    );
     return BlocListener<QuranListenCubit, QuranListenState>(
-      listenWhen:
-          (a, b) =>
-              a.surahNumber != b.surahNumber ||
-              (b is ListenFailure && a is! ListenFailure),
+      listenWhen: (a, b) => b is ListenFailure && a is! ListenFailure,
       listener: (context, state) {
-        _syncText(state);
         if (state is ListenFailure) showErrorSnackbar(context, state.message);
       },
       child: Directionality(
         textDirection: TextDirection.rtl,
-        child: Scaffold(
-          backgroundColor: palette.heroBackground,
-          body: _Backdrop(
-            child: SafeArea(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Column(
-                  children: [
-                    const _TopBar(),
-                    Expanded(
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 250),
-                        child:
-                            _showText
-                                ? const PlayerTextView(key: ValueKey('text'))
-                                : const _Artwork(key: ValueKey('art')),
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: Scaffold(
+            backgroundColor: _playerBlack,
+            body: DecoratedBox(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [_playerViolet, Color(0xFF1F183B), _playerBlack],
+                  stops: [0, 0.57, 1],
+                ),
+              ),
+              child: SafeArea(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: AppSpacing.s5,
+                      ),
+                      child: Column(
+                        children: [
+                          const _TopBar(),
+                          Expanded(
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                final coverLimit = (constraints.maxHeight - 350)
+                                    .clamp(136.0, 380.0);
+                                final coverSize = (constraints.maxWidth - 16)
+                                    .clamp(136.0, coverLimit);
+                                final coverInset = (constraints.maxHeight -
+                                        coverSize -
+                                        310)
+                                    .clamp(0.0, 60.0);
+                                return CustomScrollView(
+                                  slivers: [
+                                    SliverFillRemaining(
+                                      hasScrollBody: false,
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            hasTrack
+                                                ? MainAxisAlignment.spaceBetween
+                                                : MainAxisAlignment.spaceEvenly,
+                                        children: [
+                                          Padding(
+                                            padding: EdgeInsetsDirectional.only(
+                                              top: hasTrack ? coverInset : 0,
+                                            ),
+                                            child: SizedBox(
+                                              width: coverSize,
+                                              height: coverSize,
+                                              child: const _Artwork(),
+                                            ),
+                                          ),
+                                          if (hasTrack) const _PlaybackDock(),
+                                          if (!hasTrack)
+                                            FilledButton.icon(
+                                              onPressed:
+                                                  () => Navigator.of(
+                                                    context,
+                                                  ).pushNamed(
+                                                    Routes.quranHubReciters,
+                                                  ),
+                                              icon: const Icon(
+                                                Icons.headphones_rounded,
+                                              ),
+                                              label: const Text(
+                                                'اختر قارئاً للاستماع',
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    SizedBox(height: 12.h),
-                    const _TrackInfo(),
-                    SizedBox(height: 14.h),
-                    const ListenScrubber(),
-                    SizedBox(height: 10.h),
-                    const ListenTransport(),
-                    SizedBox(height: 14.h),
-                    _ToolRow(showText: _showText, onToggleText: _toggleText),
-                    SizedBox(height: 8.h),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -104,38 +133,24 @@ class _ListenPlayerScreenState extends State<ListenPlayerScreen> {
   }
 }
 
-/// The night gradient behind the player, tinted by the reciter.
-class _Backdrop extends StatelessWidget {
-  const _Backdrop({required this.child});
-
-  final Widget child;
+class _PlaybackDock extends StatelessWidget {
+  const _PlaybackDock();
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    final reciterId = context.select<QuranListenCubit, int?>(
-      (cubit) => switch (cubit.state) {
-        ListenActive(:final reciter) ||
-        ListenPreparing(:final reciter) ||
-        ListenFailure(:final reciter) => reciter.id,
-        ListenIdle() => null,
-      },
-    );
-    final (start, _) =
-        reciterId == null
-            ? (palette.headerStart, palette.heroBackground)
-            : tintOfReciter(reciterId).colors(palette);
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 400),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [start, palette.heroBackground, const Color(0xFF07060D)],
-          stops: const [0, 0.55, 1],
-        ),
+    return Padding(
+      padding: EdgeInsetsDirectional.only(top: 16.h, bottom: 12.h),
+      child: Column(
+        children: [
+          const _TrackInfo(),
+          SizedBox(height: 8.h),
+          const ListenScrubber(onDark: true),
+          SizedBox(height: 10.h),
+          const ListenTransport(onDark: true),
+          SizedBox(height: 18.h),
+          const _ToolRow(),
+        ],
       ),
-      child: child,
     );
   }
 }
@@ -145,37 +160,37 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasQueue = context.select<QuranListenCubit, bool>(
+      (cubit) => cubit.state is ListenActive,
+    );
+    final buttonStyle = IconButton.styleFrom(
+      backgroundColor: Colors.white.withValues(alpha: 0.12),
+      foregroundColor: ColorsManager.white,
+      disabledForegroundColor: Colors.white38,
+      shape: const CircleBorder(),
+    );
     return Padding(
-      padding: EdgeInsets.only(top: 4.h, bottom: 8.h),
+      padding: EdgeInsetsDirectional.only(top: 6.h, bottom: 12.h),
       child: Row(
         children: [
-          IconButton.filled(
+          IconButton(
             tooltip: 'إغلاق',
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.12),
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.of(context).maybePop(),
+            style: buttonStyle,
             icon: const Icon(Icons.keyboard_arrow_down_rounded),
+            onPressed: () => Navigator.of(context).maybePop(),
           ),
           Expanded(
             child: Text(
-              'يتم التشغيل الآن',
+              'مشغّل القرآن',
               textAlign: TextAlign.center,
-              style: TextStyles.labelLarge.copyWith(
-                color: Colors.white70,
-                letterSpacing: 0.4,
-              ),
+              style: TextStyles.titleMedium.copyWith(color: _playerMuted),
             ),
           ),
-          IconButton.filled(
-            tooltip: 'قائمة التشغيل',
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.12),
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => showListenQueueSheet(context),
-            icon: const Icon(Icons.queue_music_rounded),
+          IconButton(
+            tooltip: 'قائمة السور',
+            style: buttonStyle,
+            icon: const Icon(Icons.format_list_bulleted_rounded),
+            onPressed: hasQueue ? () => showListenQueueSheet(context) : null,
           ),
         ],
       ),
@@ -183,119 +198,139 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// The surah's name in large calligraphy on the reciter's gradient, with
-/// their avatar — the "cover" of what plays.
 class _Artwork extends StatelessWidget {
-  const _Artwork({super.key});
+  const _Artwork();
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    final state = context.watch<QuranListenCubit>().state;
-    final catalog = context.watch<QuranCatalogCubit>().state.dataOrNull;
-    final surah = catalog?.surah(state.surahNumber);
-    final reciter = switch (state) {
-      ListenActive(:final reciter) ||
-      ListenPreparing(:final reciter) ||
-      ListenFailure(:final reciter) => reciter,
-      ListenIdle() => null,
-    };
-    if (reciter == null) {
-      return Center(
-        child: Text(
-          'لا شيء قيد التشغيل',
-          style: TextStyles.titleMedium.copyWith(color: Colors.white70),
-        ),
-      );
-    }
-    final (start, end) = tintOfReciter(reciter.id).colors(palette);
+    final (surahNumber, playingName) = context
+        .select<QuranListenCubit, (int?, String?)>(
+          (cubit) => (
+            cubit.state.surahNumber,
+            cubit.state.currentTrack?.surahNameArabic,
+          ),
+        );
     final name =
-        surah?.nameArabic ??
-        (state is ListenActive ? state.currentTrack.surahNameArabic : '');
-    return Center(
-      child: AspectRatio(
-        aspectRatio: 1,
-        child: Container(
-          margin: EdgeInsets.all(8.r),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(32.r),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [start, end],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.45),
-                blurRadius: 40,
-                offset: const Offset(0, 20),
-              ),
-            ],
-          ),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: Icon(
-                  Icons.blur_circular_rounded,
-                  size: 320.r,
-                  color: Colors.white.withValues(alpha: 0.05),
-                ),
-              ),
-              Center(
-                child: Padding(
-                  padding: EdgeInsets.all(20.r),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'سورة',
-                        style: TextStyles.titleMedium.copyWith(
-                          color: palette.goldBright,
-                        ),
-                      ),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          name,
-                          style: TextStyles.arabicTitle.copyWith(
-                            fontSize: 64.sp,
-                            color: Colors.white,
-                            height: 1.4,
-                          ),
-                        ),
-                      ),
-                      if (surah != null)
-                        Text(
-                          '${surah.nameEnglish} · ${surah.nameTranslation}',
-                          textDirection: TextDirection.ltr,
-                          style: TextStyles.caption.copyWith(
-                            color: Colors.white70,
-                          ),
-                        ),
-                      if (state is ListenActive && state.followsAyahs) ...[
-                        SizedBox(height: 10.h),
-                        Text(
-                          '${ayahLabel(state.currentTrack.ayah!)} من ${toArabicDigits('${state.tracks.length}')}',
-                          style: TextStyles.labelLarge.copyWith(
-                            color: palette.goldBright,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              PositionedDirectional(
-                bottom: 14.r,
-                start: 14.r,
-                child: ReciterAvatar(reciter: reciter, size: 52.r, ring: true),
-              ),
-            ],
-          ),
+        context.select<QuranCatalogCubit, String?>(
+          (cubit) => cubit.state.dataOrNull?.surah(surahNumber)?.nameArabic,
+        ) ??
+        playingName;
+    final reciter = context.select<QuranListenCubit, HubReciter?>(
+      (cubit) => switch (cubit.state) {
+        ListenActive(:final reciter) ||
+        ListenPreparing(:final reciter) ||
+        ListenFailure(:final reciter) => reciter,
+        ListenIdle() => null,
+      },
+    );
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: AlignmentDirectional.topEnd,
+          end: AlignmentDirectional.bottomStart,
+          colors: [_playerViolet, Color(0xFF201638)],
         ),
+        borderRadius: BorderRadius.circular(32),
+        boxShadow: [
+          BoxShadow(
+            color: _playerBlack.withValues(alpha: 0.42),
+            blurRadius: 32,
+            offset: const Offset(0, 20),
+          ),
+        ],
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const CustomPaint(painter: _CoverMotif()),
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child:
+                  name == null || name.isEmpty
+                      ? const Icon(
+                        Icons.headphones_rounded,
+                        color: _coverGold,
+                        size: 48,
+                      )
+                      : FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'سورة',
+                              style: TextStyles.caption.copyWith(
+                                color: _coverGold,
+                                fontSize: 16,
+                              ),
+                            ),
+                            Text(
+                              name,
+                              style: TextStyles.sectionTitle.copyWith(
+                                fontSize: 68,
+                                fontWeight: FontWeight.w700,
+                                color: ColorsManager.white,
+                                height: 1.2,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+            ),
+          ),
+          if (reciter != null)
+            PositionedDirectional(
+              bottom: 14,
+              start: 14,
+              child: ReciterAvatar(reciter: reciter, size: 52, ring: true),
+            ),
+        ],
       ),
     );
   }
+}
+
+class _CoverMotif extends CustomPainter {
+  const _CoverMotif();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final unit = size.shortestSide;
+    final center = size.center(Offset.zero);
+    final paint = Paint()..color = ColorsManager.white.withValues(alpha: 0.055);
+    canvas.drawCircle(
+      center,
+      unit * 0.375,
+      paint
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = unit * 0.08,
+    );
+    paint.style = PaintingStyle.fill;
+    for (final (x, y, radius) in const [
+      (-0.083, -0.21, 0.021),
+      (0.083, -0.21, 0.021),
+      (-0.21, -0.083, 0.021),
+      (0.21, -0.083, 0.021),
+      (-0.083, -0.083, 0.042),
+      (0.083, -0.083, 0.042),
+      (-0.21, 0.083, 0.021),
+      (0.21, 0.083, 0.021),
+      (-0.083, 0.083, 0.042),
+      (0.083, 0.083, 0.042),
+      (-0.083, 0.21, 0.021),
+      (0.083, 0.21, 0.021),
+    ]) {
+      canvas.drawCircle(
+        center + Offset(x * unit, y * unit),
+        radius * unit,
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CoverMotif oldDelegate) => false;
 }
 
 class _TrackInfo extends StatelessWidget {
@@ -303,18 +338,26 @@ class _TrackInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
     final cubit = context.read<QuranListenCubit>();
     final state = context.watch<QuranListenCubit>().state;
     final surah = state.surahNumber;
-    final (title, subtitle) = switch (state) {
-      ListenActive(:final currentTrack, :final reciter) => (
+    final (title, reciter, subtitle) = switch (state) {
+      ListenActive(:final reciter, :final currentTrack) => (
         currentTrack.surahTitle,
+        reciter,
         reciter.displayName,
       ),
-      ListenPreparing(:final reciter) => ('جارٍ التجهيز…', reciter.displayName),
-      ListenFailure(:final message) => ('تعذر التشغيل', message),
-      ListenIdle() => ('—', ''),
+      ListenPreparing(:final reciter) => (
+        'جارٍ التجهيز…',
+        reciter,
+        reciter.displayName,
+      ),
+      ListenFailure(:final reciter, :final message) => (
+        'تعذر التشغيل',
+        reciter,
+        message,
+      ),
+      ListenIdle() => ('', null, ''),
     };
     final favorite = surah != null && state.preferences.isFavorite(surah);
     return Row(
@@ -325,39 +368,40 @@ class _TrackInfo extends StatelessWidget {
             children: [
               Text(
                 title,
-                maxLines: 1,
+                maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyles.headlineSmall.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
+                style: TextStyles.sectionTitle.copyWith(
+                  color: ColorsManager.white,
+                  fontSize: 20,
                 ),
               ),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyles.bodyMedium.copyWith(color: Colors.white70),
-              ),
+              if (subtitle.isNotEmpty)
+                Text(
+                  subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyles.bodyMedium.copyWith(
+                    color: _playerMuted,
+                    fontSize: 14,
+                  ),
+                ),
             ],
           ),
         ),
+        if (surah != null && reciter != null && reciter.supportsSurahAudio)
+          SurahDownloadButton(
+            surah: surah,
+            reciter: reciter,
+            color: _playerMuted,
+            activeColor: _coverGold,
+          ),
         IconButton(
           tooltip: favorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة',
-          color: favorite ? palette.goldBright : Colors.white70,
+          color: favorite ? _coverGold : _playerMuted,
           onPressed: surah == null ? null : () => cubit.toggleFavorite(surah),
-          icon: Icon(favorite ? Icons.star_rounded : Icons.star_outline_rounded),
-        ),
-        IconButton(
-          tooltip: 'مشاركة',
-          color: Colors.white70,
-          onPressed:
-              state is ListenActive
-                  ? () => UmmahShare.share(
-                    'أستمع إلى ${state.currentTrack.surahTitle} '
-                    'بصوت ${state.reciter.displayName}\n${state.currentTrack.url}',
-                  )
-                  : null,
-          icon: const Icon(Icons.ios_share_rounded),
+          icon: Icon(
+            favorite ? Icons.star_rounded : Icons.star_outline_rounded,
+          ),
         ),
       ],
     );
@@ -365,127 +409,57 @@ class _TrackInfo extends StatelessWidget {
 }
 
 class _ToolRow extends StatelessWidget {
-  const _ToolRow({required this.showText, required this.onToggleText});
-
-  final bool showText;
-  final VoidCallback onToggleText;
+  const _ToolRow();
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<QuranListenCubit>();
-    final state = context.watch<QuranListenCubit>().state;
-    final preferences = state.preferences;
-    final sleeping = cubit.sleepEndsAt != null;
+    final sleeping = context.select<QuranListenCubit, bool>(
+      (cubit) => cubit.sleepEndsAt != null,
+    );
+    final surah = context.select<QuranListenCubit, int?>(
+      (cubit) => cubit.state.surahNumber,
+    );
+    // A page the catalogue does not know is 0, which the mushaf would turn
+    // into its first page: no way in rather than the wrong surah.
+    final startPage = context.select<QuranCatalogCubit, int?>(
+      (cubit) => switch (cubit.state.dataOrNull?.surah(surah)?.startPage) {
+        final page? when page > 0 => page,
+        _ => null,
+      },
+    );
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        _Tool(
-          tooltip: 'سرعة التلاوة',
-          onTap: () => _guard(context, cubit.cycleSpeed),
-          child: Text(
-            '${preferences.speed.factor}x',
-            textDirection: TextDirection.ltr,
-            style: TextStyles.labelLarge.copyWith(
-              color: preferences.speed == ListenSpeed.normal
-                  ? Colors.white70
-                  : const Color(0xFFE8C77E),
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        _Tool(
+        IconButton(
           tooltip: sleeping ? 'مؤقت النوم يعمل' : 'مؤقت النوم',
-          onTap: () => showSleepTimerSheet(context),
-          child: Icon(
-            sleeping ? Icons.bedtime_rounded : Icons.bedtime_outlined,
-            color: sleeping ? const Color(0xFFE8C77E) : Colors.white70,
-          ),
+          color: sleeping ? _coverGold : _playerMuted,
+          icon: Icon(sleeping ? Icons.bedtime_rounded : Icons.bedtime_outlined),
+          onPressed: () => showSleepTimerSheet(context),
         ),
-        _Tool(
-          tooltip: showText ? 'إخفاء نص السورة' : 'عرض نص السورة',
-          onTap: onToggleText,
-          child: Text(
-            'ق',
-            style: TextStyles.arabicTitle.copyWith(
-              fontSize: 22.sp,
-              color: showText ? const Color(0xFFE8C77E) : Colors.white70,
+        if (startPage != null)
+          IconButton(
+            tooltip: 'قراءة السورة في المصحف',
+            onPressed:
+                () => HubNavigation.openReader(
+                  context,
+                  page: startPage,
+                  surah: surah,
+                ),
+            icon: Text(
+              'ق',
+              style: TextStyles.sectionTitle.copyWith(
+                color: _playerMuted,
+                fontSize: 27,
+              ),
             ),
           ),
-        ),
-        _Tool(
-          tooltip:
-              preferences.mode == ListenMode.surah
-                  ? 'التبديل إلى آية بآية'
-                  : 'التبديل إلى السورة كاملة',
-          onTap:
-              () => _guard(
-                context,
-                () => cubit.setMode(
-                  preferences.mode == ListenMode.surah
-                      ? ListenMode.ayahByAyah
-                      : ListenMode.surah,
-                ),
-              ),
-          child: Icon(
-            preferences.mode == ListenMode.surah
-                ? Icons.album_rounded
-                : Icons.format_list_numbered_rtl_rounded,
-            color:
-                preferences.mode == ListenMode.ayahByAyah
-                    ? const Color(0xFFE8C77E)
-                    : Colors.white70,
-          ),
-        ),
-        _Tool(
+        IconButton(
           tooltip: 'اختيار القارئ',
-          onTap: () => showReciterPickerSheet(context),
-          child: const Icon(
-            Icons.record_voice_over_rounded,
-            color: Colors.white70,
-          ),
+          color: _playerMuted,
+          icon: const Icon(Icons.record_voice_over_rounded),
+          onPressed: () => showReciterPickerSheet(context),
         ),
       ],
     );
   }
-
-  static Future<void> _guard(
-    BuildContext context,
-    Future<bool> Function() change,
-  ) async {
-    final saved = await change();
-    if (!saved && context.mounted) {
-      showErrorSnackbar(context, 'تعذر حفظ اختيارك لمرة قادمة');
-    }
-  }
-}
-
-class _Tool extends StatelessWidget {
-  const _Tool({
-    required this.tooltip,
-    required this.onTap,
-    required this.child,
-  });
-
-  final String tooltip;
-  final VoidCallback onTap;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Tooltip(
-    message: tooltip,
-    child: Semantics(
-      button: true,
-      label: tooltip,
-      excludeSemantics: true,
-      child: InkResponse(
-        onTap: onTap,
-        radius: 28.r,
-        child: SizedBox(
-          width: 48.r,
-          height: 48.r,
-          child: Center(child: child),
-        ),
-      ),
-    ),
-  );
 }

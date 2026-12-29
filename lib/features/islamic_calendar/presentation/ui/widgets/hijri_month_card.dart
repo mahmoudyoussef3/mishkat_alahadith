@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 
@@ -36,11 +37,11 @@ class HijriMonthCard extends StatelessWidget {
           '${month.isSacred ? '، شهر حرام' : ''}'
           '${isCurrent ? '، الشهر الحالي' : ''}',
       child: Container(
-        margin: EdgeInsets.only(bottom: 10.h),
-        padding: EdgeInsets.all(14.r),
+        margin: EdgeInsets.only(bottom: AppSpacing.s3.h),
+        padding: EdgeInsets.all(AppSpacing.s4.r),
         decoration: BoxDecoration(
           color: isCurrent ? palette.primarySoft : palette.cardBackground,
-          borderRadius: BorderRadius.circular(20.r),
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
           border: Border.all(
             color: isCurrent ? palette.primaryPurple : palette.border,
           ),
@@ -51,17 +52,14 @@ class HijriMonthCard extends StatelessWidget {
             Row(
               children: [
                 UmmahNumberBadge(number: month.number),
-                SizedBox(width: 12.w),
+                SizedBox(width: AppSpacing.s3.w),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         name,
-                        style: TextStyles.readingMedium.copyWith(
-                          fontSize: 19.sp,
-                          height: 1.5,
-                          fontWeight: FontWeight.w700,
+                        style: TextStyles.arabicTitle.copyWith(
                           color: palette.primaryText,
                         ),
                       ),
@@ -76,35 +74,33 @@ class HijriMonthCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(width: 8.w),
+                SizedBox(width: AppSpacing.s2.w),
                 _DaysPill(days: month.days),
               ],
             ),
             if (month.isSacred || isCurrent) ...[
-              SizedBox(height: 10.h),
+              SizedBox(height: AppSpacing.s3.h),
               Wrap(
-                spacing: 8.w,
-                runSpacing: 6.h,
+                spacing: AppSpacing.s2.w,
+                runSpacing: AppSpacing.s2.h,
                 children: [
                   if (isCurrent)
                     UmmahChip(
-                      icon: Icons.today_rounded,
+                      icon: Icons.today_outlined,
                       label: 'الشهر الحالي',
                       foreground: palette.purpleText,
                       background: palette.cardBackground,
                     ),
                   if (month.isSacred)
                     UmmahChip(
-                      icon: Icons.star_rounded,
+                      icon: Icons.star_outline_rounded,
                       label: 'من الأشهر الحُرُم',
-                      foreground: palette.goldInk,
-                      background: palette.goldSoft,
                     ),
                 ],
               ),
             ],
             if (significance != null && significance.isNotEmpty) ...[
-              SizedBox(height: 10.h),
+              SizedBox(height: AppSpacing.s3.h),
               CalendarLatinText(
                 significance,
                 style: TextStyles.bodySmall.copyWith(
@@ -120,6 +116,7 @@ class HijriMonthCard extends StatelessWidget {
   }
 }
 
+/// The month's length that year, as a sunken badge.
 class _DaysPill extends StatelessWidget {
   const _DaysPill({required this.days});
 
@@ -128,21 +125,10 @@ class _DaysPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final full = days >= 30;
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-      decoration: BoxDecoration(
-        color: full ? palette.successSoft : palette.secondaryBackground,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: full ? Colors.transparent : palette.border),
-      ),
-      child: Text(
-        formatDayCount(days),
-        style: TextStyles.labelSmall.copyWith(
-          fontWeight: FontWeight.w800,
-          color: full ? palette.success : palette.primaryText,
-        ),
-      ),
+    return UmmahChip(
+      label: formatDayCount(days),
+      foreground: palette.primaryText,
+      background: palette.lightGray,
     );
   }
 }

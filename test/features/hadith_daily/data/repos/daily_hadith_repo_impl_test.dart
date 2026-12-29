@@ -7,7 +7,11 @@ import 'package:mishkat_almasabih/core/networking/network_info.dart';
 import 'package:mishkat_almasabih/core/data/datasources/hadeethenc_datasource.dart';
 import 'package:mishkat_almasabih/features/hadith_daily/data/datasources/daily_hadith_local_datasource.dart';
 import 'package:mishkat_almasabih/core/data/models/new_daily_hadith_model.dart';
+import 'package:mishkat_almasabih/features/hadith_daily/data/models/daily_hadith_day_model.dart';
 import 'package:mishkat_almasabih/features/hadith_daily/data/repos/daily_hadith_repo_impl.dart';
+import 'package:mishkat_almasabih/features/hadith_daily/domain/entities/daily_hadith.dart';
+import 'package:mishkat_almasabih/features/random_ahadith/data/datasources/custom_api_service.dart';
+import 'package:mishkat_almasabih/features/random_ahadith/data/models/random_ahadith_model.dart';
 
 class _FakeRemote implements HadeethEncDataSource {
   Object? error;
@@ -29,6 +33,7 @@ class _FakeRemote implements HadeethEncDataSource {
 
 class _FakeLocal implements DailyHadithLocalDataSource {
   NewDailyHadithModel? saved;
+  List<DailyHadithDayModel> plannedDays = [];
   bool corrupt = false;
 
   @override
@@ -38,6 +43,31 @@ class _FakeLocal implements DailyHadithLocalDataSource {
   Future<NewDailyHadithModel?> getHadith() async {
     if (corrupt) throw const FormatException('bad json');
     return saved;
+  }
+
+  @override
+  Future<List<DailyHadithDayModel>> getPlannedDays() async {
+    if (corrupt) throw const FormatException('bad json');
+    return plannedDays;
+  }
+
+  @override
+  Future<void> savePlannedDays(List<DailyHadithDayModel> days) async =>
+      plannedDays = days;
+}
+
+class _FakeRandomApi implements CustomApiService {
+  Object? error;
+
+  @override
+  Future<RandomAhadithResponse> getRandomAhadith() async {
+    if (error != null) throw error!;
+    return RandomAhadithResponse(
+      hadiths: [
+        RandomHadithModel(hadithId: '1', hadith: 'أول'),
+        RandomHadithModel(hadithId: '2', hadith: 'ثان'),
+      ],
+    );
   }
 }
 
@@ -49,12 +79,59 @@ class _OfflineNetworkInfo implements NetworkInfo {
 void main() {
   late _FakeRemote remote;
   late _FakeLocal local;
+  late _FakeRandomApi randomApi;
   late DailyHadithRepoImpl repo;
 
   setUp(() {
     remote = _FakeRemote();
     local = _FakeLocal();
-    repo = DailyHadithRepoImpl(remote, local);
+    randomApi = _FakeRandomApi();
+    repo = DailyHadithRepoImpl(remote, local, randomApi);
+  });
+
+  test('fetchRandomAhadith maps the selection', () async {
+    final result = await repo.fetchRandomAhadith();
+
+    final hadiths = (result as ApiSuccess<List<ExplainedHadith>>).data;
+    expect(hadiths.map((h) => h.id), ['1', '2']);
+    expect(hadiths.first.hadeeth, 'أول');
+  });
+
+  test('fetchRandomAhadith reports a failed request', () async {
+    randomApi.error = DioException(
+      requestOptions: RequestOptions(path: '/hadith/random'),
+      type: DioExceptionType.connectionError,
+    );
+
+    final result = await repo.fetchRandomAhadith();
+
+    expect((result as ApiFailure).failure, isA<NetworkFailure>());
+  });
+
+  test('planned days are saved and read back', () async {
+    final day = DateTime(2026, 12, 1);
+
+    await repo.savePlannedDays([
+      DailyHadith(day: day, hadith: const ExplainedHadith(id: '9')),
+    ]);
+    final result = await repo.getPlannedDays();
+
+    final days = (result as ApiSuccess<List<DailyHadith>>).data;
+    expect(days.single.day, day);
+    expect(days.single.hadith.id, '9');
+  });
+
+  test('unreadable planned days are reported, not thrown', () async {
+    local.corrupt = true;
+
+    expect(await repo.getPlannedDays(), isA<ApiFailure<List<DailyHadith>>>());
+  });
+
+  test("showAsToday saves the hadith as today's", () async {
+    await repo.showAsToday(const ExplainedHadith(id: '3', hadeeth: 'نص'));
+
+    expect(local.saved?.id, '3');
+    expect((await repo.getSavedHadith())?.hadeeth, 'نص');
   });
 
   test('fetchAndSaveHadith saves the hadith and maps word meanings', () async {
@@ -93,6 +170,7 @@ void main() {
     final offlineRepo = DailyHadithRepoImpl(
       remote,
       local,
+      randomApi,
       networkInfo: _OfflineNetworkInfo(),
     );
 

@@ -7,7 +7,7 @@ import '../entities/tajweed_info.dart';
 /// UmmahAPI: ALREADY IMPLEMENTED here, from the bundled mushaf, offline —
 /// the equivalents of `GET /api/quran/surahs`, `/api/quran/page/{n}`,
 /// `/api/quran/juz/{n}` and the Arabic side of `/api/quran/search`. The
-/// UmmahAPI versions (with translations) live in `features/quran_hub`.
+/// UmmahAPI versions live in `features/quran_hub`.
 ///
 /// The bundled mushaf text: surahs, ayahs and their tajweed.
 abstract class QuranRepo {

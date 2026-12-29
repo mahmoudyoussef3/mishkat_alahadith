@@ -4,35 +4,35 @@ import 'package:flutter/services.dart';
 
 import '../models/azkar_category_model.dart';
 
-/// Hisn Al-Muslim as bundled from the Islamic-Pro-azkar-API data files: one
-/// JSON file per language, decoded once and kept for the life of the app.
+/// Hisn Al-Muslim as bundled from the Islamic-Pro-azkar-API Arabic data file,
+/// decoded once and kept for the life of the app.
 class AzkarCatalogLocalDataSource {
-  static const String _directory = 'assets/azkar';
+  static const String _file = 'assets/azkar/ar.json';
 
   final AssetBundle _bundle;
-  final Map<String, Future<List<AzkarCategoryModel>>> _loads = {};
+  Future<List<AzkarCategoryModel>>? _load;
 
   AzkarCatalogLocalDataSource({AssetBundle? bundle})
     : _bundle = bundle ?? rootBundle;
 
-  /// The chapters in [languageCode] («ar», «en», «tr»), in source order.
+  /// The chapters, in source order.
   ///
   /// Throws [FormatException] when the file is not a JSON list. A failed load
   /// is forgotten, so the next call tries again.
-  Future<List<AzkarCategoryModel>> getCategories(String languageCode) =>
-      _loads[languageCode] ??= _load(languageCode).then(
+  Future<List<AzkarCategoryModel>> getCategories() =>
+      _load ??= _read().then(
         (categories) => categories,
         onError: (Object error, StackTrace stackTrace) {
-          _loads.remove(languageCode);
+          _load = null;
           Error.throwWithStackTrace(error, stackTrace);
         },
       );
 
-  Future<List<AzkarCategoryModel>> _load(String languageCode) async {
-    final raw = await _bundle.loadString('$_directory/$languageCode.json');
+  Future<List<AzkarCategoryModel>> _read() async {
+    final raw = await _bundle.loadString(_file);
     final decoded = jsonDecode(raw);
     if (decoded is! List) {
-      throw FormatException('Azkar file "$languageCode" is not a list');
+      throw const FormatException('The azkar file is not a list');
     }
     return List.unmodifiable([
       for (final entry in decoded)

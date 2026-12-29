@@ -18,7 +18,9 @@ const ArabicNoun duaCategoryNoun = ArabicNoun(
   accusative: 'تصنيفاً',
 );
 
-/// How a dua category is shown: its Arabic title, icon and tile tint.
+/// How a dua category is shown: its Arabic title, icon and tile tint (kept
+/// for callers; tiles are drawn solid, so every category shares one
+/// colour).
 class DuaCategoryStyle {
   final String title;
   final IconData icon;
@@ -78,7 +80,11 @@ class DuaCategoryStyle {
       UmmahTint.ocean,
     ),
     'home': DuaCategoryStyle('المنزل', Icons.home_rounded, UmmahTint.emerald),
-    'masjid': DuaCategoryStyle('المسجد', Icons.mosque_rounded, UmmahTint.purple),
+    'masjid': DuaCategoryStyle(
+      'المسجد',
+      Icons.mosque_rounded,
+      UmmahTint.purple,
+    ),
     'distress': DuaCategoryStyle(
       'الكرب والهم',
       Icons.spa_rounded,

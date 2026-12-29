@@ -30,7 +30,17 @@ class GetCommentarySettingsUseCase {
 
   GetCommentarySettingsUseCase(this._repo);
 
-  Future<ApiResult<CommentarySettings>> call() => _repo.getCommentarySettings();
+  /// A non-Arabic tafsir saved by an older version falls back to the
+  /// default: the app is in Arabic only.
+  Future<ApiResult<CommentarySettings>> call() async {
+    final result = await _repo.getCommentarySettings();
+    return switch (result) {
+      ApiSuccess(:final data)
+          when !CommentarySettings.isArabicEditionId(data.tafsirId) =>
+        const ApiResult.success(CommentarySettings.defaults),
+      _ => result,
+    };
+  }
 }
 
 class SaveCommentarySettingsUseCase {

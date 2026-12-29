@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
-import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
 
 import '../../../domain/entities/date_conversion.dart';
@@ -51,8 +51,9 @@ class _TodayHero extends StatelessWidget {
         hijri.monthNameArabic.isNotEmpty
             ? hijri.monthNameArabic
             : hijriMonthArabic(hijri.month);
-    final muted = Colors.white.withValues(alpha: 0.75);
+    final muted = palette.onHeaderMuted;
     final daysInMonth = hijri.daysInMonth;
+    const tabular = [FontFeature.tabularFigures()];
 
     return Semantics(
       container: true,
@@ -61,62 +62,57 @@ class _TodayHero extends StatelessWidget {
           'الموافق ${formatGregorianArabic(today.gregorian)}',
       excludeSemantics: true,
       child: HeroSurface(
-        radius: 24.r,
-        padding: EdgeInsets.all(20.r),
-        imageOpacity: 0.26,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.today_rounded,
-                  size: 18.r,
-                  color: palette.goldBright,
-                ),
-                SizedBox(width: 6.w),
+                Icon(Icons.today_outlined, size: 18.r, color: muted),
+                SizedBox(width: AppSpacing.s2.w),
                 Text(
                   'اليوم',
-                  style: TextStyles.caption.copyWith(
+                  style: TextStyles.bodyMedium.copyWith(
                     fontSize: 13.sp,
-                    fontWeight: FontWeight.w700,
                     color: muted,
                   ),
                 ),
                 const Spacer(),
                 if (daysInMonth != null)
                   Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 10.w,
-                      vertical: 3.h,
+                    constraints: BoxConstraints(minHeight: AppSizes.badge.r),
+                    padding: EdgeInsets.symmetric(horizontal: 10.w),
+                    decoration: ShapeDecoration(
+                      color: palette.onHeader.withValues(alpha: 0.12),
+                      shape: const StadiumBorder(),
                     ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(20.r),
-                    ),
-                    child: Text(
-                      'الشهر ${formatDayCount(daysInMonth)}',
-                      style: TextStyles.labelSmall.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'الشهر ${formatDayCount(daysInMonth)}',
+                          style: TextStyles.chipLabel.copyWith(
+                            color: palette.onHeader,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
               ],
             ),
-            SizedBox(height: 14.h),
+            SizedBox(height: AppSpacing.s3.h),
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
                   toArabicDigits('${hijri.day}'),
                   style: TextStyles.screenTitle.copyWith(
-                    fontSize: 58.sp,
+                    fontSize: 56.sp,
                     height: 1.1,
-                    color: palette.goldBright,
+                    color: palette.onHeader,
+                    fontFeatures: tabular,
                   ),
                 ),
-                SizedBox(width: 14.w),
+                SizedBox(width: AppSpacing.s4.w),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -125,18 +121,16 @@ class _TodayHero extends StatelessWidget {
                         month,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyles.readingMedium.copyWith(
+                        style: TextStyles.arabicTitle.copyWith(
                           fontSize: 24.sp,
-                          height: 1.5,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: palette.onHeader,
                         ),
                       ),
                       Text(
                         '${toArabicDigits('${hijri.year}')} هـ',
                         style: TextStyles.titleLarge.copyWith(
-                          fontWeight: FontWeight.w700,
                           color: muted,
+                          fontFeatures: tabular,
                         ),
                       ),
                     ],
@@ -144,18 +138,21 @@ class _TodayHero extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 14.h),
-            Container(height: 1, color: Colors.white.withValues(alpha: 0.12)),
-            SizedBox(height: 12.h),
+            SizedBox(height: AppSpacing.s3.h),
+            Container(
+              height: 1,
+              color: palette.onHeaderMuted.withValues(alpha: 0.24),
+            ),
+            SizedBox(height: AppSpacing.s3.h),
             Row(
               children: [
                 Icon(Icons.wb_sunny_outlined, size: 16.r, color: muted),
-                SizedBox(width: 8.w),
+                SizedBox(width: AppSpacing.s2.w),
                 Expanded(
                   child: Text(
                     formatGregorianArabic(today.gregorian),
-                    style: TextStyles.titleSmall.copyWith(
-                      fontWeight: FontWeight.w600,
+                    style: TextStyles.bodyMedium.copyWith(
+                      fontSize: 13.sp,
                       color: muted,
                     ),
                   ),
@@ -176,42 +173,9 @@ class _TodayFailure extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    return HeroSurface(
-      radius: 24.r,
-      showImage: false,
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'تعذر جلب تاريخ اليوم',
-                  style: TextStyles.titleMedium.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  message,
-                  style: TextStyles.caption.copyWith(
-                    color: Colors.white.withValues(alpha: 0.72),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(width: 12.w),
-          AppIconButton(
-            tooltip: 'إعادة المحاولة',
-            icon: Icons.refresh_rounded,
-            variant: AppIconButtonVariant.glass,
-            onPressed: onRetry,
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => CalendarCardError(
+    title: 'تعذر جلب تاريخ اليوم',
+    message: message,
+    onRetry: onRetry,
+  );
 }

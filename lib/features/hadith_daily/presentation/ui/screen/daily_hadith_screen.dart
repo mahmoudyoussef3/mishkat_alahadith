@@ -121,15 +121,22 @@ class _ExplainedHadithView extends StatelessWidget {
     final ids = hadith.categories ?? const <String>[];
     if (state is! CategoriesLoaded) return const [];
     final byId = {for (final c in state.categories) c.id: c};
-    return [for (final id in ids) if (byId[id] case final category?) category];
+    return [
+      for (final id in ids)
+        if (byId[id] case final category?) category,
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
     final grade = hadith.grade?.trim();
     final id = _id;
+    final link = id == null ? null : HadithLink.build(id);
 
-    return BlocListener<HadithByCategoryDetailsCubit, HadithByCategoryDetailsState>(
+    return BlocListener<
+      HadithByCategoryDetailsCubit,
+      HadithByCategoryDetailsState
+    >(
       listener: (context, state) {
         if (state is HadithByCategoryDetailsLoaded) {
           Navigator.of(context).pushNamed(
@@ -224,17 +231,12 @@ class _ExplainedHadithView extends StatelessWidget {
                                   label: 'نسخ',
                                   onTap: () => copyHadithText(context, _text),
                                 ),
-                                HadithCardAction(
-                                  icon: Icons.share_rounded,
-                                  label: 'مشاركة',
-                                  onTap:
-                                      () => shareHadithText(
-                                        context,
-                                        text: _text,
-                                        source: _attribution,
-                                        hadithId: id,
-                                      ),
-                                ),
+                                if (link != null)
+                                  HadithCardAction(
+                                    icon: Icons.share_rounded,
+                                    label: 'مشاركة',
+                                    onTap: () => shareHadithLink(context, link),
+                                  ),
                                 HadithCardAction(
                                   icon: Icons.image_outlined,
                                   label: 'بطاقة',
@@ -243,10 +245,7 @@ class _ExplainedHadithView extends StatelessWidget {
                                         context,
                                         text: _text,
                                         source: _attribution,
-                                        deepLink:
-                                            id == null
-                                                ? null
-                                                : HadithLink.build(id)?.toString(),
+                                        deepLink: link?.toString(),
                                       ),
                                 ),
                                 // Read aloud is disabled for now; uncomment
@@ -270,6 +269,7 @@ class _ExplainedHadithView extends StatelessWidget {
                           children: [
                             SizedBox(height: 20.h),
                             HadithCategoriesSection(categories: topics),
+                            SizedBox(height: 24.h),
                             BlocSelector<
                               HadithByCategoryDetailsCubit,
                               HadithByCategoryDetailsState,
@@ -283,9 +283,32 @@ class _ExplainedHadithView extends StatelessWidget {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
                                     children: [
-                                      for (final topic in topics.take(2)) ...[
-                                        SizedBox(height: 20.h),
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Semantics(
+                                              header: true,
+                                              child: Text(
+                                                'أحاديث مشابهة',
+                                                style: TextStyles.sectionTitle,
+                                              ),
+                                            ),
+                                          ),
+                                          if (opening)
+                                            SizedBox.square(
+                                              dimension: 18.r,
+                                              child:
+                                                  const CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                    semanticsLabel:
+                                                        'جارٍ فتح الحديث',
+                                                  ),
+                                            ),
+                                        ],
+                                      ),
+                                      for (final topic in topics.take(2))
                                         SimilarAhadithSection(
+                                          key: ValueKey(topic.id),
                                           category: topic,
                                           excludeId: id,
                                           busy: opening,
@@ -296,7 +319,6 @@ class _ExplainedHadithView extends StatelessWidget {
                                                   >()
                                                   .fetchById(similar.id),
                                         ),
-                                      ],
                                     ],
                                   ),
                             ),

@@ -4,6 +4,7 @@ import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
 import 'package:mishkat_almasabih/features/prayer_timetable/presentation/logic/ramadan_timetable/ramadan_timetable_cubit.dart';
@@ -46,39 +47,44 @@ class RamadanSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     final timetable = state.timetable;
-    final muted = Colors.white.withValues(alpha: 0.75);
+    final muted = palette.onHeaderMuted;
     final status = _status;
 
     return HeroSurface(
-      radius: 24.r,
-      padding: EdgeInsets.all(18.r),
-      imageOpacity: 0.24,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(Icons.nightlight_round, color: palette.goldBright, size: 22.r),
-              SizedBox(width: 8.w),
+              Icon(
+                Icons.nightlight_outlined,
+                color: palette.onHeaderMuted,
+                size: AppSizes.icon.r,
+              ),
+              SizedBox(width: AppSpacing.s2.w),
               Expanded(
                 child: Text(
                   'رمضان ${toArabicDigits('${timetable.hijriYear}')} هـ',
-                  style: TextStyles.arabicTitle.copyWith(color: Colors.white),
+                  style: TextStyles.arabicTitle.copyWith(
+                    color: palette.onHeader,
+                  ),
                 ),
               ),
             ],
           ),
           if (status != null) ...[
-            SizedBox(height: 4.h),
+            SizedBox(height: AppSpacing.s1.h),
             Text(
               status,
               style: TextStyles.titleSmall.copyWith(
-                color: palette.goldBright,
-                fontWeight: FontWeight.w700,
+                color: palette.onHeader,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
-          SizedBox(height: 14.h),
+          SizedBox(height: AppSpacing.s4.h),
+          Divider(height: 1, color: palette.onHeader.withValues(alpha: 0.24)),
+          SizedBox(height: AppSpacing.s3.h),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -117,21 +123,24 @@ class _Stat extends StatelessWidget {
   final Color muted;
 
   @override
-  Widget build(BuildContext context) => Expanded(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: TextStyles.caption.copyWith(color: muted)),
-        SizedBox(height: 2.h),
-        Text(
-          value,
-          style: TextStyles.bodySmall.copyWith(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-            height: 1.5,
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: TextStyles.caption.copyWith(color: muted)),
+          SizedBox(height: 2.h),
+          Text(
+            value,
+            style: TextStyles.bodySmall.copyWith(
+              color: palette.onHeader,
+              fontWeight: FontWeight.w600,
+              height: 1.5,
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

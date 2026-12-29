@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
@@ -20,7 +21,10 @@ class AsmaNamesGrid extends StatelessWidget {
     return BlocBuilder<AsmaHomeCubit, AsmaHomeState>(
       builder:
           (context, state) => switch (state) {
-            AsmaHomeLoading() => UmmahLoadingSliver(count: 4, itemHeight: 104.h),
+            AsmaHomeLoading() => UmmahLoadingSliver(
+              count: 4,
+              itemHeight: 104.h,
+            ),
             AsmaHomeFailure(:final message) => UmmahErrorSliver(
               message: message,
               onRetry: context.read<AsmaHomeCubit>().load,
@@ -39,12 +43,14 @@ class AsmaNamesGrid extends StatelessWidget {
                   ),
                 ),
                 SliverPadding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.gutter.w,
+                  ),
                   sliver: SliverGrid.builder(
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 3,
-                      mainAxisSpacing: 10.h,
-                      crossAxisSpacing: 10.w,
+                      mainAxisSpacing: AppSpacing.s2.h,
+                      crossAxisSpacing: AppSpacing.s2.w,
                       mainAxisExtent: 112.h,
                     ),
                     itemCount: asma.names.length,
@@ -78,16 +84,19 @@ class _NameCell extends StatelessWidget {
       excludeSemantics: true,
       child: UmmahCard(
         onTap: onTap,
-        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.s2.w,
+          vertical: AppSpacing.s2.h,
+        ),
         child: Column(
           children: [
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: Text(
                 toArabicDigits('${name.number}'),
-                style: TextStyles.labelSmall.copyWith(
-                  color: palette.goldInk,
-                  fontWeight: FontWeight.w800,
+                style: TextStyles.caption.copyWith(
+                  color: palette.gray,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ),
@@ -100,7 +109,7 @@ class _NameCell extends StatelessWidget {
                     maxLines: 1,
                     style: TextStyles.arabicTitle.copyWith(
                       fontSize: 22.sp,
-                      color: palette.purpleText,
+                      color: palette.primaryText,
                     ),
                   ),
                 ),
@@ -112,10 +121,7 @@ class _NameCell extends StatelessWidget {
               textDirection: TextDirection.ltr,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyles.caption.copyWith(
-                fontSize: 11.sp,
-                color: palette.secondaryText,
-              ),
+              style: TextStyles.caption.copyWith(color: palette.secondaryText),
             ),
           ],
         ),

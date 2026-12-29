@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 /// One labelled fact about where a hadith comes from.
@@ -21,6 +22,7 @@ class HadithSourceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final visible = rows.where((row) => row.value.trim().isNotEmpty).toList();
     if (visible.isEmpty) return const SizedBox.shrink();
 
@@ -31,23 +33,16 @@ class HadithSourceCard extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 4.w),
           child: Text(
             'المصدر',
-            style: TextStyles.caption.copyWith(
-              fontSize: 13.sp,
-              fontWeight: FontWeight.w700,
-            ),
+            style: TextStyles.caption.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
         SizedBox(height: 8.h),
-        Container(
-          decoration: BoxDecoration(
-            color: ColorsManager.cardBackground,
-            borderRadius: BorderRadius.circular(20.r),
-            border: Border.all(color: ColorsManager.border),
-          ),
+        DecoratedBox(
+          decoration: AppSurfaces.card(palette, shadow: false),
           child: Column(
             children: [
               for (var i = 0; i < visible.length; i++) ...[
-                if (i > 0) Divider(height: 1, color: ColorsManager.lightGray),
+                if (i > 0) Divider(height: 1, color: palette.border),
                 Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: 16.w,
@@ -59,21 +54,25 @@ class HadithSourceCard extends StatelessWidget {
                       Icon(
                         visible[i].icon,
                         size: 20.r,
-                        color: ColorsManager.purpleText,
+                        color: palette.secondaryText,
                       ),
                       SizedBox(width: 12.w),
                       SizedBox(
-                        width: 96.w,
+                        width: 88.w,
                         child: Text(
                           visible[i].label,
-                          style: TextStyles.caption.copyWith(fontSize: 13.sp),
+                          style: TextStyles.bodyMedium.copyWith(
+                            color: palette.gray,
+                          ),
                         ),
                       ),
+                      SizedBox(width: 12.w),
                       Expanded(
                         child: Text(
                           visible[i].value,
-                          style: TextStyles.titleSmall.copyWith(
-                            fontWeight: FontWeight.w700,
+                          style: TextStyles.bodyMedium.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: palette.primaryText,
                           ),
                         ),
                       ),

@@ -85,8 +85,8 @@ class ListenHistory {
 
 /// How the listener likes to listen; kept on the device.
 class ListenPreferences {
-  /// Mishary Rashid Alafasy, the API's first reciter.
-  static const int defaultReciterId = 1;
+  /// The stable catalog ID for the Murattal edition of Muhammad Siddiq Al-Minshawi.
+  static const int defaultReciterId = 676151042;
 
   final int reciterId;
   final ListenMode mode;
@@ -154,18 +154,12 @@ class ListenPreferences {
 /// How the verse-by-verse reader shows a surah; kept on the device.
 class ReadingPreferences {
   final QuranScript script;
-  final QuranTranslation translation;
-  final bool showTranslation;
-  final bool showTransliteration;
 
   /// Multiplies the Arabic text size, 0.8‥1.6.
   final double arabicScale;
 
   const ReadingPreferences({
     this.script = QuranScript.tajweed,
-    this.translation = QuranTranslation.sahihInternational,
-    this.showTranslation = true,
-    this.showTransliteration = false,
     this.arabicScale = 1.0,
   });
 
@@ -173,37 +167,23 @@ class ReadingPreferences {
   static const double minScale = 0.8;
   static const double maxScale = 1.6;
 
-  ReadingPreferences copyWith({
-    QuranScript? script,
-    QuranTranslation? translation,
-    bool? showTranslation,
-    bool? showTransliteration,
-    double? arabicScale,
-  }) => ReadingPreferences(
-    script: script ?? this.script,
-    translation: translation ?? this.translation,
-    showTranslation: showTranslation ?? this.showTranslation,
-    showTransliteration: showTransliteration ?? this.showTransliteration,
-    arabicScale: (arabicScale ?? this.arabicScale).clamp(minScale, maxScale),
-  );
+  ReadingPreferences copyWith({QuranScript? script, double? arabicScale}) =>
+      ReadingPreferences(
+        script: script ?? this.script,
+        arabicScale: (arabicScale ?? this.arabicScale).clamp(
+          minScale,
+          maxScale,
+        ),
+      );
 
   @override
   bool operator ==(Object other) =>
       other is ReadingPreferences &&
       other.script == script &&
-      other.translation == translation &&
-      other.showTranslation == showTranslation &&
-      other.showTransliteration == showTransliteration &&
       other.arabicScale == arabicScale;
 
   @override
-  int get hashCode => Object.hash(
-    script,
-    translation,
-    showTranslation,
-    showTransliteration,
-    arabicScale,
-  );
+  int get hashCode => Object.hash(script, arabicScale);
 }
 
 /// What the player is doing.

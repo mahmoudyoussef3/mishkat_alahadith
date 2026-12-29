@@ -111,3 +111,23 @@ String formatArabicHijriDate(DateTime date) {
     '${hijri.hDay} ${hijri.getLongMonthName()} ${hijri.hYear}',
   );
 }
+
+/// One letter for the weekday, as printed on Arabic calendars and week
+/// strips: Monday "ن", Tuesday "ث", Wednesday "ر", Thursday "خ", Friday "ج",
+/// Saturday "س", Sunday "ح".
+String arabicWeekdayInitial(DateTime date) =>
+    const ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح'][date.weekday - 1];
+
+/// A length of time as a clock with Arabic-Indic digits: 18 s → "٠:١٨",
+/// 4 min 5 s → "٤:٠٥", 1 h 2 min 3 s → "١:٠٢:٠٣".
+String formatArabicClockDuration(Duration duration) {
+  final total = duration.isNegative ? 0 : duration.inSeconds;
+  final hours = total ~/ 3600;
+  final minutes = (total % 3600) ~/ 60;
+  final seconds = (total % 60).toString().padLeft(2, '0');
+  final text =
+      hours > 0
+          ? '$hours:${minutes.toString().padLeft(2, '0')}:$seconds'
+          : '$minutes:$seconds';
+  return toArabicDigits(text);
+}

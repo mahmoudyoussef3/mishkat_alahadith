@@ -3,12 +3,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
-import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
+import 'package:mishkat_almasabih/core/widgets/ummah/ummah_search_field.dart';
+import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
+import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/common/quran_sheet.dart';
 
 import '../../../../domain/entities/hub_catalog.dart';
+import '../../../../domain/services/surah_filter.dart';
 import '../../../logic/catalog/quran_hub_cubits.dart';
 import '../../../logic/common/hub_load.dart';
 import '../../../logic/listen/quran_listen_cubit.dart';
@@ -21,7 +24,6 @@ Future<void> _sheet(BuildContext context, WidgetBuilder builder) {
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: AppPaletteOverride.of(context).secondaryBackground,
     builder:
         (sheetContext) => MultiBlocProvider(
           providers: [
@@ -40,8 +42,22 @@ Future<void> _sheet(BuildContext context, WidgetBuilder builder) {
 Future<void> showListenQueueSheet(BuildContext context) =>
     _sheet(context, (context) => const _QueueSheet());
 
-class _QueueSheet extends StatelessWidget {
+class _QueueSheet extends StatefulWidget {
   const _QueueSheet();
+
+  @override
+  State<_QueueSheet> createState() => _QueueSheetState();
+}
+
+class _QueueSheetState extends State<_QueueSheet> {
+  final _search = TextEditingController();
+  String _filter = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,65 +75,69 @@ class _QueueSheet extends StatelessWidget {
       );
     }
     final queue = state.queue;
+    final matching =
+        catalog == null
+            ? null
+            : {for (final s in filterSurahs(catalog.surahs, _filter)) s.number};
+    final entries = [
+      for (var i = 0; i < queue.surahs.length; i++)
+        if (matching == null || matching.contains(queue.surahs[i]))
+          (index: i, number: queue.surahs[i]),
+    ];
     return DraggableScrollableSheet(
       expand: false,
-      initialChildSize: 0.7,
-      maxChildSize: 0.92,
+      initialChildSize: 0.8,
+      maxChildSize: 0.95,
       builder:
           (context, controller) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 10.h),
-                child: Text(
-                  state.followsAyahs
-                      ? 'آيات ${state.currentTrack.surahTitle}'
-                      : 'قائمة التشغيل · ${toArabicDigits('${queue.surahs.length}')} سورة',
-                  style: TextStyles.titleLarge.copyWith(
-                    color: palette.primaryText,
-                    fontWeight: FontWeight.w800,
-                  ),
+                padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    QuranSheetHeader(
+                      title: 'سور القرآن الكريم',
+                      subtitle:
+                          '${toArabicDigits('${queue.surahs.length}')} سورة · اختر سورة لتشغيلها',
+                    ),
+                    if (catalog != null) ...[
+                      SizedBox(height: 12.h),
+                      UmmahSearchField(
+                        controller: _search,
+                        hint: 'ابحث باسم السورة أو رقمها',
+                        onChanged: (value) => setState(() => _filter = value),
+                      ),
+                    ],
+                  ],
                 ),
               ),
               Expanded(
                 child:
-                    state.followsAyahs
-                        ? ListView.builder(
-                          controller: controller,
-                          padding: EdgeInsets.symmetric(horizontal: 16.w),
-                          itemCount: state.tracks.length,
-                          itemBuilder: (context, index) {
-                            final ayah = state.tracks[index].ayah ?? index + 1;
-                            final current = index == state.trackIndex;
-                            return UmmahListTile(
-                              selected: current,
-                              onTap:
-                                  () => context
-                                      .read<QuranListenCubit>()
-                                      .playTrack(index),
-                              leading: UmmahNumberBadge(
-                                number: ayah,
-                                active: current,
-                              ),
-                              title: ayahLabel(ayah),
-                            );
-                          },
+                    entries.isEmpty
+                        ? const StateMessage(
+                          icon: Icons.search_off_rounded,
+                          title: 'لا توجد سورة بهذا الاسم',
+                          subtitle: 'جرّب البحث بكلمة أخرى أو برقم السورة',
                         )
                         : ListView.builder(
                           controller: controller,
-                          padding: EdgeInsets.symmetric(horizontal: 16.w),
-                          itemCount: queue.surahs.length,
-                          itemBuilder: (context, index) {
-                            final number = queue.surahs[index];
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
+                          itemCount: entries.length,
+                          itemBuilder: (context, i) {
+                            final number = entries[i].number;
                             final surah = catalog?.surah(number);
-                            final current = index == queue.position;
+                            final current = entries[i].index == queue.position;
                             return UmmahListTile(
                               selected: current,
                               onTap: () {
                                 Navigator.of(context).pop();
                                 context.read<QuranListenCubit>().jumpTo(number);
                               },
-                              leading: UmmahNumberBadge(
+                              leading: HubNumberBadge(
                                 number: number,
                                 active: current,
                               ),
@@ -127,6 +147,15 @@ class _QueueSheet extends StatelessWidget {
                                       : 'سورة ${surah.nameArabic}',
                               subtitle:
                                   surah == null ? null : surahSubtitle(surah),
+                              trailing:
+                                  current
+                                      ? Icon(
+                                        state.isPlaying
+                                            ? Icons.graphic_eq_rounded
+                                            : Icons.play_arrow_rounded,
+                                        color: palette.purpleText,
+                                      )
+                                      : null,
                             );
                           },
                         ),
@@ -148,7 +177,6 @@ class _SleepSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
     final cubit = context.read<QuranListenCubit>();
     final endsAt = cubit.sleepEndsAt;
     return SafeArea(
@@ -158,20 +186,14 @@ class _SleepSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'مؤقت النوم',
-              style: TextStyles.titleLarge.copyWith(
-                color: palette.primaryText,
-                fontWeight: FontWeight.w800,
-              ),
+            QuranSheetHeader(
+              title: 'مؤقت النوم',
+              subtitle:
+                  endsAt == null
+                      ? 'يوقف التلاوة تلقائياً بعد المدة التي تختارها'
+                      : 'تتوقف التلاوة بعد ${toArabicDigits('${endsAt.difference(DateTime.now()).inMinutes + 1}')} دقيقة تقريباً',
             ),
-            Text(
-              endsAt == null
-                  ? 'يوقف التلاوة تلقائياً بعد المدة التي تختارها'
-                  : 'تتوقف التلاوة بعد ${toArabicDigits('${endsAt.difference(DateTime.now()).inMinutes + 1}')} دقيقة تقريباً',
-              style: TextStyles.caption.copyWith(color: palette.secondaryText),
-            ),
-            SizedBox(height: 14.h),
+            SizedBox(height: 16.h),
             Wrap(
               spacing: 8.w,
               runSpacing: 8.h,
@@ -244,7 +266,7 @@ class _ReciterSheet extends StatelessWidget {
                       reciter.id == selected
                           ? Icon(
                             Icons.check_circle_rounded,
-                            color: palette.primaryPurple,
+                            color: palette.purpleText,
                           )
                           : null,
                 );
@@ -254,7 +276,10 @@ class _ReciterSheet extends StatelessWidget {
               message: message,
               onRetry: context.read<QuranCatalogCubit>().load,
             ),
-            HubLoading() => const Center(child: CircularProgressIndicator()),
+            HubLoading() => SingleChildScrollView(
+              controller: controller,
+              child: const UmmahLoadingList(),
+            ),
           },
     );
   }

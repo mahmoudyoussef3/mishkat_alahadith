@@ -8,24 +8,32 @@ import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import '../../../domain/entities/hub_catalog.dart';
 import '../../logic/listen/quran_listen_cubit.dart';
 import 'hub_visuals.dart';
+import 'surah_download_button.dart';
 
 /// What can be done with a surah from its row's menu.
-enum SurahAction { play, read, tafsir, words, reciters, favorite }
+enum SurahAction { play, read, tafsir, reciters, favorite }
 
 /// A surah row as on Quranify: a numbered square (an equaliser while it
-/// plays), the Arabic name over the English name and its meaning, and a
-/// menu. Watches only whether this surah plays and is a favourite.
+/// plays), the Arabic name over where it was revealed and its length, and
+/// a menu. Watches only whether this surah plays and is a favourite.
 class HubSurahTile extends StatelessWidget {
   const HubSurahTile({
     super.key,
     required this.surah,
     required this.onTap,
     required this.onAction,
+    this.quickAction,
+    this.reciter,
   });
 
   final HubSurah surah;
   final VoidCallback onTap;
   final ValueChanged<SurahAction> onAction;
+  final SurahAction? quickAction;
+
+  /// Who the row plays the surah by: offered for download when given and
+  /// recorded whole.
+  final HubReciter? reciter;
 
   @override
   Widget build(BuildContext context) {
@@ -39,13 +47,13 @@ class HubSurahTile extends StatelessWidget {
     return UmmahListTile(
       onTap: onTap,
       selected: playing,
-      leading: UmmahNumberBadge(number: surah.number, active: playing),
+      leading: HubNumberBadge(number: surah.number, active: playing),
       title: 'سورة ${surah.nameArabic}',
-      titleStyle: TextStyles.titleSmall.copyWith(
+      titleStyle: TextStyles.arabicTitle.copyWith(
+        fontSize: 18.sp,
         color: palette.primaryText,
-        fontWeight: FontWeight.w800,
       ),
-      subtitle: '${surahSubtitle(surah)} · ${surah.nameEnglish}',
+      subtitle: surahSubtitle(surah),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -58,17 +66,34 @@ class HubSurahTile extends StatelessWidget {
                 color: palette.primaryGold,
               ),
             ),
+          if (quickAction == SurahAction.play)
+            IconButton(
+              tooltip: 'استماع',
+              color: palette.purpleText,
+              onPressed: () => onAction(SurahAction.play),
+              icon: const Icon(Icons.play_circle_outline_rounded),
+            ),
+          if (reciter case final reciter? when reciter.supportsSurahAudio)
+            SurahDownloadButton(surah: surah.number, reciter: reciter),
           PopupMenuButton<SurahAction>(
             tooltip: 'خيارات السورة',
             icon: Icon(Icons.more_horiz_rounded, color: palette.secondaryText),
             onSelected: onAction,
             itemBuilder:
                 (_) => [
-                  _item(SurahAction.play, Icons.play_arrow_rounded, 'استماع'),
-                  _item(SurahAction.read, Icons.chrome_reader_mode_rounded, 'قراءة مع الترجمة'),
+                  if (quickAction != SurahAction.play)
+                    _item(SurahAction.play, Icons.play_arrow_rounded, 'استماع'),
+                  _item(
+                    SurahAction.read,
+                    Icons.chrome_reader_mode_rounded,
+                    'قراءة',
+                  ),
                   _item(SurahAction.tafsir, Icons.menu_book_rounded, 'التفسير'),
-                  _item(SurahAction.words, Icons.translate_rounded, 'كلمة بكلمة'),
-                  _item(SurahAction.reciters, Icons.record_voice_over_rounded, 'كل القرّاء'),
+                  _item(
+                    SurahAction.reciters,
+                    Icons.record_voice_over_rounded,
+                    'كل القرّاء',
+                  ),
                   _item(
                     SurahAction.favorite,
                     favorite ? Icons.star_outline_rounded : Icons.star_rounded,
@@ -88,7 +113,7 @@ class HubSurahTile extends StatelessWidget {
   ) => PopupMenuItem(
     value: action,
     child: Row(
-      children: [Icon(icon, size: 20), const SizedBox(width: 10), Text(label)],
+      children: [Icon(icon, size: 20), const SizedBox(width: 12), Text(label)],
     ),
   );
 }

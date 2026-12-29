@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
+import 'package:mishkat_almasabih/core/widgets/loading_progress_indicator.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/features/azkar/presentation/logic/azkar_reader/azkar_reader_cubit.dart';
@@ -52,16 +54,18 @@ class _AzkarReaderScreenState extends State<AzkarReaderScreen> {
   GlobalKey _keyFor(int zikrId) => _cardKeys.putIfAbsent(zikrId, GlobalKey.new);
 
   void _bringIntoView(int zikrId) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final card = _cardKeys[zikrId]?.currentContext;
-      if (!mounted || card == null) return;
-      Scrollable.ensureVisible(
-        card,
-        alignment: 0.04,
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeOutCubic,
-      );
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollTo(zikrId));
+  }
+
+  void _scrollTo(int zikrId) {
+    final card = _cardKeys[zikrId]?.currentContext;
+    if (!mounted || card == null) return;
+    Scrollable.ensureVisible(
+      card,
+      alignment: 0.04,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   @override
@@ -69,7 +73,7 @@ class _AzkarReaderScreenState extends State<AzkarReaderScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: ColorsManager.secondaryBackground,
+        backgroundColor: AppPaletteOverride.of(context).secondaryBackground,
         body: MultiBlocListener(
           listeners: [
             BlocListener<AzkarReaderCubit, AzkarReaderState>(
@@ -119,9 +123,7 @@ class _AzkarReaderScreenState extends State<AzkarReaderScreen> {
                       previous.settings != current.settings)),
       builder:
           (context, state) => switch (state) {
-            AzkarReaderLoading() => const Center(
-              child: CircularProgressIndicator(),
-            ),
+            AzkarReaderLoading() => loadingProgressIndicator(),
             AzkarReaderFailure(:final message) => Center(
               child: StateMessage.error(
                 message: message,
@@ -135,20 +137,35 @@ class _AzkarReaderScreenState extends State<AzkarReaderScreen> {
             AzkarReaderLoaded(:final category, :final settings) =>
               SingleChildScrollView(
                 controller: _scroll,
-                padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 24.h),
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.gutter.w,
+                  AppSpacing.s2.h,
+                  AppSpacing.gutter.w,
+                  AppSpacing.s6.h,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     AzkarChapterIntro(category: category),
                     for (final (index, zikr) in category.azkar.indexed)
                       Padding(
-                        padding: EdgeInsets.only(bottom: 12.h),
+                        padding: EdgeInsets.only(bottom: AppSpacing.s4.h),
                         child: ZikrCard(
                           key: _keyFor(zikr.id),
                           category: category,
                           zikr: zikr,
                           position: index + 1,
                           settings: settings,
+                          onPrevious:
+                              index == 0
+                                  ? null
+                                  : () =>
+                                      _scrollTo(category.azkar[index - 1].id),
+                          onNext:
+                              index == category.azkar.length - 1
+                                  ? null
+                                  : () =>
+                                      _scrollTo(category.azkar[index + 1].id),
                         ),
                       ),
                     const AzkarCompletionCard(),

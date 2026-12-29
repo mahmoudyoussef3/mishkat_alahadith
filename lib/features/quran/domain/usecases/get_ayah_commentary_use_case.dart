@@ -6,7 +6,7 @@ import '../entities/quran_metrics.dart';
 import '../entities/recitation_settings.dart';
 import '../repos/quran_cloud_repo.dart';
 
-/// The reader's tafsir and translation of one ayah, in one request.
+/// The reader's tafsir of one ayah.
 class GetAyahCommentaryUseCase {
   final QuranCloudRepo _repo;
 
@@ -30,24 +30,20 @@ class GetAyahCommentaryUseCase {
     };
   }
 
-  /// Sorts [texts] into the tafsir and translation [settings] asked for.
+  /// Picks from [texts] the passage of the tafsir [settings] asked for.
   static AyahCommentary commentaryOf(
     int ayahId,
     Iterable<EditionText> texts,
     CommentarySettings settings,
   ) {
-    EditionText? find(String? id) =>
-        id == null
-            ? null
-            : texts
-                .where(
-                  (t) => t.edition.identifier == id && t.text.trim().isNotEmpty,
-                )
-                .firstOrNull;
-    return AyahCommentary(
-      ayahId: ayahId,
-      tafsir: find(settings.tafsirId),
-      translation: find(settings.translationId),
-    );
+    final tafsir =
+        texts
+            .where(
+              (t) =>
+                  t.edition.identifier == settings.tafsirId &&
+                  t.text.trim().isNotEmpty,
+            )
+            .firstOrNull;
+    return AyahCommentary(ayahId: ayahId, tafsir: tafsir);
   }
 }

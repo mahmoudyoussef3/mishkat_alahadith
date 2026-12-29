@@ -79,7 +79,7 @@ class _CopyAction extends StatelessWidget {
       builder:
           (context, name) => AppIconButton(
             tooltip: 'نسخ الاسم',
-            icon: Icons.copy_rounded,
+            icon: Icons.copy_outlined,
             onPressed:
                 name == null
                     ? null
@@ -99,7 +99,7 @@ class _ShareAction extends StatelessWidget {
       builder:
           (context, name) => AppIconButton(
             tooltip: 'مشاركة الاسم',
-            icon: Icons.share_rounded,
+            icon: Icons.share_outlined,
             onPressed: name == null ? null : () => _share(context, name),
           ),
     );

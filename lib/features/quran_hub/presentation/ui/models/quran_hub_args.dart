@@ -7,15 +7,6 @@ class ReciterArgs {
   const ReciterArgs(this.reciterId);
 }
 
-class SurahReaderArgs {
-  final int surahNumber;
-
-  /// The ayah to scroll to and mark.
-  final int? startAyah;
-
-  const SurahReaderArgs(this.surahNumber, {this.startAyah});
-}
-
 class AyahStudyArgs {
   final int surah;
   final int ayah;
@@ -33,12 +24,6 @@ class JuzArgs {
   final int juz;
 
   const JuzArgs(this.juz);
-}
-
-class MushafPageArgs {
-  final int page;
-
-  const MushafPageArgs(this.page);
 }
 
 class SurahStudyArgs {

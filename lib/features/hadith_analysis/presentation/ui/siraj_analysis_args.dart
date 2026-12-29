@@ -28,7 +28,10 @@ class SirajAnalysisArgs {
 
 /// Opens Siraj's analysis of a hadith. It needs an account, so guests are
 /// asked to sign in instead.
-Future<void> openSirajAnalysis(BuildContext context, SirajAnalysisArgs args) async {
+Future<void> openSirajAnalysis(
+  BuildContext context,
+  SirajAnalysisArgs args,
+) async {
   final signedIn = await context.read<SessionCubit>().checkSession();
   if (!context.mounted) return;
   if (!signedIn) {

@@ -41,10 +41,6 @@ abstract final class UmmahApiEndpoints {
   /// in part: `QuranReflectionCard` (AlQuran Cloud random ayah).
   static const String quranRandom = '/api/quran/random';
 
-  /// NEW — `quran_hub`: search across translations and transliteration.
-  /// ALREADY IMPLEMENTED: `QuranSearchScreen` (Arabic text and tafsir).
-  static const String quranSearch = '/api/quran/search';
-
   /// NEW — `quran_hub`: juz reading list for daily portions. ALREADY
   /// IMPLEMENTED: juz index of the mushaf reader (bundled).
   static String quranJuz(int number) => '/api/quran/juz/$number';
@@ -65,15 +61,6 @@ abstract final class UmmahApiEndpoints {
   /// NEW — `quran_hub`: one ayah from every reciter, to compare them.
   static String quranAyahAudio(int surah, int ayah) =>
       '/api/quran/audio/$surah/$ayah';
-
-  // ── Word by word ─────────────────────────────────────────────────────────
-
-  /// NEW — `quran_hub`: per-word Arabic, transliteration and meaning.
-  static String quranAyahWords(int surah, int ayah) =>
-      '/api/quran/words/$surah/$ayah';
-
-  /// NEW — `quran_hub`: word-by-word study of a whole surah.
-  static String quranSurahWords(int surah) => '/api/quran/words/$surah';
 
   // ── Mutashabihat ─────────────────────────────────────────────────────────
 
@@ -183,9 +170,6 @@ abstract final class UmmahApiEndpoints {
 
   /// NEW — `duas`: dua of the moment.
   static const String duaRandom = '/api/duas/random';
-
-  /// NEW — `duas`.
-  static const String duaSearch = '/api/duas/search';
 
   /// NEW — `duas`.
   static String duaCategory(String category) =>

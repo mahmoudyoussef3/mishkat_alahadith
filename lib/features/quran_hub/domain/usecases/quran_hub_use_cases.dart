@@ -1,5 +1,7 @@
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
 
+import 'package:mishkat_almasabih/features/daily_ayah/domain/usecases/get_daily_ayahs_use_case.dart';
+
 import '../entities/hub_audio.dart';
 import '../entities/hub_catalog.dart';
 import '../entities/hub_reading.dart';
@@ -30,11 +32,33 @@ class GetHubRecitersUseCase {
 }
 
 class GetFeaturedAyahUseCase {
+  final GetDailyAyahsUseCase _getDailyAyahs;
   final QuranHubRepo _repo;
 
-  GetFeaturedAyahUseCase(this._repo);
+  GetFeaturedAyahUseCase(this._getDailyAyahs, this._repo);
 
-  Future<ApiResult<FeaturedAyah>> call() => _repo.getRandomAyah();
+  Future<ApiResult<FeaturedAyah>> call() async {
+    final daily = await _getDailyAyahs(from: DateTime.now(), days: 1);
+    return switch (daily) {
+      ApiFailure(:final failure) => ApiResult.failure(failure),
+      ApiSuccess(:final data) => ApiResult.success(
+        FeaturedAyah(
+          surahNumber: data.single.surah.number,
+          surahNameArabic: data.single.surah.nameArabic,
+          surahNameEnglish: data.single.surah.nameEnglish,
+          verse: HubVerse(
+            verseKey: '${data.single.surah.number}:${data.single.ayah.number}',
+            surahNumber: data.single.surah.number,
+            ayah: data.single.ayah.number,
+            arabic: data.single.ayah.text,
+          ),
+        ),
+      ),
+    };
+  }
+
+  Future<ApiResult<List<ReciterAyahAudio>>> audio(FeaturedAyah ayah) =>
+      _repo.getAyahRecitations(ayah.surahNumber, ayah.verse.ayah);
 }
 
 class GetSurahReadingUseCase {
@@ -45,14 +69,8 @@ class GetSurahReadingUseCase {
   Future<ApiResult<SurahReading>> call(
     int surah, {
     required QuranScript script,
-    required QuranTranslation translation,
     int? reciterId,
-  }) => _repo.getSurahReading(
-    surah,
-    script: script,
-    translation: translation,
-    reciterId: reciterId,
-  );
+  }) => _repo.getSurahReading(surah, script: script, reciterId: reciterId);
 }
 
 class GetAyahDetailUseCase {
@@ -65,28 +83,6 @@ class GetAyahDetailUseCase {
     int ayah, {
     QuranScript script = QuranScript.uthmani,
   }) => _repo.getAyahDetail(surah, ayah, script: script);
-}
-
-/// Verses mentioning a query. A query shorter than [minLength] (after
-/// trimming) is not sent: it would match half the Quran.
-class SearchHubQuranUseCase {
-  static const int minLength = 2;
-
-  final QuranHubRepo _repo;
-
-  SearchHubQuranUseCase(this._repo);
-
-  Future<ApiResult<HubSearchResults>> call(
-    String query, {
-    QuranTranslation? translation,
-    int limit = 50,
-  }) async {
-    final trimmed = query.trim();
-    if (trimmed.length < minLength) {
-      return ApiResult.success(HubSearchResults(query: trimmed, hits: const []));
-    }
-    return _repo.search(trimmed, translation: translation, limit: limit);
-  }
 }
 
 class GetJuzReadingUseCase {
@@ -104,23 +100,6 @@ class GetMushafPageWordsUseCase {
 
   Future<ApiResult<MushafPageWords>> call(int page) =>
       _repo.getMushafPage(page);
-}
-
-class GetAyahWordsUseCase {
-  final QuranHubRepo _repo;
-
-  GetAyahWordsUseCase(this._repo);
-
-  Future<ApiResult<AyahWords>> call(int surah, int ayah) =>
-      _repo.getAyahWords(surah, ayah);
-}
-
-class GetSurahWordsUseCase {
-  final QuranHubRepo _repo;
-
-  GetSurahWordsUseCase(this._repo);
-
-  Future<ApiResult<SurahWords>> call(int surah) => _repo.getSurahWords(surah);
 }
 
 class GetSurahRecitationsUseCase {

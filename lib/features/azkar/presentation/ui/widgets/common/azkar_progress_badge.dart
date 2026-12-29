@@ -27,7 +27,7 @@ class AzkarProgressBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final dimension = size ?? 42.r;
+    final dimension = size ?? 44.r;
     final done = progress.isComplete;
     final fill = done ? palette.success : (background ?? palette.primarySoft);
     final ink =
@@ -59,9 +59,11 @@ class AzkarProgressBadge extends StatelessWidget {
                             padding: EdgeInsets.symmetric(horizontal: 4.w),
                             child: Text(
                               label,
-                              style: TextStyles.titleSmall.copyWith(
-                                fontWeight: FontWeight.w800,
+                              style: TextStyles.chipLabel.copyWith(
                                 color: ink,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
                           ),
@@ -74,7 +76,7 @@ class AzkarProgressBadge extends StatelessWidget {
               value: progress.fraction,
               strokeWidth: 2.5,
               strokeCap: StrokeCap.round,
-              color: palette.goldBright,
+              color: palette.primaryPurple,
               backgroundColor: palette.lightGray,
             ),
         ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/segmented_tabs.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
@@ -152,7 +153,7 @@ class _FormHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.only(top: 20.h, bottom: 10.h),
+      padding: EdgeInsets.only(top: AppSpacing.s6.h, bottom: AppSpacing.s3.h),
       child: Semantics(
         header: true,
         child: Text(
@@ -283,7 +284,7 @@ class _NoAssetsMessage extends StatelessWidget {
       builder: (context, noAssets) {
         if (!noAssets) return const SizedBox.shrink();
         return Padding(
-          padding: EdgeInsets.only(bottom: 10.h),
+          padding: EdgeInsets.only(bottom: AppSpacing.s3.h),
           child: Semantics(
             liveRegion: true,
             child: Text(
@@ -309,13 +310,13 @@ class _CalculateButton extends StatelessWidget {
       selector: (state) => state is ZakatCalculatorLoading,
       builder: (context, loading) {
         return SizedBox(
-          height: 52.h,
+          height: AppSizes.button.h,
           child: FilledButton.icon(
             onPressed: loading ? null : onPressed,
             style: FilledButton.styleFrom(
               backgroundColor: palette.primaryPurple,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16.r),
+                borderRadius: BorderRadius.circular(AppRadius.md.r),
               ),
             ),
             icon:
@@ -327,7 +328,7 @@ class _CalculateButton extends StatelessWidget {
                         color: palette.purpleText,
                       ),
                     )
-                    : const Icon(Icons.calculate_rounded),
+                    : const Icon(Icons.calculate_outlined),
             label: Text(
               loading ? 'جارٍ الحساب…' : 'احسب الزكاة',
               style: TextStyles.buttonText,

@@ -1,4 +1,4 @@
-# 📖 توثيق Home Widget - مشكاة المصابيح
+# 📖 توثيق Home Widget - مشكاة
 
 ## 📋 جدول المحتويات
 
@@ -20,7 +20,7 @@
 
 **Home Widget** (أو App Widget في Android) هو **قطعة تفاعلية صغيرة** تظهر على شاشة الهاتف الرئيسية، تعرض معلومات من التطبيق بدون الحاجة لفتح التطبيق نفسه.
 
-### في تطبيق مشكاة المصابيح:
+### في تطبيق مشكاة:
 
 - ✅ عرض **حديث اليوم** على شاشة الموبايل الرئيسية
 - ✅ تحديث الحديث تلقائيًا عند تغييره في التطبيق
@@ -349,7 +349,7 @@ class HadithWidgetProvider : AppWidgetProvider() {
         android:text="جاري تحميل الحديث..."
         android:textColor="#FFFFFF"
         android:textSize="18sp"
-        android:fontFamily="@font/ya_modernpro_bold"
+        android:fontFamily="@font/cairo_bold"
         android:maxLines="4"
         android:ellipsize="end" />
 
@@ -918,7 +918,7 @@ Flutter → SharedPreferences → Broadcast → Android → Widget → Home Scre
 
 **تم إعداد هذا التوثيق بواسطة:** GitHub Copilot  
 **التاريخ:** 23 فبراير 2026  
-**المشروع:** مشكاة المصابيح - Mishkat Al-Masabih  
+**المشروع:** مشكاة
 
 ---
 

@@ -93,7 +93,7 @@ class _ResultsCount extends StatelessWidget {
                   : arabicCount(result.totalFound, _result),
               style: TextStyles.titleSmall.copyWith(
                 color: palette.primaryText,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),

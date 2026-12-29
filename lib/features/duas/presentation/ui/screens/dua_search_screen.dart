@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_screen.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_search_field.dart';
@@ -14,7 +15,7 @@ import 'package:mishkat_almasabih/features/duas/presentation/ui/helpers/duas_rou
 import 'package:mishkat_almasabih/features/duas/presentation/ui/models/dua_detail_args.dart';
 import 'package:mishkat_almasabih/features/duas/presentation/ui/widgets/dua_tile.dart';
 
-/// Searches the duas as the reader types, in English or Arabic.
+/// Searches the duas' Arabic text as the reader types.
 ///
 /// Needs a [DuaSearchCubit] above it.
 class DuaSearchScreen extends StatefulWidget {
@@ -40,7 +41,7 @@ class _DuaSearchScreenState extends State<DuaSearchScreen> {
       title: 'البحث في الأدعية',
       headerBottom: UmmahSearchField(
         controller: _query,
-        hint: 'مثال: sleep أو اللهم',
+        hint: 'مثال: اللهم',
         autofocus: true,
         onChanged: cubit.onQueryChanged,
         onSubmitted: cubit.search,
@@ -61,9 +62,7 @@ class _SearchResultsSlivers extends StatelessWidget {
           (context, state) => switch (state) {
             DuaSearchIdle() => const UmmahEmptySliver(
               title: 'ابحث في الأدعية',
-              subtitle:
-                  'اكتب كلمة بالإنجليزية من العنوان أو الترجمة، أو كلمة عربية '
-                  'من نص الدعاء',
+              subtitle: 'اكتب كلمة من نص الدعاء',
               icon: Icons.manage_search_rounded,
             ),
             DuaSearchLoading() => UmmahLoadingSliver(itemHeight: 92.h),
@@ -93,18 +92,20 @@ class _ResultsList extends StatelessWidget {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 10.h),
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.gutter.w,
+              AppSpacing.s4.h,
+              AppSpacing.gutter.w,
+              AppSpacing.s2.h,
+            ),
             child: Text(
               arabicCount(results.duas.length, duaNoun),
-              style: TextStyles.caption.copyWith(
-                color: palette.secondaryText,
-                fontWeight: FontWeight.w700,
-              ),
+              style: TextStyles.caption.copyWith(color: palette.gray),
             ),
           ),
         ),
         SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
           sliver: SliverList.builder(
             itemCount: results.duas.length,
             itemBuilder: (context, index) {

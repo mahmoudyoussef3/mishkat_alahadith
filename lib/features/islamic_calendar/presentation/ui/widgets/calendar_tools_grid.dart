@@ -4,7 +4,7 @@ import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 
-/// The calendar's tools as gradient tiles, two to a row.
+/// The calendar's tools as tiles, two to a row.
 class CalendarToolsGrid extends StatelessWidget {
   const CalendarToolsGrid({super.key});
 
@@ -19,21 +19,21 @@ class CalendarToolsGrid extends StatelessWidget {
     _Tool(
       title: 'الأشهر الهجرية',
       subtitle: 'أطوال الشهور ومكانتها',
-      icon: Icons.calendar_view_month_rounded,
+      icon: Icons.calendar_view_month_outlined,
       tint: UmmahTint.emerald,
       route: Routes.islamicCalendarMonths,
     ),
     _Tool(
       title: 'المناسبات الإسلامية',
       subtitle: 'الأعياد والأيام الفاضلة',
-      icon: Icons.celebration_rounded,
+      icon: Icons.celebration_outlined,
       tint: UmmahTint.gold,
       route: Routes.islamicCalendarEvents,
     ),
     _Tool(
       title: 'أطوار القمر',
       subtitle: 'القمر والأهلّة القادمة',
-      icon: Icons.nightlight_round,
+      icon: Icons.nightlight_outlined,
       tint: UmmahTint.ocean,
       route: Routes.islamicCalendarMoon,
     ),

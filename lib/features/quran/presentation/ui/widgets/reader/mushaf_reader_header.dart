@@ -79,7 +79,7 @@ class _PageBookmarkToggle extends StatelessWidget {
               variant:
                   bookmarked
                       ? AppIconButtonVariant.tonal
-                      : AppIconButtonVariant.outlined,
+                      : AppIconButtonVariant.plain,
               onPressed: onPressed,
             ),
           ),
@@ -104,7 +104,7 @@ class _RecitationButton extends StatelessWidget {
             variant:
                 active
                     ? AppIconButtonVariant.tonal
-                    : AppIconButtonVariant.outlined,
+                    : AppIconButtonVariant.plain,
             onPressed: onPressed,
           ),
     );

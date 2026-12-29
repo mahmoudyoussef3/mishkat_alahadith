@@ -1,6 +1,6 @@
 # Testing
 
-This guide describes the testing approach for the Mishkat Al-Ahadith Flutter app.
+This guide describes the testing approach for the مشكاة Flutter app.
 
 ## Test goals
 

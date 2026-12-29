@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 
 class TableCheckboxCell extends StatefulWidget {
   final bool isCompleted;
@@ -27,10 +28,7 @@ class _TableCheckboxCellState extends State<TableCheckboxCell>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
+    _controller = AnimationController(vsync: this, duration: AppMotion.base);
     _scaleAnimation = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.8), weight: 40),
       TweenSequenceItem(tween: Tween(begin: 0.8, end: 1.15), weight: 35),
@@ -53,6 +51,7 @@ class _TableCheckboxCellState extends State<TableCheckboxCell>
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final completed = widget.isCompleted;
     final enabled = widget.enabled;
 
@@ -72,40 +71,30 @@ class _TableCheckboxCellState extends State<TableCheckboxCell>
               );
             },
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeInOut,
-              width: 26.w,
-              height: 26.w,
+              duration: AppMotion.fast,
+              curve: AppMotion.curve,
+              width: 26.r,
+              height: 26.r,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color:
                     completed
-                        ? ColorsManager.success.withOpacity(0.15)
+                        ? palette.successSoft
                         : enabled
-                        ? ColorsManager.lightGray
-                        : ColorsManager.lightGray.withOpacity(0.4),
+                        ? palette.cardBackground
+                        : palette.lightGray,
                 border: Border.all(
                   color:
                       completed
-                          ? ColorsManager.success
+                          ? palette.success
                           : enabled
-                          ? ColorsManager.mediumGray
-                          : ColorsManager.mediumGray.withOpacity(0.4),
-                  width: 2.w,
+                          ? palette.mediumGray
+                          : palette.lightGray,
+                  width: 2,
                 ),
-                boxShadow:
-                    completed
-                        ? [
-                          BoxShadow(
-                            color: ColorsManager.success.withOpacity(0.25),
-                            blurRadius: 8,
-                            spreadRadius: 1,
-                          ),
-                        ]
-                        : null,
               ),
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
+                duration: AppMotion.fast,
                 transitionBuilder: (child, animation) {
                   return ScaleTransition(scale: animation, child: child);
                 },
@@ -114,8 +103,8 @@ class _TableCheckboxCellState extends State<TableCheckboxCell>
                         ? Icon(
                           Icons.check_rounded,
                           key: const ValueKey('check'),
-                          size: 16.sp,
-                          color: ColorsManager.success,
+                          size: 16.r,
+                          color: palette.success,
                         )
                         : SizedBox.shrink(key: const ValueKey('empty')),
               ),
@@ -140,7 +129,7 @@ class TableEmptyCell extends StatelessWidget {
           width: 10.w,
           height: 2.h,
           decoration: BoxDecoration(
-            color: ColorsManager.mediumGray.withOpacity(0.4),
+            color: AppPaletteOverride.of(context).border,
             borderRadius: BorderRadius.circular(1.r),
           ),
         ),

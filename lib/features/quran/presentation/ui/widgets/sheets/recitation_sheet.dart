@@ -56,28 +56,36 @@ class _RecitationSheetContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       controller: controller,
-      padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 24.h),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        16.w,
+        0,
+        16.w,
+        24.h + MediaQuery.viewPaddingOf(context).bottom,
+      ),
       children: [
         const QuranSheetHandle(),
         const QuranSheetHeader(
           title: 'الاستماع إلى التلاوة',
-          subtitle: 'تُظلَّل الآية المتلوّة وتُقلَّب الصفحات معها',
+          subtitle: 'تلاوات حفص .، مع تمييز الآية أثناء الاستماع',
         ),
-        SizedBox(height: 18.h),
-        OutlinedButton.icon(
-          icon: const Icon(Icons.headphones_rounded),
-          label: const Text('فتح مشغّل القرآن'),
-          onPressed: () {
-            final navigator = Navigator.of(context);
-            navigator.pop();
-            navigator.pushNamed(Routes.quranAudio);
-          },
-        ),
-        SizedBox(height: 12.h),
+        SizedBox(height: 16.h),
         const _ReciterGroup(),
-        SizedBox(height: 22.h),
+        SizedBox(height: 16.h),
         const _StartGroup(),
-        SizedBox(height: 22.h),
+        SizedBox(height: 8.h),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            icon: const Icon(Icons.headphones_rounded),
+            label: const Text('فتح مشغّل القرآن'),
+            onPressed: () {
+              final navigator = Navigator.of(context);
+              navigator.pop();
+              navigator.pushNamed(Routes.quranAudio);
+            },
+          ),
+        ),
+        SizedBox(height: 16.h),
         const _PlaybackOptions(),
       ],
     );
@@ -99,10 +107,10 @@ class _ReciterGroup extends StatelessWidget {
           (context, settings) => SettingsGroup(
             title: 'القارئ',
             children: [
-              SettingsTile(
+              _RecitationTile(
                 icon: Icons.record_voice_over_rounded,
                 title: settings.reciterName,
-                subtitle: 'اضغط لاختيار قارئ آخر',
+                actionIcon: Icons.expand_more_rounded,
                 onTap: () => _pickReciter(context, settings.reciterId),
               ),
             ],
@@ -116,7 +124,7 @@ class _ReciterGroup extends StatelessWidget {
       context,
       type: QuranEditionType.recitation,
       selectedId: current,
-      apply: (reciter) => cubit.setReciter(reciter!),
+      apply: cubit.setReciter,
     );
   }
 }
@@ -149,7 +157,7 @@ class _StartGroup extends StatelessWidget {
     >[
       if (info != null)
         (
-          icon: Icons.play_circle_outline_rounded,
+          icon: Icons.auto_stories_outlined,
           title: 'من أول هذه الصفحة',
           subtitle: 'حتى نهاية سورة ${info.openingSurah.nameArabic}',
           request: RecitationFromAyah(info.firstAyahId),
@@ -185,6 +193,12 @@ class _StartGroup extends StatelessWidget {
         ),
     ];
 
+    void start(RecitationRequest request) {
+      final cubit = context.read<QuranRecitationCubit>();
+      Navigator.of(context).pop();
+      cubit.start(request);
+    }
+
     return SettingsGroup(
       title: 'ابدأ الاستماع',
       footer:
@@ -192,23 +206,73 @@ class _StartGroup extends StatelessWidget {
               ? const _Hint('جارٍ تحميل أرباع الأحزاب…')
               : null,
       children: [
-        for (final option in options)
-          SettingsTile(
+        for (final (index, option) in options.indexed)
+          _RecitationTile(
             icon: option.icon,
             title: option.title,
             subtitle: option.subtitle,
-            trailing: Icon(
-              Icons.play_arrow_rounded,
-              size: 22.r,
-              color: AppPaletteOverride.of(context).primaryPurple,
-            ),
-            onTap: () {
-              final cubit = context.read<QuranRecitationCubit>();
-              Navigator.of(context).pop();
-              cubit.start(option.request);
-            },
+            actionIcon:
+                index == 0
+                    ? Icons.play_circle_fill_rounded
+                    : Icons.play_arrow_rounded,
+            emphasized: index == 0,
+            onTap: () => start(option.request),
           ),
       ],
+    );
+  }
+}
+
+class _RecitationTile extends StatelessWidget {
+  const _RecitationTile({
+    required this.icon,
+    required this.title,
+    required this.actionIcon,
+    required this.onTap,
+    this.subtitle,
+    this.emphasized = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final IconData actionIcon;
+  final VoidCallback onTap;
+  final String? subtitle;
+  final bool emphasized;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    return ListTile(
+      onTap: onTap,
+      tileColor: emphasized ? palette.primarySoft : null,
+      minTileHeight: 48,
+      minLeadingWidth: 24.r,
+      horizontalTitleGap: 12.w,
+      minVerticalPadding: 8.h,
+      contentPadding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 0),
+      leading: Icon(icon, color: palette.purpleText, size: 22.r),
+      title: Text(
+        title,
+        style: TextStyles.titleSmall.copyWith(
+          color: emphasized ? palette.purpleText : palette.primaryText,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      subtitle:
+          subtitle == null
+              ? null
+              : Text(
+                subtitle!,
+                style: TextStyles.caption.copyWith(
+                  color: palette.secondaryText,
+                ),
+              ),
+      trailing: Icon(
+        actionIcon,
+        color: palette.purpleText,
+        size: emphasized ? 28.r : 22.r,
+      ),
     );
   }
 }
@@ -224,14 +288,14 @@ Future<void> showRecitationOptions(
         value: cubit,
         child: ListView(
           controller: controller,
-          padding: EdgeInsetsDirectional.fromSTEB(20.w, 0, 20.w, 24.h),
+          padding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 24.h),
           children: [
             const QuranSheetHandle(),
             const QuranSheetHeader(
               title: 'إعدادات التشغيل',
               subtitle: 'سرعة التلاوة والتكرار وجودة الصوت',
             ),
-            SizedBox(height: 18.h),
+            SizedBox(height: 16.h),
             const _PlaybackOptions(),
           ],
         ),
@@ -262,7 +326,7 @@ class _PlaybackOptions extends StatelessWidget {
               onChanged:
                   (i) => _apply(context, cubit.setRepeat(AyahRepeat.values[i])),
             ),
-            SizedBox(height: 6.h),
+            SizedBox(height: 8.h),
             _Hint(ayahRepeatDescription(settings.repeat)),
             SizedBox(height: 20.h),
             const SettingsGroupTitle('سرعة التلاوة'),
@@ -278,7 +342,7 @@ class _PlaybackOptions extends StatelessWidget {
                     cubit.setSpeed(RecitationSpeed.values[i]),
                   ),
             ),
-            SizedBox(height: 22.h),
+            SizedBox(height: 24.h),
             SettingsGroup(
               title: 'خيارات',
               children: [
@@ -340,7 +404,6 @@ class _Hint extends StatelessWidget {
       child: Text(
         text,
         style: TextStyles.caption.copyWith(
-          fontSize: 12.5.sp,
           color: AppPaletteOverride.of(context).secondaryText,
         ),
       ),

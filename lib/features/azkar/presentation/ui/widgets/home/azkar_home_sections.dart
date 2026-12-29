@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/section_header.dart';
 import 'package:mishkat_almasabih/features/azkar/presentation/ui/helpers/azkar_ui_helpers.dart';
@@ -25,12 +25,17 @@ class AzkarHomeSections extends StatelessWidget {
     return SliverMainAxisGroup(
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 0),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.gutter.w,
+            AppSpacing.s6.h,
+            AppSpacing.gutter.w,
+            0,
+          ),
           sliver: const SliverToBoxAdapter(child: AzkarSuggestionCard()),
         ),
         const SliverToBoxAdapter(child: SectionHeader(title: 'أذكار اليوم')),
         SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
           sliver: const SliverToBoxAdapter(child: AzkarDailyGrid()),
         ),
         const SliverToBoxAdapter(child: AzkarFavoritesSection()),
@@ -39,7 +44,12 @@ class AzkarHomeSections extends StatelessWidget {
         ),
         const SliverToBoxAdapter(child: AzkarCollectionFilter()),
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.gutter.w,
+            AppSpacing.s4.h,
+            AppSpacing.gutter.w,
+            0,
+          ),
           sliver: const AzkarCategoryList(),
         ),
         const SliverToBoxAdapter(child: AzkarSourceNote()),
@@ -56,10 +66,15 @@ class AzkarSourceNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = TextStyles.caption.copyWith(
       height: 1.7,
-      color: AppPaletteOverride.of(context).secondaryText,
+      color: AppPaletteOverride.of(context).gray,
     );
     return Padding(
-      padding: EdgeInsets.fromLTRB(28.w, 24.h, 28.w, 0),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.s8.w,
+        AppSpacing.s6.h,
+        AppSpacing.s8.w,
+        0,
+      ),
       child: Column(
         children: [
           Text(
@@ -87,24 +102,30 @@ class AzkarHomeShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return SliverPadding(
-      padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 0),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.gutter.w,
+        AppSpacing.s6.h,
+        AppSpacing.gutter.w,
+        0,
+      ),
       sliver: SliverMainAxisGroup(
         slivers: [
           SliverToBoxAdapter(
             child: Shimmer.fromColors(
-              baseColor: ColorsManager.shimmerBase,
-              highlightColor: ColorsManager.shimmerHighlight,
+              baseColor: palette.shimmerBase,
+              highlightColor: palette.shimmerHighlight,
               child: Container(
                 height: 160.h,
                 decoration: BoxDecoration(
-                  color: ColorsManager.shimmerBase,
-                  borderRadius: BorderRadius.circular(24.r),
+                  color: palette.shimmerBase,
+                  borderRadius: BorderRadius.circular(AppRadius.lg.r),
                 ),
               ),
             ),
           ),
-          SliverToBoxAdapter(child: SizedBox(height: 24.h)),
+          SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s6.h)),
           const AzkarListShimmer(),
         ],
       ),

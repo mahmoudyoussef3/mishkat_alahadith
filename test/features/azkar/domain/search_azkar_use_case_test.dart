@@ -34,19 +34,6 @@ void main() {
     expect(results.categories.single.id, 28);
   });
 
-  test('finds a zikr by its translation, ignoring case', () {
-    final results = search(sampleCatalogEnglish, 'MEANING 96');
-
-    expect(results.hits.single.category.id, 96);
-  });
-
-  test('a query never matches across two fields of one entry', () {
-    // «…لله» ends the Arabic and «Meaning» starts the translation.
-    final results = search(sampleCatalogEnglish, 'وأحيا Meaning');
-
-    expect(results.isEmpty, isTrue);
-  });
-
   test('stops listing hits at the limit but counts them all', () {
     final catalog = [
       AzkarCategory(
@@ -67,8 +54,8 @@ void main() {
   });
 
   test('rebuilds its index for a new catalogue', () {
-    search(sampleCatalog, 'Meaning');
+    expect(search(sampleCatalog, 'النوم').categories, isNotEmpty);
 
-    expect(search(sampleCatalogEnglish, 'Meaning').hits, isNotEmpty);
+    expect(search(const [travel], 'النوم').isEmpty, isTrue);
   });
 }

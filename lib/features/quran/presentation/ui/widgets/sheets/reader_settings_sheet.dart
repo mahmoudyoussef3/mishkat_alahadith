@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/theming/mushaf_palette.dart';
 import 'package:mishkat_almasabih/core/theming/quran_styles.dart';
@@ -68,25 +69,26 @@ class _ReaderSettingsContent extends StatelessWidget {
         return AppPaletteOverride(
           palette: palette,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
+            duration: AppMotion.base,
+            curve: AppMotion.curve,
             color: palette.elevatedSurface,
             child: ListView(
               controller: controller,
-              padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 24.h),
+              padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24.h),
               children: [
                 const QuranSheetHandle(),
                 const QuranSheetHeader(
                   title: 'إعدادات القراءة',
                   subtitle: 'تُحفظ اختياراتك وتُطبَّق كلما فتحت المصحف',
                 ),
-                SizedBox(height: 18.h),
+                SizedBox(height: 16.h),
                 const SettingsGroupTitle('لون الصفحة'),
                 SizedBox(height: 8.h),
                 Row(
                   children: [
                     for (final mode in MushafThemeMode.values) ...[
                       if (mode != MushafThemeMode.values.first)
-                        SizedBox(width: 10.w),
+                        SizedBox(width: 12.w),
                       Expanded(
                         child: _ThemeOption(
                           mode: mode,
@@ -101,7 +103,7 @@ class _ReaderSettingsContent extends StatelessWidget {
                     ],
                   ],
                 ),
-                SizedBox(height: 22.h),
+                SizedBox(height: 24.h),
                 const SettingsGroupTitle('طريقة العرض'),
                 SizedBox(height: 8.h),
                 SegmentedTabs(
@@ -117,7 +119,7 @@ class _ReaderSettingsContent extends StatelessWidget {
                 ),
                 SizedBox(height: 8.h),
                 _Hint(settings.layoutMode.description),
-                SizedBox(height: 22.h),
+                SizedBox(height: 24.h),
                 const SettingsGroupTitle('حجم خط الآيات'),
                 SizedBox(height: 8.h),
                 _FontSizePreview(
@@ -144,7 +146,7 @@ class _ReaderSettingsContent extends StatelessWidget {
                     'الحجم على النص المتدفق ونافذة الآية.',
                   ),
                 ],
-                SizedBox(height: 22.h),
+                SizedBox(height: 24.h),
                 SettingsGroup(
                   title: 'التجويد',
                   children: [
@@ -177,7 +179,7 @@ class _ReaderSettingsContent extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: 22.h),
+                SizedBox(height: 24.h),
                 const TajweedGuideTile(),
                 SizedBox(height: 20.h),
                 FilledButton(
@@ -230,7 +232,6 @@ class _Hint extends StatelessWidget {
       child: Text(
         text,
         style: TextStyles.caption.copyWith(
-          fontSize: 12.5.sp,
           height: 1.6,
           color: AppPaletteOverride.of(context).secondaryText,
         ),
@@ -251,14 +252,15 @@ class _FontSizePreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       decoration: BoxDecoration(
         color: colors.paper,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
         border: Border.all(color: AppPaletteOverride.of(context).border),
       ),
       child: AnimatedSize(
-        duration: const Duration(milliseconds: 180),
+        duration: AppMotion.base,
+        curve: AppMotion.curve,
         alignment: Alignment.topCenter,
         child: Text(
           _sample,
@@ -346,12 +348,13 @@ class _ThemeOption extends StatelessWidget {
         child: Column(
           children: [
             AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
+              duration: AppMotion.fast,
+              curve: AppMotion.curve,
               height: 72.h,
               width: double.infinity,
               decoration: BoxDecoration(
                 color: preview.paper,
-                borderRadius: BorderRadius.circular(16.r),
+                borderRadius: BorderRadius.circular(AppRadius.md.r),
                 border: Border.all(
                   color: selected ? palette.primaryPurple : palette.border,
                   width: selected ? 2 : 1,
@@ -370,18 +373,18 @@ class _ThemeOption extends StatelessWidget {
                   ),
                   if (selected)
                     PositionedDirectional(
-                      top: 6.r,
-                      start: 6.r,
+                      top: 8.r,
+                      start: 8.r,
                       child: Container(
-                        width: 18.r,
-                        height: 18.r,
+                        width: 20.r,
+                        height: 20.r,
                         decoration: BoxDecoration(
                           color: palette.primaryPurple,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           Icons.check_rounded,
-                          size: 13.r,
+                          size: 14.r,
                           color: ColorsManager.white,
                         ),
                       ),
@@ -393,12 +396,11 @@ class _ThemeOption extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(look.icon, size: 15.r, color: ink),
+                Icon(look.icon, size: 16.r, color: ink),
                 SizedBox(width: 4.w),
                 Text(
                   look.label,
                   style: TextStyles.chipLabel.copyWith(
-                    fontSize: 12.5.sp,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                     color: ink,
                   ),

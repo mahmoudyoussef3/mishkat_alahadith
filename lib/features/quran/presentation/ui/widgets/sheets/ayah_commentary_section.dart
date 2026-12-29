@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/features/quran/domain/entities/quran_commentary.dart';
@@ -12,8 +13,7 @@ import 'package:mishkat_almasabih/features/quran/presentation/ui/helpers/quran_c
 import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/common/edition_picker_sheet.dart';
 import 'package:shimmer/shimmer.dart';
 
-/// The ayah's tafsir and, if the reader chose one, its translation — each
-/// with a chip to switch edition.
+/// The ayah's tafsir, with a chip to switch edition.
 class AyahCommentarySection extends StatelessWidget {
   /// Opens the tafsir of the whole surah from this ayah on.
   final VoidCallback onReadSurahTafsir;
@@ -28,7 +28,6 @@ class AyahCommentarySection extends StatelessWidget {
           AyahCommentaryLoaded(:final commentary) => commentary,
           _ => null,
         };
-        final hasTranslation = state.settings.translationId != null;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -37,7 +36,7 @@ class AyahCommentarySection extends StatelessWidget {
               chipLabel: commentary?.tafsir?.edition.name ?? 'اختيار التفسير',
               onChip: () => _pickTafsir(context, state.settings.tafsirId),
             ),
-            SizedBox(height: 10.h),
+            SizedBox(height: 12.h),
             switch (state) {
               AyahCommentaryLoading() => const _LoadingCard(),
               AyahCommentaryFailure(:final message) => _FailureCard(
@@ -49,35 +48,7 @@ class AyahCommentarySection extends StatelessWidget {
                 emptyMessage: 'لا يتوفر تفسير لهذه الآية في هذا الإصدار',
               ),
             },
-            SizedBox(height: 18.h),
-            _SectionTitle(
-              title: 'الترجمة',
-              chipLabel:
-                  hasTranslation
-                      ? commentary?.translation?.edition.name ??
-                          'اختيار الترجمة'
-                      : 'إضافة ترجمة',
-              chipIcon:
-                  hasTranslation ? Icons.swap_horiz_rounded : Icons.add_rounded,
-              onChip:
-                  () => _pickTranslation(context, state.settings.translationId),
-            ),
-            SizedBox(height: 10.h),
-            if (!hasTranslation)
-              const _Note('أضف ترجمة لمعاني الآيات بلغة تختارها.')
-            else
-              switch (state) {
-                AyahCommentaryLoading() => const _LoadingCard(lines: 2),
-                // The tafsir's card already offers to retry.
-                AyahCommentaryFailure() => const _Note(
-                  'تتعذر الترجمة حتى يعود الاتصال.',
-                ),
-                AyahCommentaryLoaded(:final commentary) => _PassageCard(
-                  passage: commentary.translation,
-                  emptyMessage: 'لا تتوفر ترجمة لهذه الآية في هذا الإصدار',
-                ),
-              },
-            SizedBox(height: 14.h),
+            SizedBox(height: 16.h),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(
@@ -98,18 +69,7 @@ class AyahCommentarySection extends StatelessWidget {
       context,
       type: QuranEditionType.tafsir,
       selectedId: current,
-      apply: (edition) => cubit.setTafsir(edition!),
-    );
-  }
-
-  Future<void> _pickTranslation(BuildContext context, String? current) {
-    final cubit = context.read<AyahCommentaryCubit>();
-    return pickEdition(
-      context,
-      type: QuranEditionType.translation,
-      selectedId: current,
-      allowNone: true,
-      apply: cubit.setTranslation,
+      apply: cubit.setTafsir,
     );
   }
 }
@@ -117,14 +77,12 @@ class AyahCommentarySection extends StatelessWidget {
 class _SectionTitle extends StatelessWidget {
   final String title;
   final String chipLabel;
-  final IconData chipIcon;
   final VoidCallback onChip;
 
   const _SectionTitle({
     required this.title,
     required this.chipLabel,
     required this.onChip,
-    this.chipIcon = Icons.swap_horiz_rounded,
   });
 
   @override
@@ -136,10 +94,7 @@ class _SectionTitle extends StatelessWidget {
           header: true,
           child: Text(
             title,
-            style: TextStyles.sectionTitle.copyWith(
-              fontSize: 16.sp,
-              color: palette.primaryText,
-            ),
+            style: TextStyles.titleLarge.copyWith(color: palette.primaryText),
           ),
         ),
         SizedBox(width: 12.w),
@@ -152,23 +107,24 @@ class _SectionTitle extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: onChip,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 6.h,
-                  ),
+                child: Container(
+                  constraints: BoxConstraints(minHeight: AppSizes.chip.h),
+                  padding: EdgeInsets.symmetric(horizontal: 14.w),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(chipIcon, size: 16.r, color: palette.purpleText),
-                      SizedBox(width: 6.w),
+                      Icon(
+                        Icons.swap_horiz_rounded,
+                        size: 16.r,
+                        color: palette.purpleText,
+                      ),
+                      SizedBox(width: 4.w),
                       Flexible(
                         child: Text(
                           chipLabel,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyles.chipLabel.copyWith(
-                            fontSize: 12.5.sp,
                             color: palette.purpleText,
                           ),
                         ),
@@ -185,7 +141,7 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-/// A passage of a tafsir or translation, folded when long, with a button to
+/// A passage of a tafsir, folded when long, with a button to
 /// copy it.
 class _PassageCard extends StatefulWidget {
   /// Folded to this many lines until the reader asks for the rest.
@@ -215,10 +171,10 @@ class _PassageCardState extends State<_PassageCard> {
     final foldable = passage.text.length > _PassageCard._foldThreshold;
     final folded = foldable && !_expanded;
     return Container(
-      padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 6.h),
+      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 4.h),
       decoration: BoxDecoration(
         color: palette.cardBackground,
-        borderRadius: BorderRadius.circular(18.r),
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
         border: Border.all(color: palette.border),
       ),
       child: Column(
@@ -230,8 +186,6 @@ class _PassageCardState extends State<_PassageCard> {
             maxLines: folded ? _PassageCard._foldedLines : null,
             overflow: folded ? TextOverflow.fade : TextOverflow.visible,
             style: TextStyles.explanationBody.copyWith(
-              fontSize: 15.sp,
-              height: 1.9,
               color: palette.primaryText,
             ),
           ),
@@ -268,9 +222,9 @@ class _PassageCardState extends State<_PassageCard> {
 }
 
 class _LoadingCard extends StatelessWidget {
-  final int lines;
+  static const int _lines = 4;
 
-  const _LoadingCard({this.lines = 4});
+  const _LoadingCard();
 
   @override
   Widget build(BuildContext context) {
@@ -283,16 +237,16 @@ class _LoadingCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (var i = 0; i < lines; i++)
+            for (var i = 0; i < _lines; i++)
               Container(
                 height: 12.h,
                 margin: EdgeInsetsDirectional.only(
-                  bottom: 10.h,
-                  end: i == lines - 1 ? 80.w : 0,
+                  bottom: 12.h,
+                  end: i == _lines - 1 ? 80.w : 0,
                 ),
                 decoration: BoxDecoration(
                   color: palette.shimmerBase,
-                  borderRadius: BorderRadius.circular(6.r),
+                  borderRadius: BorderRadius.circular(AppRadius.sm.r),
                 ),
               ),
           ],
@@ -312,22 +266,19 @@ class _FailureCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Container(
-      padding: EdgeInsetsDirectional.fromSTEB(14.w, 10.h, 6.w, 10.h),
+      padding: EdgeInsetsDirectional.fromSTEB(16.w, 8.h, 8.w, 8.h),
       decoration: BoxDecoration(
         color: palette.secondaryBackground,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
       ),
       child: Row(
         children: [
           Icon(Icons.cloud_off_rounded, size: 20.r, color: palette.gray),
-          SizedBox(width: 10.w),
+          SizedBox(width: 12.w),
           Expanded(
             child: Text(
               message,
-              style: TextStyles.caption.copyWith(
-                fontSize: 13.sp,
-                color: palette.secondaryText,
-              ),
+              style: TextStyles.caption.copyWith(color: palette.secondaryText),
             ),
           ),
           TextButton(onPressed: onRetry, child: const Text('إعادة المحاولة')),
@@ -346,17 +297,14 @@ class _Note extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       decoration: BoxDecoration(
         color: palette.secondaryBackground,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
       ),
       child: Text(
         text,
-        style: TextStyles.caption.copyWith(
-          fontSize: 13.sp,
-          color: palette.secondaryText,
-        ),
+        style: TextStyles.caption.copyWith(color: palette.secondaryText),
       ),
     );
   }

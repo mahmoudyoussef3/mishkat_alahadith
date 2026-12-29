@@ -5,10 +5,8 @@ import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_category.
 import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_collection.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_day_progress.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_search_results.dart';
-import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_settings.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_suggestion.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/usecases/get_azkar_catalog_use_case.dart';
-import 'package:mishkat_almasabih/features/azkar/domain/usecases/get_azkar_settings_use_case.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/usecases/get_favorite_azkar_use_case.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/usecases/get_suggested_azkar_use_case.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/usecases/get_today_azkar_progress_use_case.dart';
@@ -24,7 +22,6 @@ class AzkarHomeCubit extends Cubit<AzkarHomeState> {
   final GetTodayAzkarProgressUseCase _getProgress;
   final GetFavoriteAzkarUseCase _getFavorites;
   final ToggleFavoriteAzkarUseCase _toggleFavorite;
-  final GetAzkarSettingsUseCase _getSettings;
 
   /// What is in the search field, kept even before the book has loaded so
   /// a query typed during loading is searched once it has.
@@ -37,13 +34,11 @@ class AzkarHomeCubit extends Cubit<AzkarHomeState> {
     this._getProgress,
     this._getFavorites,
     this._toggleFavorite,
-    this._getSettings,
   ) : super(const AzkarHomeLoading());
 
   Future<void> load() async {
     emit(const AzkarHomeLoading());
-    final translation = await _translation();
-    final catalog = await _getCatalog(translation);
+    final catalog = await _getCatalog();
     if (isClosed) return;
 
     switch (catalog) {
@@ -55,7 +50,6 @@ class AzkarHomeCubit extends Cubit<AzkarHomeState> {
         emit(
           AzkarHomeLoaded(
             categories: categories,
-            translation: translation,
             suggestion: _getSuggestion(),
             progress: personal.progress,
             favoriteIds: personal.favoriteIds,
@@ -67,33 +61,18 @@ class AzkarHomeCubit extends Cubit<AzkarHomeState> {
     }
   }
 
-  /// Picks up what the reader changed: today's counts, the favourites, and
-  /// the translation that search looks in.
+  /// Picks up what the reader changed: today's counts and the favourites.
   Future<void> refresh() async {
-    final current = state;
-    if (current is! AzkarHomeLoaded) return;
-
-    final translation = await _translation();
-    var categories = current.categories;
-    var searchedTranslation = current.translation;
-    if (translation != current.translation) {
-      if (await _getCatalog(translation) case ApiSuccess(:final data)) {
-        categories = data;
-        searchedTranslation = translation;
-      }
-    }
+    if (state is! AzkarHomeLoaded) return;
     final personal = await _loadPersonal();
 
     final latest = state;
     if (isClosed || latest is! AzkarHomeLoaded) return;
     emit(
       latest.copyWith(
-        categories: categories,
-        translation: searchedTranslation,
         suggestion: _getSuggestion(),
         progress: () => personal.progress,
         favoriteIds: () => personal.favoriteIds,
-        searchResults: () => _resultsFor(categories, latest.query),
       ),
     );
   }
@@ -148,12 +127,6 @@ class AzkarHomeCubit extends Cubit<AzkarHomeState> {
     if (!_search.canSearch(trimmed)) return null;
     return _search(categories, trimmed);
   }
-
-  Future<AzkarTranslation> _translation() async =>
-      switch (await _getSettings()) {
-        ApiSuccess(:final data) => data.translation,
-        ApiFailure() => AzkarSettings.defaults.translation,
-      };
 
   Future<({AzkarDayProgress? progress, List<int>? favoriteIds})>
   _loadPersonal() async {

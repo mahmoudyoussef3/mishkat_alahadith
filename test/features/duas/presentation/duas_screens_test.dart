@@ -99,7 +99,7 @@ void main() {
         await tester.pump();
 
         expect(find.text('النوم والاستيقاظ'), findsOneWidget);
-        expect(find.text('Dua 14'), findsOneWidget);
+        expect(find.text('بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 
@@ -143,11 +143,11 @@ void main() {
             brightness,
           ),
         );
-        await tester.enterText(find.byType(TextField), 'sleep');
+        await tester.enterText(find.byType(TextField), 'أموت');
         await tester.pump();
         await tester.pump();
 
-        expect(find.text('Dua 14'), findsOneWidget);
+        expect(find.text('بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     });

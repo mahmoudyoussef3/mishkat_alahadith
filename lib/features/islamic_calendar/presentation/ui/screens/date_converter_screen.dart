@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/date_extensions.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/segmented_tabs.dart';
@@ -29,13 +30,18 @@ class DateConverterScreen extends StatelessWidget {
       headerBottom: const _DirectionBar(),
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.gutter.w,
+            AppSpacing.s4.h,
+            AppSpacing.gutter.w,
+            0,
+          ),
           sliver: SliverList.list(
             children: [
               const _InputCard(),
-              SizedBox(height: 16.h),
+              SizedBox(height: AppSpacing.s4.h),
               const _Outcome(),
-              SizedBox(height: 16.h),
+              SizedBox(height: AppSpacing.s4.h),
               const _RangeNote(),
             ],
           ),
@@ -54,7 +60,7 @@ class _DirectionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<DateConverterCubit>();
     return Padding(
-      padding: EdgeInsets.only(top: 12.h),
+      padding: EdgeInsets.only(top: AppSpacing.s1.h),
       child: Row(
         children: [
           Expanded(
@@ -75,11 +81,11 @@ class _DirectionBar extends StatelessWidget {
                   ),
             ),
           ),
-          SizedBox(width: 10.w),
+          SizedBox(width: AppSpacing.s2.w),
           AppIconButton(
             tooltip: 'عكس اتجاه التحويل',
             icon: Icons.swap_horiz_rounded,
-            variant: AppIconButtonVariant.tonal,
+            variant: AppIconButtonVariant.outlined,
             onPressed: cubit.swap,
           ),
         ],
@@ -150,7 +156,7 @@ class _HijriInput extends StatelessWidget {
     final cubit = context.read<DateConverterCubit>();
     return _InputFrame(
       title: 'التاريخ الهجري',
-      icon: Icons.nightlight_round,
+      icon: Icons.nightlight_outlined,
       child:
           BlocSelector<DateConverterCubit, DateConverterState, HijriDayInput>(
             selector: (state) => state.hijriInput,
@@ -195,13 +201,12 @@ class _InputFrame extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 18.r, color: palette.purpleText),
-              SizedBox(width: 8.w),
+              Icon(icon, size: 20.r, color: palette.secondaryText),
+              SizedBox(width: AppSpacing.s2.w),
               Expanded(
                 child: Text(
                   title,
                   style: TextStyles.titleMedium.copyWith(
-                    fontWeight: FontWeight.w800,
                     color: palette.primaryText,
                   ),
                 ),
@@ -218,7 +223,7 @@ class _InputFrame extends StatelessWidget {
                 ),
             ],
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: AppSpacing.s3.h),
           child,
         ],
       ),
@@ -267,22 +272,25 @@ class _InvalidDay extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Container(
-        padding: EdgeInsets.all(16.r),
+        padding: EdgeInsets.all(AppSpacing.s4.r),
         decoration: BoxDecoration(
-          color: palette.goldSoft,
-          borderRadius: BorderRadius.circular(20.r),
+          color: palette.errorSoft,
+          borderRadius: BorderRadius.circular(AppRadius.md.r),
         ),
         child: Row(
           children: [
-            Icon(Icons.event_busy_rounded, size: 24.r, color: palette.goldInk),
-            SizedBox(width: 12.w),
+            Icon(
+              Icons.event_busy_outlined,
+              size: AppSizes.icon.r,
+              color: palette.error,
+            ),
+            SizedBox(width: AppSpacing.s3.w),
             Expanded(
               child: Text(
                 message,
-                style: TextStyles.titleSmall.copyWith(
-                  fontWeight: FontWeight.w700,
+                style: TextStyles.bodyMedium.copyWith(
                   height: 1.5,
-                  color: palette.goldInk,
+                  color: palette.primaryText,
                 ),
               ),
             ),
@@ -302,10 +310,7 @@ class _RangeNote extends StatelessWidget {
     return Text(
       'يغطي التقويم من ١٤ مارس ١٩٣٧ إلى ١٦ نوفمبر ٢٠٧٧ '
       '(١٣٥٦ – ١٥٠٠ هـ). قد تختلف بداية الشهر يوماً بحسب رؤية الهلال محلياً.',
-      style: TextStyles.caption.copyWith(
-        height: 1.6,
-        color: palette.secondaryText,
-      ),
+      style: TextStyles.caption.copyWith(height: 1.6, color: palette.gray),
     );
   }
 }

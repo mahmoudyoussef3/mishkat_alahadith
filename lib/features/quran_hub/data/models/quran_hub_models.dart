@@ -9,7 +9,6 @@ class SurahModel {
   final String nameArabic;
   final String nameEnglish;
   final String nameComplex;
-  final String nameTranslation;
   final String revelationPlace;
   final int revelationOrder;
   final int versesCount;
@@ -21,7 +20,6 @@ class SurahModel {
     required this.nameArabic,
     required this.nameEnglish,
     required this.nameComplex,
-    required this.nameTranslation,
     required this.revelationPlace,
     required this.revelationOrder,
     required this.versesCount,
@@ -34,7 +32,6 @@ class SurahModel {
     nameArabic: json.stringOr('name_arabic'),
     nameEnglish: json.stringOr('name_english'),
     nameComplex: json.stringOr('name_complex', json.stringOr('name_english')),
-    nameTranslation: json.stringOr('name_translation'),
     revelationPlace: json.stringOr('revelation_place', 'makkah'),
     revelationOrder: json.intOrNull('revelation_order') ?? 0,
     versesCount: json.intOrNull('verses_count') ?? 0,
@@ -58,12 +55,16 @@ class ReciterModel {
   final String name;
   final String nameArabic;
   final String style;
+  final bool supportsAyahAudio;
+  final bool supportsSurahAudio;
 
   const ReciterModel({
     required this.id,
     required this.name,
     required this.nameArabic,
     required this.style,
+    required this.supportsAyahAudio,
+    this.supportsSurahAudio = true,
   });
 
   /// Reads both `{id, name, name_arabic}` and the verse audio's
@@ -74,6 +75,8 @@ class ReciterModel {
     nameArabic:
         json.stringOrNull('name_arabic') ?? json.stringOr('reciter_arabic'),
     style: json.stringOr('style', 'Murattal'),
+    supportsAyahAudio: json['ayah_audio_available'] != false,
+    supportsSurahAudio: json['surah_audio_available'] != false,
   );
 
   static List<ReciterModel> listFrom(Map<String, dynamic> data) => [
@@ -91,7 +94,6 @@ class LibraryInfoModel {
   int get totalVerses => json.intOrNull('total_verses') ?? 6236;
   int get totalJuzs => json.intOrNull('total_juzs') ?? 30;
   int get totalPages => json.intOrNull('total_pages') ?? 604;
-  List<String> get translations => json.strings('translations_available');
   List<String> get scripts => json.strings('scripts_available');
   int get recitersCount =>
       json.intOrNull('reciters_available') ?? json.objects('reciters').length;
@@ -102,8 +104,7 @@ class VerseModel {
   final String verseKey;
   final int ayah;
   final String arabic;
-  final String transliteration;
-  final Map<String, String> translations;
+  final int? page;
   final String? audioUrl;
   final String? surahName;
 
@@ -111,31 +112,21 @@ class VerseModel {
     required this.verseKey,
     required this.ayah,
     required this.arabic,
-    required this.transliteration,
-    required this.translations,
+    this.page,
     this.audioUrl,
     this.surahName,
   });
 
-  /// Reads a verse with every translation (`translations: {key: text}`) or
-  /// with one (`translation` + `translation_source`).
-  factory VerseModel.fromJson(Map<String, dynamic> json) {
-    final translations = json.stringMap('translations');
-    final single = json.stringOrNull('translation');
-    final source = json.stringOrNull('translation_source');
-    return VerseModel(
-      verseKey: json.string('verse_key'),
-      ayah: json.intOrNull('ayah') ?? _ayahOf(json.string('verse_key')),
-      arabic: json.stringOr('arabic').trim(),
-      transliteration: json.stringOr('transliteration'),
-      translations: {
-        ...translations,
-        if (single != null) source ?? 'sahih_international': single,
-      },
-      audioUrl: json.objectOrNull('audio')?.stringOrNull('ayah_audio'),
-      surahName: json.stringOrNull('surah_name'),
-    );
-  }
+  /// Reads the Arabic of a verse; the translations the API sends along are
+  /// left out, as the app is in Arabic only.
+  factory VerseModel.fromJson(Map<String, dynamic> json) => VerseModel(
+    verseKey: json.string('verse_key'),
+    ayah: json.intOrNull('ayah') ?? _ayahOf(json.string('verse_key')),
+    arabic: json.stringOr('arabic').trim(),
+    page: json.intOrNull('page'),
+    audioUrl: json.objectOrNull('audio')?.stringOrNull('ayah_audio'),
+    surahName: json.stringOrNull('surah_name'),
+  );
 
   int get surahNumber => int.tryParse(verseKey.split(':').first) ?? 0;
 
@@ -160,24 +151,9 @@ class AyahAudioModel {
     reciter: ReciterModel.fromJson(json),
     url: json.stringOrNull('ayah_audio') ?? json.stringOr('audio_url'),
     surahUrl:
-        json.stringOrNull('surah_audio') ?? json.stringOrNull('full_surah_audio'),
+        json.stringOrNull('surah_audio') ??
+        json.stringOrNull('full_surah_audio'),
   );
-}
-
-class SearchHitModel {
-  final Map<String, dynamic> json;
-
-  const SearchHitModel(this.json);
-
-  String get verseKey => json.string('verse_key');
-  int get surahNumber => json.integer('surah_number');
-  String get surahName => json.stringOr('surah_name');
-  int get ayah => json.integer('ayah');
-  String get arabic => json.stringOr('arabic');
-  String get transliteration => json.stringOr('transliteration');
-  String get matchedIn => json.stringOr('matched_in');
-  String get translation => json.stringOr('translation');
-  String get translationSource => json.stringOr('translation_source');
 }
 
 class MushafWordModel {
@@ -195,24 +171,6 @@ class MushafWordModel {
   int get ayah => json.intOrNull('ayah_number') ?? 0;
 }
 
-class WordModel {
-  final Map<String, dynamic> json;
-
-  const WordModel(this.json);
-
-  int get position => json.intOrNull('position') ?? 0;
-  String get arabic => json.stringOr('arabic');
-
-  /// `{text, language_name}` in the API; a plain string read too.
-  String get transliteration =>
-      json.objectOrNull('transliteration')?.stringOr('text') ??
-      json.stringOr('transliteration');
-  String get translation => json.stringOr('translation');
-
-  /// `word`; ayah-end markers are `end`.
-  String get type => json.stringOr('type', 'word');
-}
-
 class SimilarVerseModel {
   final Map<String, dynamic> json;
 
@@ -224,9 +182,9 @@ class SimilarVerseModel {
   String get surahNameArabic => json.stringOr('surah_name_arabic');
   String get surahNameEnglish => json.stringOr('surah_name_english');
   String get arabic => json.stringOr('arabic');
-  String get translation => json.stringOr('translation');
   List<SimilarVerseModel> get similar => [
-    for (final verse in json.objects('similar_verses')) SimilarVerseModel(verse),
+    for (final verse in json.objects('similar_verses'))
+      SimilarVerseModel(verse),
   ];
 }
 

@@ -1,92 +1,81 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
-import 'package:transparent_image/transparent_image.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
+import 'package:mishkat_almasabih/core/widgets/mishkat_arch.dart';
 
-/// Photograph shown, dimmed, behind featured panels.
+/// Photograph offered as a background in the share-image editor. The app's
+/// own surfaces no longer draw it.
 const String kMosqueImage =
     'assets/images/moon-light-shine-through-window-into-islamic-mosque-interior.jpg';
 
-/// Which way the scrim over the photograph darkens.
-enum HeroScrim {
-  /// Light at the top, nearly opaque at the bottom where text sits.
-  vertical,
+/// Kept for callers that still name it; the header surface no longer draws
+/// a photograph.
+enum HeroScrim { vertical, horizontal }
 
-  /// Darkest on the reading side (start), lighter towards the end.
-  horizontal,
-}
-
-/// Deep night-indigo panel, optionally over a dimmed mosque photograph,
-/// for featured content: the hadith of the day, the next prayer, the user's
-/// account. Text drawn on it should be light.
+/// The solid header surface (`header` token) for featured content: the
+/// hadith of the day, the next prayer, the account card. Text drawn on it
+/// uses `onHeader` / `onHeaderMuted`.
+///
+/// The design system keeps stock photography away from sacred text, so the
+/// panel is flat indigo. [showArch] adds the mishkat motif as a watermark;
+/// reserve it for the hadith of the day and other "light from the niche"
+/// moments.
 class HeroSurface extends StatelessWidget {
   const HeroSurface({
     super.key,
     required this.child,
     this.radius,
     this.padding,
-    this.showImage = true,
-    this.imageOpacity = 0.3,
-    this.scrim = HeroScrim.vertical,
+    this.showArch = false,
     this.onTap,
+    @Deprecated('The header surface is solid; photographs were removed.')
+    this.showImage = false,
+    @Deprecated('The header surface is solid; photographs were removed.')
+    this.imageOpacity = 0,
+    @Deprecated('The header surface is solid; photographs were removed.')
+    this.scrim = HeroScrim.vertical,
   });
 
   final Widget child;
   final double? radius;
   final EdgeInsetsGeometry? padding;
+
+  /// Draws the line-drawn arch and lamp at the end edge, behind [child].
+  final bool showArch;
+  final VoidCallback? onTap;
   final bool showImage;
   final double imageOpacity;
   final HeroScrim scrim;
-  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final night = ColorsManager.heroBackground;
-    final content = Padding(padding: padding ?? EdgeInsets.all(18.r), child: child);
+    final palette = AppPaletteOverride.of(context);
+    final borderRadius = BorderRadius.circular(radius ?? AppRadius.lg.r);
+    final content = Padding(
+      padding: padding ?? EdgeInsets.all(AppSpacing.s5.r),
+      child: child,
+    );
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius ?? 24.r),
-      child: ColoredBox(
-        color: night,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: palette.heroBackground,
+        borderRadius: borderRadius,
+        border: palette.isDark ? Border.all(color: palette.border) : null,
+      ),
+      child: ClipRRect(
+        borderRadius: borderRadius,
         child: Stack(
           children: [
-            if (showImage) ...[
-              Positioned.fill(
-                child: Opacity(
-                  opacity: imageOpacity,
-                  child: FadeInImage(
-                    placeholder: MemoryImage(kTransparentImage),
-                    image: const AssetImage(kMosqueImage),
-                    fit: BoxFit.cover,
-                    fadeInDuration: const Duration(milliseconds: 400),
-                  ),
+            if (showArch)
+              PositionedDirectional(
+                end: 16.w,
+                top: 12.h,
+                child: MishkatArch(
+                  color: palette.goldBright.withValues(alpha: 0.4),
+                  width: 92.r,
                 ),
               ),
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: switch (scrim) {
-                      HeroScrim.vertical => LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          night.withValues(alpha: 0.4),
-                          night.withValues(alpha: 0.95),
-                        ],
-                      ),
-                      HeroScrim.horizontal => LinearGradient(
-                        begin: AlignmentDirectional.centerEnd,
-                        end: AlignmentDirectional.centerStart,
-                        colors: [
-                          night.withValues(alpha: 0.55),
-                          night.withValues(alpha: 0.92),
-                        ],
-                      ),
-                    },
-                  ),
-                ),
-              ),
-            ],
             if (onTap == null)
               content
             else

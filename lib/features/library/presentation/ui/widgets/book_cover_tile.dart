@@ -4,7 +4,8 @@ import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/networking/api_constants.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/features/chapters/presentation/ui/models/book_chapters_args.dart';
 import 'package:mishkat_almasabih/features/library/domain/entities/library_book.dart';
@@ -50,6 +51,7 @@ class BookCoverTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final author = _author;
     final meta = _meta;
 
@@ -63,15 +65,19 @@ class BookCoverTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _Cover(imagePath: bookImages[book.bookName], height: coverHeight),
+            _Cover(
+              imagePath: bookImages[book.bookName],
+              title: _title,
+              height: coverHeight,
+            ),
             SizedBox(height: 8.h),
             Text(
               _title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyles.titleSmall.copyWith(
-                fontWeight: FontWeight.w700,
                 height: 1.5,
+                color: palette.primaryText,
               ),
             ),
             if (showAuthor && author != null)
@@ -79,25 +85,17 @@ class BookCoverTile extends StatelessWidget {
                 author,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyles.caption.copyWith(height: 1.5),
+                style: TextStyles.caption.copyWith(
+                  height: 1.5,
+                  color: palette.secondaryText,
+                ),
               ),
             if (meta.isNotEmpty)
-              Padding(
-                padding: EdgeInsets.only(top: showAuthor ? 2.h : 0),
-                child: Text(
-                  meta,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyles.caption.copyWith(
-                    fontSize: 11.sp,
-                    height: 1.5,
-                    fontWeight: showAuthor ? FontWeight.w600 : FontWeight.w500,
-                    color:
-                        showAuthor
-                            ? ColorsManager.gray
-                            : ColorsManager.secondaryText,
-                  ),
-                ),
+              Text(
+                meta,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyles.caption.copyWith(color: palette.gray),
               ),
           ],
         ),
@@ -106,29 +104,31 @@ class BookCoverTile extends StatelessWidget {
   }
 }
 
+/// The book's cover image or, without one, a typographic cover.
 class _Cover extends StatelessWidget {
-  const _Cover({required this.imagePath, required this.height});
+  const _Cover({
+    required this.imagePath,
+    required this.title,
+    required this.height,
+  });
 
   final String? imagePath;
+  final String title;
   final double height;
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final imagePath = this.imagePath;
     return Container(
       height: height,
       width: double.infinity,
+      padding: imagePath == null ? EdgeInsets.all(12.r) : null,
+      alignment: AlignmentDirectional.bottomStart,
       decoration: BoxDecoration(
-        color: ColorsManager.primarySoft,
-        borderRadius: BorderRadius.circular(14.r),
-        boxShadow: [
-          BoxShadow(
-            color: ColorsManager.coverShadow,
-            offset: const Offset(0, 10),
-            blurRadius: 20,
-            spreadRadius: -10,
-          ),
-        ],
+        color: palette.primarySoft,
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
+        border: Border.all(color: palette.border),
         image:
             imagePath == null
                 ? null
@@ -139,10 +139,14 @@ class _Cover extends StatelessWidget {
       ),
       child:
           imagePath == null
-              ? Icon(
-                Icons.menu_book_rounded,
-                size: 36.r,
-                color: ColorsManager.purpleText,
+              ? Text(
+                title,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyles.arabicTitle.copyWith(
+                  fontSize: 18.sp,
+                  color: palette.darkPurpleText,
+                ),
               )
               : null,
     );

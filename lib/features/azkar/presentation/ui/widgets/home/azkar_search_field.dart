@@ -33,7 +33,7 @@ class _AzkarSearchFieldState extends State<AzkarSearchField> {
   Widget build(BuildContext context) {
     return SearchBarWidget(
       controller: _controller,
-      hintText: 'ابحث في الأذكار والأدعية…',
+      hintText: 'ابحث في الأذكار والأدعية',
       onChanged: context.read<AzkarHomeCubit>().search,
     );
   }

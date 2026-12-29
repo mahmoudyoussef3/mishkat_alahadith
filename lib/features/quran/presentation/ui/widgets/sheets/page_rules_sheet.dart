@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/mushaf_palette.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
@@ -130,13 +131,13 @@ class _RuleCountList extends StatelessWidget {
       color: palette.cardBackground,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
         side: BorderSide(color: palette.border),
       ),
       child: Column(
         children: [
           for (var i = 0; i < rules.length; i++) ...[
-            if (i > 0) Divider(height: 1, color: palette.lightGray),
+            if (i > 0) Divider(height: 1, color: palette.border),
             _RuleCountRow(
               rule: rules[i].rule,
               count: rules[i].count.count,

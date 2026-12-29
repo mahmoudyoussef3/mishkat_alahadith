@@ -40,45 +40,15 @@ void main() {
   group('the bundled book', () {
     final source = AzkarCatalogLocalDataSource(bundle: _DiskBundle());
 
-    for (final language in ['ar', 'en']) {
-      test('has all 132 chapters in "$language"', () async {
-        final categories = await source.getCategories(language);
+    test('has all 132 chapters', () async {
+      final categories = await source.getCategories();
 
-        expect(categories, hasLength(132));
-        expect(categories.expand((c) => c.azkar), hasLength(267));
-      });
-    }
-
-    test('lines up chapter by chapter and zikr by zikr', () async {
-      final arabic = await source.getCategories('ar');
-      final english = await source.getCategories('en');
-
-      for (var i = 0; i < arabic.length; i++) {
-        expect(english[i].id, arabic[i].id);
-        expect(
-          english[i].azkar.map((z) => z.id),
-          arabic[i].azkar.map((z) => z.id),
-        );
-      }
-    });
-
-    test('carries no translation-service errors in place of text', () async {
-      // Upstream's tr.json is mostly such errors, which is why it is left out.
-      final error = RegExp(
-        r'MYMEMORY|QUERY LENGTH LIMIT',
-        caseSensitive: false,
-      );
-
-      for (final category in await source.getCategories('en')) {
-        expect(category.title, isNot(matches(error)));
-        for (final zikr in category.azkar) {
-          expect(zikr.text, isNot(matches(error)), reason: '${category.id}');
-        }
-      }
+      expect(categories, hasLength(132));
+      expect(categories.expand((c) => c.azkar), hasLength(267));
     });
 
     test('opens with the morning and evening remembrances', () async {
-      final first = (await source.getCategories('ar')).first;
+      final first = (await source.getCategories()).first;
 
       expect(first.id, 27);
       expect(first.audioFile, 'ar_7esn_AlMoslem_by_Doors_028.mp3');
@@ -96,19 +66,19 @@ void main() {
       }),
     );
 
-    final categories = await source.getCategories('ar');
+    final categories = await source.getCategories();
 
     expect(categories.single.id, 2);
     expect(categories.single.audioFile, isNull);
     expect(categories.single.azkar.single.count, 1);
   });
 
-  test('reads each language once', () async {
+  test('reads the file once', () async {
     final bundle = _StringBundle({'assets/azkar/ar.json': '[]'});
     final source = AzkarCatalogLocalDataSource(bundle: bundle);
 
-    await source.getCategories('ar');
-    await source.getCategories('ar');
+    await source.getCategories();
+    await source.getCategories();
 
     expect(bundle.reads, 1);
   });
@@ -117,10 +87,10 @@ void main() {
     final bundle = _StringBundle({});
     final source = AzkarCatalogLocalDataSource(bundle: bundle);
 
-    await expectLater(source.getCategories('ar'), throwsA(isA<StateError>()));
+    await expectLater(source.getCategories(), throwsA(isA<StateError>()));
     bundle.files['assets/azkar/ar.json'] = '[]';
 
-    expect(await source.getCategories('ar'), isEmpty);
+    expect(await source.getCategories(), isEmpty);
   });
 
   test('rejects a file that is not a list', () async {
@@ -128,6 +98,6 @@ void main() {
       bundle: _StringBundle({'assets/azkar/ar.json': '{}'}),
     );
 
-    expect(source.getCategories('ar'), throwsFormatException);
+    expect(source.getCategories(), throwsFormatException);
   });
 }

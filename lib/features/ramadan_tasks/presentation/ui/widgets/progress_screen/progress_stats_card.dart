@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
 import '../../../../domain/entities/ramadan_task_entity.dart';
 
 class ProgressStatsCard extends StatelessWidget {
@@ -66,134 +68,102 @@ class ProgressStatsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [ColorsManager.headerStart, ColorsManager.headerEnd],
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-        ),
-        borderRadius: BorderRadius.circular(20.r),
-        boxShadow: [
-          BoxShadow(
-            color: ColorsManager.primaryPurple.withOpacity(0.25),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+      decoration: AppSurfaces.card(palette, radius: AppRadius.lg.r),
       child: Column(
         children: [
           Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(16.w, 16.h, 16.w, 0),
+            padding: EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.s4.w,
+              AppSpacing.s4.h,
+              AppSpacing.s4.w,
+              0,
+            ),
             child: Row(
               children: [
                 Icon(
                   Icons.insights_rounded,
-                  color: ColorsManager.primaryGold,
-                  size: 22.sp,
+                  color: palette.secondaryText,
+                  size: AppSizes.icon.r,
                 ),
-                SizedBox(width: 8.w),
+                SizedBox(width: AppSpacing.s2.w),
                 Text(
                   'إحصائيات رمضان',
                   style: TextStyles.titleLarge.copyWith(
-                    color: ColorsManager.white,
-                    fontWeight: FontWeight.w800,
+                    color: palette.primaryText,
                   ),
                 ),
                 const Spacer(),
-                Container(
-                  padding: EdgeInsetsDirectional.symmetric(
-                    horizontal: 10.w,
-                    vertical: 4.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: ColorsManager.white.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                  child: Text(
-                    'يوم ${_toArabicNumerals(todayDay)}',
-                    style: TextStyles.titleSmall.copyWith(
-                      color: ColorsManager.primaryGold,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
+                AppBadge.tag('يوم ${_toArabicNumerals(todayDay)}'),
               ],
             ),
           ),
 
-          SizedBox(height: 16.h),
+          SizedBox(height: AppSpacing.s4.h),
 
           Padding(
-            padding: EdgeInsetsDirectional.symmetric(horizontal: 12.w),
+            padding: EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpacing.s3.w,
+            ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 _ProgressRing(
                   label: 'اليومي',
                   percent: dailyPercent,
-                  color: ColorsManager.primaryGold,
+                  color: palette.primaryPurple,
                   subtitle: '$dailyCompleted/$dailyTotal',
                 ),
                 _ProgressRing(
                   label: 'الأسبوعي',
                   percent: weeklyPercent,
-                  color: ColorsManager.secondaryPurple,
+                  color: palette.primaryPurple,
                   subtitle: '${(weeklyPercent * 100).toInt()}%',
                 ),
                 _ProgressRing(
                   label: 'الشهري',
                   percent: overallPercent,
-                  color: ColorsManager.success,
+                  color: palette.success,
                   subtitle: '${(overallPercent * 100).toInt()}%',
                 ),
               ],
             ),
           ),
 
-          SizedBox(height: 16.h),
+          SizedBox(height: AppSpacing.s4.h),
 
           Padding(
-            padding: EdgeInsetsDirectional.symmetric(horizontal: 16.w),
+            padding: EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpacing.s4.w,
+            ),
             child: Container(
-              padding: EdgeInsetsDirectional.all(12.w),
-              decoration: BoxDecoration(
-                color: ColorsManager.white.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(14.r),
-              ),
+              padding: EdgeInsetsDirectional.all(AppSpacing.s3.w),
+              decoration: AppSurfaces.sunken(palette, radius: AppRadius.md.r),
               child: Row(
                 children: [
                   Expanded(
                     child: _StatBadge(
                       icon: Icons.local_fire_department_rounded,
-                      iconColor: ColorsManager.error,
+                      iconColor: palette.purpleText,
                       label: 'التوالي',
                       value: '${_toArabicNumerals(_streak)} يوم',
                     ),
                   ),
-                  Container(
-                    width: 1,
-                    height: 36.h,
-                    color: ColorsManager.white.withOpacity(0.2),
-                  ),
+                  Container(width: 1, height: 36.h, color: palette.border),
                   Expanded(
                     child: _StatBadge(
                       icon: Icons.emoji_events_rounded,
-                      iconColor: ColorsManager.primaryGold,
+                      iconColor: palette.purpleText,
                       label: 'أيام مثالية',
                       value: _toArabicNumerals(_perfectDays),
                     ),
                   ),
-                  Container(
-                    width: 1,
-                    height: 36.h,
-                    color: ColorsManager.white.withOpacity(0.2),
-                  ),
+                  Container(width: 1, height: 36.h, color: palette.border),
                   Expanded(
                     child: _StatBadge(
                       icon: Icons.done_all_rounded,
-                      iconColor: ColorsManager.success,
+                      iconColor: palette.success,
                       label: 'إنجازات',
                       value: _toArabicNumerals(_totalCompletions),
                     ),
@@ -203,7 +173,7 @@ class ProgressStatsCard extends StatelessWidget {
             ),
           ),
 
-          SizedBox(height: 16.h),
+          SizedBox(height: AppSpacing.s4.h),
         ],
       ),
     );
@@ -234,13 +204,14 @@ class _ProgressRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final capped = percent.clamp(0.0, 1.0);
     return Column(
       children: [
         TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: capped),
-          duration: const Duration(milliseconds: 700),
-          curve: Curves.easeOutCubic,
+          duration: AppMotion.base,
+          curve: AppMotion.curve,
           builder: (_, value, __) {
             return SizedBox(
               width: 68.w,
@@ -255,15 +226,15 @@ class _ProgressRing extends StatelessWidget {
                       value: value,
                       strokeWidth: 5.w,
                       strokeCap: StrokeCap.round,
-                      backgroundColor: ColorsManager.white.withOpacity(0.12),
+                      backgroundColor: palette.lightGray,
                       color: color,
                     ),
                   ),
                   Text(
                     '${(value * 100).toInt()}%',
                     style: TextStyles.titleMedium.copyWith(
-                      color: ColorsManager.white,
-                      fontWeight: FontWeight.bold,
+                      color: palette.primaryText,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -271,23 +242,12 @@ class _ProgressRing extends StatelessWidget {
             );
           },
         ),
-        SizedBox(height: 6.h),
+        SizedBox(height: AppSpacing.s2.h),
         Text(
           label,
-          style: TextStyles.bodySmall.copyWith(
-            color: ColorsManager.white.withOpacity(0.85),
-            fontWeight: FontWeight.w600,
-          ),
+          style: TextStyles.labelLarge.copyWith(color: palette.secondaryText),
         ),
-        SizedBox(height: 2.h),
-        Text(
-          subtitle,
-          style: TextStyles.bodySmall.copyWith(
-            color: color.withOpacity(0.9),
-            fontSize: 10.sp,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
+        Text(subtitle, style: TextStyles.caption.copyWith(color: palette.gray)),
       ],
     );
   }
@@ -308,25 +268,19 @@ class _StatBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Column(
       children: [
-        Icon(icon, color: iconColor, size: 20.sp),
-        SizedBox(height: 4.h),
+        Icon(icon, color: iconColor, size: 20.r),
+        SizedBox(height: AppSpacing.s1.h),
         Text(
           value,
           style: TextStyles.titleSmall.copyWith(
-            color: ColorsManager.white,
-            fontWeight: FontWeight.bold,
+            color: palette.primaryText,
+            fontWeight: FontWeight.w700,
           ),
         ),
-        SizedBox(height: 2.h),
-        Text(
-          label,
-          style: TextStyles.bodySmall.copyWith(
-            color: ColorsManager.white.withOpacity(0.65),
-            fontSize: 10.sp,
-          ),
-        ),
+        Text(label, style: TextStyles.caption.copyWith(color: palette.gray)),
       ],
     );
   }

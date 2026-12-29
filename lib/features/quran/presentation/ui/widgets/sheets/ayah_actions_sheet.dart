@@ -4,11 +4,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/mushaf_palette.dart';
 import 'package:mishkat_almasabih/core/theming/quran_styles.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
-import 'package:mishkat_almasabih/core/widgets/dashed_divider.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/features/quran/domain/entities/ayah_details.dart';
 import 'package:mishkat_almasabih/features/quran/domain/entities/mushaf_reader_settings.dart';
@@ -21,6 +22,7 @@ import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/common/
 import 'package:mushaf_text/mushaf_text.dart';
 
 import 'ayah_commentary_section.dart';
+import 'ayah_mutashabihat_section.dart';
 import 'tajweed_rule_sheet.dart';
 
 /// What the reader chose to do with the ayah; the screen carries it out.
@@ -82,7 +84,7 @@ Future<AyahSheetIntent?> showAyahActionsSheet(
 
   return showQuranSheet<AyahSheetIntent>(
     context: context,
-    initialChildSize: 0.66,
+    initialChildSize: 0.72,
     maxChildSize: 0.95,
     builder:
         (context, controller) => MultiBlocProvider(
@@ -105,11 +107,8 @@ Future<AyahSheetIntent?> showAyahActionsSheet(
                 (context, detailsState) => switch (detailsState) {
                   AyahDetailsLoading() => ListView(
                     controller: controller,
-                    children: [
-                      const QuranSheetHandle(),
-                      SizedBox(height: 80.h),
-                      const Center(child: CircularProgressIndicator()),
-                    ],
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    children: const [QuranSheetHandle(), _AyahSkeleton()],
                   ),
                   AyahDetailsFailure(:final message) => ListView(
                     controller: controller,
@@ -161,7 +160,12 @@ class _AyahDetailsBody extends StatelessWidget {
 
     return ListView(
       controller: controller,
-      padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 24.h),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        16.w,
+        0,
+        16.w,
+        20.h + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         const QuranSheetHandle(),
         QuranSheetHeader(
@@ -171,95 +175,93 @@ class _AyahDetailsBody extends StatelessWidget {
             juzTitle(ayah.juz),
             'الصفحة ${toArabicNumerals(ayah.page)}',
           ].join(' · '),
-          trailing:
-              ayah.isSajdah
-                  ? AppBadge(
-                    label: '۩ موضع سجدة',
-                    background: palette.goldSoft,
-                    foreground: palette.goldInk,
-                  )
-                  : null,
+          trailing: AppIconButton(
+            tooltip: 'إغلاق تفاصيل الآية',
+            icon: Icons.close_rounded,
+            size: 44,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
         ),
         SizedBox(height: 16.h),
         Container(
-          padding: EdgeInsets.fromLTRB(18.w, 16.h, 18.w, 14.h),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
           decoration: BoxDecoration(
             color: palette.cardBackground,
-            borderRadius: BorderRadius.circular(24.r),
+            borderRadius: BorderRadius.circular(AppRadius.lg.r),
             border: Border.all(color: palette.border),
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text.rich(_ayahSpan(palette), textAlign: TextAlign.center),
-              SizedBox(height: 14.h),
-              const DashedDivider(),
-              SizedBox(height: 12.h),
-              Row(
-                children: [
-                  Expanded(
-                    child: _SheetAction(
-                      icon: Icons.headphones_rounded,
-                      label: 'استماع',
-                      semanticLabel: 'الاستماع من هذه الآية',
-                      onTap:
-                          () => Navigator.of(
-                            context,
-                          ).pop(ListenFromAyahIntent(details)),
-                    ),
-                  ),
-                  SizedBox(width: 8.w),
-                  Expanded(
-                    child: _SheetAction(
-                      icon: Icons.content_copy_rounded,
-                      label: 'نسخ',
-                      onTap:
-                          () => Navigator.of(
-                            context,
-                          ).pop(CopyAyahIntent(details)),
-                    ),
-                  ),
-                  SizedBox(width: 8.w),
-                  Expanded(
-                    child: _SheetAction(
-                      icon: Icons.share_rounded,
-                      label: 'مشاركة',
-                      onTap:
-                          () => Navigator.of(
-                            context,
-                          ).pop(ShareAyahIntent(details)),
-                    ),
-                  ),
-                  SizedBox(width: 8.w),
-                  Expanded(child: _BookmarkAction(details: details)),
-                ],
+              if (ayah.isSajdah) ...[
+                SizedBox(height: 8.h),
+                AppBadge(
+                  label: '۩ موضع سجدة',
+                  background: palette.goldSoft,
+                  foreground: palette.goldInk,
+                ),
+              ],
+            ],
+          ),
+        ),
+        SizedBox(height: 12.h),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _SheetAction(
+                  icon: Icons.headphones_rounded,
+                  label: 'استماع',
+                  semanticLabel: 'الاستماع من هذه الآية',
+                  emphasized: true,
+                  onTap:
+                      () => Navigator.of(
+                        context,
+                      ).pop(ListenFromAyahIntent(details)),
+                ),
+              ),
+              SizedBox(width: 8.w),
+              Expanded(child: _BookmarkAction(details: details)),
+              SizedBox(width: 8.w),
+              Expanded(
+                child: _SheetAction(
+                  icon: Icons.content_copy_rounded,
+                  label: 'نسخ',
+                  onTap:
+                      () => Navigator.of(context).pop(CopyAyahIntent(details)),
+                ),
+              ),
+              SizedBox(width: 8.w),
+              Expanded(
+                child: _SheetAction(
+                  icon: Icons.share_rounded,
+                  label: 'مشاركة',
+                  onTap:
+                      () => Navigator.of(context).pop(ShareAyahIntent(details)),
+                ),
               ),
             ],
           ),
         ),
-        SizedBox(height: 22.h),
+        AyahMutashabihatSection(surah: ayah.surahNumber, ayah: ayah.number),
+        SizedBox(height: 24.h),
         AyahCommentarySection(
           onReadSurahTafsir:
               () => Navigator.of(context).pop(ReadSurahTafsirIntent(details)),
         ),
         if (rules.isNotEmpty) ...[
-          SizedBox(height: 22.h),
+          SizedBox(height: 24.h),
           Semantics(
             header: true,
             child: Text(
               'أحكام التجويد في هذه الآية',
-              style: TextStyles.sectionTitle.copyWith(
-                fontSize: 16.sp,
-                color: palette.primaryText,
-              ),
+              style: TextStyles.titleLarge.copyWith(color: palette.primaryText),
             ),
           ),
           Text(
             'اضغط على حكم لشرحه وتتبّع مواضعه في الصفحة',
-            style: TextStyles.caption.copyWith(
-              fontSize: 13.sp,
-              color: palette.secondaryText,
-            ),
+            style: TextStyles.caption.copyWith(color: palette.secondaryText),
           ),
           SizedBox(height: 12.h),
           Wrap(
@@ -311,12 +313,13 @@ class _AyahDetailsBody extends StatelessWidget {
   }
 }
 
-/// One of the ayah's actions, drawn like the actions under a hadith.
+/// A full-width touch target within the ayah action row.
 class _SheetAction extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   final bool active;
+  final bool emphasized;
 
   /// Read instead of [label] when the short label needs its context.
   final String? semanticLabel;
@@ -326,51 +329,54 @@ class _SheetAction extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.active = false,
+    this.emphasized = false,
     this.semanticLabel,
   });
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final ink = active ? palette.purpleText : palette.primaryText;
-    final button = Material(
-      color: active ? palette.primarySoft : palette.secondaryBackground,
-      borderRadius: BorderRadius.circular(12.r),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12.r),
-        child: SizedBox(
-          height: 42.h,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 18.r, color: ink),
-              SizedBox(width: 6.w),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyles.labelLarge.copyWith(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w600,
-                    color: ink,
+    final highlighted = active || emphasized;
+    final ink = highlighted ? palette.purpleText : palette.primaryText;
+    return Semantics(
+      button: true,
+      label: semanticLabel ?? label,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Material(
+        color: highlighted ? palette.primarySoft : palette.cardBackground,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md.r),
+          side: BorderSide(
+            color: highlighted ? Colors.transparent : palette.border,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 60),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 8.h),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 20.r, color: ink),
+                  SizedBox(height: 4.h),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: TextStyles.caption.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: ink,
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
-    );
-    final semanticLabel = this.semanticLabel;
-    if (semanticLabel == null) return button;
-    return Semantics(
-      button: true,
-      label: semanticLabel,
-      onTap: onTap,
-      excludeSemantics: true,
-      child: button,
     );
   }
 }
@@ -394,7 +400,6 @@ class _BookmarkAction extends StatelessWidget {
                 bookmarked
                     ? Icons.bookmark_remove_rounded
                     : Icons.bookmark_add_outlined,
-            // A third of the sheet's width: the icon carries the rest.
             label: bookmarked ? 'إزالة' : 'حفظ',
             semanticLabel: bookmarked ? 'إزالة علامة الآية' : 'حفظ الآية',
             onTap:
@@ -406,6 +411,8 @@ class _BookmarkAction extends StatelessWidget {
   }
 }
 
+/// A tajweed rule in the ayah, drawn as a filter pill with the rule's
+/// colour as a swatch.
 class _RuleChip extends StatelessWidget {
   final TajweedRule rule;
   final VoidCallback onTap;
@@ -417,28 +424,58 @@ class _RuleChip extends StatelessWidget {
     final palette = AppPaletteOverride.of(context);
     final ruleColor = MushafPalette.of(palette).tajweedColor(rule);
     return Material(
-      color: ruleColor.withValues(alpha: 0.12),
-      shape: const StadiumBorder(),
+      color: palette.cardBackground,
+      shape: StadiumBorder(side: BorderSide(color: palette.border)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
+        child: Container(
+          constraints: BoxConstraints(minHeight: AppSizes.chip.h),
+          padding: EdgeInsets.symmetric(horizontal: 14.w),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               RuleSwatch(color: ruleColor, size: 10),
-              SizedBox(width: 6.w),
+              SizedBox(width: 8.w),
               Text(
                 rule.label,
                 style: TextStyles.chipLabel.copyWith(
-                  fontSize: 12.5.sp,
                   color: palette.primaryText,
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The ayah card and the action row as blocks while the ayah loads.
+class _AyahSkeleton extends StatelessWidget {
+  const _AyahSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    Widget block(double height, double radius) => Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: palette.shimmerBase,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+    );
+    return Semantics(
+      label: 'جارٍ التحميل',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          block(28.h, AppRadius.sm.r),
+          SizedBox(height: 16.h),
+          block(140.h, AppRadius.lg.r),
+          SizedBox(height: 12.h),
+          block(60.h, AppRadius.md.r),
+        ],
       ),
     );
   }

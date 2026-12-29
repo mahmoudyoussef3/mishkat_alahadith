@@ -71,8 +71,7 @@ final class ListenActive extends QuranListenState {
   /// Whether the surah is played ayah by ayah, so the text can follow.
   bool get followsAyahs => currentTrack.ayah != null;
 
-  bool get hasNext =>
-      !queue.isLast || preferences.repeat == ListenRepeat.all;
+  bool get hasNext => !queue.isLast || preferences.repeat == ListenRepeat.all;
 
   bool get hasPrevious =>
       !queue.isFirst || preferences.repeat == ListenRepeat.all;

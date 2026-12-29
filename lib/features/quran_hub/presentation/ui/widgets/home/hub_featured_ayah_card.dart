@@ -2,25 +2,48 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
-import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
-import 'package:mishkat_almasabih/core/widgets/ummah/ummah_search_field.dart';
+import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
+import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:shimmer/shimmer.dart';
 
-import '../../../../domain/entities/hub_catalog.dart';
-import '../../../../domain/entities/hub_listening.dart';
 import '../../../../domain/entities/hub_reading.dart';
-import '../../../../domain/services/tajweed_markup.dart';
 import '../../../logic/catalog/quran_hub_cubits.dart';
 import '../../../logic/common/hub_load.dart';
-import '../../../logic/listen/quran_listen_cubit.dart';
 import '../../helpers/hub_navigation.dart';
 import '../hub_visuals.dart';
+import 'featured_ayah_share_sheet.dart';
 
-/// The hub's hero: an ayah picked at random (`GET /api/quran/random`) on the
-/// night surface, to listen to, study or share.
-class HubFeaturedAyahCard extends StatelessWidget {
+/// The same daily ayah featured in the app's widgets and reminders.
+class HubFeaturedAyahCard extends StatefulWidget {
   const HubFeaturedAyahCard({super.key});
+
+  @override
+  State<HubFeaturedAyahCard> createState() => _HubFeaturedAyahCardState();
+}
+
+class _HubFeaturedAyahCardState extends State<HubFeaturedAyahCard>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      context.read<FeaturedAyahCubit>().load();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +52,7 @@ class HubFeaturedAyahCard extends StatelessWidget {
       child: BlocBuilder<FeaturedAyahCubit, HubLoad<FeaturedAyah>>(
         builder:
             (context, state) => AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
+              duration: AppMotion.base,
               child: switch (state) {
                 HubLoaded(:final data) => _Card(
                   key: ValueKey(data.verse.verseKey),
@@ -38,7 +61,6 @@ class HubFeaturedAyahCard extends StatelessWidget {
                 HubLoading(previous: final previous?) => _Card(
                   key: ValueKey(previous.verse.verseKey),
                   ayah: previous,
-                  refreshing: true,
                 ),
                 HubLoading() => const _Placeholder(),
                 HubLoadFailed() => _Unavailable(
@@ -52,107 +74,73 @@ class HubFeaturedAyahCard extends StatelessWidget {
 }
 
 class _Card extends StatelessWidget {
-  const _Card({super.key, required this.ayah, this.refreshing = false});
+  const _Card({super.key, required this.ayah});
 
   final FeaturedAyah ayah;
-  final bool refreshing;
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final translation = ayah.verse.translationIn(
-      QuranTranslation.sahihInternational,
-    );
     final reference =
         'سورة ${ayah.surahNameArabic} · ${ayahLabel(ayah.verse.ayah)}';
-    return HeroSurface(
-      padding: EdgeInsets.fromLTRB(18.w, 16.h, 18.w, 14.h),
+    return Container(
+      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 16.h),
+      decoration: BoxDecoration(
+        color: palette.featuredWash,
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
+        border: Border.all(color: palette.featuredBorder),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 3.h),
-                decoration: BoxDecoration(
-                  color: palette.goldBright,
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
-                child: Text(
-                  'آية للتدبّر',
-                  style: TextStyles.labelSmall.copyWith(
-                    color: palette.onGoldBright,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              IconButton(
-                tooltip: 'آية أخرى',
-                color: Colors.white70,
-                onPressed:
-                    refreshing ? null : context.read<FeaturedAyahCubit>().load,
-                icon: const Icon(Icons.refresh_rounded),
+              AppBadge(
+                label: 'آية اليوم',
+                background: palette.lightGray,
+                foreground: palette.primaryText,
               ),
             ],
           ),
-          SizedBox(height: 6.h),
+          SizedBox(height: 8.h),
           QuranVerseText(
             text: ayah.verse.arabic,
-            color: Colors.white,
+            color: palette.primaryText,
             size: 22.sp,
             textAlign: TextAlign.center,
           ),
-          if (translation != null) ...[
-            SizedBox(height: 8.h),
-            LatinText(
-              translation,
-              maxLines: 3,
-              style: TextStyles.bodySmall.copyWith(
-                color: Colors.white.withValues(alpha: 0.75),
-                height: 1.5,
-              ),
-            ),
-          ],
-          SizedBox(height: 10.h),
+          SizedBox(height: 8.h),
           Text(
             reference,
-            style: TextStyles.caption.copyWith(color: palette.goldBright),
+            style: TextStyles.caption.copyWith(color: palette.secondaryText),
           ),
           SizedBox(height: 12.h),
           Row(
             children: [
               Expanded(
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: Colors.black87,
-                    shape: const StadiumBorder(),
-                  ),
-                  onPressed: () => _listen(context),
-                  icon: const Icon(Icons.play_arrow_rounded),
-                  label: const Text('استمع إليها'),
+                child: OutlinedButton.icon(
+                  onPressed:
+                      () => HubNavigation.openAyah(
+                        context,
+                        ayah.surahNumber,
+                        ayah.verse.ayah,
+                      ),
+                  icon: const Icon(Icons.auto_stories_rounded),
+                  label: const Text('تدبّر الآية'),
                 ),
               ),
               SizedBox(width: 8.w),
-              _RoundAction(
-                icon: Icons.auto_stories_rounded,
-                tooltip: 'تدبّر الآية',
-                onTap:
-                    () => HubNavigation.openAyah(
-                      context,
-                      ayah.surahNumber,
-                      ayah.verse.ayah,
-                    ),
-              ),
-              SizedBox(width: 8.w),
-              _RoundAction(
+              AppIconButton(
                 icon: Icons.share_rounded,
                 tooltip: 'مشاركة',
-                onTap:
-                    () => UmmahShare.share(
-                      '${TajweedMarkup.strip(ayah.verse.arabic)}\n\n'
-                      '${translation ?? ''}\n\n﴿$reference﴾',
+                variant: AppIconButtonVariant.outlined,
+                size: 48.r,
+                onPressed:
+                    () => showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      useSafeArea: true,
+                      builder: (_) => FeaturedAyahShareSheet(ayah: ayah),
                     ),
               ),
             ],
@@ -161,54 +149,6 @@ class _Card extends StatelessWidget {
       ),
     );
   }
-
-  /// The ayah alone, in the listener's reciter's voice.
-  void _listen(BuildContext context) {
-    final listen = context.read<QuranListenCubit>();
-    final id = listen.state.preferences.reciterId;
-    final audio =
-        ayah.audio.where((a) => a.reciterId == id).firstOrNull ??
-        ayah.audio.firstOrNull;
-    if (audio == null) return;
-    listen.preview(
-      ListenTrack(
-        surahNumber: ayah.surahNumber,
-        surahNameArabic: ayah.surahNameArabic,
-        surahNameEnglish: ayah.surahNameEnglish,
-        reciter: HubReciter(
-          id: audio.reciterId,
-          name: audio.reciterName,
-          nameArabic: audio.reciterNameArabic,
-          style: audio.style,
-        ),
-        url: audio.url,
-        ayah: ayah.verse.ayah,
-      ),
-    );
-  }
-}
-
-class _RoundAction extends StatelessWidget {
-  const _RoundAction({
-    required this.icon,
-    required this.tooltip,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => IconButton.filled(
-    tooltip: tooltip,
-    style: IconButton.styleFrom(
-      backgroundColor: Colors.white.withValues(alpha: 0.14),
-      foregroundColor: Colors.white,
-    ),
-    onPressed: onTap,
-    icon: Icon(icon),
-  );
 }
 
 class _Placeholder extends StatelessWidget {
@@ -223,8 +163,8 @@ class _Placeholder extends StatelessWidget {
       child: Container(
         height: 240.h,
         decoration: BoxDecoration(
-          color: palette.cardBackground,
-          borderRadius: BorderRadius.circular(24.r),
+          color: palette.shimmerBase,
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
         ),
       ),
     );
@@ -238,16 +178,17 @@ class _Unavailable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return HeroSurface(
+    final palette = AppPaletteOverride.of(context);
+    return UmmahCard(
       onTap: onRetry,
       child: Row(
         children: [
-          const Icon(Icons.cloud_off_rounded, color: Colors.white70),
+          Icon(Icons.cloud_off_rounded, color: palette.secondaryText),
           SizedBox(width: 12.w),
           Expanded(
             child: Text(
-              'تعذر جلب آية التدبّر. اضغط لإعادة المحاولة',
-              style: TextStyles.bodyMedium.copyWith(color: Colors.white),
+              'تعذر عرض آية اليوم. اضغط لإعادة المحاولة',
+              style: TextStyles.bodyMedium.copyWith(color: palette.primaryText),
             ),
           ),
         ],

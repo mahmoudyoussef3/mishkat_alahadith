@@ -11,7 +11,7 @@ import 'package:mishkat_almasabih/features/hadith_explorer/domain/entities/hadit
 import '../../logic/hadith_collections/hadith_collections_cubit.dart';
 import '../hadith_collection_labels.dart';
 
-/// The collections as a grid of gradient tiles.
+/// The collections as a grid of tiles.
 class HadithCollectionsSection extends StatelessWidget {
   const HadithCollectionsSection({super.key, required this.onOpen});
 
@@ -88,7 +88,7 @@ class _CollectionsGrid extends StatelessWidget {
   }
 }
 
-/// A collection's gradient tile, its grading in a chip in the top corner.
+/// A collection's tile, its grading in a sunken chip in the top corner.
 ///
 /// The chip is laid over the tile rather than passed as its `badge`, so a
 /// long grading is cut short instead of overflowing a narrow tile.
@@ -135,8 +135,8 @@ class _CollectionTile extends StatelessWidget {
                   constraints: BoxConstraints(maxWidth: 84.w),
                   child: UmmahChip(
                     label: reliability,
-                    foreground: palette.onGoldBright,
-                    background: palette.goldBright,
+                    foreground: palette.secondaryText,
+                    background: palette.lightGray,
                   ),
                 ),
               ),

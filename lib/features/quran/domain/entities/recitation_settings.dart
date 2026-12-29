@@ -1,3 +1,5 @@
+import 'quran_edition.dart';
+
 /// How many times each ayah is recited before the next.
 enum AyahRepeat {
   once(1),
@@ -50,8 +52,8 @@ class RecitationSettings {
   final bool continuous;
 
   const RecitationSettings({
-    this.reciterId = 'ar.alafasy',
-    this.reciterName = 'مشاري العفاسي',
+    this.reciterId = DefaultQuranEditions.reciterId,
+    this.reciterName = DefaultQuranEditions.reciterName,
     this.repeat = AyahRepeat.once,
     this.speed = RecitationSpeed.normal,
     this.quality = RecitationQuality.high,
@@ -100,40 +102,29 @@ class RecitationSettings {
       Object.hash(reciterId, reciterName, repeat, speed, quality, continuous);
 }
 
-/// The tafsir and translation shown with each ayah.
+/// The tafsir shown with each ayah.
 class CommentarySettings {
   final String tafsirId;
 
-  /// Null when no translation is shown.
-  final String? translationId;
-
-  const CommentarySettings({this.tafsirId = 'ar.muyassar', this.translationId});
+  const CommentarySettings({this.tafsirId = 'ar.muyassar'});
 
   static const CommentarySettings defaults = CommentarySettings();
 
-  /// The editions to fetch with an ayah, tafsir first.
-  List<String> get editionIds => [
-    tafsirId,
-    if (translationId case final translation?) translation,
-  ];
+  /// Whether [id] names an Arabic edition: the service's identifiers start
+  /// with their language, as in `ar.muyassar` or `en.maududi`.
+  static bool isArabicEditionId(String id) => id.startsWith('ar.');
 
-  CommentarySettings copyWith({
-    String? tafsirId,
-    String? Function()? translationId,
-  }) {
-    return CommentarySettings(
-      tafsirId: tafsirId ?? this.tafsirId,
-      translationId:
-          translationId != null ? translationId() : this.translationId,
-    );
+  /// The editions to fetch with an ayah.
+  List<String> get editionIds => [tafsirId];
+
+  CommentarySettings copyWith({String? tafsirId}) {
+    return CommentarySettings(tafsirId: tafsirId ?? this.tafsirId);
   }
 
   @override
   bool operator ==(Object other) =>
-      other is CommentarySettings &&
-      other.tafsirId == tafsirId &&
-      other.translationId == translationId;
+      other is CommentarySettings && other.tafsirId == tafsirId;
 
   @override
-  int get hashCode => Object.hash(tafsirId, translationId);
+  int get hashCode => tafsirId.hashCode;
 }

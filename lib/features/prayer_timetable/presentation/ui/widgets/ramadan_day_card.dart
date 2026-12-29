@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/features/prayer_timetable/domain/entities/prayer_slot.dart';
@@ -18,30 +19,13 @@ class RamadanThirdHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.only(top: 20.h, bottom: 10.h),
-      child: Row(
-        children: [
-          Container(
-            width: 4.w,
-            height: 20.h,
-            decoration: BoxDecoration(
-              color: palette.primaryGold,
-              borderRadius: BorderRadius.circular(2.r),
-            ),
-          ),
-          SizedBox(width: 8.w),
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                TimetableLabels.third(third),
-                style: TextStyles.sectionTitle.copyWith(
-                  color: palette.primaryText,
-                ),
-              ),
-            ),
-          ),
-        ],
+      padding: EdgeInsets.only(top: AppSpacing.s6.h, bottom: AppSpacing.s3.h),
+      child: Semantics(
+        header: true,
+        child: Text(
+          TimetableLabels.third(third),
+          style: TextStyles.sectionTitle.copyWith(color: palette.primaryText),
+        ),
       ),
     );
   }
@@ -81,11 +65,11 @@ class RamadanDayCard extends StatelessWidget {
           '${isToday ? 'اليوم، ' : ''}$hijri، $gregorian. '
           'السحور حتى $suhoor، الإفطار $iftar',
       child: Container(
-        margin: EdgeInsets.only(bottom: 10.h),
-        padding: EdgeInsets.all(14.r),
+        margin: EdgeInsets.only(bottom: AppSpacing.s3.h),
+        padding: EdgeInsets.all(AppSpacing.s4.r),
         decoration: BoxDecoration(
           color: isToday ? palette.primarySoft : palette.cardBackground,
-          borderRadius: BorderRadius.circular(20.r),
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
           border: Border.all(
             color: isToday ? palette.primaryPurple : palette.border,
             width: isToday ? 1.5 : 1,
@@ -96,8 +80,8 @@ class RamadanDayCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                UmmahNumberBadge(number: day.day, size: 40.r),
-                SizedBox(width: 10.w),
+                UmmahNumberBadge(number: day.day),
+                SizedBox(width: AppSpacing.s3.w),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,7 +90,7 @@ class RamadanDayCard extends StatelessWidget {
                         hijri,
                         style: TextStyles.titleSmall.copyWith(
                           color: palette.primaryText,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       Text(
@@ -118,10 +102,11 @@ class RamadanDayCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (isToday) UmmahChip(label: 'اليوم', icon: Icons.today_rounded),
+                if (isToday)
+                  UmmahChip(label: 'اليوم', icon: Icons.today_rounded),
               ],
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: AppSpacing.s3.h),
             Row(
               children: [
                 Expanded(
@@ -129,25 +114,25 @@ class RamadanDayCard extends StatelessWidget {
                     label: 'السحور',
                     hint: 'حتى الفجر',
                     time: suhoor,
-                    icon: Icons.nights_stay_rounded,
+                    icon: Icons.nights_stay_outlined,
                     foreground: palette.purpleText,
                     background: palette.primarySoft,
                   ),
                 ),
-                SizedBox(width: 10.w),
+                SizedBox(width: AppSpacing.s2.w),
                 Expanded(
                   child: _FastTime(
                     label: 'الإفطار',
                     hint: 'المغرب',
                     time: iftar,
                     icon: Icons.wb_twilight_rounded,
-                    foreground: palette.goldInk,
-                    background: palette.goldSoft,
+                    foreground: palette.primaryText,
+                    background: palette.lightGray,
                   ),
                 ),
               ],
             ),
-            SizedBox(height: 10.h),
+            SizedBox(height: AppSpacing.s3.h),
             Row(
               children: [
                 for (final (slot, clock) in others)
@@ -165,6 +150,7 @@ class RamadanDayCard extends StatelessWidget {
                           style: TextStyles.bodySmall.copyWith(
                             color: palette.primaryText,
                             fontWeight: FontWeight.w600,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ],
@@ -199,15 +185,15 @@ class _FastTime extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+      padding: EdgeInsets.all(AppSpacing.s3.r),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 22.r, color: foreground),
-          SizedBox(width: 8.w),
+          Icon(icon, size: AppSizes.icon.r, color: foreground),
+          SizedBox(width: AppSpacing.s2.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,7 +214,8 @@ class _FastTime extends StatelessWidget {
                     time,
                     style: TextStyles.titleLarge.copyWith(
                       color: foreground,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ),

@@ -4,8 +4,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/mishkat_arch.dart';
 import 'package:mishkat_almasabih/features/prayer_times/presentation/logic/prayer_times_cubit.dart';
 
 /// Opens the prayer times screen, then reloads Home's countdown in case the
@@ -16,7 +18,7 @@ Future<void> openPrayerTimesFromHome(BuildContext context) async {
   if (!cubit.isClosed) await cubit.init();
 }
 
-/// Gold strip with the next prayer countdown and today's Hijri date.
+/// The next prayer countdown and today's Hijri date.
 class HomePrayerStrip extends StatelessWidget {
   const HomePrayerStrip({super.key});
 
@@ -27,58 +29,13 @@ class HomePrayerStrip extends StatelessWidget {
       // cubit moves its date at midnight.
       buildWhen:
           (previous, current) =>
-              _label(previous) != _label(current) ||
+              _details(previous) != _details(current) ||
               _date(previous) != _date(current),
       builder: (context, state) {
-        final label = _label(state);
+        final (:title, :timing) = _details(state);
         final hijriDate = formatArabicHijriDate(_date(state) ?? DateTime.now());
 
-        return Semantics(
-          button: true,
-          label: '$label، $hijriDate',
-          excludeSemantics: true,
-          child: Material(
-            color: ColorsManager.goldSoft,
-            borderRadius: BorderRadius.circular(16.r),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16.r),
-              onTap: () => openPrayerTimesFromHome(context),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.wb_twilight_rounded,
-                      size: 20.r,
-                      color: ColorsManager.primaryGold,
-                    ),
-                    SizedBox(width: 10.w),
-                    Expanded(
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyles.chipLabel.copyWith(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w600,
-                          color: ColorsManager.goldInk,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Text(
-                      hijriDate,
-                      style: TextStyles.chipLabel.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: ColorsManager.hadithGood,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
+        return _PrayerCard(title: title, timing: timing, hijriDate: hijriDate);
       },
     );
   }
@@ -86,21 +43,106 @@ class HomePrayerStrip extends StatelessWidget {
   static DateTime? _date(PrayerTimesState state) =>
       state is PrayerTimesLoaded ? state.date : null;
 
-  /// A countdown within the last hour ("صلاة العصر بعد ٤٢ دقيقة · ٣:١٢ م"),
-  /// otherwise just the time, which stays short enough for one line.
-  static String _label(PrayerTimesState state) {
+  static ({String title, String? timing}) _details(PrayerTimesState state) {
     if (state case PrayerTimesLoaded(
       :final nextPrayerLabel?,
       :final nextPrayerTime?,
       :final remaining?,
     )) {
       final clock = formatArabicClock(nextPrayerTime);
-      if (remaining > const Duration(hours: 1)) {
-        return 'صلاة $nextPrayerLabel · $clock';
-      }
-      return 'صلاة $nextPrayerLabel بعد ${formatArabicCountdown(remaining)}'
-          ' · $clock';
+      return (
+        title: 'صلاة $nextPrayerLabel',
+        timing:
+            remaining > const Duration(hours: 1)
+                ? clock
+                : 'بعد ${formatArabicCountdown(remaining)} · $clock',
+      );
     }
-    return 'مواقيت الصلاة';
+    return (title: 'مواقيت الصلاة', timing: null);
+  }
+}
+
+/// A brass lamp inside the entrance to the daily prayer timetable.
+class _PrayerCard extends StatelessWidget {
+  const _PrayerCard({
+    required this.title,
+    required this.timing,
+    required this.hijriDate,
+  });
+
+  final String title;
+  final String? timing;
+  final String hijriDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final radius = BorderRadius.circular(AppRadius.lg.r);
+    return Material(
+      color: palette.isDark ? palette.cardBackground : palette.goldSoft,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(
+          color: palette.isDark ? palette.border : palette.ornament,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => openPrayerTimesFromHome(context),
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(18.w, 14.h, 12.w, 14.h),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      hijriDate,
+                      style: TextStyles.caption.copyWith(
+                        color: palette.isDark ? palette.gray : palette.goldInk,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      title,
+                      style: TextStyles.arabicTitle.copyWith(
+                        color: palette.primaryText,
+                        fontSize: 23.sp,
+                      ),
+                    ),
+                    if (timing case final value?)
+                      Text(
+                        value,
+                        style: TextStyles.caption.copyWith(
+                          color: palette.secondaryText,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 8.w),
+              ExcludeSemantics(
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    MishkatArch(
+                      width: 62.r,
+                      color: palette.isDark ? palette.ornament : palette.sand,
+                      showLamp: false,
+                    ),
+                    MishkatArch(
+                      width: 48.r,
+                      color:
+                          palette.isDark ? palette.purpleText : palette.goldInk,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

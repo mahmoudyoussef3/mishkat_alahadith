@@ -2,7 +2,7 @@ name: mishkat_almasabih
 description: "A new Flutter project."
 publish_to: 'none' 
 
-version: 3.1.0+20
+version: 3.1.1+21
 
 environment:
   sdk: ">=3.7.0 <4.0.0"
@@ -10,6 +10,8 @@ environment:
 dependencies:
   sentry_flutter: ^9.26.0
   flutter:
+    sdk: flutter
+  flutter_localizations:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
@@ -41,7 +43,6 @@ dependencies:
   image_picker: ^1.0.7
   flutter_colorpicker: ^1.0.4
   path_provider: ^2.1.5
-  fluttertoast: ^8.2.12
   solid_lints: ^0.3.1
   easy_notify: ^1.0.0
   transparent_image: ^2.0.1
@@ -76,6 +77,8 @@ dependencies:
   # category, so recitations play through the silent switch and screen lock.
   audio_session: ^0.2.4
   audio_service: ^0.18.19
+  cached_network_image: ^3.4.1
+  flutter_cache_manager: ^3.5.0
 
 dev_dependencies:
   sentry_dart_plugin: ^3.4.0
@@ -96,55 +99,37 @@ flutter_launcher_icons:
 flutter:
   uses-material-design: true
 
-
-
   assets:
-    - assets/images/
-    - screenshots/
-    - assets/images/first_onboardin.jpeg
-    - assets/images/search_logo.jpg
-    - assets/images/icons/search_icon.png
+    - assets/images/app_logo.png
     - assets/images/book_covers/
     - assets/images/islamic_pattern.jpg
     - assets/images/moon-light-shine-through-window-into-islamic-mosque-interior.jpg
-    - assets/images/book_covers/riyadiah40.jpeg
     - shorebird.yaml
-    - assets/audio/yaamsallyallaelnaby.mp3
     - assets/azkar/
 
   fonts:
-  - family: Almarai
-    fonts:
-      - asset: assets/fonts/Almarai-Regular.ttf
-      - asset: assets/fonts/Almarai-Bold.ttf
-        weight: 700
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/Amiri-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Amiri-Bold.ttf
+          weight: 700
 
+    - family: Almarai
+      fonts:
+        - asset: assets/fonts/Almarai-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Almarai-Bold.ttf
+          weight: 700
 
-  - family: Cairo
-    fonts:
-      - asset: assets/fonts/Cairo-Regular.ttf
-      - asset: assets/fonts/Cairo-Light.ttf
-        weight: 300
-      - asset: assets/fonts/Cairo-ExtraLight.ttf
-        weight: 200
-      - asset: assets/fonts/Cairo-Medium.ttf
-        weight: 500
-      - asset: assets/fonts/Cairo-SemiBold.ttf
-        weight: 600
-      - asset: assets/fonts/Cairo-Bold.ttf
-        weight: 700
-      - asset: assets/fonts/Cairo-ExtraBold.ttf
-        weight: 800
-      - asset: assets/fonts/Cairo-Black.ttf
-        weight: 900
-
-  - family: YaModernPro
-    fonts:
-      - asset: assets/fonts/Ya-ModernPro-Bold.otf
-        weight: 700
-            
-
-
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Cairo-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo-Bold.ttf
+          weight: 700
 
 sentry:
   upload_debug_symbols: true

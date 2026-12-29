@@ -15,6 +15,11 @@ import 'app_media_session.dart';
 import 'audio_lengths_datasource.dart';
 import 'audio_timeline.dart';
 
+/// What the system shows playing, outside the app: the entry's [title] and
+/// [artist], whether it is [playing], and the [owner] it plays for.
+typedef NowPlayingReport =
+    ({Object owner, String title, String? artist, bool playing});
+
 /// The app's one player: every recitation — of the Quran or of the azkar —
 /// plays on it, so two can never play over each other, and starting one
 /// replaces whatever was playing. It plays on with the app in the
@@ -91,6 +96,107 @@ class AppAudioPlayer {
   /// What the player is doing while it plays for [owner].
   Stream<PlayerState> playerStatesOf(Object owner) =>
       _states.stream.transform(_reportsFor(owner));
+
+  /// Whether audio is playing for an owner [isOwner] accepts: true while it
+  /// is actually sounding (loaded and not paused), false while it buffers,
+  /// pauses, ends, or another owner takes the player. Only changes are sent.
+  Stream<bool> playingFor(bool Function(Object owner) isOwner) {
+    late final StreamController<bool> controller;
+    final subscriptions = <StreamSubscription<void>>[];
+    bool? last;
+
+    void send(bool playing) {
+      if (playing == last || controller.isClosed) return;
+      last = playing;
+      controller.add(playing);
+    }
+
+    controller = StreamController<bool>(
+      onListen: () {
+        subscriptions
+          ..add(
+            _states.stream.listen((report) {
+              final (holder, state) = report;
+              send(
+                holder != null &&
+                    isOwner(holder) &&
+                    state.playing &&
+                    state.processingState == ProcessingState.ready,
+              );
+            }),
+          )
+          // Taking the player starts something new: nothing sounds until it
+          // reports so, whoever took it, so the one before is never counted
+          // while the player has not yet said otherwise.
+          ..add(_claims.stream.listen((_) => send(false)));
+      },
+      onCancel: () async {
+        for (final subscription in subscriptions) {
+          await subscription.cancel();
+        }
+      },
+    );
+    return controller.stream;
+  }
+
+  /// What the system shows playing — on the notification and the lock
+  /// screen — while it plays for an owner [isOwner] accepts, paused or not;
+  /// null while nothing is shown or what is shown is another owner's. Sends
+  /// what holds now on listening, then only changes.
+  Stream<NowPlayingReport?> nowPlayingFor(bool Function(Object owner) isOwner) {
+    final session = _mediaSession;
+    late final StreamController<NowPlayingReport?> controller;
+    final subscriptions = <StreamSubscription<void>>[];
+    var sent = false;
+    NowPlayingReport? last;
+
+    void send() {
+      if (controller.isClosed) return;
+      final holder = session.holder;
+      final state = session.playbackState.value;
+      final item = session.mediaItem.value;
+      final shown =
+          holder != null &&
+          isOwner(holder) &&
+          item != null &&
+          state.processingState != AudioProcessingState.idle;
+      final report =
+          shown
+              ? (
+                owner: holder,
+                title: item.title,
+                artist: item.artist,
+                // At the end of the queue it plays no more, though the
+                // player still says it would.
+                playing:
+                    state.playing &&
+                    state.processingState != AudioProcessingState.completed,
+              )
+              : null;
+      if (sent && report == last) return;
+      sent = true;
+      last = report;
+      controller.add(report);
+    }
+
+    controller = StreamController<NowPlayingReport?>(
+      onListen: () {
+        subscriptions
+          ..add(session.playbackState.listen((_) => send()))
+          ..add(session.mediaItem.listen((_) => send()))
+          // Taken by another owner: what is shown is not this one's, even
+          // before the new owner's entry is.
+          ..add(_claims.stream.listen((_) => send()));
+        send();
+      },
+      onCancel: () async {
+        for (final subscription in subscriptions) {
+          await subscription.cancel();
+        }
+      },
+    );
+    return controller.stream;
+  }
 
   /// The entry of [owner]'s queue being played.
   Stream<int?> currentIndexesOf(Object owner) =>

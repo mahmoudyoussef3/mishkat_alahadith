@@ -9,7 +9,7 @@ import '../../../domain/usecases/quran_study_use_cases.dart';
 import '../common/hub_load.dart';
 
 /// The parts of an ayah's study page, each loaded when first opened.
-enum AyahStudySection { translations, words, tafsir, similar, reciters }
+enum AyahStudySection { tafsir, similar, reciters }
 
 @immutable
 class AyahStudyState {
@@ -18,7 +18,6 @@ class AyahStudyState {
   final HubLoad<AyahDetail> detail;
 
   /// Null until the section is first opened.
-  final HubLoad<AyahWords>? words;
   final HubLoad<List<AyahTafsir>>? tafsir;
   final HubLoad<MutashabihEntry?>? similar;
   final HubLoad<List<ReciterAyahAudio>>? reciters;
@@ -27,7 +26,6 @@ class AyahStudyState {
     required this.surah,
     required this.ayah,
     this.detail = const HubLoading(),
-    this.words,
     this.tafsir,
     this.similar,
     this.reciters,
@@ -35,7 +33,6 @@ class AyahStudyState {
 
   AyahStudyState copyWith({
     HubLoad<AyahDetail>? detail,
-    HubLoad<AyahWords>? words,
     HubLoad<List<AyahTafsir>>? tafsir,
     HubLoad<MutashabihEntry?>? similar,
     HubLoad<List<ReciterAyahAudio>>? reciters,
@@ -43,25 +40,22 @@ class AyahStudyState {
     surah: surah,
     ayah: ayah,
     detail: detail ?? this.detail,
-    words: words ?? this.words,
     tafsir: tafsir ?? this.tafsir,
     similar: similar ?? this.similar,
     reciters: reciters ?? this.reciters,
   );
 }
 
-/// One ayah studied in depth: every translation, its words, every tafsir,
-/// the verses it resembles, and every reciter's recitation of it.
+/// One ayah studied in depth: every tafsir, the verses it resembles, and
+/// every reciter's recitation of it.
 class AyahStudyCubit extends Cubit<AyahStudyState> {
   final GetAyahDetailUseCase _getDetail;
-  final GetAyahWordsUseCase _getWords;
   final GetAyahTafsirUseCase _getTafsir;
   final GetAyahMutashabihatUseCase _getSimilar;
   final GetAyahRecitationsUseCase _getReciters;
 
   AyahStudyCubit(
     this._getDetail,
-    this._getWords,
     this._getTafsir,
     this._getSimilar,
     this._getReciters,
@@ -80,11 +74,6 @@ class AyahStudyCubit extends Cubit<AyahStudyState> {
     bool needed(HubLoad<Object?>? load) =>
         force || load == null || load is HubLoadFailed;
     return switch (section) {
-      AyahStudySection.translations => Future.value(),
-      AyahStudySection.words when needed(s.words) => _run(
-        () => _getWords(s.surah, s.ayah),
-        (load) => state.copyWith(words: load),
-      ),
       AyahStudySection.tafsir when needed(s.tafsir) => _run(
         () => _getTafsir(s.surah, s.ayah),
         (load) => state.copyWith(tafsir: load),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/quran_styles.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mushaf_text/mushaf_text.dart';
@@ -36,12 +37,12 @@ class TajweedRuleDetails extends StatelessWidget {
             color: palette.primaryText,
           ),
         ),
-        SizedBox(height: 10.h),
+        SizedBox(height: 12.h),
         Container(
           padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
           decoration: BoxDecoration(
             color: palette.goldSoft,
-            borderRadius: BorderRadius.circular(16.r),
+            borderRadius: BorderRadius.circular(AppRadius.md.r),
           ),
           child: Text(
             // Verses are separated by ‖; one per line reads as poetry.
@@ -74,8 +75,6 @@ class _DetailRow extends StatelessWidget {
           Text(
             value,
             style: TextStyles.explanationBody.copyWith(
-              fontSize: 14.5.sp,
-              height: 1.75,
               color: palette.primaryText,
             ),
           ),

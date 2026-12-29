@@ -72,6 +72,28 @@ void main() {
         }
       });
 
+      test('the sand control colour stays visible on cards', () {
+        expect(
+          _contrast(palette.sandInk, palette.cardBackground),
+          greaterThan(3),
+        );
+      });
+
+      test('text on sand surfaces meets WCAG AA', () {
+        expect(
+          _contrast(palette.primaryText, palette.sandSoft),
+          greaterThan(4.5),
+        );
+      });
+
+      test('the sand frame stands out from the reading surface', () {
+        expect(
+          _contrast(palette.sand, palette.secondaryBackground),
+          greaterThan(1.5),
+        );
+        expect(_contrast(palette.sand, palette.sandSoft), greaterThan(1.5));
+      });
+
       test('text on gold surfaces meets WCAG AA', () {
         expect(_contrast(palette.goldInk, palette.goldSoft), greaterThan(4.5));
         expect(
@@ -89,6 +111,27 @@ void main() {
         expect(
           _contrast(palette.secondaryBackground, palette.primaryText),
           greaterThan(7),
+        );
+      });
+
+      test('white button text meets WCAG AA on the action fill', () {
+        expect(
+          _contrast(Colors.white, palette.primaryPurple),
+          greaterThan(4.5),
+        );
+      });
+
+      test('muted header text meets WCAG AA on the header', () {
+        expect(
+          _contrast(palette.onHeaderMuted, palette.heroBackground),
+          greaterThan(4.5),
+        );
+      });
+
+      test('the lamp gold stays readable on the header', () {
+        expect(
+          _contrast(palette.goldBright, palette.heroBackground),
+          greaterThan(4.5),
         );
       });
 

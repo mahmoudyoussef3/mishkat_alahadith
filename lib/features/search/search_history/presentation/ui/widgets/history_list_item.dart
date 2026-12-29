@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/features/search/search_history/domain/entities/search_history_entry.dart';
 
 class HistoryListItem extends StatelessWidget {
@@ -27,76 +29,48 @@ class HistoryListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final formattedDate = _formatDate(item.date);
-    return GestureDetector(
+    return InkWell(
       onTap: onTap,
-      child: Container(
-        margin: EdgeInsets.symmetric(vertical: 6.h, horizontal: 8.w),
-        padding: EdgeInsets.all(12.w),
+      child: DecoratedBox(
         decoration: BoxDecoration(
-          color: ColorsManager.cardBackground,
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: ColorsManager.mediumGray.withOpacity(0.3)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          border: Border(bottom: BorderSide(color: palette.border)),
         ),
-        child: Row(
-          children: [
-            Container(
-              width: 36.w,
-              height: 36.w,
-              decoration: BoxDecoration(
-                color: ColorsManager.primaryGreen.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8.r),
-              ),
-              child: Icon(
-                Icons.search,
-                color: ColorsManager.purpleText,
-                size: 18.r,
-              ),
-            ),
-            SizedBox(width: 12.w),
-
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.title,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w600,
-                      color: ColorsManager.primaryText,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 8.h),
+          child: Row(
+            children: [
+              Icon(Icons.history_rounded, color: palette.gray, size: 20.r),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.title,
+                      style: TextStyles.bodyLarge.copyWith(
+                        fontSize: 15.sp,
+                        color: palette.primaryText,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    "${item.time}  |  $formattedDate",
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: ColorsManager.secondaryText,
+                    Text(
+                      "${item.time}  |  $formattedDate",
+                      style: TextStyles.caption.copyWith(color: palette.gray),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-
-            IconButton(
-              icon: Icon(
-                Icons.close_rounded,
-                color: ColorsManager.disabledText,
-                size: 18.r,
+              AppIconButton(
+                tooltip: 'حذف من السجل',
+                icon: Icons.close_rounded,
+                variant: AppIconButtonVariant.ghost,
+                onPressed: onRemove,
               ),
-              onPressed: onRemove,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

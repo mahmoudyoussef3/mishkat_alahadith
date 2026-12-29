@@ -1,13 +1,12 @@
 import 'package:mishkat_almasabih/core/networking/ummah_api/ummah_api_client.dart';
 import 'package:mishkat_almasabih/core/networking/ummah_api/ummah_api_endpoints.dart';
 
-/// The six dua endpoints of UmmahAPI, each answering with its raw `data`.
+/// The dua endpoints of UmmahAPI the app reads, each answering with its raw
+/// `data`.
 ///
 /// Inputs are checked before anything is sent; a bad one throws an
 /// [ArgumentError], which the repository reports as a failure.
 class DuasRemoteDataSource {
-  static const int maxQueryLength = 100;
-
   final UmmahApiClient _client;
 
   DuasRemoteDataSource(this._client);
@@ -23,15 +22,6 @@ class DuasRemoteDataSource {
   /// `GET /api/duas/random`: one dua with category_info and total_duas.
   Future<Map<String, dynamic>> getRandomDua() =>
       _client.getData(UmmahApiEndpoints.duaRandom);
-
-  /// `GET /api/duas/search?q=`: query, results_count, results[].
-  Future<Map<String, dynamic>> searchDuas(String query) async {
-    final q = query.trim();
-    if (q.isEmpty || q.length > maxQueryLength) {
-      throw ArgumentError.value(query, 'query', 'Empty or too long');
-    }
-    return _client.getData(UmmahApiEndpoints.duaSearch, query: {'q': q});
-  }
 
   /// `GET /api/duas/category/{category}`: category{}, total, duas[]. The
   /// path builder refuses an id that is not a plain key.

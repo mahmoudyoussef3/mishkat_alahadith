@@ -21,7 +21,6 @@ class QuranReadingLocalDataSource {
   static const String _recitationQualityKey = 'quran_recitation_quality';
   static const String _continuousKey = 'quran_recitation_continuous';
   static const String _tafsirKey = 'quran_tafsir';
-  static const String _translationKey = 'quran_translation';
   static const String _recitationResumeKey = 'quran_recitation_resume';
 
   Future<({int page, int savedAtMillis})?> getLastRead() async {
@@ -137,27 +136,14 @@ class QuranReadingLocalDataSource {
     await prefs.setBool(_continuousKey, continuous);
   }
 
-  Future<({String? tafsir, String? translation})>
-  getCommentarySettings() async {
+  Future<({String? tafsir})> getCommentarySettings() async {
     final prefs = await SharedPreferences.getInstance();
-    return (
-      tafsir: prefs.getString(_tafsirKey),
-      translation: prefs.getString(_translationKey),
-    );
+    return (tafsir: prefs.getString(_tafsirKey));
   }
 
-  /// A null [translation] switches the translation off.
-  Future<void> saveCommentarySettings({
-    required String tafsir,
-    required String? translation,
-  }) async {
+  Future<void> saveCommentarySettings({required String tafsir}) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_tafsirKey, tafsir);
-    if (translation == null) {
-      await prefs.remove(_translationKey);
-    } else {
-      await prefs.setString(_translationKey, translation);
-    }
   }
 
   /// Null when nothing was left off, or the stored entry is damaged.

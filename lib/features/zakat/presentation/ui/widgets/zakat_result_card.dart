@@ -146,14 +146,14 @@ class _CardTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.only(bottom: 6.h),
+      padding: EdgeInsets.only(bottom: 8.h),
       child: Semantics(
         header: true,
         child: Text(
           title,
           style: TextStyles.titleSmall.copyWith(
             color: palette.primaryText,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),

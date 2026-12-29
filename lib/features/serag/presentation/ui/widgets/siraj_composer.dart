@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 /// Bottom bar for asking Siraj: tappable suggested questions, a growing
@@ -11,7 +12,7 @@ class SirajComposer extends StatefulWidget {
     super.key,
     required this.onSend,
     this.suggestions = const [],
-    this.hint = 'اكتب سؤالك…',
+    this.hint = 'اكتب سؤالك',
     this.busy = false,
     this.footnote,
   });
@@ -66,19 +67,20 @@ class _SirajComposerState extends State<SirajComposer> {
             children: [
               if (widget.suggestions.isNotEmpty) ...[
                 SizedBox(
-                  height: 32.h,
+                  height: 36.h,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: widget.suggestions.length,
-                    separatorBuilder: (_, _) => SizedBox(width: 6.w),
+                    separatorBuilder: (_, _) => SizedBox(width: 8.w),
                     itemBuilder: (context, index) {
                       final suggestion = widget.suggestions[index];
                       return ActionChip(
                         label: Text(suggestion),
                         onPressed: widget.busy ? null : () => _send(suggestion),
-                        backgroundColor: ColorsManager.primarySoft,
+                        backgroundColor: ColorsManager.cardBackground,
+                        side: BorderSide(color: ColorsManager.border),
+                        shape: const StadiumBorder(),
                         labelStyle: TextStyles.chipLabel.copyWith(
-                          fontWeight: FontWeight.w600,
                           color: ColorsManager.purpleText,
                         ),
                         padding: EdgeInsets.symmetric(horizontal: 4.w),
@@ -88,7 +90,7 @@ class _SirajComposerState extends State<SirajComposer> {
                     },
                   ),
                 ),
-                SizedBox(height: 10.h),
+                SizedBox(height: 8.h),
               ],
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -103,16 +105,7 @@ class _SirajComposerState extends State<SirajComposer> {
                       style: TextStyles.bodyMedium.copyWith(fontSize: 15.sp),
                       decoration: InputDecoration(
                         hintText: widget.hint,
-                        filled: true,
                         fillColor: ColorsManager.secondaryBackground,
-                        isDense: true,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 14.w,
-                          vertical: 14.h,
-                        ),
-                        border: _border(ColorsManager.border),
-                        enabledBorder: _border(ColorsManager.border),
-                        focusedBorder: _border(ColorsManager.primaryPurple),
                       ),
                     ),
                   ),
@@ -123,16 +116,16 @@ class _SirajComposerState extends State<SirajComposer> {
                       final canSend =
                           value.text.trim().isNotEmpty && !widget.busy;
                       return SizedBox.square(
-                        dimension: 50.r,
+                        dimension: 52.r,
                         child: FilledButton(
                           onPressed: canSend ? _send : null,
                           style: FilledButton.styleFrom(
                             padding: EdgeInsets.zero,
-                            minimumSize: Size.square(50.r),
-                            disabledBackgroundColor: ColorsManager.mediumGray,
-                            disabledForegroundColor: ColorsManager.white,
+                            minimumSize: Size.square(52.r),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18.r),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.md.r,
+                              ),
                             ),
                           ),
                           child:
@@ -159,7 +152,7 @@ class _SirajComposerState extends State<SirajComposer> {
                 Text(
                   footnote,
                   textAlign: TextAlign.center,
-                  style: TextStyles.labelSmall.copyWith(color: ColorsManager.gray),
+                  style: TextStyles.caption.copyWith(color: ColorsManager.gray),
                 ),
               ],
             ],
@@ -168,9 +161,4 @@ class _SirajComposerState extends State<SirajComposer> {
       ),
     );
   }
-
-  OutlineInputBorder _border(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(18.r),
-    borderSide: BorderSide(color: color),
-  );
 }

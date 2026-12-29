@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_screen.dart';
@@ -72,7 +73,9 @@ class _DuaListSlivers extends StatelessWidget {
                   if (showGroupHeaders)
                     SliverToBoxAdapter(child: _GroupHeader(group: group)),
                   SliverPadding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.gutter.w,
+                    ),
                     sliver: SliverList.builder(
                       itemCount: group.duas.length,
                       itemBuilder: (context, index) {
@@ -106,13 +109,15 @@ class _Summary extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 10.h),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.gutter.w,
+        AppSpacing.s4.h,
+        AppSpacing.gutter.w,
+        AppSpacing.s2.h,
+      ),
       child: Text(
         arabicCount(total, duaNoun),
-        style: TextStyles.caption.copyWith(
-          color: palette.secondaryText,
-          fontWeight: FontWeight.w700,
-        ),
+        style: TextStyles.caption.copyWith(color: palette.gray),
       ),
     );
   }
@@ -131,26 +136,30 @@ class _GroupHeader extends StatelessWidget {
       fallbackName: group.category.name,
     );
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 10.h),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.gutter.w,
+        AppSpacing.s6.h,
+        AppSpacing.gutter.w,
+        AppSpacing.s3.h,
+      ),
       child: Row(
         children: [
           Container(
-            width: 32.r,
-            height: 32.r,
+            width: 36.r,
+            height: 36.r,
             decoration: BoxDecoration(
               color: palette.primarySoft,
-              borderRadius: BorderRadius.circular(10.r),
+              borderRadius: BorderRadius.circular(AppRadius.md.r),
             ),
             child: Icon(style.icon, size: 18.r, color: palette.purpleText),
           ),
-          SizedBox(width: 10.w),
+          SizedBox(width: AppSpacing.s3.w),
           Expanded(
             child: Semantics(
               header: true,
               child: Text(
                 style.title,
-                style: TextStyles.sectionTitle.copyWith(
-                  fontSize: 16.sp,
+                style: TextStyles.titleLarge.copyWith(
                   color: palette.primaryText,
                 ),
               ),
@@ -158,7 +167,7 @@ class _GroupHeader extends StatelessWidget {
           ),
           Text(
             arabicCount(group.duas.length, duaNoun),
-            style: TextStyles.caption.copyWith(color: palette.secondaryText),
+            style: TextStyles.caption.copyWith(color: palette.gray),
           ),
         ],
       ),

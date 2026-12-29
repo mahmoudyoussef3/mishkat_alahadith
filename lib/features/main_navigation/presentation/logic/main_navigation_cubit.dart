@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// Top-level destinations of the bottom navigation bar, in display order.
 enum MainTab {
   home('HomeScreen'),
-  search('SearchScreen'),
   library('LibraryScreen'),
+  quran('QuranHubScreen'),
   saved('BookmarkScreen'),
   profile('ProfileScreen');
 

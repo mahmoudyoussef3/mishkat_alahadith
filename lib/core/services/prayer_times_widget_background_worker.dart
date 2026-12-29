@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
 import 'package:mishkat_almasabih/features/daily_ayah/domain/usecases/sync_daily_ayah_use_case.dart';
+import 'package:mishkat_almasabih/features/hadith_daily/domain/usecases/sync_daily_hadith_use_case.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../notification/prayer_time_notification_scheduler.dart';
@@ -22,6 +23,11 @@ class PrayerTimesWidgetBackgroundWorker {
   /// while the app stays closed.
   static const String _dailyAyahSyncTask = 'daily_ayah_sync';
   static const String _uniqueDailyAyahSyncTask = 'daily_ayah_sync_daily';
+
+  /// Gives each new day its hadith while the app stays closed, so the
+  /// widget and the notification move on daily.
+  static const String _dailyHadithSyncTask = 'daily_hadith_sync';
+  static const String _uniqueDailyHadithSyncTask = 'daily_hadith_sync_daily';
 
   static Future<void> initialize() async {
     await Workmanager().initialize(prayerTimesWidgetCallbackDispatcher);
@@ -62,6 +68,20 @@ class PrayerTimesWidgetBackgroundWorker {
         initialDelay: _delayUntilNextMidnight(),
       );
     }
+
+    if (!await Workmanager().isScheduledByUniqueName(
+      _uniqueDailyHadithSyncTask,
+    )) {
+      await Workmanager().registerPeriodicTask(
+        _uniqueDailyHadithSyncTask,
+        _dailyHadithSyncTask,
+        frequency: const Duration(hours: 24),
+        // The app has just synced on start; a first run now would repeat it.
+        initialDelay: _delayUntilNextMidnight(),
+        // It fetches the day's hadith; offline it waits rather than fails.
+        constraints: Constraints(networkType: NetworkType.connected),
+      );
+    }
   }
 
   static Duration _delayUntilNextMidnight() {
@@ -84,6 +104,10 @@ void prayerTimesWidgetCallbackDispatcher() {
       case PrayerTimesWidgetBackgroundWorker._dailyAyahSyncTask:
         setUpBackgroundGetIt();
         final result = await getIt<SyncDailyAyahUseCase>()();
+        return result is ApiSuccess;
+      case PrayerTimesWidgetBackgroundWorker._dailyHadithSyncTask:
+        setUpBackgroundGetIt();
+        final result = await getIt<SyncDailyHadithUseCase>()();
         return result is ApiSuccess;
     }
 

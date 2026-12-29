@@ -17,7 +17,7 @@ This system allows you to control Ramadan dates and progress remotely via Fireba
 
 ### Step 1: Open Firebase Console
 1. Go to [Firebase Console](https://console.firebase.google.com)
-2. Select your project: **Mishkat Al-Masabih**
+2. Select your project: `mishkat-50a1c`
 3. Navigate to **Remote Config** in the left sidebar
 
 ### Step 2: Add Parameters

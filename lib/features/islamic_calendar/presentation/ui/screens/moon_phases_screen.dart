@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/date_extensions.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_screen.dart';
 
@@ -31,11 +33,16 @@ class MoonPhasesScreen extends StatelessWidget {
       onRefresh: cubit.load,
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.gutter.w,
+            AppSpacing.s4.h,
+            AppSpacing.gutter.w,
+            0,
+          ),
           sliver: SliverList.list(
             children: [
               const _DateCard(),
-              SizedBox(height: 14.h),
+              SizedBox(height: AppSpacing.s4.h),
               const _MoonSection(),
             ],
           ),
@@ -73,16 +80,15 @@ class _DateCard extends StatelessWidget {
               Row(
                 children: [
                   Icon(
-                    Icons.calendar_month_rounded,
-                    size: 18.r,
-                    color: palette.purpleText,
+                    Icons.calendar_month_outlined,
+                    size: 20.r,
+                    color: palette.secondaryText,
                   ),
-                  SizedBox(width: 8.w),
+                  SizedBox(width: AppSpacing.s2.w),
                   Expanded(
                     child: Text(
                       'القمر في يوم تختاره',
                       style: TextStyles.titleMedium.copyWith(
-                        fontWeight: FontWeight.w800,
                         color: palette.primaryText,
                       ),
                     ),
@@ -99,7 +105,7 @@ class _DateCard extends StatelessWidget {
                     ),
                 ],
               ),
-              SizedBox(height: 10.h),
+              SizedBox(height: AppSpacing.s3.h),
               DatePartsPicker(
                 day: date.day,
                 month: date.month,
@@ -163,7 +169,12 @@ class _NewMoonsHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 22.h, 16.w, 10.h),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.gutter.w,
+        AppSpacing.s6.h,
+        AppSpacing.gutter.w,
+        AppSpacing.s3.h,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -199,14 +210,14 @@ class _NewMoonsSliver extends StatelessWidget {
       selector: (state) => state.newMoons,
       builder:
           (context, newMoons) => SliverPadding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
             sliver: switch (newMoons) {
               SectionLoading() => SliverToBoxAdapter(
                 child: Column(
                   children: [
                     for (var i = 0; i < 3; i++) ...[
                       CalendarCardShimmer(height: 110.h),
-                      SizedBox(height: 10.h),
+                      SizedBox(height: AppSpacing.s3.h),
                     ],
                   ],
                 ),
@@ -219,7 +230,13 @@ class _NewMoonsSliver extends StatelessWidget {
               ),
               SectionLoaded(:final data) when data.isEmpty =>
                 const SliverToBoxAdapter(
-                  child: UmmahCard(child: Text('لا توجد أهلّة قادمة لعرضها')),
+                  child: UmmahCard(
+                    padding: EdgeInsets.zero,
+                    child: StateMessage(
+                      icon: Icons.brightness_3_outlined,
+                      title: 'لا توجد أهلّة قادمة لعرضها',
+                    ),
+                  ),
                 ),
               SectionLoaded(:final data) => SliverList.builder(
                 itemCount: data.length,

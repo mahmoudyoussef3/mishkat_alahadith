@@ -1,4 +1,4 @@
-# Copilot Instructions for Mishkat Al-Masabih
+# Copilot Instructions for مشكاة
 
 These guidelines help AI assistants contribute safely and consistently to this Flutter project. Follow them to keep the architecture clean, the UI cohesive, and the app fully RTL-friendly.
 

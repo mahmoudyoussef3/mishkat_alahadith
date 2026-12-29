@@ -57,24 +57,24 @@ class ShareTemplate {
 /// exported image must look the same whether the app is light or dark.
 abstract final class ShareColors {
   static const paper = Color(0xFFFFFDF9);
-  static const sand = Color(0xFFF7F4EE);
-  static const gold = Color(0xFFF5ECD8);
+  static const lightGray = Color(0xFFF7F7F8);
+  static const whitePaper = Colors.white;
   static const meadow = Color(0xFFE3EFE7);
   static const lilac = Color(0xFFEEEAF7);
-  static const night = Color(0xFF1D1638);
+  static const night = Color(0xFF1A1610);
   static const ink = Color(0xFF24202C);
   static const forest = Color(0xFF0F2A20);
   static const white = Color(0xFFFFFDF9);
-  static const purple = Color(0xFF4E3BA8);
-  static const goldInk = Color(0xFFA2741C);
-  static const goldBright = Color(0xFFE8C77E);
+  static const purple = Color(0xFF5527CD);
+  static const goldInk = Color(0xFF8C6420);
+  static const goldBright = Color(0xFFE3C27A);
   static const green = Color(0xFF2E7D55);
   static const muted = Color(0xFF6A6373);
 
   static const backgrounds = [
     paper,
-    sand,
-    gold,
+    lightGray,
+    whitePaper,
     meadow,
     lilac,
     night,
@@ -112,9 +112,9 @@ const shareTemplates = [
   ),
   ShareTemplate(
     id: 'sand',
-    label: 'رمل',
-    background: ShareColors.gold,
-    ink: Color(0xFF3A2A0A),
+    label: 'أبيض',
+    background: ShareColors.whitePaper,
+    ink: ShareColors.ink,
     accent: ShareColors.goldInk,
   ),
   ShareTemplate(
@@ -141,7 +141,6 @@ class ShareCardStyle {
     this.lineHeight = 1.9,
     this.align = TextAlign.right,
     this.aspect = ShareAspect.square,
-    this.showIsnad = false,
   });
 
   static const minFontSize = 14.0;
@@ -163,7 +162,6 @@ class ShareCardStyle {
   final double lineHeight;
   final TextAlign align;
   final ShareAspect aspect;
-  final bool showIsnad;
 
   bool get hasImage => mosqueImage || photo != null;
 
@@ -204,7 +202,6 @@ class ShareCardStyle {
     double? lineHeight,
     TextAlign? align,
     ShareAspect? aspect,
-    bool? showIsnad,
   }) => _copy(
     ink: ink,
     font: font,
@@ -212,7 +209,6 @@ class ShareCardStyle {
     lineHeight: lineHeight?.clamp(minLineHeight, maxLineHeight),
     align: align,
     aspect: aspect,
-    showIsnad: showIsnad,
   );
 
   ShareCardStyle _copy({
@@ -229,7 +225,6 @@ class ShareCardStyle {
     double? lineHeight,
     TextAlign? align,
     ShareAspect? aspect,
-    bool? showIsnad,
   }) => ShareCardStyle(
     templateId: clearTemplate ? null : templateId ?? this.templateId,
     background: background ?? this.background,
@@ -242,6 +237,5 @@ class ShareCardStyle {
     lineHeight: lineHeight ?? this.lineHeight,
     align: align ?? this.align,
     aspect: aspect ?? this.aspect,
-    showIsnad: showIsnad ?? this.showIsnad,
   );
 }

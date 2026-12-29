@@ -4,58 +4,75 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/entities/hub_catalog.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/entities/hub_listening.dart';
-import 'package:mishkat_almasabih/features/quran_hub/domain/entities/hub_reading.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/entities/hub_study.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/repos/quran_hub_repos.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/services/listen_queue.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/services/surah_filter.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/services/tajweed_markup.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_hub_preferences_use_cases.dart';
-import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_hub_use_cases.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_listen_use_cases.dart';
 import 'package:mishkat_almasabih/features/quran_hub/domain/usecases/quran_study_use_cases.dart';
 
 import '../quran_hub_fakes.dart';
 
-HubSurah _surah(int number, String arabic, String english, String meaning) =>
-    HubSurah(
-      number: number,
-      nameArabic: arabic,
-      nameEnglish: english,
-      nameComplex: english,
-      nameTranslation: meaning,
-      revelationPlace: RevelationPlace.makkah,
-      revelationOrder: number,
-      versesCount: 7,
-      startPage: 1,
-      endPage: 1,
-      bismillahPre: true,
-    );
-
-class _SearchRepo implements QuranHubRepo {
-  int searches = 0;
-
-  @override
-  Future<ApiResult<HubSearchResults>> search(
-    String query, {
-    QuranTranslation? translation,
-    int limit = 50,
-  }) async {
-    searches++;
-    return ApiResult.success(HubSearchResults(query: query, hits: const []));
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
+HubSurah _surah(int number, String arabic, String english) => HubSurah(
+  number: number,
+  nameArabic: arabic,
+  nameEnglish: english,
+  nameComplex: english,
+  revelationPlace: RevelationPlace.makkah,
+  revelationOrder: number,
+  versesCount: 7,
+  startPage: 1,
+  endPage: 1,
+  bismillahPre: true,
+);
 
 class _TafsirRepo implements QuranStudyRepo {
   @override
   Future<ApiResult<List<TafsirSource>>> getTafsirSources() async =>
       const ApiResult.success([
-        TafsirSource(key: 'ibn_kathir', name: 'Ibn Kathir', language: 'english', author: ''),
-        TafsirSource(key: 'muyassar', name: 'Muyassar', language: 'arabic', author: ''),
+        TafsirSource(
+          key: 'ibn_kathir',
+          name: 'Ibn Kathir',
+          language: 'english',
+          author: '',
+        ),
+        TafsirSource(
+          key: 'muyassar',
+          name: 'Muyassar',
+          language: 'arabic',
+          author: '',
+        ),
       ]);
+
+  @override
+  Future<ApiResult<List<AyahTafsir>>> getAyahTafsir(
+    int surah,
+    int ayah, {
+    String? sourceKey,
+  }) async => const ApiResult.success([
+    AyahTafsir(
+      verseKey: '1:1',
+      source: TafsirSource(
+        key: 'ibn_kathir',
+        name: 'Ibn Kathir',
+        language: 'english',
+        author: '',
+      ),
+      text: 'In the name of Allah',
+    ),
+    AyahTafsir(
+      verseKey: '1:1',
+      source: TafsirSource(
+        key: 'muyassar',
+        name: 'Muyassar',
+        language: 'arabic',
+        author: '',
+      ),
+      text: 'أبتدئ قراءة القرآن باسم الله',
+    ),
+  ]);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -82,13 +99,18 @@ void main() {
     });
 
     test('drops the ayah-number marker of a verse', () {
-      final runs = TajweedMarkup.parseVerse('قُلْ <tajweed class=end>١</tajweed>');
+      final runs = TajweedMarkup.parseVerse(
+        'قُلْ <tajweed class=end>١</tajweed>',
+      );
 
       expect(runs, const [TajweedRun('قُلْ ')]);
     });
 
     test('strips every tag', () {
-      expect(TajweedMarkup.strip('<tajweed class=ghunnah>نّ</tajweed>ا'), 'نّا');
+      expect(
+        TajweedMarkup.strip('<tajweed class=ghunnah>نّ</tajweed>ا'),
+        'نّا',
+      );
     });
 
     test('groups the API rule classes into families', () {
@@ -156,8 +178,8 @@ void main() {
 
   group('filterSurahs', () {
     final surahs = [
-      _surah(1, 'الفاتحة', 'Al-Fatihah', 'The Opener'),
-      _surah(36, 'يس', 'Ya-Sin', 'Ya Sin'),
+      _surah(1, 'الفاتحة', 'Al-Fatihah'),
+      _surah(36, 'يس', 'Ya-Sin'),
     ];
 
     test('matches the Arabic name without harakat or hamza forms', () {
@@ -168,8 +190,8 @@ void main() {
       expect(filterSurahs(surahs, '٣٦').map((s) => s.number), [36]);
     });
 
-    test('matches the English meaning', () {
-      expect(filterSurahs(surahs, 'opener').map((s) => s.number), [1]);
+    test('matches the English name', () {
+      expect(filterSurahs(surahs, 'fatihah').map((s) => s.number), [1]);
     });
   });
 
@@ -193,21 +215,20 @@ void main() {
     });
   });
 
-  test('a search shorter than two letters is not sent', () async {
-    final repo = _SearchRepo();
-
-    final result = await SearchHubQuranUseCase(repo)(' a ');
-
-    expect((result as ApiSuccess<HubSearchResults>).data.hits, isEmpty);
-    expect(repo.searches, 0);
-  });
-
-  test('tafsir sources list the Arabic ones first', () async {
+  test('tafsir sources keep only the Arabic ones', () async {
     final result = await GetTafsirSourcesUseCase(_TafsirRepo())();
 
+    expect((result as ApiSuccess<List<TafsirSource>>).data.map((s) => s.key), [
+      'muyassar',
+    ]);
+  });
+
+  test('an ayah\'s tafsir keeps only the Arabic sources', () async {
+    final result = await GetAyahTafsirUseCase(_TafsirRepo())(1, 1);
+
     expect(
-      (result as ApiSuccess<List<TafsirSource>>).data.map((s) => s.key),
-      ['muyassar', 'ibn_kathir'],
+      (result as ApiSuccess<List<AyahTafsir>>).data.map((t) => t.source.key),
+      ['muyassar'],
     );
   });
 

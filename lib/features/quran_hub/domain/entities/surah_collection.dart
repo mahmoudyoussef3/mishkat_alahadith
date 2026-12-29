@@ -38,7 +38,7 @@ class SurahCollection {
     SurahCollection(
       id: 'morning',
       title: 'صباحك قرآن',
-      subtitle: 'يس والرحمن والواقعة',
+      subtitle: 'يس والرحمن والواقعة والملك',
       surahs: [36, 55, 56, 67],
     ),
     SurahCollection(

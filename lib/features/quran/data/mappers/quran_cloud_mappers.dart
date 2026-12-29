@@ -7,12 +7,12 @@ import '../models/quran_cloud_models.dart';
 
 extension QuranEditionModelMapper on QuranEditionModel {
   /// Null for kinds of edition the app has no use for — the Quran's text
-  /// in other scripts, transliterations — and for unusable identifiers.
+  /// in other scripts, translations, transliterations — and for unusable
+  /// identifiers.
   QuranEdition? toEntity() {
     final kind = switch ((format, type)) {
       ('audio', _) => QuranEditionType.recitation,
       (_, 'tafsir') => QuranEditionType.tafsir,
-      (_, 'translation') => QuranEditionType.translation,
       _ => null,
     };
     if (kind == null || !RecitationSettings.isValidEditionId(identifier)) {

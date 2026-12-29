@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
@@ -12,58 +13,100 @@ import 'package:mishkat_almasabih/features/azkar/presentation/logic/azkar_reader
 import 'azkar_audio_button.dart';
 import 'azkar_settings_sheet.dart';
 
-/// Stays above the azkar: back, today's progress through the chapter, the
-/// chapter's recitation, the favourite star and the reading settings.
+/// Stays above the azkar: back, the chapter's title over today's progress
+/// through it, the chapter's recitation, the favourite star and the reading
+/// settings, with a thin progress bar underneath.
 class AzkarReaderToolbar extends StatelessWidget {
   const AzkarReaderToolbar({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 8.h),
-      child: Row(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.s1.w,
+        AppSpacing.s1.h,
+        AppSpacing.s1.w,
+        AppSpacing.s2.h,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppIconButton(
-            tooltip: 'رجوع',
-            icon: Icons.arrow_back_rounded,
-            onPressed: () => Navigator.of(context).maybePop(),
+          Row(
+            children: [
+              AppIconButton(
+                tooltip: 'رجوع',
+                icon: Icons.arrow_back_rounded,
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+              SizedBox(width: AppSpacing.s1.w),
+              const Expanded(child: _Title()),
+              const _Actions(),
+            ],
           ),
-          SizedBox(width: 12.w),
-          const Expanded(child: _Progress()),
-          SizedBox(width: 12.w),
-          const _Actions(),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.s3.w,
+              AppSpacing.s2.h,
+              AppSpacing.s3.w,
+              0,
+            ),
+            child: const _ProgressBar(),
+          ),
         ],
       ),
     );
   }
 }
 
-class _Progress extends StatelessWidget {
-  const _Progress();
+typedef _ProgressSnapshot = ({int done, int total, double fraction});
+
+_ProgressSnapshot? _progressOf(AzkarReaderState state) {
+  if (state is! AzkarReaderLoaded) return null;
+  final progress = state.progress;
+  return (
+    done: progress.completedAzkar,
+    total: progress.totalAzkar,
+    fraction: progress.fraction,
+  );
+}
+
+/// The chapter's title over how many of its azkar are done today.
+class _Title extends StatelessWidget {
+  const _Title();
 
   @override
   Widget build(BuildContext context) {
     return BlocSelector<
       AzkarReaderCubit,
       AzkarReaderState,
-      ({int done, int total, double fraction})?
+      ({String title, _ProgressSnapshot progress})?
     >(
       selector: (state) {
-        if (state is! AzkarReaderLoaded) return null;
-        final progress = state.progress;
-        return (
-          done: progress.completedAzkar,
-          total: progress.totalAzkar,
-          fraction: progress.fraction,
-        );
+        final progress = _progressOf(state);
+        if (state is! AzkarReaderLoaded || progress == null) return null;
+        return (title: state.category.title, progress: progress);
       },
-      builder: (context, progress) {
-        if (progress == null) return const SizedBox.shrink();
+      builder: (context, data) {
+        if (data == null) return const SizedBox.shrink();
         final palette = AppPaletteOverride.of(context);
+        final progress = data.progress;
         final complete = progress.done == progress.total;
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
+            Semantics(
+              header: true,
+              child: Text(
+                data.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyles.titleLarge.copyWith(
+                  height: 1.4,
+                  color: palette.primaryText,
+                ),
+              ),
+            ),
             Text(
               complete
                   ? 'أتممت الباب'
@@ -72,26 +115,44 @@ class _Progress extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyles.caption.copyWith(
-                fontWeight: FontWeight.w700,
-                color: complete ? palette.success : palette.secondaryText,
-              ),
-            ),
-            SizedBox(height: 4.h),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(3.r),
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(end: progress.fraction),
-                duration: const Duration(milliseconds: 250),
-                builder:
-                    (context, value, _) => LinearProgressIndicator(
-                      value: value,
-                      minHeight: 5.h,
-                      color: complete ? palette.success : palette.goldBright,
-                      backgroundColor: palette.lightGray,
-                    ),
+                color: complete ? palette.success : palette.gray,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ],
+        );
+      },
+    );
+  }
+}
+
+/// Today's progress through the chapter: primary on the sunken track,
+/// green once every zikr is said.
+class _ProgressBar extends StatelessWidget {
+  const _ProgressBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<AzkarReaderCubit, AzkarReaderState, _ProgressSnapshot?>(
+      selector: _progressOf,
+      builder: (context, progress) {
+        if (progress == null) return const SizedBox.shrink();
+        final palette = AppPaletteOverride.of(context);
+        final complete = progress.done == progress.total;
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(2.r),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: progress.fraction),
+            duration: AppMotion.base,
+            curve: AppMotion.curve,
+            builder:
+                (context, value, _) => LinearProgressIndicator(
+                  value: value,
+                  minHeight: 4.h,
+                  color: complete ? palette.success : palette.primaryPurple,
+                  backgroundColor: palette.lightGray,
+                ),
+          ),
         );
       },
     );
@@ -121,9 +182,8 @@ class _Actions extends StatelessWidget {
               AzkarAudioButton(
                 track: chapterAudio,
                 tooltip: 'الاستماع إلى الباب كاملاً',
-                idleVariant: AppIconButtonVariant.outlined,
+                idleVariant: AppIconButtonVariant.plain,
               ),
-              SizedBox(width: 8.w),
             ],
             AppIconButton(
               tooltip:
@@ -135,10 +195,9 @@ class _Actions extends StatelessWidget {
               variant:
                   state.isFavorite
                       ? AppIconButtonVariant.tonal
-                      : AppIconButtonVariant.outlined,
+                      : AppIconButtonVariant.plain,
               onPressed: () => _toggleFavorite(context),
             ),
-            SizedBox(width: 8.w),
             AppIconButton(
               tooltip: 'إعدادات القراءة',
               icon: Icons.tune_rounded,

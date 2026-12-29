@@ -2,19 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mishkat_almasabih/core/errors/failures.dart';
 import 'package:mishkat_almasabih/core/networking/api_result.dart';
 import 'package:mishkat_almasabih/features/duas/domain/entities/dua_search_results.dart';
 import 'package:mishkat_almasabih/features/duas/domain/usecases/search_duas_use_case.dart';
 
 part 'dua_search_state.dart';
 
-/// Searches the duas as the reader types, in English or Arabic.
+/// Searches the duas' Arabic text as the reader types.
 class DuaSearchCubit extends Cubit<DuaSearchState> {
   static const Duration defaultDebounce = Duration(milliseconds: 350);
-
-  /// The service refuses a search without a usable query.
-  static const String invalidQueryMessage = 'اكتب كلمة أوضح للبحث';
 
   final SearchDuasUseCase _search;
   final Duration _debounce;
@@ -48,10 +44,6 @@ class DuaSearchCubit extends Cubit<DuaSearchState> {
     if (isClosed || trimmed != _latestQuery) return;
 
     emit(switch (result) {
-      ApiFailure(failure: ServerFailure(statusCode: 400)) => DuaSearchFailure(
-        query: trimmed,
-        message: invalidQueryMessage,
-      ),
       ApiFailure(:final failure) => DuaSearchFailure(
         query: trimmed,
         message: failure.message,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/quran_styles.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
@@ -23,12 +24,8 @@ class QuranReflectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Container(
-      padding: EdgeInsets.fromLTRB(16.w, 12.h, 10.w, 14.h),
-      decoration: BoxDecoration(
-        color: palette.cardBackground,
-        borderRadius: BorderRadius.circular(24.r),
-        border: Border.all(color: palette.border),
-      ),
+      padding: EdgeInsets.fromLTRB(16.w, 12.h, 12.w, 12.h),
+      decoration: AppSurfaces.card(palette, radius: AppRadius.lg.r),
       child: BlocBuilder<QuranReflectionCubit, QuranReflectionState>(
         builder: (context, state) {
           final cubit = context.read<QuranReflectionCubit>();
@@ -39,26 +36,25 @@ class QuranReflectionCard extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    width: 34.r,
-                    height: 34.r,
+                    width: 36.r,
+                    height: 36.r,
                     decoration: BoxDecoration(
                       color: palette.goldSoft,
-                      shape: BoxShape.circle,
+                      borderRadius: BorderRadius.circular(AppRadius.md.r),
                     ),
                     child: Icon(
                       Icons.lightbulb_outline_rounded,
-                      size: 18.r,
+                      size: 20.r,
                       color: palette.goldInk,
                     ),
                   ),
-                  SizedBox(width: 10.w),
+                  SizedBox(width: 12.w),
                   Expanded(
                     child: Semantics(
                       header: true,
                       child: Text(
                         'آية للتدبّر',
-                        style: TextStyles.sectionTitle.copyWith(
-                          fontSize: 16.sp,
+                        style: TextStyles.titleLarge.copyWith(
                           color: palette.primaryText,
                         ),
                       ),
@@ -68,14 +64,14 @@ class QuranReflectionCard extends StatelessWidget {
                     tooltip: 'آية أخرى',
                     icon: Icons.refresh_rounded,
                     variant: AppIconButtonVariant.ghost,
-                    size: 38.r,
+                    size: 44.r,
                     onPressed: loading ? null : cubit.load,
                   ),
                 ],
               ),
-              SizedBox(height: 10.h),
+              SizedBox(height: 12.h),
               Padding(
-                padding: EdgeInsetsDirectional.only(end: 6.w),
+                padding: EdgeInsetsDirectional.only(end: 4.w),
                 child: switch (state) {
                   QuranReflectionLoading(previous: null) => const _Shimmer(),
                   QuranReflectionLoading(previous: final ayah?) => Opacity(
@@ -125,24 +121,23 @@ class _Reflection extends StatelessWidget {
             size: 20.sp,
           ),
         ),
-        SizedBox(height: 6.h),
+        SizedBox(height: 8.h),
         Text(
           'سورة ${item.surah.nameArabic} · الآية ${toArabicNumerals(item.ayah.number)}',
           textAlign: TextAlign.center,
           style: TextStyles.caption.copyWith(
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             color: palette.goldInk,
           ),
         ),
         if (tafsir != null) ...[
-          SizedBox(height: 10.h),
+          SizedBox(height: 12.h),
           Text(
             tafsir.text,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
             textDirection: editionDirection(tafsir.edition),
-            style: TextStyles.caption.copyWith(
-              fontSize: 13.5.sp,
+            style: TextStyles.bodyMedium.copyWith(
               height: 1.8,
               color: palette.secondaryText,
             ),
@@ -173,14 +168,11 @@ class _Failure extends StatelessWidget {
     return Row(
       children: [
         Icon(Icons.cloud_off_rounded, size: 20.r, color: palette.gray),
-        SizedBox(width: 10.w),
+        SizedBox(width: 12.w),
         Expanded(
           child: Text(
             message,
-            style: TextStyles.caption.copyWith(
-              fontSize: 13.sp,
-              color: palette.secondaryText,
-            ),
+            style: TextStyles.caption.copyWith(color: palette.secondaryText),
           ),
         ),
         TextButton(onPressed: onRetry, child: const Text('إعادة المحاولة')),
@@ -197,10 +189,10 @@ class _Shimmer extends StatelessWidget {
     final palette = AppPaletteOverride.of(context);
     Widget line(double endInset) => Container(
       height: 14.h,
-      margin: EdgeInsetsDirectional.only(bottom: 10.h, end: endInset),
+      margin: EdgeInsetsDirectional.only(bottom: 12.h, end: endInset),
       decoration: BoxDecoration(
         color: palette.shimmerBase,
-        borderRadius: BorderRadius.circular(7.r),
+        borderRadius: BorderRadius.circular(AppRadius.sm.r),
       ),
     );
     return Semantics(

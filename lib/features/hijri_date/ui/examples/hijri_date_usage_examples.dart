@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mishkat_almasabih/core/utils/app_name.dart';
 import 'package:mishkat_almasabih/features/hijri_date/logic/cubit/hijri_date_cubit.dart';
 import 'package:mishkat_almasabih/features/hijri_date/logic/states/hijri_date_state.dart';
 import 'package:mishkat_almasabih/features/hijri_date/domain/usecases/get_hijri_date_usecase.dart';
@@ -156,7 +157,7 @@ class HijriDateInAppBarExample extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('مشكاة المصابيح'),
+        title: const Text(mishkatAppName),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(32),
           child: Padding(

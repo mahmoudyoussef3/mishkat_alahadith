@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_screen.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
@@ -105,38 +106,44 @@ class _Disclaimer extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 20.h, 16.w, 0),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.gutter.w,
+        AppSpacing.s6.h,
+        AppSpacing.gutter.w,
+        0,
+      ),
       child: Container(
-        padding: EdgeInsets.all(16.r),
-        decoration: BoxDecoration(
-          color: palette.goldSoft,
-          borderRadius: BorderRadius.circular(20.r),
-        ),
+        padding: EdgeInsets.all(AppSpacing.s4.r),
+        decoration: AppSurfaces.sunken(palette, radius: AppRadius.lg.r),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(Icons.gavel_rounded, color: palette.goldInk, size: 20.r),
-                SizedBox(width: 8.w),
+                Icon(
+                  Icons.gavel_rounded,
+                  color: palette.secondaryText,
+                  size: 20.r,
+                ),
+                SizedBox(width: AppSpacing.s2.w),
                 Semantics(
                   header: true,
                   child: Text(
                     'تنبيه',
                     style: TextStyles.titleSmall.copyWith(
-                      color: palette.goldInk,
-                      fontWeight: FontWeight.w800,
+                      color: palette.primaryText,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
               ],
             ),
-            SizedBox(height: 6.h),
+            SizedBox(height: AppSpacing.s2.h),
             Text(
               'هذه الحاسبة تقدير مبني على أقوال أهل العلم المشهورة؛ '
               'وللفتوى في حالتك الخاصة راجع أهل العلم في بلدك.',
               style: TextStyles.bodySmall.copyWith(
-                color: palette.goldInk,
+                color: palette.primaryText,
                 height: 1.6,
               ),
             ),
@@ -146,17 +153,17 @@ class _Disclaimer extends StatelessWidget {
                 info.disclaimer,
                 textDirection: TextDirection.ltr,
                 style: TextStyles.bodySmall.copyWith(
-                  color: palette.goldInk,
+                  color: palette.secondaryText,
                   height: 1.5,
                 ),
               ),
             ],
             if (info.source.isNotEmpty) ...[
-              SizedBox(height: 6.h),
+              SizedBox(height: AppSpacing.s2.h),
               Text(
                 info.source,
                 textDirection: TextDirection.ltr,
-                style: TextStyles.caption.copyWith(color: palette.goldInk),
+                style: TextStyles.caption.copyWith(color: palette.gray),
               ),
             ],
           ],

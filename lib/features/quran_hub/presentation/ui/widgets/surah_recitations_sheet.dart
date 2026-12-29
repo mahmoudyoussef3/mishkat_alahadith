@@ -4,13 +4,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
-import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_states.dart';
+import 'package:mishkat_almasabih/features/quran/presentation/ui/widgets/common/quran_sheet.dart';
 
 import '../../../domain/entities/hub_audio.dart';
 import '../../../domain/entities/hub_catalog.dart';
+import '../../../domain/entities/hub_listening.dart';
 import '../../logic/catalog/quran_hub_cubits.dart';
 import '../../logic/common/hub_load.dart';
 import '../../logic/listen/quran_listen_cubit.dart';
@@ -29,7 +30,6 @@ Future<void> showSurahRecitationsSheet(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: AppPaletteOverride.of(context).secondaryBackground,
     builder:
         (sheetContext) => BlocProvider(
           create: (_) => getIt<SurahRecitationsCubit>()..open(surah.number),
@@ -40,7 +40,11 @@ Future<void> showSurahRecitationsSheet(
               onPlay: (reciter) {
                 Navigator.of(sheetContext).pop();
                 navigator.pushNamed(Routes.quranHubPlayer);
-                listen.playSurah(surah.number, reciter: reciter);
+                listen.playSurah(
+                  surah.number,
+                  reciter: reciter,
+                  mode: ListenMode.surah,
+                );
               },
             ),
           ),
@@ -68,27 +72,16 @@ class _RecitationsBody extends StatelessWidget {
             children: [
               Padding(
                 padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'سورة ${surah.nameArabic} بأصوات القرّاء',
-                      style: TextStyles.titleLarge.copyWith(
-                        color: palette.primaryText,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    Text(
-                      'اختر قارئاً لتستمع إلى السورة كاملة',
-                      style: TextStyles.caption.copyWith(
-                        color: palette.secondaryText,
-                      ),
-                    ),
-                  ],
+                child: QuranSheetHeader(
+                  title: 'سورة ${surah.nameArabic} بأصوات القرّاء',
+                //  subtitle: 'تلاوات حفص  .ai',
                 ),
               ),
               Expanded(
-                child: BlocBuilder<SurahRecitationsCubit, HubLoad<SurahRecitations>>(
+                child: BlocBuilder<
+                  SurahRecitationsCubit,
+                  HubLoad<SurahRecitations>
+                >(
                   builder:
                       (context, state) => switch (state) {
                         HubLoading() => const UmmahLoadingList(count: 5),
@@ -104,13 +97,16 @@ class _RecitationsBody extends StatelessWidget {
                             final (reciter, _) = data.recordings[index];
                             return UmmahListTile(
                               onTap: () => onPlay(reciter),
-                              leading: ReciterAvatar(reciter: reciter, size: 44.r),
+                              leading: ReciterAvatar(
+                                reciter: reciter,
+                                size: 44.r,
+                              ),
                               title: reciter.displayName,
                               subtitle: reciter.name,
                               trailing: Icon(
                                 Icons.play_circle_fill_rounded,
                                 size: 32.r,
-                                color: palette.primaryPurple,
+                                color: palette.purpleText,
                               ),
                             );
                           },

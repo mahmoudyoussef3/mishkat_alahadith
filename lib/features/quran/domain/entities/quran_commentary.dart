@@ -2,7 +2,7 @@ import 'quran_ayah.dart';
 import 'quran_edition.dart';
 import 'quran_surah.dart';
 
-/// One ayah's passage in a tafsir or translation.
+/// One ayah's passage in a tafsir.
 class EditionText {
   final QuranEdition edition;
   final String text;
@@ -19,19 +19,16 @@ class AyahEditionText {
   const AyahEditionText({required this.ayahId, required this.text});
 }
 
-/// The tafsir and translation of one ayah.
+/// The tafsir of one ayah.
 class AyahCommentary {
   final int ayahId;
 
   /// Null when the service had no passage for the tafsir asked for.
   final EditionText? tafsir;
 
-  /// Null when no translation was asked for, or none came back.
-  final EditionText? translation;
+  const AyahCommentary({required this.ayahId, this.tafsir});
 
-  const AyahCommentary({required this.ayahId, this.tafsir, this.translation});
-
-  bool get isEmpty => tafsir == null && translation == null;
+  bool get isEmpty => tafsir == null;
 }
 
 /// An ayah of the bundled mushaf with its commentary from the service.

@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// The rounded search pill of the UmmahAPI screens. The [controller] is
-/// owned by the caller's `State`, never created in a build.
+/// The search field of the UmmahAPI screens, drawn like `SearchBarWidget`:
+/// 52 tall, radius 14, a hairline that turns into the focus ring. The
+/// [controller] is owned by the caller's `State`, never created in a build.
 class UmmahSearchField extends StatelessWidget {
   const UmmahSearchField({
     super.key,
@@ -33,6 +35,11 @@ class UmmahSearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
+    OutlineInputBorder border(Color color, {double width = 1}) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md.r),
+          borderSide: BorderSide(color: color, width: width),
+        );
     return TextField(
       controller: controller,
       autofocus: autofocus,
@@ -40,11 +47,17 @@ class UmmahSearchField extends StatelessWidget {
       onSubmitted: onSubmitted,
       textInputAction: TextInputAction.search,
       textDirection: textDirection,
-      style: TextStyles.bodyMedium.copyWith(color: palette.primaryText),
+      style: TextStyles.bodyMedium.copyWith(
+        fontSize: 15.sp,
+        color: palette.primaryText,
+      ),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: TextStyles.bodyMedium.copyWith(color: palette.gray),
-        prefixIcon: Icon(Icons.search_rounded, color: palette.gray),
+        hintStyle: TextStyles.bodyMedium.copyWith(
+          fontSize: 15.sp,
+          color: palette.gray,
+        ),
+        prefixIcon: Icon(Icons.search_rounded, size: 20.r, color: palette.gray),
         suffixIcon: ValueListenableBuilder<TextEditingValue>(
           valueListenable: controller,
           builder:
@@ -53,7 +66,11 @@ class UmmahSearchField extends StatelessWidget {
                       ? const SizedBox.shrink()
                       : IconButton(
                         tooltip: 'مسح',
-                        icon: Icon(Icons.close_rounded, color: palette.gray),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          size: 20.r,
+                          color: palette.gray,
+                        ),
                         onPressed: () {
                           controller.clear();
                           onClear?.call();
@@ -63,20 +80,11 @@ class UmmahSearchField extends StatelessWidget {
         ),
         filled: true,
         fillColor: palette.cardBackground,
-        isDense: true,
-        contentPadding: EdgeInsets.symmetric(vertical: 12.h),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(28.r),
-          borderSide: BorderSide(color: palette.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(28.r),
-          borderSide: BorderSide(color: palette.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(28.r),
-          borderSide: BorderSide(color: palette.primaryPurple, width: 1.4),
-        ),
+        constraints: BoxConstraints(minHeight: AppSizes.field.h),
+        contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.s4.h),
+        border: border(palette.border),
+        enabledBorder: border(palette.border),
+        focusedBorder: border(palette.focus, width: 2),
       ),
     );
   }

@@ -17,7 +17,8 @@ class SirajMark extends StatelessWidget {
       width: dimension,
       height: dimension,
       decoration: BoxDecoration(
-        color: onLight ? ColorsManager.heroBackground : ColorsManager.goldBright,
+        color:
+            onLight ? ColorsManager.heroBackground : ColorsManager.goldBright,
         borderRadius: BorderRadius.circular(dimension * 0.32),
       ),
       child: Icon(

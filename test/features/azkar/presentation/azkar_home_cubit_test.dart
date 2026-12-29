@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_collection.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_day_progress.dart';
-import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_settings.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_suggestion.dart';
 import 'package:mishkat_almasabih/features/azkar/presentation/logic/azkar_home/azkar_home_cubit.dart';
 
@@ -35,16 +34,6 @@ void main() {
     await cubit.load();
 
     expect(cubit.state, isA<AzkarHomeFailure>());
-  });
-
-  test('loads in the saved translation, for search', () async {
-    repo.settings = AzkarSettings.defaults.copyWith(
-      translation: AzkarTranslation.english,
-    );
-
-    await cubit.load();
-
-    expect(repo.catalogRequests, [AzkarTranslation.english]);
   });
 
   test('numbers chapters by their place in the book', () async {
@@ -132,18 +121,5 @@ void main() {
     await cubit.refresh();
 
     expect(loaded().progressOf(morningEvening).completedAzkar, 1);
-  });
-
-  test('refresh re-runs the search in a newly chosen translation', () async {
-    await cubit.load();
-    cubit.search('Meaning 28');
-    expect(loaded().searchResults!.isEmpty, isTrue);
-    repo.settings = AzkarSettings.defaults.copyWith(
-      translation: AzkarTranslation.english,
-    );
-
-    await cubit.refresh();
-
-    expect(loaded().searchResults!.hits.single.category.id, 28);
   });
 }

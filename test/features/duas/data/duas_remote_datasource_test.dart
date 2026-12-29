@@ -11,14 +11,6 @@ void main() {
     UmmahApiClient(Dio(), FakeNetworkInfo(connected: false)),
   );
 
-  test('refuses an empty search before sending it', () {
-    expect(remote.searchDuas('   '), throwsArgumentError);
-  });
-
-  test('refuses an overlong search before sending it', () {
-    expect(remote.searchDuas('a' * 101), throwsArgumentError);
-  });
-
   test('refuses a category id that is not a plain key', () {
     expect(remote.getCategoryDuas('../health'), throwsArgumentError);
   });

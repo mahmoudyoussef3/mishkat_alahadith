@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/utils/app_name.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
+import 'package:mishkat_almasabih/core/widgets/welcome_artwork.dart';
 import 'package:mishkat_almasabih/features/theme/presentation/ui/widgets/theme_toggle_button.dart';
 
-/// Brand row at the top of Home: logo, name and motto, theme and menu.
+/// The app icon, name, motto, and controls at the top of Home.
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key});
 
@@ -14,16 +17,12 @@ class HomeHeader extends StatelessWidget {
     return Row(
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(14.r),
-          child: ColoredBox(
-            color: ColorsManager.primarySoft,
-            child: Image.asset(
-              'assets/images/app_logo.png',
-              width: 44.r,
-              height: 44.r,
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-            ),
+          borderRadius: BorderRadius.circular(AppRadius.sm.r),
+          child: Image.asset(
+            WelcomeArtwork.logoAsset,
+            width: 36.r,
+            height: 36.r,
+            excludeFromSemantics: true,
           ),
         ),
         SizedBox(width: 12.w),
@@ -34,26 +33,29 @@ class HomeHeader extends StatelessWidget {
               Semantics(
                 header: true,
                 child: Text(
-                  'مشكاة الأحاديث',
+                  mishkatAppName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyles.sectionTitle.copyWith(
-                    fontSize: 20.sp,
-                    height: 1.3,
+                  style: TextStyles.arabicTitle.copyWith(
+                    color:
+                        ColorsManager.isDark
+                            ? ColorsManager.primaryText
+                            : ColorsManager.purpleText,
                   ),
                 ),
               ),
               Text(
-                'نُحْيِي السُّنَّةَ... فَتُحْيِينَا',
+                'نُحْيِي السُّنَّةَ فَتُحْيِينَا',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyles.caption,
+                style: TextStyles.caption.copyWith(
+                  color: ColorsManager.secondaryText,
+                ),
               ),
             ],
           ),
         ),
         const ThemeToggleButton(),
-        SizedBox(width: 8.w),
         AppIconButton(
           tooltip: 'القائمة',
           icon: Icons.menu_rounded,

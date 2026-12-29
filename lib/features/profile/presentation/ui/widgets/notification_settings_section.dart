@@ -6,7 +6,8 @@ import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/notification/notification_toggle/notification_toggle_cubit.dart';
 import 'package:mishkat_almasabih/core/prayer/prayer_defaults.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/widgets/app_switch.dart';
 import 'package:mishkat_almasabih/core/widgets/settings_group.dart';
 import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
@@ -15,6 +16,7 @@ import 'package:mishkat_almasabih/features/daily_ayah/presentation/logic/daily_a
 import 'package:mishkat_almasabih/features/hadith_daily/presentation/logic/daily_hadith_notification_cubit.dart';
 import 'package:mishkat_almasabih/features/prayer_times/presentation/logic/notifications/prayer_notifications_cubit.dart';
 import 'package:mishkat_almasabih/features/prayer_times/presentation/logic/notifications/prayer_pre_reminder_cubit.dart';
+import 'package:mishkat_almasabih/features/quran_hub/presentation/logic/reminders/collection_reminders_cubit.dart';
 import 'package:mishkat_almasabih/features/quran_wird/domain/usecases/sync_quran_wird_reminder_use_case.dart';
 import 'package:mishkat_almasabih/features/quran_wird/presentation/logic/quran_wird_reminder_cubit.dart';
 
@@ -36,6 +38,7 @@ class NotificationSettingsSection extends StatelessWidget {
         ),
         BlocProvider(create: (_) => getIt<DailyAyahReminderCubit>()..load()),
         BlocProvider(create: (_) => getIt<QuranWirdReminderCubit>()..load()),
+        BlocProvider(create: (_) => getIt<CollectionRemindersCubit>()..load()),
       ],
       child: MultiBlocListener(
         listeners: [
@@ -58,12 +61,13 @@ class NotificationSettingsSection extends StatelessWidget {
           _noticeListener<DailyHadithNotificationCubit>(),
           _noticeListener<DailyAyahReminderCubit>(),
           _noticeListener<QuranWirdReminderCubit>(),
+          _noticeListener<CollectionRemindersCubit>(),
         ],
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const _NotificationsGroup(),
-            SizedBox(height: 18.h),
+            SizedBox(height: AppSpacing.s5.h),
             const PrayerNotificationSettingsSection(),
           ],
         ),
@@ -71,20 +75,20 @@ class NotificationSettingsSection extends StatelessWidget {
     );
   }
 
-  static BlocListener<C, NotificationToggleState>
-  _noticeListener<C extends NotificationToggleCubit>({
-    void Function(BuildContext context)? onSuccess,
-  }) => BlocListener<C, NotificationToggleState>(
-    listenWhen:
-        (previous, current) =>
-            current.notice != null &&
-            !identical(previous.notice, current.notice),
-    listener: (context, state) {
-      final notice = state.notice!;
-      _showNotice(context, notice.message, isError: notice.isError);
-      if (!notice.isError) onSuccess?.call(context);
-    },
-  );
+  static BlocListener<C, NotificationToggleState> _noticeListener<
+    C extends NotificationToggleCubit
+  >({void Function(BuildContext context)? onSuccess}) =>
+      BlocListener<C, NotificationToggleState>(
+        listenWhen:
+            (previous, current) =>
+                current.notice != null &&
+                !identical(previous.notice, current.notice),
+        listener: (context, state) {
+          final notice = state.notice!;
+          _showNotice(context, notice.message, isError: notice.isError);
+          if (!notice.isError) onSuccess?.call(context);
+        },
+      );
 
   static void _showNotice(
     BuildContext context,
@@ -124,17 +128,18 @@ class _NotificationsGroup extends StatelessWidget {
         ),
         _ToggleTile<DailyAyahReminderCubit>(
           icon: Icons.menu_book_rounded,
-          iconColor: ColorsManager.success,
-          iconBackground: ColorsManager.successSoft,
           title: 'آية اليوم',
           subtitle: _ayahSubtitle,
         ),
         _ToggleTile<QuranWirdReminderCubit>(
           icon: Icons.auto_stories_rounded,
-          iconColor: ColorsManager.success,
-          iconBackground: ColorsManager.successSoft,
           title: 'الورد اليومي',
           subtitle: _wirdSubtitle,
+        ),
+        const _ToggleTile<CollectionRemindersCubit>(
+          icon: Icons.queue_music_rounded,
+          title: 'مجموعات مختارة',
+          subtitle: 'سورة الكهف كل جمعة، وسور الصباح وقبل النوم كل يوم',
         ),
       ],
     );
@@ -160,10 +165,11 @@ class _PrayerTile extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<PrayerNotificationsCubit>();
         final busy = state.isBusy;
+        final palette = AppPaletteOverride.of(context);
         return SettingsTile(
+          iconBackground: palette.primaryPurple,
+          iconColor: Colors.white,
           icon: Icons.notifications_rounded,
-          iconBackground: ColorsManager.goldSoft,
-          iconColor: ColorsManager.primaryGold,
           title: 'إشعارات الصلاة',
           subtitle: 'الفجر · الظهر · العصر · المغرب · العشاء',
           onTap: busy ? null : () => cubit.toggle(!state.enabled),
@@ -189,13 +195,15 @@ class _PreReminderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocSelector<PrayerNotificationsCubit, PrayerNotificationsState, bool>(
+    return BlocSelector<
+      PrayerNotificationsCubit,
+      PrayerNotificationsState,
+      bool
+    >(
       selector: (state) => state.enabled,
       builder:
           (context, prayerEnabled) => _ToggleTile<PrayerPreReminderCubit>(
             icon: Icons.alarm_rounded,
-            iconBackground: ColorsManager.goldSoft,
-            iconColor: ColorsManager.primaryGold,
             title: 'التذكير قبل الصلاة',
             subtitle: prayerEnabled ? _subtitle : 'يعمل مع إشعارات الصلاة',
             available: prayerEnabled,
@@ -211,16 +219,12 @@ class _ToggleTile<C extends NotificationToggleCubit> extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
-    this.iconColor,
-    this.iconBackground,
     this.available = true,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
-  final Color? iconColor;
-  final Color? iconBackground;
 
   /// False while it depends on another notification that is off.
   final bool available;
@@ -231,10 +235,11 @@ class _ToggleTile<C extends NotificationToggleCubit> extends StatelessWidget {
       builder: (context, state) {
         final onChanged =
             state.isBusy || !available ? null : context.read<C>().toggle;
+        final palette = AppPaletteOverride.of(context);
         return SettingsTile(
+          iconBackground: palette.primaryPurple,
+          iconColor: Colors.white,
           icon: icon,
-          iconColor: iconColor,
-          iconBackground: iconBackground,
           title: title,
           subtitle: subtitle,
           onTap: onChanged == null ? null : () => onChanged(!state.enabled),

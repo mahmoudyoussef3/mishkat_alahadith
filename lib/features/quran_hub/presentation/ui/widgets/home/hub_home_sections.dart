@@ -1,24 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
+import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
+import 'package:mishkat_almasabih/core/notification/notification_toggle/notification_toggle_cubit.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 
-import '../../../../domain/entities/hub_catalog.dart';
 import '../../../../domain/entities/hub_listening.dart';
 import '../../../../domain/entities/surah_collection.dart';
 import '../../../logic/catalog/quran_hub_cubits.dart';
 import '../../../logic/listen/quran_listen_cubit.dart';
+import '../../../logic/reminders/collection_reminders_cubit.dart';
 import '../../helpers/hub_navigation.dart';
 import '../../models/quran_hub_args.dart';
 import '../hub_visuals.dart';
 
-/// The hub's middle sections, once the catalogue has loaded.
-class HubHomeSections extends StatelessWidget {
-  const HubHomeSections({super.key, required this.catalog});
+/// The hub's listening sections, once the catalogue has loaded.
+class HubListeningSections extends StatelessWidget {
+  const HubListeningSections({super.key, required this.catalog});
 
   final QuranCatalog catalog;
 
@@ -27,11 +30,8 @@ class HubHomeSections extends StatelessWidget {
     return SliverList.list(
       children: [
         _YourReciterCard(catalog: catalog),
-        if (catalog.info case final info?) _LibraryStats(info: info),
-        _RecitersCarousel(catalog: catalog),
         _FavoritesStrip(catalog: catalog),
-        _CollectionsCarousel(catalog: catalog),
-        const _StudyTools(),
+        _RecitersCarousel(catalog: catalog),
       ],
     );
   }
@@ -51,7 +51,8 @@ class _YourReciterCard extends StatelessWidget {
       (cubit) => cubit.state.preferences,
     );
     final reciter =
-        catalog.reciter(preferences.reciterId) ?? catalog.reciters.first;
+        catalog.reciter(preferences.reciterId) ?? catalog.reciters.firstOrNull;
+    if (reciter == null) return const SizedBox.shrink();
     final last = preferences.last;
     final lastSurah = catalog.surah(last?.surahNumber);
     final lastReciter = catalog.reciter(last?.reciterId) ?? reciter;
@@ -59,8 +60,7 @@ class _YourReciterCard extends StatelessWidget {
     return UmmahSection(
       title: 'قارئك',
       actionLabel: 'تغيير',
-      onAction:
-          () => Navigator.of(context).pushNamed(Routes.quranHubReciters),
+      onAction: () => Navigator.of(context).pushNamed(Routes.quranHubReciters),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w),
         child: UmmahCard(
@@ -68,7 +68,7 @@ class _YourReciterCard extends StatelessWidget {
           child: Row(
             children: [
               ReciterAvatar(reciter: reciter, size: 84.r, ring: true),
-              SizedBox(width: 14.w),
+              SizedBox(width: 16.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,7 +79,7 @@ class _YourReciterCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyles.titleLarge.copyWith(
                         color: palette.primaryText,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
@@ -92,14 +92,8 @@ class _YourReciterCard extends StatelessWidget {
                         color: palette.secondaryText,
                       ),
                     ),
-                    SizedBox(height: 10.h),
+                    SizedBox(height: 12.h),
                     FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: palette.primaryPurple,
-                        foregroundColor: Colors.white,
-                        shape: const StadiumBorder(),
-                        visualDensity: VisualDensity.compact,
-                      ),
                       onPressed:
                           () => HubNavigation.play(
                             context,
@@ -123,44 +117,7 @@ class _YourReciterCard extends StatelessWidget {
   }
 }
 
-/// What the library holds (`GET /api/quran`).
-class _LibraryStats extends StatelessWidget {
-  const _LibraryStats({required this.info});
-
-  final QuranLibraryInfo info;
-
-  @override
-  Widget build(BuildContext context) {
-    final stats = [
-      ('سورة', info.totalSurahs, Icons.format_list_numbered_rounded),
-      ('آية', info.totalVerses, Icons.notes_rounded),
-      ('جزءاً', info.totalJuzs, Icons.pie_chart_outline_rounded),
-      ('صفحة', info.totalPages, Icons.auto_stories_rounded),
-      ('قارئاً', info.recitersCount, Icons.mic_rounded),
-      ('ترجمة', info.translations.length, Icons.translate_rounded),
-    ];
-    return Padding(
-      padding: EdgeInsets.only(top: 16.h),
-      child: SizedBox(
-        height: 36.h,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
-          itemCount: stats.length,
-          separatorBuilder: (_, __) => SizedBox(width: 8.w),
-          itemBuilder: (context, index) {
-            final (label, value, icon) = stats[index];
-            return UmmahChip(
-              icon: icon,
-              label: '${toArabicDigits('$value')} $label',
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
+/// The reciters as round avatars, the listener's marked.
 class _RecitersCarousel extends StatelessWidget {
   const _RecitersCarousel({required this.catalog});
 
@@ -168,64 +125,39 @@ class _RecitersCarousel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
     final selected = context.select<QuranListenCubit, int>(
       (cubit) => cubit.state.preferences.reciterId,
     );
+    if (catalog.reciters.isEmpty) return const SizedBox.shrink();
+
+    final avatarSize = 92.r;
+    final nameLine =
+        MediaQuery.textScalerOf(
+          context,
+        ).scale(TextStyles.labelLarge.fontSize!) *
+        1.3;
+
     return UmmahSection(
       title: 'القرّاء',
       actionLabel: 'عرض الكل',
-      onAction:
-          () => Navigator.of(context).pushNamed(Routes.quranHubReciters),
+      onAction: () => Navigator.of(context).pushNamed(Routes.quranHubReciters),
       child: SizedBox(
-        height: 128.h,
+        // The avatar, half its badge, and two lines of name.
+        height: avatarSize + 11.r + 8.h + nameLine * 2 + 8.h,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: EdgeInsets.symmetric(horizontal: 16.w),
           itemCount: catalog.reciters.length,
-          separatorBuilder: (_, __) => SizedBox(width: 14.w),
+          separatorBuilder: (_, __) => SizedBox(width: 12.w),
           itemBuilder: (context, index) {
             final reciter = catalog.reciters[index];
             return SizedBox(
-              width: 84.w,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16.r),
+              width: avatarSize + 12.w,
+              child: ReciterCircleCard(
+                reciter: reciter,
+                size: avatarSize,
+                selected: reciter.id == selected,
                 onTap: () => HubNavigation.openReciter(context, reciter),
-                child: Column(
-                  children: [
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        ReciterAvatar(
-                          reciter: reciter,
-                          size: 76.r,
-                          ring: reciter.id == selected,
-                        ),
-                        if (reciter.style == ReciterStyle.mujawwad)
-                          PositionedDirectional(
-                            top: -2,
-                            end: -6,
-                            child: UmmahChip(
-                              label: 'مجوّد',
-                              background: palette.goldBright,
-                              foreground: palette.onGoldBright,
-                            ),
-                          ),
-                      ],
-                    ),
-                    SizedBox(height: 6.h),
-                    Text(
-                      reciter.displayName,
-                      maxLines: 2,
-                      textAlign: TextAlign.center,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyles.labelMedium.copyWith(
-                        color: palette.primaryText,
-                        height: 1.3,
-                      ),
-                    ),
-                  ],
-                ),
               ),
             );
           },
@@ -266,7 +198,7 @@ class _FavoritesStrip extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           padding: EdgeInsets.symmetric(horizontal: 16.w),
           itemCount: surahs.length,
-          separatorBuilder: (_, __) => SizedBox(width: 10.w),
+          separatorBuilder: (_, __) => SizedBox(width: 8.w),
           itemBuilder: (context, index) {
             final surah = surahs[index];
             return UmmahGradientTile(
@@ -275,7 +207,7 @@ class _FavoritesStrip extends StatelessWidget {
               tint: UmmahTint.gold,
               icon: Icons.star_rounded,
               title: 'سورة ${surah.nameArabic}',
-              subtitle: surah.nameEnglish,
+              subtitle: surahSubtitle(surah),
               onTap:
                   () => HubNavigation.play(
                     context,
@@ -291,208 +223,208 @@ class _FavoritesStrip extends StatelessWidget {
   }
 }
 
-class _CollectionsCarousel extends StatelessWidget {
-  const _CollectionsCarousel({required this.catalog});
+/// The curated collections, two to a row; an odd last one spans the row.
+///
+/// Offers to remind the listener of the collections tied to a time while
+/// those reminders are off; they are turned off again in the notification
+/// settings. Expects a [CollectionRemindersCubit].
+class HubCollectionsGrid extends StatelessWidget {
+  const HubCollectionsGrid({super.key, this.collections = SurahCollection.all});
 
-  final QuranCatalog catalog;
-
-  static const _tints = [
-    UmmahTint.ocean,
-    UmmahTint.night,
-    UmmahTint.emerald,
-    UmmahTint.gold,
-    UmmahTint.dusk,
-    UmmahTint.purple,
-    UmmahTint.ocean,
-  ];
-
-  static const _icons = [
-    Icons.wb_sunny_outlined,
-    Icons.nightlight_round,
-    Icons.shield_moon_outlined,
-    Icons.light_mode_rounded,
-    Icons.auto_stories_rounded,
-    Icons.layers_rounded,
-    Icons.menu_book_rounded,
-  ];
+  final List<SurahCollection> collections;
 
   @override
   Widget build(BuildContext context) {
-    const collections = SurahCollection.all;
-    return UmmahSection(
-      title: 'مجموعات مختارة',
-      child: SizedBox(
-        height: 150.h,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
-          itemCount: collections.length,
-          separatorBuilder: (_, __) => SizedBox(width: 12.w),
-          itemBuilder: (context, index) {
-            final collection = collections[index];
-            return UmmahGradientTile(
-              width: 170.w,
-              height: 150.h,
-              tint: _tints[index % _tints.length],
-              icon: _icons[index % _icons.length],
-              title: collection.title,
-              subtitle:
-                  '${toArabicDigits('${collection.surahs.length}')} سور · ${collection.subtitle}',
-              onTap:
-                  () => Navigator.of(context).pushNamed(
-                    Routes.quranHubCollection,
-                    arguments: SurahCollectionArgs(collection.id),
-                  ),
-            );
-          },
-        ),
+    if (collections.isEmpty) return const SizedBox.shrink();
+    final gap = AppSpacing.s3;
+    final grid = Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
+      child: Column(
+        children: [
+          for (var i = 0; i < collections.length; i += 2)
+            Padding(
+              padding: EdgeInsets.only(top: i == 0 ? 0 : gap.h),
+              child:
+                  i + 1 < collections.length
+                      // Both tiles of a row take the taller one's height.
+                      ? IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: _CollectionTile(
+                                collection: collections[i],
+                              ),
+                            ),
+                            SizedBox(width: gap.w),
+                            Expanded(
+                              child: _CollectionTile(
+                                collection: collections[i + 1],
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                      : _CollectionTile(collection: collections[i], wide: true),
+            ),
+        ],
       ),
     );
-  }
-}
-
-/// Ways to study, from UmmahAPI and from the app's own mushaf.
-class _StudyTools extends StatelessWidget {
-  const _StudyTools();
-
-  @override
-  Widget build(BuildContext context) {
-    final tools = <(String, String, IconData, UmmahTint, VoidCallback)>[
-      (
-        'كلمة بكلمة',
-        'معاني الألفاظ ونطقها',
-        Icons.translate_rounded,
-        UmmahTint.purple,
-        () => _pickSurah(context, Routes.quranHubWords),
-      ),
-      (
-        'التفسير',
-        'ابن كثير والميسّر ومعارف القرآن',
-        Icons.menu_book_rounded,
-        UmmahTint.emerald,
-        () => _pickSurah(context, Routes.quranHubTafsir),
-      ),
-      (
-        'المتشابهات',
-        'للحفّاظ: آيات يكثر الخلط بينها',
-        Icons.compare_arrows_rounded,
-        UmmahTint.dusk,
-        () => Navigator.of(context).pushNamed(Routes.quranHubMutashabihat),
-      ),
-      (
-        'الأجزاء',
-        'وِرد يومي جزءاً جزءاً',
-        Icons.pie_chart_outline_rounded,
-        UmmahTint.ocean,
-        () => Navigator.of(
-          context,
-        ).pushNamed(Routes.quranHubJuz, arguments: const JuzArgs(1)),
-      ),
-      (
-        'صفحات المصحف',
-        'مصحف المدينة بالتجويد الملوّن',
-        Icons.chrome_reader_mode_rounded,
-        UmmahTint.gold,
-        () => Navigator.of(
-          context,
-        ).pushNamed(Routes.quranHubPage, arguments: const MushafPageArgs(1)),
-      ),
-      (
-        'المصحف الكامل',
-        'القراءة دون اتصال',
-        Icons.import_contacts_rounded,
-        UmmahTint.night,
-        () => Navigator.of(context).pushNamed(Routes.quranScreen),
-      ),
-      (
-        'دليل التجويد',
-        'أحكام التلاوة بالأمثلة',
-        Icons.school_rounded,
-        UmmahTint.emerald,
-        () => Navigator.of(context).pushNamed(Routes.tajweedGuide),
-      ),
-      (
-        'البحث',
-        'في الترجمات والنطق',
-        Icons.manage_search_rounded,
-        UmmahTint.purple,
-        () => Navigator.of(context).pushNamed(Routes.quranHubSearch),
-      ),
-    ];
-    return UmmahSection(
-      title: 'أدوات التدبّر والدراسة',
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w),
-        child: GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.zero,
-          itemCount: tools.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 10.h,
-            crossAxisSpacing: 10.w,
-            mainAxisExtent: 112.h,
-          ),
-          itemBuilder: (context, index) {
-            final (title, subtitle, icon, tint, onTap) = tools[index];
-            return UmmahGradientTile(
-              title: title,
-              subtitle: subtitle,
-              icon: icon,
-              tint: tint,
-              height: 112.h,
-              onTap: onTap,
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  /// Asks for a surah, then opens [route] at it.
-  Future<void> _pickSurah(BuildContext context, String route) async {
-    final catalog = context.read<QuranCatalogCubit>().state.dataOrNull;
-    if (catalog == null) return;
-    final navigator = Navigator.of(context);
-    final surah = await showSurahPicker(context, catalog.surahs);
-    if (surah != null) {
-      navigator.pushNamed(route, arguments: SurahStudyArgs(surah.number));
-    }
-  }
-}
-
-/// A sheet listing the surahs to pick one.
-Future<HubSurah?> showSurahPicker(BuildContext context, List<HubSurah> surahs) {
-  final palette = AppPaletteOverride.of(context);
-  return showModalBottomSheet<HubSurah>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    backgroundColor: palette.secondaryBackground,
-    builder:
-        (context) => Directionality(
-          textDirection: TextDirection.rtl,
-          child: DraggableScrollableSheet(
-            expand: false,
-            initialChildSize: 0.75,
-            maxChildSize: 0.92,
+    return BlocListener<CollectionRemindersCubit, NotificationToggleState>(
+      listenWhen:
+          (previous, current) =>
+              current.notice != null &&
+              !identical(previous.notice, current.notice),
+      listener: (context, state) {
+        final notice = state.notice!;
+        if (notice.isError) {
+          showErrorSnackbar(context, notice.message);
+        } else {
+          showInfoSnackbar(context, notice.message);
+        }
+      },
+      // Only the header changes with the switch; the grid is built once.
+      child:
+          BlocSelector<CollectionRemindersCubit, NotificationToggleState, bool>(
+            selector: (state) => state.enabled,
             builder:
-                (context, controller) => ListView.builder(
-                  controller: controller,
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  itemCount: surahs.length,
-                  itemBuilder: (context, index) {
-                    final surah = surahs[index];
-                    return UmmahListTile(
-                      onTap: () => Navigator.of(context).pop(surah),
-                      leading: UmmahNumberBadge(number: surah.number),
-                      title: 'سورة ${surah.nameArabic}',
-                      subtitle: surahSubtitle(surah),
-                    );
-                  },
+                (context, remindersOn) => UmmahSection(
+                  title: 'مجموعات مختارة',
+                  actionLabel: remindersOn ? null : 'ذكّرني',
+                  onAction:
+                      remindersOn
+                          ? null
+                          : () => context
+                              .read<CollectionRemindersCubit>()
+                              .toggle(true),
+                  child: grid,
                 ),
           ),
+    );
+  }
+}
+
+/// The mark of a curated collection, by its id.
+IconData _collectionIcon(String id) => switch (id) {
+  'friday' => Icons.mosque_rounded,
+  'sleep' => Icons.bedtime_rounded,
+  'protection' => Icons.shield_moon_rounded,
+  'morning' => Icons.wb_twilight_rounded,
+  'stories' => Icons.auto_stories_rounded,
+  'long_seven' => Icons.layers_rounded,
+  'juz_amma' => Icons.menu_book_rounded,
+  _ => Icons.queue_music_rounded,
+};
+
+/// A collection on a card: its mark in a Quran-accent well, the surah
+/// count, the title and the surahs it opens with.
+///
+/// Half width it stacks the mark over the text; [wide] lays them in a row.
+class _CollectionTile extends StatelessWidget {
+  const _CollectionTile({required this.collection, this.wide = false});
+
+  final SurahCollection collection;
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final count = arabicCount(collection.surahs.length, ArabicNoun.surah);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.lg.r),
+      side: BorderSide(color: palette.border),
+    );
+
+    final well = Container(
+      width: 40.r,
+      height: 40.r,
+      decoration: BoxDecoration(
+        color: palette.goldSoft,
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
+      ),
+      child: Icon(
+        _collectionIcon(collection.id),
+        size: AppSizes.icon.r,
+        color: palette.goldInk,
+      ),
+    );
+    final countLabel = Text(
+      count,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyles.caption.copyWith(
+        color: palette.gray,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+    final text = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          collection.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyles.titleMedium.copyWith(
+            color: palette.primaryText,
+            fontWeight: FontWeight.w700,
+          ),
         ),
-  );
+        SizedBox(height: 2.h),
+        Text(
+          collection.subtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyles.caption.copyWith(color: palette.secondaryText),
+        ),
+      ],
+    );
+
+    return Semantics(
+      button: true,
+      label: '${collection.title}، ${collection.subtitle}، $count',
+      excludeSemantics: true,
+      child: Material(
+        color: palette.cardBackground,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          customBorder: shape,
+          onTap:
+              () => Navigator.of(context).pushNamed(
+                Routes.quranHubCollection,
+                arguments: SurahCollectionArgs(collection.id),
+              ),
+          child: Padding(
+            padding: EdgeInsets.all(AppSpacing.s3.r),
+            child:
+                wide
+                    ? Row(
+                      children: [
+                        well,
+                        SizedBox(width: AppSpacing.s3.w),
+                        Expanded(child: text),
+                        SizedBox(width: AppSpacing.s2.w),
+                        countLabel,
+                      ],
+                    )
+                    : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            well,
+                            const Spacer(),
+                            Flexible(child: countLabel),
+                          ],
+                        ),
+                        SizedBox(height: AppSpacing.s3.h),
+                        text,
+                      ],
+                    ),
+          ),
+        ),
+      ),
+    );
+  }
 }

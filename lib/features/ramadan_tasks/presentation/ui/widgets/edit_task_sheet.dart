@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
 import '../../../domain/entities/ramadan_task_entity.dart';
 import '../../logic/ramadan_tasks_cubit.dart';
 
@@ -14,20 +17,16 @@ void showEditTaskSheet(BuildContext parentContext, RamadanTaskEntity task) {
   showModalBottomSheet(
     context: parentContext,
     isScrollControlled: true,
-    backgroundColor: Colors.transparent,
+    showDragHandle: true,
     builder: (sheetContext) {
       return Directionality(
         textDirection: TextDirection.rtl,
-        child: Container(
-          decoration: BoxDecoration(
-            color: ColorsManager.secondaryBackground,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-          ),
+        child: Padding(
           padding: EdgeInsetsDirectional.only(
-            start: 20.w,
-            end: 20.w,
-            top: 12.h,
-            bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 20.h,
+            start: AppSpacing.s4.w,
+            end: AppSpacing.s4.w,
+            bottom:
+                MediaQuery.of(sheetContext).viewInsets.bottom + AppSpacing.s5.h,
           ),
           child: _EditTaskSheetBody(
             titleController: titleController,
@@ -65,35 +64,31 @@ void _showDeleteConfirm(
         (dialogCtx) => Directionality(
           textDirection: TextDirection.rtl,
           child: AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16.r),
-            ),
-            title: Text('حذف المهمة', style: TextStyles.headlineSmall),
-            content: Text(
-              'هل أنت متأكد من حذف "${task.title}"؟',
-              style: TextStyles.bodyMedium,
-            ),
+            title: const Text('حذف المهمة'),
+            content: Text('هل أنت متأكد من حذف "${task.title}"؟'),
             actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogCtx),
-                child: Text(
-                  'إلغاء',
-                  style: TextStyles.titleSmall.copyWith(
-                    color: ColorsManager.secondaryText,
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: ColorsManager.error,
+                      ),
+                      onPressed: () {
+                        Navigator.pop(dialogCtx);
+                        cubit.deleteById(task.id);
+                      },
+                      child: const Text('حذف'),
+                    ),
                   ),
-                ),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(dialogCtx);
-                  cubit.deleteById(task.id);
-                },
-                child: Text(
-                  'حذف',
-                  style: TextStyles.titleSmall.copyWith(
-                    color: ColorsManager.error,
+                  SizedBox(width: AppSpacing.s2.w),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(dialogCtx),
+                      child: const Text('إلغاء'),
+                    ),
                   ),
-                ),
+                ],
               ),
             ],
           ),
@@ -118,164 +113,64 @@ class _EditTaskSheetBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 40.w,
-            height: 4.h,
-            decoration: BoxDecoration(
-              color: ColorsManager.mediumGray,
-              borderRadius: BorderRadius.circular(2.r),
-            ),
-          ),
-          SizedBox(height: 16.h),
-
           Row(
             children: [
               Expanded(
-                child: Text('تعديل المهمة', style: TextStyles.headlineSmall),
+                child: Text('تعديل المهمة', style: TextStyles.sectionTitle),
               ),
-              Container(
-                padding: EdgeInsetsDirectional.symmetric(
-                  horizontal: 10.w,
-                  vertical: 4.h,
-                ),
-                decoration: BoxDecoration(
-                  color:
-                      taskType == TaskType.daily
-                          ? ColorsManager.primaryPurple.withValues(alpha: 0.1)
-                          : ColorsManager.primaryGold.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: Text(
-                  taskType == TaskType.daily ? 'يومية' : 'اليوم فقط',
-                  style: TextStyles.labelSmall.copyWith(
-                    color:
-                        taskType == TaskType.daily
-                            ? ColorsManager.primaryPurple
-                            : ColorsManager.primaryGold,
-                    fontWeight: FontWeight.w600,
+              taskType == TaskType.daily
+                  ? AppBadge.tag('يومية')
+                  : AppBadge(
+                    label: 'اليوم فقط',
+                    background: palette.lightGray,
+                    foreground: palette.secondaryText,
                   ),
-                ),
-              ),
             ],
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: AppSpacing.s4.h),
 
           TextField(
             controller: titleController,
             textDirection: TextDirection.rtl,
             style: TextStyles.bodyLarge,
-            decoration: InputDecoration(
-              labelText: 'اسم المهمة',
-              labelStyle: TextStyles.bodyMedium.copyWith(
-                color: ColorsManager.secondaryText,
-              ),
-              filled: true,
-              fillColor: ColorsManager.lightGray,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12.r),
-                borderSide: BorderSide.none,
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12.r),
-                borderSide: BorderSide(
-                  color: ColorsManager.primaryPurple,
-                  width: 1.5,
-                ),
-              ),
-              contentPadding: EdgeInsetsDirectional.symmetric(
-                horizontal: 16.w,
-                vertical: 14.h,
-              ),
-            ),
+            decoration: const InputDecoration(labelText: 'اسم المهمة'),
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: AppSpacing.s3.h),
 
           TextField(
             controller: descriptionController,
             textDirection: TextDirection.rtl,
-            style: TextStyles.bodyMedium,
+            style: TextStyles.bodyLarge,
             maxLines: 3,
             minLines: 1,
-            decoration: InputDecoration(
-              labelText: 'الوصف (اختياري)',
-              labelStyle: TextStyles.bodyMedium.copyWith(
-                color: ColorsManager.secondaryText,
-              ),
-              filled: true,
-              fillColor: ColorsManager.lightGray,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12.r),
-                borderSide: BorderSide.none,
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12.r),
-                borderSide: BorderSide(
-                  color: ColorsManager.primaryPurple,
-                  width: 1.5,
-                ),
-              ),
-              contentPadding: EdgeInsetsDirectional.symmetric(
-                horizontal: 16.w,
-                vertical: 14.h,
-              ),
-            ),
+            decoration: const InputDecoration(labelText: 'الوصف (اختياري)'),
           ),
-          SizedBox(height: 20.h),
+          SizedBox(height: AppSpacing.s6.h),
 
           Row(
             children: [
-              SizedBox(
-                height: 48.h,
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: ColorsManager.error,
-                    side: BorderSide(color: ColorsManager.error),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14.r),
-                    ),
-                    padding: EdgeInsetsDirectional.symmetric(horizontal: 16.w),
-                  ),
-                  onPressed: onDelete,
-                  icon: Icon(Icons.delete_outline_rounded, size: 20.sp),
-                  label: Text(
-                    'حذف',
-                    style: TextStyles.titleSmall.copyWith(
-                      color: ColorsManager.error,
-                    ),
-                  ),
-                ),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(foregroundColor: palette.error),
+                onPressed: onDelete,
+                icon: Icon(Icons.delete_outline_rounded, size: 20.r),
+                label: const Text('حذف'),
               ),
-              SizedBox(width: 12.w),
-
+              SizedBox(width: AppSpacing.s3.w),
               Expanded(
-                child: SizedBox(
-                  height: 48.h,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: ColorsManager.primaryPurple,
-                      foregroundColor: ColorsManager.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14.r),
+                child: FilledButton.icon(
+                  onPressed:
+                      () => onSave(
+                        titleController.text,
+                        descriptionController.text,
                       ),
-                      elevation: 0,
-                    ),
-                    onPressed:
-                        () => onSave(
-                          titleController.text,
-                          descriptionController.text,
-                        ),
-                    icon: Icon(Icons.check_rounded, size: 20.sp),
-                    label: Text(
-                      'حفظ التعديلات',
-                      style: TextStyles.titleMedium.copyWith(
-                        color: ColorsManager.white,
-                      ),
-                    ),
-                  ),
+                  icon: Icon(Icons.check_rounded, size: 20.r),
+                  label: const Text('حفظ التعديلات'),
                 ),
               ),
             ],

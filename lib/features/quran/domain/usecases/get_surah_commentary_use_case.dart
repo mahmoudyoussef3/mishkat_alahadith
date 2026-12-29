@@ -11,7 +11,7 @@ import '../repos/quran_cloud_repo.dart';
 import '../repos/quran_repo.dart';
 import 'get_ayah_commentary_use_case.dart';
 
-/// A surah's ayahs with their tafsir and translation, a page at a time: a
+/// A surah's ayahs with their tafsir, a page at a time: a
 /// long tafsir of a long surah runs to megabytes.
 class GetSurahCommentaryUseCase {
   static const int pageSize = 10;

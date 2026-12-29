@@ -5,7 +5,6 @@ import 'package:mishkat_almasabih/features/duas/data/models/dua_category_model.d
 import 'package:mishkat_almasabih/features/duas/data/models/dua_collection_model.dart';
 import 'package:mishkat_almasabih/features/duas/data/models/dua_detail_model.dart';
 import 'package:mishkat_almasabih/features/duas/data/models/dua_model.dart';
-import 'package:mishkat_almasabih/features/duas/data/models/dua_search_results_model.dart';
 
 void main() {
   // Trimmed from GET /api/duas/random.
@@ -35,10 +34,7 @@ void main() {
 
       expect(dua.id, 57);
       expect(dua.categoryId, 'prayer');
-      expect(dua.title, 'Dua Before Salam (After Tashahud)');
       expect(dua.arabic, startsWith('اللَّهُمَّ'));
-      expect(dua.transliteration, startsWith('Allahumma'));
-      expect(dua.translation, startsWith('O Allah'));
       expect(dua.source, 'Sahih Al-Bukhari 2:102, Sahih Muslim 1:590');
       expect(dua.repeat, 1);
       expect(dua.reference, 'Sahih al-Bukhari 1377, Sahih Muslim 588');
@@ -155,19 +151,5 @@ void main() {
     expect(category.category.count, 7);
     expect(category.total, 7);
     expect(category.duas.single.id, 1);
-  });
-
-  test('DuaSearchResultsModel reads the query and the results', () {
-    final results =
-        DuaSearchResultsModel.fromJson({
-          'query': 'sleep',
-          'results_count': 1,
-          'results': [
-            {...random, 'id': 14, 'category': 'sleep'},
-          ],
-        }).toEntity();
-
-    expect(results.query, 'sleep');
-    expect(results.duas.single.id, 14);
   });
 }

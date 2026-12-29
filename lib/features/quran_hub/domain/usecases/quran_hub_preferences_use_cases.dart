@@ -46,8 +46,7 @@ class GetReadingPreferencesUseCase {
 
   GetReadingPreferencesUseCase(this._repo);
 
-  Future<ApiResult<ReadingPreferences>> call() =>
-      _repo.getReadingPreferences();
+  Future<ApiResult<ReadingPreferences>> call() => _repo.getReadingPreferences();
 }
 
 class SaveReadingPreferencesUseCase {

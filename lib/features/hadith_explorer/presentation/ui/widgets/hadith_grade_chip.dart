@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_grade.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
-import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
+import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
 
-/// A hadith's grade as a chip: «صحيح», «حسن» or «ضعيف» in their colors, or
-/// the source's own words when they name none of these.
+/// A hadith's grade: a [GradeBadge] for «صحيح», «حسن» or «ضعيف», or the
+/// source's own words on a neutral badge when they name none of these. The
+/// source's wording stays available as a tooltip.
 class HadithGradeChip extends StatelessWidget {
   const HadithGradeChip({super.key, required this.grade});
 
@@ -13,26 +14,22 @@ class HadithGradeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
     final parsed = HadithGrade.tryParse(grade);
-    final (foreground, background) = switch (parsed) {
-      HadithGrade.sahih => (palette.gradeSahih, palette.gradeSahihSoft),
-      HadithGrade.hasan => (palette.gradeHasan, palette.goldSoft),
-      HadithGrade.daif => (palette.error, palette.errorSoft),
-      null => (palette.purpleText, palette.primarySoft),
-    };
+    final palette = AppPaletteOverride.of(context);
     return Tooltip(
       message: grade,
-      child: Semantics(
-        label: 'الدرجة: ${parsed?.arabicLabel ?? grade}',
-        excludeSemantics: true,
-        child: UmmahChip(
-          label: parsed?.arabicLabel ?? grade,
-          icon: Icons.verified_outlined,
-          foreground: foreground,
-          background: background,
-        ),
-      ),
+      child:
+          parsed != null
+              ? GradeBadge(grade: parsed)
+              : Semantics(
+                label: 'درجة الحديث: $grade',
+                excludeSemantics: true,
+                child: AppBadge(
+                  label: grade,
+                  background: palette.lightGray,
+                  foreground: palette.secondaryText,
+                ),
+              ),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_time_format.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
 import 'package:mishkat_almasabih/features/prayer_timetable/domain/entities/daily_prayer_times.dart';
@@ -26,26 +27,24 @@ class TodayHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final muted = Colors.white.withValues(alpha: 0.75);
     final city =
-        today.city?.name ?? location.cityName ?? TimetableLabels.unnamedLocation;
+        today.city?.name ??
+        location.cityName ??
+        TimetableLabels.unnamedLocation;
     final latin = TimetableLabels.isLatin(city);
 
     return HeroSurface(
-      radius: 24.r,
-      padding: EdgeInsets.all(18.r),
-      imageOpacity: 0.26,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               Icon(
-                Icons.location_on_rounded,
+                Icons.location_on_outlined,
                 size: 18.r,
-                color: palette.goldBright,
+                color: palette.onHeaderMuted,
               ),
-              SizedBox(width: 6.w),
+              SizedBox(width: AppSpacing.s1.w),
               Expanded(
                 child: Text(
                   city,
@@ -54,7 +53,7 @@ class TodayHeroCard extends StatelessWidget {
                   textDirection: latin ? TextDirection.ltr : null,
                   textAlign: latin ? TextAlign.right : null,
                   style: TextStyles.titleSmall.copyWith(
-                    color: Colors.white,
+                    color: palette.onHeader,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -66,11 +65,11 @@ class TodayHeroCard extends StatelessWidget {
             '${arabicWeekday(today.date)} '
             '${formatArabicGregorianDate(today.date)} · '
             '${formatArabicHijriDate(today.date)}',
-            style: TextStyles.caption.copyWith(color: muted),
+            style: TextStyles.caption.copyWith(color: palette.onHeaderMuted),
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: AppSpacing.s4.h),
           const _NextPrayerBlock(),
-          SizedBox(height: 18.h),
+          SizedBox(height: AppSpacing.s5.h),
           _PrayerTimesGrid(today: today),
         ],
       ),
@@ -113,10 +112,10 @@ class _NextPrayerView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final muted = Colors.white.withValues(alpha: 0.75);
+    final muted = palette.onHeaderMuted;
     final big = TextStyles.headlineMedium.copyWith(
-      color: Colors.white,
-      fontWeight: FontWeight.w800,
+      color: palette.onHeader,
+      fontWeight: FontWeight.w700,
       height: 1.25,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
@@ -138,7 +137,9 @@ class _NextPrayerView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  status.nextIsTomorrow ? 'الصلاة القادمة (غداً)' : 'الصلاة القادمة',
+                  status.nextIsTomorrow
+                      ? 'الصلاة القادمة (غداً)'
+                      : 'الصلاة القادمة',
                   style: TextStyles.caption.copyWith(
                     color: muted,
                     fontWeight: FontWeight.w600,
@@ -149,8 +150,9 @@ class _NextPrayerView extends StatelessWidget {
                   Text(
                     TimetableLabels.clock(clock),
                     style: TextStyles.titleSmall.copyWith(
-                      color: palette.goldBright,
-                      fontWeight: FontWeight.w700,
+                      color: palette.onHeader,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
               ],
@@ -198,7 +200,7 @@ class _PrayerTimesGrid extends StatelessWidget {
       builder: (context, marks) {
         return LayoutBuilder(
           builder: (context, constraints) {
-            final gap = 8.w;
+            final gap = AppSpacing.s2.w;
             final width = (constraints.maxWidth - gap * 3) / 4;
             return Wrap(
               spacing: gap,
@@ -238,7 +240,8 @@ class _PrayerTimeCell extends StatelessWidget {
     final palette = AppPaletteOverride.of(context);
     final label = TimetableLabels.slot(time.slot);
     final clock = TimetableLabels.clock(time.clock);
-    final foreground = isCurrent ? palette.onGoldBright : Colors.white;
+    // The current prayer is lit: the header ink as a solid fill.
+    final foreground = isCurrent ? palette.heroBackground : palette.onHeader;
 
     return Semantics(
       label:
@@ -248,19 +251,19 @@ class _PrayerTimeCell extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         width: width,
-        padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 4.w),
+        padding: EdgeInsets.symmetric(
+          vertical: AppSpacing.s2.h,
+          horizontal: AppSpacing.s1.w,
+        ),
         decoration: BoxDecoration(
-          color:
-              isCurrent
-                  ? palette.goldBright
-                  : Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(14.r),
+          color: isCurrent ? palette.onHeader : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.md.r),
           border: Border.all(
             color:
-                isNext
-                    ? palette.goldBright
-                    : Colors.white.withValues(alpha: 0.10),
-            width: isNext ? 1.4 : 1,
+                isCurrent || isNext
+                    ? palette.onHeader
+                    : palette.onHeader.withValues(alpha: 0.24),
+            width: isNext ? 1.5 : 1,
           ),
         ),
         child: Column(
@@ -270,7 +273,7 @@ class _PrayerTimeCell extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyles.labelSmall.copyWith(
-                color: foreground.withValues(alpha: isCurrent ? 1 : 0.8),
+                color: isCurrent ? foreground : palette.onHeaderMuted,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -281,7 +284,7 @@ class _PrayerTimeCell extends StatelessWidget {
                 clock,
                 style: TextStyles.titleSmall.copyWith(
                   color: foreground,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),

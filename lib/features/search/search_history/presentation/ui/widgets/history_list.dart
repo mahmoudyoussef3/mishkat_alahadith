@@ -22,7 +22,7 @@ class HistoryList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12.w),
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -49,19 +49,7 @@ class HistoryList extends StatelessWidget {
     );
   }
 
-  Widget buildIslamicSeparator() {
-    return Container(
-      height: 1.h,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            ColorsManager.primaryPurple.withOpacity(0.3),
-            ColorsManager.primaryGold.withOpacity(0.6),
-            ColorsManager.primaryPurple.withOpacity(0.3),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(1.r),
-      ),
-    );
-  }
+  /// A hairline between rows.
+  Widget buildIslamicSeparator() =>
+      Divider(height: 1, color: ColorsManager.border);
 }

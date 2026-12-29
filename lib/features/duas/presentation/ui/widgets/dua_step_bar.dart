@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 
 /// Steps to the previous or next item of a list, each turned off at its
-/// end. Right to left, "previous" sits on the right.
+/// end: "previous" as the secondary button, "next" as the primary. Right to
+/// left, "previous" sits on the right.
 class DuaStepBar extends StatelessWidget {
   const DuaStepBar({
     super.key,
@@ -30,25 +32,30 @@ class DuaStepBar extends StatelessWidget {
             onPressed: hasPrevious ? onPrevious : null,
             icon: const Icon(Icons.arrow_back_rounded),
             label: Text(previousLabel),
-            style: _style(),
+            style: OutlinedButton.styleFrom(
+              minimumSize: Size.fromHeight(AppSizes.button.h),
+              shape: _shape,
+            ),
           ),
         ),
-        SizedBox(width: 12.w),
+        SizedBox(width: AppSpacing.s3.w),
         Expanded(
-          child: OutlinedButton.icon(
+          child: FilledButton.icon(
             onPressed: hasNext ? onNext : null,
             icon: const Icon(Icons.arrow_forward_rounded),
             iconAlignment: IconAlignment.end,
             label: Text(nextLabel),
-            style: _style(),
+            style: FilledButton.styleFrom(
+              minimumSize: Size.fromHeight(AppSizes.button.h),
+              shape: _shape,
+            ),
           ),
         ),
       ],
     );
   }
 
-  ButtonStyle _style() => OutlinedButton.styleFrom(
-    padding: EdgeInsets.symmetric(vertical: 12.h),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+  static final OutlinedBorder _shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(AppRadius.md),
   );
 }

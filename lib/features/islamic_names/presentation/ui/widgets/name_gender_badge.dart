@@ -4,7 +4,7 @@ import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/features/islamic_names/domain/entities/islamic_name.dart';
 import 'package:mishkat_almasabih/features/islamic_names/presentation/ui/helpers/name_labels.dart';
 
-/// «ذكر», «أنثى» or «للجنسين» in the gender's tint.
+/// «ذكر», «أنثى» or «للجنسين», told apart by word and icon.
 class NameGenderBadge extends StatelessWidget {
   const NameGenderBadge({super.key, required this.gender});
 
@@ -21,7 +21,7 @@ class NameGenderBadge extends StatelessWidget {
       icon: switch (gender) {
         NameGender.male => Icons.male_rounded,
         NameGender.female => Icons.female_rounded,
-        NameGender.unisex => Icons.people_alt_rounded,
+        NameGender.unisex => Icons.people_alt_outlined,
       },
       background: background,
       foreground: foreground,

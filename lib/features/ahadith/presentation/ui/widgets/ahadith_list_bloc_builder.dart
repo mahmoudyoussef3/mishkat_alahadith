@@ -6,7 +6,7 @@ import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/functions.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_grade.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_text.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/utils/constants.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
@@ -41,7 +41,8 @@ class ChapterHadithList extends StatelessWidget {
     return BlocBuilder<AhadithsCubit, AhadithsState>(
       builder:
           (context, state) => switch (state) {
-            AhadithsSuccess(:final filteredAhadith) when filteredAhadith.isEmpty =>
+            AhadithsSuccess(:final filteredAhadith)
+                when filteredAhadith.isEmpty =>
               const _NoMatches(),
             AhadithsSuccess() => _RemoteList(
               state: state,
@@ -167,7 +168,8 @@ class _RemoteList extends StatelessWidget {
                                   bookWriters[hadith.book?.writerName] ?? '',
                               grade: hadith.status ?? '',
                               bookName: arabicBookName,
-                              author: bookWriters[hadith.book?.writerName] ?? '',
+                              author:
+                                  bookWriters[hadith.book?.writerName] ?? '',
                               chapter: hadith.chapter?.chapterArabic ?? '',
                               hadithNumber: hadith.hadithNumber.toString(),
                             ),
@@ -185,13 +187,15 @@ class _RemoteList extends StatelessWidget {
                   state.isLoadingMore
                       ? SizedBox.square(
                         dimension: 24.r,
-                        child: const CircularProgressIndicator(strokeWidth: 2.5),
+                        child: const CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                        ),
                       )
                       : !state.hasMoreData
                       ? Text(
                         'نهاية الباب',
                         style: TextStyles.caption.copyWith(
-                          color: ColorsManager.gray,
+                          color: AppPaletteOverride.of(context).gray,
                         ),
                       )
                       : const SizedBox.shrink(),

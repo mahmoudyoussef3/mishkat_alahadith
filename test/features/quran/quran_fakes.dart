@@ -362,12 +362,12 @@ const jalalayn = QuranEdition(
   type: QuranEditionType.tafsir,
   isRightToLeft: true,
 );
-const sahih = QuranEdition(
-  identifier: 'en.sahih',
-  name: 'Saheeh International',
-  englishName: 'Saheeh International',
+const maududi = QuranEdition(
+  identifier: 'en.maududi',
+  name: 'Tafhim-ul-Quran',
+  englishName: 'Abul Ala Maududi',
   language: 'en',
-  type: QuranEditionType.translation,
+  type: QuranEditionType.tafsir,
   isRightToLeft: false,
 );
 
@@ -424,7 +424,6 @@ class FakeQuranCloudRepo implements QuranCloudRepo {
            {
              QuranEditionType.recitation: [alafasy, husary],
              QuranEditionType.tafsir: [muyassar, jalalayn],
-             QuranEditionType.translation: [sahih],
            },
        recitations = recitations ?? {};
 

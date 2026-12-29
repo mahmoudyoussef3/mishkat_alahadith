@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/widgets/screen_title_header.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/features/azkar/presentation/logic/azkar_home/azkar_home_cubit.dart';
@@ -46,7 +47,7 @@ class _AzkarHomeScreenState extends State<AzkarHomeScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: ColorsManager.secondaryBackground,
+        backgroundColor: AppPaletteOverride.of(context).secondaryBackground,
         body: SafeArea(
           bottom: false,
           child: CustomScrollView(
@@ -54,7 +55,12 @@ class _AzkarHomeScreenState extends State<AzkarHomeScreen> {
             slivers: [
               const SliverToBoxAdapter(child: _Header()),
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.gutter.w,
+                  AppSpacing.s4.h,
+                  AppSpacing.gutter.w,
+                  0,
+                ),
                 sliver: const SliverToBoxAdapter(child: AzkarSearchField()),
               ),
               BlocBuilder<AzkarHomeCubit, AzkarHomeState>(
@@ -74,7 +80,12 @@ class _AzkarHomeScreenState extends State<AzkarHomeScreen> {
                         ),
                       ),
                       AzkarHomeLoaded(isSearching: true) => SliverPadding(
-                        padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 0),
+                        padding: EdgeInsets.fromLTRB(
+                          AppSpacing.gutter.w,
+                          AppSpacing.s6.h,
+                          AppSpacing.gutter.w,
+                          0,
+                        ),
                         sliver: const AzkarSearchResultsView(),
                       ),
                       AzkarHomeLoaded() => const AzkarHomeSections(),
@@ -82,7 +93,9 @@ class _AzkarHomeScreenState extends State<AzkarHomeScreen> {
               ),
               SliverSafeArea(
                 top: false,
-                sliver: SliverToBoxAdapter(child: SizedBox(height: 28.h)),
+                sliver: SliverToBoxAdapter(
+                  child: SizedBox(height: AppSpacing.s8.h),
+                ),
               ),
             ],
           ),

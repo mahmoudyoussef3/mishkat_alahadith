@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/features/quran/domain/entities/recitation.dart';
@@ -32,8 +32,8 @@ class RecitationBar extends StatelessWidget {
       buildWhen: (previous, current) => _shown(previous) != _shown(current),
       builder:
           (context, state) => AnimatedSize(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOut,
+            duration: AppMotion.base,
+            curve: AppMotion.curve,
             alignment: Alignment.bottomCenter,
             child: switch (state) {
               RecitationIdle() => const SizedBox(width: double.infinity),
@@ -73,9 +73,9 @@ class _Bar extends StatelessWidget {
     final palette = AppPaletteOverride.of(context);
     final cubit = context.read<QuranRecitationCubit>();
     final direction = Directionality.of(context);
-    // The hero surface is dark on every paper, as under the azkar player.
-    const ink = ColorsManager.white;
-    final muted = ink.withValues(alpha: 0.72);
+    // The header surface is dark on every paper, as under the azkar player.
+    final ink = palette.onHeader;
+    final muted = palette.onHeaderMuted;
     final state = this.state;
     final buttonSize = 38.r;
 
@@ -102,10 +102,10 @@ class _Bar extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 4.h),
       child: Material(
         color: palette.heroBackground,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
         clipBehavior: Clip.antiAlias,
         child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(10.w, 8.h, 6.w, 8.h),
+          padding: EdgeInsetsDirectional.fromSTEB(12.w, 8.h, 8.w, 8.h),
           child: Row(
             children: [
               Expanded(
@@ -115,11 +115,11 @@ class _Bar extends StatelessWidget {
                   excludeSemantics: true,
                   child: InkWell(
                     onTap: onTap,
-                    borderRadius: BorderRadius.circular(14.r),
+                    borderRadius: BorderRadius.circular(AppRadius.md.r),
                     child: Row(
                       children: [
                         _Well(state: state),
-                        SizedBox(width: 10.w),
+                        SizedBox(width: 12.w),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,6 +219,9 @@ class _Bar extends StatelessWidget {
 
 /// A spinner while loading, a warning after a failure, else an equaliser.
 class _Well extends StatelessWidget {
+  static const _sand = Color(0xFFD8C49F);
+  static const _sandInk = Color(0xFF332817);
+
   final QuranRecitationState state;
 
   const _Well({required this.state});
@@ -236,7 +239,7 @@ class _Well extends StatelessWidget {
       width: 36.r,
       height: 36.r,
       decoration: BoxDecoration(
-        color: failed ? palette.errorSoft : palette.goldBright,
+        color: failed ? palette.errorSoft : _sand,
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
@@ -246,13 +249,13 @@ class _Well extends StatelessWidget {
                 dimension: 16.r,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: palette.onGoldBright,
+                  color: _sandInk,
                 ),
               )
               : Icon(
                 failed ? Icons.wifi_off_rounded : Icons.graphic_eq_rounded,
-                size: 19.r,
-                color: failed ? palette.error : palette.onGoldBright,
+                size: 20.r,
+                color: failed ? palette.error : _sandInk,
               ),
     );
   }

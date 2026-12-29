@@ -85,27 +85,6 @@ const travel = AzkarCategory(
 
 const sampleCatalog = [morningEvening, sleep, afterPrayer, travel];
 
-/// [sampleCatalog] as it reads with the English translation shown.
-final List<AzkarCategory> sampleCatalogEnglish = [
-  for (final category in sampleCatalog)
-    AzkarCategory(
-      id: category.id,
-      title: category.title,
-      translatedTitle: 'Chapter ${category.id}',
-      audioFile: category.audioFile,
-      azkar: [
-        for (final zikr in category.azkar)
-          Zikr(
-            id: zikr.id,
-            text: zikr.text,
-            count: zikr.count,
-            audioFile: zikr.audioFile,
-            translation: 'Meaning ${category.id}.${zikr.id}',
-          ),
-      ],
-    ),
-];
-
 /// Keeps everything in memory, and fails on request.
 class FakeAzkarRepo implements AzkarRepo {
   bool failCatalog = false;
@@ -114,27 +93,15 @@ class FakeAzkarRepo implements AzkarRepo {
   bool failProgressWrites = false;
   bool failSettingsSave = false;
 
-  /// Catalogue loads that wait until the test completes them.
-  final Map<AzkarTranslation, Completer<void>> catalogHolds = {};
-
   List<int> favoriteIds = [];
   AzkarDayProgress? progress;
   AzkarSettings settings = AzkarSettings.defaults;
-  final List<AzkarTranslation> catalogRequests = [];
   int progressWrites = 0;
 
   @override
-  Future<ApiResult<List<AzkarCategory>>> getCategories(
-    AzkarTranslation translation,
-  ) async {
-    catalogRequests.add(translation);
-    await catalogHolds[translation]?.future;
+  Future<ApiResult<List<AzkarCategory>>> getCategories() async {
     if (failCatalog) return const ApiResult.failure(CacheFailure());
-    return ApiResult.success(
-      translation == AzkarTranslation.none
-          ? sampleCatalog
-          : sampleCatalogEnglish,
-    );
+    return const ApiResult.success(sampleCatalog);
   }
 
   @override
@@ -299,7 +266,6 @@ AzkarHomeCubit homeCubitFor(
   GetTodayAzkarProgressUseCase(repo, now: now),
   GetFavoriteAzkarUseCase(repo),
   ToggleFavoriteAzkarUseCase(repo),
-  GetAzkarSettingsUseCase(repo),
 );
 
 /// An audio cubit over [player].

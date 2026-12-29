@@ -85,7 +85,7 @@ class LocalNotification {
         );
 
     InitializationSettings settings = const InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/launcher_icon'),
+      android: AndroidInitializationSettings('ic_notification'),
       iOS: iOSSettings,
     );
 

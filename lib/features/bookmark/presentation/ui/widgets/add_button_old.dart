@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/extensions.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
-import 'package:mishkat_almasabih/core/widgets/loading_progress_indicator.dart';
+import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/features/bookmark/domain/entities/user_bookmark.dart';
 import 'package:mishkat_almasabih/features/bookmark/presentation/logic/add_bookmark/add_cubit_cubit.dart';
 import 'package:mishkat_almasabih/core/theming/bookmark_styles.dart';
@@ -18,6 +17,7 @@ class AddButton extends StatelessWidget {
   final String collection;
 
   const AddButton({
+    super.key,
     required this.bookName,
     required this.bookSlug,
     required this.chapter,
@@ -31,70 +31,45 @@ class AddButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<AddCubitCubit, AddCubitState>(
       listener: (context, state) {
-        ScaffoldMessenger.of(context).clearSnackBars();
-        if (state is AddLoading) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              behavior: SnackBarBehavior.floating,
-              backgroundColor: ColorsManager.primaryGreen,
-              content: loadingProgressIndicator(
-                size: 30.r,
-                color: ColorsManager.offWhite,
-              ),
-            ),
-          );
-        } else if (state is AddSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              backgroundColor: ColorsManager.hadithAuthentic,
-              behavior: SnackBarBehavior.floating,
-              content: Text(
-                state.addBookmarkResponse.message ??
-                    "تمت إضافة الحديث إلي المحفوظات.",
-                style: TextStyle(color: Colors.white),
-              ),
-            ),
+        if (state is AddSuccess) {
+          showBookmarkSnackbar(
+            context,
+            state.addBookmarkResponse.message ??
+                "تمت إضافة الحديث إلي المحفوظات.",
           );
           context.pop();
         } else if (state is AddFailure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              backgroundColor: ColorsManager.error,
-
-              content: Text(
-                state.message,
-                style: TextStyle(color: Colors.white),
-              ),
-            ),
-          );
+          showErrorSnackbar(context, state.message);
           context.pop();
         }
       },
       builder: (context, state) {
-        return ElevatedButton.icon(
-          onPressed: () {
-            context.read<AddCubitCubit>().addBookmark(
-              UserBookmark(
-                notes: notesController.text,
-                collection: collection,
-                bookName: bookName,
-                chapterName: chapter,
-                hadithId: hadithNumber,
-                hadithText: hadithText,
-                type: 'hadith',
-                bookSlug: bookSlug,
-              ),
-            );
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: ColorsManager.primaryPurple,
-            foregroundColor: ColorsManager.inverseText,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 14),
-          ),
-          icon: const Icon(Icons.bookmark_add_outlined),
+        final saving = state is AddLoading;
+        return FilledButton.icon(
+          onPressed:
+              saving
+                  ? null
+                  : () {
+                    context.read<AddCubitCubit>().addBookmark(
+                      UserBookmark(
+                        notes: notesController.text,
+                        collection: collection,
+                        bookName: bookName,
+                        chapterName: chapter,
+                        hadithId: hadithNumber,
+                        hadithText: hadithText,
+                        type: 'hadith',
+                        bookSlug: bookSlug,
+                      ),
+                    );
+                  },
+          icon:
+              saving
+                  ? SizedBox.square(
+                    dimension: 20.r,
+                    child: const CircularProgressIndicator(strokeWidth: 2.5),
+                  )
+                  : const Icon(Icons.bookmark_add_outlined),
           label: Text("حفظ", style: BookmarkTextStyles.primaryButtonLabel),
         );
       },

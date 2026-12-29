@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
+import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_screen.dart';
 
@@ -29,7 +31,12 @@ class IslamicCalendarHomeScreen extends StatelessWidget {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.gutter.w,
+              AppSpacing.s4.h,
+              AppSpacing.gutter.w,
+              0,
+            ),
             child: const TodayHeroCard(),
           ),
         ),
@@ -41,7 +48,7 @@ class IslamicCalendarHomeScreen extends StatelessWidget {
                 () =>
                     Navigator.of(context).pushNamed(Routes.islamicCalendarMoon),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
               child: const _MoonSection(),
             ),
           ),
@@ -55,7 +62,7 @@ class IslamicCalendarHomeScreen extends StatelessWidget {
                   context,
                 ).pushNamed(Routes.islamicCalendarEvents),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
               child: const _NextEventSection(),
             ),
           ),
@@ -64,7 +71,7 @@ class IslamicCalendarHomeScreen extends StatelessWidget {
           child: UmmahSection(
             title: 'أدوات التقويم',
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
               child: const CalendarToolsGrid(),
             ),
           ),
@@ -132,7 +139,11 @@ class _NextEventSection extends StatelessWidget {
                     ).pushNamed(Routes.islamicCalendarEvents),
               ),
               null => const UmmahCard(
-                child: Text('لا توجد مناسبة قادمة معروفة'),
+                padding: EdgeInsets.zero,
+                child: StateMessage(
+                  icon: Icons.event_busy_outlined,
+                  title: 'لا توجد مناسبة قادمة معروفة',
+                ),
               ),
             },
           },

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/features/bookmark/presentation/logic/add_bookmark/add_cubit_cubit.dart';
 import 'package:mishkat_almasabih/features/bookmark/presentation/logic/collections/get_collections_bookmark_cubit.dart';
 import 'package:mishkat_almasabih/features/search/enhanced_public_search/presentation/ui/screens/public_search_result.dart';
@@ -67,8 +68,13 @@ class _DeepLinkHadithScreenState extends State<DeepLinkHadithScreen> {
           return Directionality(
             textDirection: TextDirection.rtl,
             child: Scaffold(
-              backgroundColor: ColorsManager.primaryBackground,
-              body: Center(child: CircularProgressIndicator()),
+              backgroundColor: ColorsManager.secondaryBackground,
+              body: const Center(
+                child: SizedBox.square(
+                  dimension: 32,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                ),
+              ),
             ),
           );
         }
@@ -77,13 +83,15 @@ class _DeepLinkHadithScreenState extends State<DeepLinkHadithScreen> {
           return Directionality(
             textDirection: TextDirection.rtl,
             child: Scaffold(
-              backgroundColor: ColorsManager.primaryBackground,
-              body: Center(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text(
-                    'تعذر فتح الرابط: ${state.message}',
-                    textAlign: TextAlign.center,
+              backgroundColor: ColorsManager.secondaryBackground,
+              body: SafeArea(
+                child: Center(
+                  child: StateMessage.error(
+                    message: 'تعذر فتح الرابط: ${state.message}',
+                    onRetry:
+                        () => context
+                            .read<EnhancedSearchCubit>()
+                            .fetchEnhancedSearchResults(widget.hadithId),
                   ),
                 ),
               ),

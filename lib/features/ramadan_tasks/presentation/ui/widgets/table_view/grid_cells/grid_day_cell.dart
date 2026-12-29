@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import '../table_utils.dart';
 
@@ -15,25 +16,11 @@ class GridDayCell extends StatelessWidget {
     if (isToday) {
       return Center(
         child: Container(
-          width: 42.w,
-          padding: EdgeInsetsDirectional.symmetric(vertical: 4.h),
+          width: 44.r,
+          padding: EdgeInsetsDirectional.symmetric(vertical: AppSpacing.s1.h),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                ColorsManager.primaryGold,
-                Color.lerp(ColorsManager.primaryGold, Colors.black, 0.2)!,
-              ],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-            ),
-            borderRadius: BorderRadius.circular(10.r),
-            boxShadow: [
-              BoxShadow(
-                color: ColorsManager.primaryGold.withValues(alpha: 0.35),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            color: ColorsManager.primaryPurple,
+            borderRadius: BorderRadius.circular(AppRadius.sm.r),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -41,18 +28,19 @@ class GridDayCell extends StatelessWidget {
             children: [
               Text(
                 toArabicNumerals(day),
-                style: TextStyles.bodySmall.copyWith(
-                  fontSize: 14.sp,
+                style: TextStyles.titleSmall.copyWith(
                   color: ColorsManager.white,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   height: 1.2,
                 ),
               ),
+              // Below the 12pt floor on purpose: the label sits under the
+              // number inside a 44pt cell.
               Text(
                 'اليوم',
-                style: TextStyles.labelSmall.copyWith(
-                  fontSize: 9.sp,
-                  color: ColorsManager.white.withValues(alpha: 0.9),
+                style: TextStyles.caption.copyWith(
+                  fontSize: 10.sp,
+                  color: ColorsManager.white,
                   fontWeight: FontWeight.w600,
                   height: 1,
                 ),
@@ -66,11 +54,7 @@ class GridDayCell extends StatelessWidget {
     return Center(
       child: Text(
         toArabicNumerals(day),
-        style: TextStyles.bodySmall.copyWith(
-          fontSize: 14.sp,
-          color: ColorsManager.primaryText,
-          fontWeight: FontWeight.w600,
-        ),
+        style: TextStyles.titleSmall.copyWith(color: ColorsManager.primaryText),
       ),
     );
   }

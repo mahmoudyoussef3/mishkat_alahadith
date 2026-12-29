@@ -5,6 +5,7 @@ import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/features/islamic_names/domain/entities/islamic_name.dart';
 import 'package:mishkat_almasabih/features/islamic_names/presentation/ui/helpers/name_labels.dart';
 import 'package:mishkat_almasabih/features/islamic_names/presentation/ui/widgets/name_gender_badge.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 
 /// A name in a list: the Arabic large, its transliteration and meaning
 /// under it, and a gender badge.
@@ -18,22 +19,24 @@ class IslamicNameTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.only(bottom: 10.h),
+      padding: EdgeInsets.only(bottom: AppSpacing.s3.h),
       child: Semantics(
         button: true,
         label:
             '${name.arabic}، ${name.name}، ${NameLabels.gender(name.gender)}',
         child: Material(
           color: palette.cardBackground,
-          borderRadius: BorderRadius.circular(20.r),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.lg.r),
+            side: BorderSide(color: palette.border),
+          ),
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(20.r),
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20.r),
-                border: Border.all(color: palette.border),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.s4.w,
+                vertical: AppSpacing.s3.h,
               ),
               child: Row(
                 children: [
@@ -43,19 +46,17 @@ class IslamicNameTile extends StatelessWidget {
                       children: [
                         Text(
                           name.arabic,
-                          style: TextStyles.arabicTitle.copyWith(
-                            fontFamily: 'Almarai',
-                            fontSize: 24.sp,
+                          style: TextStyles.sectionTitle.copyWith(
+                            fontSize: 22.sp,
                             height: 1.5,
-                            color: palette.purpleText,
+                            color: palette.primaryText,
                           ),
                         ),
                         Text(
                           name.name,
                           textDirection: TextDirection.ltr,
                           style: TextStyles.titleSmall.copyWith(
-                            color: palette.primaryText,
-                            fontWeight: FontWeight.w700,
+                            color: palette.secondaryText,
                           ),
                         ),
                         SizedBox(height: 2.h),
@@ -71,7 +72,7 @@ class IslamicNameTile extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SizedBox(width: 12.w),
+                  SizedBox(width: AppSpacing.s3.w),
                   ExcludeSemantics(child: NameGenderBadge(gender: name.gender)),
                 ],
               ),

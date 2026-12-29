@@ -53,7 +53,7 @@ class AzkarReaderCubit extends Cubit<AzkarReaderState> {
       ApiSuccess(:final data) => data,
       ApiFailure() => AzkarSettings.defaults,
     };
-    final catalog = await _getCatalog(settings.translation);
+    final catalog = await _getCatalog();
     if (isClosed) return;
 
     switch (catalog) {
@@ -169,25 +169,12 @@ class AzkarReaderCubit extends Cubit<AzkarReaderState> {
     }
   }
 
-  /// Applies [settings] at once and saves them; a new translation is loaded
-  /// in under the same counts.
+  /// Applies [settings] at once and saves them.
   Future<void> updateSettings(AzkarSettings settings) async {
     final current = state;
     if (current is! AzkarReaderLoaded || current.settings == settings) return;
     emit(current.copyWith(settings: settings));
     if (await _saveSettings(settings) is ApiFailure) _reportFailedSave();
-
-    if (settings.translation == current.settings.translation) return;
-    final catalog = await _getCatalog(settings.translation);
-    final latest = state;
-    if (isClosed || latest is! AzkarReaderLoaded) return;
-    // A quicker later choice may already be showing.
-    if (latest.settings.translation != settings.translation) return;
-    if (catalog case ApiSuccess(data: final categories)) {
-      final category =
-          categories.where((c) => c.id == latest.category.id).firstOrNull;
-      if (category != null) emit(latest.copyWith(category: category));
-    }
   }
 
   ZikrFocus? _focusOn(int? zikrId) =>

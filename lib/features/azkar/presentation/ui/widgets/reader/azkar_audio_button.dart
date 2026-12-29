@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_audio.dart';
 import 'package:mishkat_almasabih/features/azkar/presentation/logic/azkar_audio/azkar_audio_cubit.dart';
@@ -31,7 +32,7 @@ class AzkarAudioButton extends StatelessWidget {
                   ? state.status
                   : null,
       builder: (context, status) {
-        final dimension = size ?? 42.r;
+        final dimension = size ?? AppSizes.touchTarget.r;
         return AppIconButton(
           tooltip:
               status == AzkarPlaybackStatus.playing ? 'إيقاف مؤقت' : tooltip,
@@ -45,7 +46,7 @@ class AzkarAudioButton extends StatelessWidget {
             ),
             AzkarPlaybackStatus.playing => const Icon(Icons.pause_rounded),
             AzkarPlaybackStatus.paused => const Icon(Icons.play_arrow_rounded),
-            _ => const Icon(Icons.headphones_rounded),
+            _ => const Icon(Icons.headphones_outlined),
           },
         );
       },

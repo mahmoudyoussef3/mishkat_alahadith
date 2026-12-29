@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Surfaces -->
+    <color name="dashboard_bg_start">#FAF7F2</color>
+    <color name="dashboard_border">#E5DED2</color>
+    <color name="dashboard_card">#FFFDF9</color>
+    <color name="dashboard_card_border">#E5DED2</color>
+    <color name="dashboard_hero_start">#F5EEE1</color>
+    <color name="dashboard_hero_border">#E6D5AA</color>
+    <color name="dashboard_chip">#F3EEE5</color>
+    <color name="dashboard_chip_border">#E5DED2</color>
+    <color name="dashboard_chip_next">#F5EEE1</color>
+    <color name="dashboard_badge">#EFE5D2</color>
+    <color name="dashboard_badge_gold">#F5EEE1</color>
+    <color name="dashboard_tab_border">#CDB48A</color>
+    <color name="dashboard_track">#E5DED2</color>
+
+    <!-- Text and accents -->
+    <color name="dashboard_text_primary">#1F1D1A</color>
+    <color name="dashboard_text_secondary">#514B43</color>
+    <color name="dashboard_text_muted">#6E675C</color>
+    <color name="dashboard_text_on_hero">#6E675C</color>
+    <color name="dashboard_accent">#795D33</color>
+    <color name="dashboard_accent_soft">#795D33</color>
+    <color name="dashboard_accent_deep">#795D33</color>
+    <color name="dashboard_on_accent">#FFFDF9</color>
+    <color name="dashboard_listening">#7440E9</color>
+</resources>

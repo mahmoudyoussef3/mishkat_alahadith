@@ -24,13 +24,14 @@ class QuranHubPreferencesRepoImpl implements QuranHubPreferencesRepo {
       });
 
   @override
-  Future<ApiResult<void>> saveListenPreferences(ListenPreferences preferences) =>
-      guardApiCall(
-        () => _local.write(
-          QuranHubPreferencesLocalDataSource.listenKey,
-          listenToJson(preferences),
-        ),
-      );
+  Future<ApiResult<void>> saveListenPreferences(
+    ListenPreferences preferences,
+  ) => guardApiCall(
+    () => _local.write(
+      QuranHubPreferencesLocalDataSource.listenKey,
+      listenToJson(preferences),
+    ),
+  );
 
   @override
   Future<ApiResult<ReadingPreferences>> getReadingPreferences() =>
@@ -71,7 +72,11 @@ class QuranHubPreferencesRepoImpl implements QuranHubPreferencesRepo {
     return ListenPreferences(
       reciterId:
           json.intOrNull('reciterId') ?? ListenPreferences.defaultReciterId,
-      mode: byName(ListenMode.values, json.stringOrNull('mode'), ListenMode.surah),
+      mode: byName(
+        ListenMode.values,
+        json.stringOrNull('mode'),
+        ListenMode.surah,
+      ),
       speed: byName(
         ListenSpeed.values,
         json.stringOrNull('speed'),
@@ -102,17 +107,11 @@ class QuranHubPreferencesRepoImpl implements QuranHubPreferencesRepo {
 
   static Map<String, dynamic> readingToJson(ReadingPreferences p) => {
     'script': p.script.key,
-    'translation': p.translation.key,
-    'showTranslation': p.showTranslation,
-    'showTransliteration': p.showTransliteration,
     'arabicScale': p.arabicScale,
   };
 
   static ReadingPreferences readingFrom(Map<String, dynamic> json) =>
       ReadingPreferences(
         script: QuranScript.fromKey(json.stringOrNull('script')),
-        translation: QuranTranslation.fromKey(json.stringOrNull('translation')),
-        showTranslation: json.flag('showTranslation', fallback: true),
-        showTransliteration: json.flag('showTransliteration'),
       ).copyWith(arabicScale: json.doubleOrNull('arabicScale') ?? 1.0);
 }

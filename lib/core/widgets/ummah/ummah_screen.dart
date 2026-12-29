@@ -39,10 +39,7 @@ class UmmahScreen extends StatelessWidget {
       controller: controller,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       physics: const AlwaysScrollableScrollPhysics(),
-      slivers: [
-        ...slivers,
-        SliverToBoxAdapter(child: SizedBox(height: 32.h)),
-      ],
+      slivers: [...slivers, SliverToBoxAdapter(child: SizedBox(height: 32.h))],
     );
     final refresh = onRefresh;
     if (refresh != null) {

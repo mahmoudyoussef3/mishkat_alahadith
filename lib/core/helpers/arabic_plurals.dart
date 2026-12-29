@@ -102,6 +102,14 @@ class ArabicNoun {
     accusative: 'مرة',
   );
 
+  /// A day ("٣ أيام", "١٥ يوماً").
+  static const day = ArabicNoun(
+    singular: 'يوم',
+    dual: 'يومان',
+    plural: 'أيام',
+    accusative: 'يوماً',
+  );
+
   /// Genitive dual, for use after a preposition ("بعد دقيقتين").
   static const minute = ArabicNoun(
     singular: 'دقيقة',

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/features/duas/domain/entities/dua.dart';
@@ -10,8 +11,8 @@ import 'package:mishkat_almasabih/features/duas/presentation/ui/helpers/dua_cate
 import 'package:mishkat_almasabih/features/duas/presentation/ui/widgets/dua_repeat_counter.dart';
 import 'package:mishkat_almasabih/features/duas/presentation/ui/widgets/dua_step_bar.dart';
 
-/// Everything about one dua: its Arabic text large, a counter, its reading
-/// and meaning in English, its source and any note on its grading.
+/// Everything about one dua: its Arabic text large, a counter, its source
+/// and any note on its grading.
 class DuaDetailBody extends StatelessWidget {
   const DuaDetailBody({
     super.key,
@@ -34,29 +35,26 @@ class DuaDetailBody extends StatelessWidget {
     final sameAs = dua.sameAs;
     final note = dua.authenticityNote;
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.gutter.w,
+        AppSpacing.s4.h,
+        AppSpacing.gutter.w,
+        0,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _TitleBlock(state: state),
-          SizedBox(height: 14.h),
+          SizedBox(height: AppSpacing.s4.h),
           _ArabicCard(text: dua.arabic),
-          SizedBox(height: 12.h),
+          SizedBox(height: AppSpacing.s3.h),
           DuaRepeatCounter(key: ValueKey(dua.id), repeat: dua.repeat),
-          if (dua.transliteration.isNotEmpty)
-            _LatinSection(
-              label: 'النطق بالحروف اللاتينية',
-              text: dua.transliteration,
-              italic: true,
-            ),
-          if (dua.translation.isNotEmpty)
-            _LatinSection(label: 'الترجمة الإنجليزية', text: dua.translation),
           _SourceSection(dua: dua),
           if (note != null) _AuthenticityNote(note: note),
           if (sameAs != null)
             _SameAsCard(duaId: sameAs, onTap: () => onOpenDua(sameAs)),
           if (state.canStep) ...[
-            SizedBox(height: 20.h),
+            SizedBox(height: AppSpacing.s6.h),
             DuaStepBar(
               hasPrevious: state.hasPrevious,
               hasNext: state.hasNext,
@@ -82,13 +80,12 @@ class _TitleBlock extends StatelessWidget {
       state.category.id,
       fallbackName: state.category.name,
     );
-    final title = state.dua.title;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(
-          spacing: 8.w,
-          runSpacing: 6.h,
+          spacing: AppSpacing.s2.w,
+          runSpacing: AppSpacing.s2.h,
           children: [
             UmmahChip(label: style.title, icon: style.icon),
             if (state.canStep)
@@ -96,23 +93,11 @@ class _TitleBlock extends StatelessWidget {
                 label:
                     'الدعاء ${toArabicDigits('${state.index + 1}')} من '
                     '${toArabicDigits('${state.siblings.length}')}',
-                foreground: palette.goldInk,
-                background: palette.goldSoft,
+                foreground: palette.secondaryText,
+                background: palette.lightGray,
               ),
           ],
         ),
-        if (title.isNotEmpty) ...[
-          SizedBox(height: 10.h),
-          Text(
-            title,
-            textDirection: TextDirection.ltr,
-            textAlign: TextAlign.right,
-            style: TextStyles.titleMedium.copyWith(
-              color: palette.primaryText,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -127,7 +112,10 @@ class _ArabicCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return UmmahCard(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.s5.w,
+        vertical: AppSpacing.s6.h,
+      ),
       child: SelectableText(
         text,
         textAlign: TextAlign.center,
@@ -146,52 +134,14 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.only(top: 20.h, bottom: 8.h),
+      padding: EdgeInsets.only(top: AppSpacing.s6.h, bottom: AppSpacing.s2.h),
       child: Semantics(
         header: true,
         child: Text(
           label,
-          style: TextStyles.sectionTitle.copyWith(
-            fontSize: 15.sp,
-            color: palette.primaryText,
-          ),
+          style: TextStyles.titleMedium.copyWith(color: palette.primaryText),
         ),
       ),
-    );
-  }
-}
-
-/// A heading over English text, laid out left to right.
-class _LatinSection extends StatelessWidget {
-  const _LatinSection({
-    required this.label,
-    required this.text,
-    this.italic = false,
-  });
-
-  final String label;
-  final String text;
-  final bool italic;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _SectionLabel(label),
-        UmmahCard(
-          child: SelectableText(
-            text,
-            textDirection: TextDirection.ltr,
-            style: TextStyles.bodyMedium.copyWith(
-              height: 1.7,
-              fontStyle: italic ? FontStyle.italic : null,
-              color: palette.primaryText,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
@@ -214,11 +164,11 @@ class _SourceSection extends StatelessWidget {
         Directionality(
           textDirection: TextDirection.ltr,
           child: Wrap(
-            spacing: 8.w,
-            runSpacing: 8.h,
+            spacing: AppSpacing.s2.w,
+            runSpacing: AppSpacing.s2.h,
             children: [
               if (dua.source.isNotEmpty)
-                UmmahChip(label: dua.source, icon: Icons.menu_book_rounded),
+                UmmahChip(label: dua.source, icon: Icons.menu_book_outlined),
               if (hasReference)
                 UmmahChip(label: reference, icon: Icons.tag_rounded),
             ],
@@ -238,14 +188,10 @@ class _AuthenticityNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.only(top: 16.h),
+      padding: EdgeInsets.only(top: AppSpacing.s4.h),
       child: Container(
-        padding: EdgeInsets.all(14.r),
-        decoration: BoxDecoration(
-          color: palette.goldSoft,
-          borderRadius: BorderRadius.circular(18.r),
-          border: Border.all(color: palette.primaryGold.withValues(alpha: 0.4)),
-        ),
+        padding: EdgeInsets.all(AppSpacing.s4.r),
+        decoration: AppSurfaces.sunken(palette, radius: AppRadius.md.r),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -254,19 +200,18 @@ class _AuthenticityNote extends StatelessWidget {
                 Icon(
                   Icons.info_outline_rounded,
                   size: 18.r,
-                  color: palette.goldInk,
+                  color: palette.secondaryText,
                 ),
-                SizedBox(width: 8.w),
+                SizedBox(width: AppSpacing.s2.w),
                 Text(
                   'تنبيه على درجة الدعاء',
                   style: TextStyles.titleSmall.copyWith(
-                    color: palette.goldInk,
-                    fontWeight: FontWeight.w800,
+                    color: palette.primaryText,
                   ),
                 ),
               ],
             ),
-            SizedBox(height: 8.h),
+            SizedBox(height: AppSpacing.s2.h),
             Text(
               note,
               textDirection: TextDirection.ltr,
@@ -292,14 +237,17 @@ class _SameAsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     return Padding(
-      padding: EdgeInsets.only(top: 16.h),
+      padding: EdgeInsets.only(top: AppSpacing.s4.h),
       child: UmmahCard(
         onTap: onTap,
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.s4.w,
+          vertical: AppSpacing.s3.h,
+        ),
         child: Row(
           children: [
-            Icon(Icons.link_rounded, size: 20.r, color: palette.purpleText),
-            SizedBox(width: 10.w),
+            Icon(Icons.link_rounded, size: 20.r, color: palette.secondaryText),
+            SizedBox(width: AppSpacing.s3.w),
             Expanded(
               child: Text(
                 'هذا الدعاء مذكور أيضاً برقم ${toArabicDigits('$duaId')}',
@@ -308,11 +256,7 @@ class _SameAsCard extends StatelessWidget {
                 ),
               ),
             ),
-            Icon(
-              Icons.arrow_forward_rounded,
-              size: 18.r,
-              color: palette.secondaryText,
-            ),
+            Icon(Icons.arrow_forward_rounded, size: 18.r, color: palette.gray),
           ],
         ),
       ),

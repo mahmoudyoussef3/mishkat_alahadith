@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
@@ -11,7 +11,7 @@ import 'package:mishkat_almasabih/features/asma_ul_husna/domain/entities/asma_ra
 import 'package:mishkat_almasabih/features/asma_ul_husna/presentation/logic/asma_random/asma_random_cubit.dart';
 import 'package:shimmer/shimmer.dart';
 
-/// The name of the moment, large on the night panel, with a dhikr to say
+/// The name of the moment, large on the header surface, with a dhikr to say
 /// with it; another at a tap of refresh, the name in full at a tap.
 class AsmaNameOfMomentCard extends StatelessWidget {
   const AsmaNameOfMomentCard({super.key, required this.onOpen});
@@ -34,7 +34,7 @@ class AsmaNameOfMomentCard extends StatelessWidget {
               _Header(
                 onRefresh: state is AsmaRandomLoading ? null : cubit.load,
               ),
-              SizedBox(height: 12.h),
+              SizedBox(height: AppSpacing.s3.h),
               switch (state) {
                 AsmaRandomLoading(previous: null) => const _NameShimmer(),
                 AsmaRandomLoading(previous: final random?) => Opacity(
@@ -66,28 +66,25 @@ class _Header extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 34.r,
-          height: 34.r,
+          width: 36.r,
+          height: 36.r,
           decoration: BoxDecoration(
-            color: palette.goldBright.withValues(alpha: 0.18),
-            shape: BoxShape.circle,
+            color: palette.onHeader.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(AppRadius.md.r),
           ),
           child: Icon(
-            Icons.auto_awesome_rounded,
+            Icons.auto_awesome_outlined,
             size: 18.r,
-            color: palette.goldBright,
+            color: palette.onHeader,
           ),
         ),
-        SizedBox(width: 10.w),
+        SizedBox(width: AppSpacing.s3.w),
         Expanded(
           child: Semantics(
             header: true,
             child: Text(
               'اسم للتأمل',
-              style: TextStyles.sectionTitle.copyWith(
-                fontSize: 16.sp,
-                color: ColorsManager.white,
-              ),
+              style: TextStyles.titleLarge.copyWith(color: palette.onHeader),
             ),
           ),
         ),
@@ -95,7 +92,6 @@ class _Header extends StatelessWidget {
           tooltip: 'اسم آخر',
           icon: Icons.refresh_rounded,
           variant: AppIconButtonVariant.glass,
-          size: 38.r,
           onPressed: onRefresh,
         ),
       ],
@@ -122,7 +118,7 @@ class _NameView extends StatelessWidget {
           style: TextStyles.arabicTitle.copyWith(
             fontSize: 44.sp,
             height: 1.5,
-            color: palette.goldBright,
+            color: palette.onHeader,
           ),
         ),
         if (name.transliteration.isNotEmpty)
@@ -130,52 +126,41 @@ class _NameView extends StatelessWidget {
             name.transliteration,
             textAlign: TextAlign.center,
             textDirection: TextDirection.ltr,
-            style: TextStyles.titleMedium.copyWith(
-              color: ColorsManager.white,
-              fontWeight: FontWeight.w700,
-            ),
+            style: TextStyles.titleMedium.copyWith(color: palette.onHeader),
           ),
         if (name.english.isNotEmpty)
           Text(
             name.english,
             textAlign: TextAlign.center,
             textDirection: TextDirection.ltr,
-            style: TextStyles.bodyMedium.copyWith(
-              color: ColorsManager.white.withValues(alpha: 0.78),
-            ),
+            style: TextStyles.bodyMedium.copyWith(color: palette.onHeaderMuted),
           ),
         if (dhikr != null) ...[
-          SizedBox(height: 14.h),
+          SizedBox(height: AppSpacing.s3.h),
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-            decoration: BoxDecoration(
-              color: ColorsManager.white.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(14.r),
-              border: Border.all(
-                color: ColorsManager.white.withValues(alpha: 0.12),
+            height: 1,
+            color: palette.onHeaderMuted.withValues(alpha: 0.24),
+          ),
+          SizedBox(height: AppSpacing.s3.h),
+          Row(
+            children: [
+              Icon(
+                Icons.spa_outlined,
+                size: 18.r,
+                color: palette.onHeaderMuted,
               ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.spa_rounded,
-                  size: 18.r,
-                  color: palette.goldBright,
-                ),
-                SizedBox(width: 10.w),
-                Expanded(
-                  child: Text(
-                    dhikr,
-                    textDirection: TextDirection.ltr,
-                    style: TextStyles.caption.copyWith(
-                      fontSize: 12.5.sp,
-                      height: 1.6,
-                      color: ColorsManager.white.withValues(alpha: 0.85),
-                    ),
+              SizedBox(width: AppSpacing.s3.w),
+              Expanded(
+                child: Text(
+                  dhikr,
+                  textDirection: TextDirection.ltr,
+                  style: TextStyles.bodyMedium.copyWith(
+                    fontSize: 13.sp,
+                    color: palette.onHeaderMuted,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ],
@@ -195,17 +180,17 @@ class _Failure extends StatelessWidget {
     return Row(
       children: [
         Icon(
-          Icons.cloud_off_rounded,
+          Icons.cloud_off_outlined,
           size: 20.r,
-          color: ColorsManager.white.withValues(alpha: 0.7),
+          color: palette.onHeaderMuted,
         ),
-        SizedBox(width: 10.w),
+        SizedBox(width: AppSpacing.s3.w),
         Expanded(
           child: Text(
             message,
-            style: TextStyles.caption.copyWith(
+            style: TextStyles.bodyMedium.copyWith(
               fontSize: 13.sp,
-              color: ColorsManager.white.withValues(alpha: 0.85),
+              color: palette.onHeaderMuted,
             ),
           ),
         ),
@@ -213,7 +198,7 @@ class _Failure extends StatelessWidget {
           onPressed: onRetry,
           child: Text(
             'إعادة المحاولة',
-            style: TextStyles.actionLabel.copyWith(color: palette.goldBright),
+            style: TextStyles.actionLabel.copyWith(color: palette.onHeader),
           ),
         ),
       ],
@@ -226,20 +211,21 @@ class _NameShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     Widget bar(double width, double height) => Container(
       width: width,
       height: height,
-      margin: EdgeInsets.only(bottom: 10.h),
+      margin: EdgeInsets.only(bottom: AppSpacing.s3.h),
       decoration: BoxDecoration(
-        color: ColorsManager.white.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10.r),
+        color: palette.onHeader.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppRadius.sm.r),
       ),
     );
     return Semantics(
       label: 'جارٍ التحميل',
       child: Shimmer.fromColors(
-        baseColor: ColorsManager.white.withValues(alpha: 0.1),
-        highlightColor: ColorsManager.white.withValues(alpha: 0.28),
+        baseColor: palette.onHeader.withValues(alpha: 0.1),
+        highlightColor: palette.onHeader.withValues(alpha: 0.28),
         child: Column(
           children: [bar(140.w, 44.h), bar(110.w, 16.h), bar(160.w, 14.h)],
         ),

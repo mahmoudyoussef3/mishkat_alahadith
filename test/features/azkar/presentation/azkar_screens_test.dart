@@ -7,7 +7,6 @@ import 'package:mishkat_almasabih/core/theming/app_palette_scope.dart';
 import 'package:mishkat_almasabih/core/theming/app_theme.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_day_progress.dart';
-import 'package:mishkat_almasabih/features/azkar/domain/entities/azkar_settings.dart';
 import 'package:mishkat_almasabih/features/azkar/presentation/logic/azkar_audio/azkar_audio_cubit.dart';
 import 'package:mishkat_almasabih/features/azkar/presentation/logic/azkar_reader/azkar_reader_cubit.dart';
 import 'package:mishkat_almasabih/features/azkar/presentation/ui/models/azkar_reader_args.dart';
@@ -99,16 +98,12 @@ void main() {
     ) async {
       final reader = await _pumpReader(
         tester,
-        FakeAzkarRepo()
-          ..settings = AzkarSettings.defaults.copyWith(
-            translation: AzkarTranslation.english,
-          ),
+        FakeAzkarRepo(),
         brightness: brightness,
       );
 
       expect(tester.takeException(), isNull);
       expect(find.byType(ZikrCard), findsNWidgets(3));
-      expect(find.text('Meaning 27.1'), findsOneWidget);
       await reader.close();
     });
   }
@@ -135,6 +130,10 @@ void main() {
   testWidgets('tapping a zikr counts it down', (tester) async {
     final reader = await _pumpReader(tester, FakeAzkarRepo());
 
+    // Each zikr card carries the large counter, so the second one starts
+    // below the fold.
+    await tester.ensureVisible(find.text('سُبْحَانَ اللَّهِ وَبِحَمْدِهِ'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('سُبْحَانَ اللَّهِ وَبِحَمْدِهِ'));
     await tester.pumpAndSettle();
 
@@ -168,7 +167,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('الترجمة تحت النص العربي'), findsOneWidget);
+    expect(find.text('تُطبَّق على جميع أبواب الأذكار'), findsOneWidget);
+    expect(find.text('الترجمة تحت النص العربي'), findsNothing);
     await reader.close();
   });
 }

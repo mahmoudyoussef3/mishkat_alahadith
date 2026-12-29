@@ -6,8 +6,7 @@ import '../entities/hub_listening.dart';
 import '../entities/hub_reading.dart';
 import '../entities/hub_study.dart';
 
-/// The Quran as UmmahAPI serves it: the catalogue, verses with their
-/// translations, audio from its reciters, and word-by-word study.
+/// The Quran catalog and verses from AlQuran Cloud, with Qurani.ai audio.
 abstract class QuranHubRepo {
   Future<ApiResult<QuranLibraryInfo>> getLibraryInfo();
 
@@ -15,44 +14,28 @@ abstract class QuranHubRepo {
 
   Future<ApiResult<List<HubReciter>>> getReciters();
 
-  /// [surah] in [script], translated by [translation], each verse with the
-  /// audio of [reciterId] when given.
+  /// [surah] in [script], each verse with the audio of [reciterId] when
+  /// given.
   Future<ApiResult<SurahReading>> getSurahReading(
     int surah, {
     required QuranScript script,
-    required QuranTranslation translation,
     int? reciterId,
   });
 
-  /// One ayah with every translation.
   Future<ApiResult<AyahDetail>> getAyahDetail(
     int surah,
     int ayah, {
     required QuranScript script,
   });
 
-  Future<ApiResult<FeaturedAyah>> getRandomAyah();
-
-  /// Verses whose translation (or transliteration) mentions [query]; in
-  /// every translation when [translation] is null.
-  Future<ApiResult<HubSearchResults>> search(
-    String query, {
-    QuranTranslation? translation,
-    int limit,
-  });
-
   Future<ApiResult<JuzReading>> getJuz(int juz);
 
   Future<ApiResult<MushafPageWords>> getMushafPage(int page);
 
-  Future<ApiResult<AyahWords>> getAyahWords(int surah, int ayah);
-
-  Future<ApiResult<SurahWords>> getSurahWords(int surah);
-
   /// [surah] recited by [reciterId]: one file and ayah by ayah.
   Future<ApiResult<SurahAudio>> getSurahAudio(int surah, int reciterId);
 
-  /// [surah]'s whole-surah file from every reciter.
+  /// Reciters available for [surah].
   Future<ApiResult<SurahRecitations>> getSurahRecitations(int surah);
 
   /// One ayah from every reciter.

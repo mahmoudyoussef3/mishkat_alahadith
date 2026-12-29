@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/routing/routes.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
@@ -19,19 +20,23 @@ class _Tool {
 }
 
 /// Every Islamic tool built on UmmahAPI, as a Quranify-style grid: the
-/// Quran hub first, then hadith, duas, the 99 names, names, zakat, the
-/// calendar and the prayer timetable.
+/// Quran hub first, then duas, the calendar and the prayer timetable.
+///
+/// The hadith explorer, the 99 names, zakat, Islamic names and the data
+/// source screen are hidden for this release: their tiles are commented
+/// out below, while their screens, routes and DI stay in place.
 class IslamicToolsScreen extends StatelessWidget {
   const IslamicToolsScreen({super.key});
 
   static const _tools = [
-    _Tool(
-      'مستكشف الحديث',
-      'عشرة كتب بالعربية مع الترجمة الإنجليزية',
-      Icons.auto_stories_rounded,
-      UmmahTint.emerald,
-      Routes.hadithExplorer,
-    ),
+    // HIDDEN FOR THIS RELEASE — uncomment to bring the tool back.
+    // _Tool(
+    //   'مستكشف الحديث',
+    //   'عشرة كتب بالعربية مع الترجمة الإنجليزية',
+    //   Icons.auto_stories_rounded,
+    //   UmmahTint.emerald,
+    //   Routes.hadithExplorer,
+    // ),
     _Tool(
       'الأدعية',
       '١٢٧ دعاءً من القرآن والسنة في ٢٧ باباً',
@@ -39,13 +44,14 @@ class IslamicToolsScreen extends StatelessWidget {
       UmmahTint.purple,
       Routes.duasHome,
     ),
-    _Tool(
-      'أسماء الله الحسنى',
-      'المعاني وأسماء كل يوم',
-      Icons.brightness_7_rounded,
-      UmmahTint.gold,
-      Routes.asmaUlHusna,
-    ),
+    // HIDDEN FOR THIS RELEASE — uncomment to bring the tool back.
+    // _Tool(
+    //   'أسماء الله الحسنى',
+    //   'المعاني وأسماء كل يوم',
+    //   Icons.brightness_7_rounded,
+    //   UmmahTint.gold,
+    //   Routes.asmaUlHusna,
+    // ),
     _Tool(
       'التقويم الهجري',
       'التحويل والمناسبات وأطوار القمر',
@@ -55,32 +61,35 @@ class IslamicToolsScreen extends StatelessWidget {
     ),
     _Tool(
       'جدول المواقيت',
-      'الشهر كاملاً وإمساكية رمضان والقبلة',
+      'الشهر كاملاً والقبلة',
       Icons.schedule_rounded,
       UmmahTint.night,
       Routes.prayerTimetable,
     ),
-    _Tool(
-      'حاسبة الزكاة',
-      'زكاة المال والزروع بأسعار الذهب اليوم',
-      Icons.volunteer_activism_rounded,
-      UmmahTint.gold,
-      Routes.zakat,
-    ),
-    _Tool(
-      'الأسماء الإسلامية',
-      'معاني ٢١٠ أسماء وأصولها وجذورها',
-      Icons.badge_rounded,
-      UmmahTint.dusk,
-      Routes.islamicNames,
-    ),
-    _Tool(
-      'مصدر البيانات',
-      'حالة الخدمة وحدود الاستخدام',
-      Icons.cloud_done_rounded,
-      UmmahTint.purple,
-      Routes.ummahApiStatus,
-    ),
+    // HIDDEN FOR THIS RELEASE — uncomment to bring the tool back.
+    // _Tool(
+    //   'حاسبة الزكاة',
+    //   'زكاة المال والزروع بأسعار الذهب اليوم',
+    //   Icons.volunteer_activism_rounded,
+    //   UmmahTint.gold,
+    //   Routes.zakat,
+    // ),
+    // HIDDEN FOR THIS RELEASE — uncomment to bring the tool back.
+    // _Tool(
+    //   'الأسماء الإسلامية',
+    //   'معاني ٢١٠ أسماء وأصولها وجذورها',
+    //   Icons.badge_rounded,
+    //   UmmahTint.dusk,
+    //   Routes.islamicNames,
+    // ),
+    // HIDDEN FOR THIS RELEASE — uncomment to bring the tool back.
+    // _Tool(
+    //   'مصدر البيانات',
+    //   'حالة الخدمة وحدود الاستخدام',
+    //   Icons.cloud_done_rounded,
+    //   UmmahTint.purple,
+    //   Routes.ummahApiStatus,
+    // ),
   ];
 
   @override
@@ -90,11 +99,16 @@ class IslamicToolsScreen extends StatelessWidget {
       subtitle: 'القرآن والسنة والعبادات في مكان واحد',
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.gutter.w,
+            AppSpacing.s3.h,
+            AppSpacing.gutter.w,
+            0,
+          ),
           sliver: const SliverToBoxAdapter(child: _QuranHubBanner()),
         ),
         SliverPadding(
-          padding: EdgeInsets.all(16.r),
+          padding: EdgeInsets.all(AppSpacing.gutter.r),
           sliver: SliverGrid.builder(
             itemCount: _tools.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -135,9 +149,10 @@ class _QuranHubBanner extends StatelessWidget {
           Container(
             width: 56.r,
             height: 56.r,
+            // Gold marks the Quran's way in, as it does across the app.
             decoration: BoxDecoration(
               color: palette.goldBright,
-              borderRadius: BorderRadius.circular(18.r),
+              borderRadius: BorderRadius.circular(AppRadius.md.r),
             ),
             child: Icon(
               Icons.headphones_rounded,
@@ -145,7 +160,7 @@ class _QuranHubBanner extends StatelessWidget {
               size: 28.r,
             ),
           ),
-          SizedBox(width: 14.w),
+          SizedBox(width: AppSpacing.s4.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -153,18 +168,20 @@ class _QuranHubBanner extends StatelessWidget {
                 Text(
                   'القرآن الكريم',
                   style: TextStyles.titleLarge.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
+                    color: palette.onHeader,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
-                  '١٣ قارئاً · ١٢ ترجمة · كلمة بكلمة · التفسير · المتشابهات',
-                  style: TextStyles.caption.copyWith(color: Colors.white70),
+                  '١٣ قارئاً · التفسير · المتشابهات',
+                  style: TextStyles.caption.copyWith(
+                    color: palette.onHeaderMuted,
+                  ),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_left_rounded, color: Colors.white70),
+          Icon(Icons.chevron_right_rounded, color: palette.onHeaderMuted),
         ],
       ),
     );

@@ -8,7 +8,7 @@ class InputLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: Alignment.centerRight,
+      alignment: AlignmentDirectional.centerStart,
       child: Text(label, style: BookmarkTextStyles.inputLabel),
     );
   }

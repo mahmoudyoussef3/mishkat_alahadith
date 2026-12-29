@@ -2,14 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 
 import '../../logic/listen/quran_listen_cubit.dart';
 import 'hub_visuals.dart';
 
 /// The Quran hub's listening on the mini player: the reciter, the surah,
-/// play/pause and next, as on Quranify's floating player. Nothing while
-/// nothing plays. Tapping it opens the full player.
+/// play/pause and next, drawn like the other mini players on the header
+/// surface. Nothing while nothing plays. Tapping it opens the full player.
 class ListenMiniBar extends StatelessWidget {
   const ListenMiniBar({super.key, required this.onTap});
 
@@ -25,8 +27,8 @@ class ListenMiniBar extends StatelessWidget {
       buildWhen: (a, b) => _shown(a) != _shown(b),
       builder:
           (context, state) => AnimatedSize(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOut,
+            duration: AppMotion.base,
+            curve: AppMotion.curve,
             alignment: Alignment.bottomCenter,
             child:
                 shows(state)
@@ -84,14 +86,15 @@ class _Bar extends StatelessWidget {
       _ => throw StateError('Nothing to show'),
     };
 
+    final buttonSize = 38.r;
     return Padding(
       padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 4.h),
       child: Material(
         color: palette.heroBackground,
-        borderRadius: BorderRadius.circular(22.r),
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
         clipBehavior: Clip.antiAlias,
         child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(8.w, 8.h, 4.w, 8.h),
+          padding: EdgeInsetsDirectional.fromSTEB(8.w, 8.h, 8.w, 8.h),
           child: Row(
             children: [
               Expanded(
@@ -101,11 +104,11 @@ class _Bar extends StatelessWidget {
                   excludeSemantics: true,
                   child: InkWell(
                     onTap: onTap,
-                    borderRadius: BorderRadius.circular(16.r),
+                    borderRadius: BorderRadius.circular(AppRadius.md.r),
                     child: Row(
                       children: [
-                        ReciterAvatar(reciter: reciter, size: 42.r),
-                        SizedBox(width: 10.w),
+                        ReciterAvatar(reciter: reciter, size: 40.r),
+                        SizedBox(width: 12.w),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,7 +118,7 @@ class _Bar extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyles.titleSmall.copyWith(
-                                  color: Colors.white,
+                                  color: palette.onHeader,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -124,7 +127,7 @@ class _Bar extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyles.caption.copyWith(
-                                  color: Colors.white70,
+                                  color: palette.onHeaderMuted,
                                 ),
                               ),
                             ],
@@ -135,42 +138,44 @@ class _Bar extends StatelessWidget {
                   ),
                 ),
               ),
+              SizedBox(width: 4.w),
               if (busy)
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w),
-                  child: SizedBox(
-                    width: 22.r,
-                    height: 22.r,
-                    child: const CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: Colors.white,
+                SizedBox.square(
+                  dimension: buttonSize,
+                  child: Center(
+                    child: SizedBox.square(
+                      dimension: 20.r,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: palette.onHeader,
+                      ),
                     ),
                   ),
                 )
               else
-                IconButton(
+                AppIconButton(
                   tooltip: playing ? 'إيقاف مؤقت' : 'تشغيل',
-                  color: Colors.white,
-                  iconSize: 32.r,
+                  variant: AppIconButtonVariant.glass,
+                  size: buttonSize,
                   onPressed: cubit.togglePlayPause,
-                  icon: Icon(
-                    playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                  ),
+                  icon:
+                      playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                 ),
-              IconButton(
+              SizedBox(width: 4.w),
+              AppIconButton(
                 tooltip: 'السورة التالية',
-                color: Colors.white,
-                disabledColor: Colors.white24,
-                iconSize: 28.r,
+                variant: AppIconButtonVariant.glass,
+                size: buttonSize,
                 onPressed: hasNext ? cubit.next : null,
-                icon: const Icon(Icons.skip_previous_rounded),
+                icon: Icons.skip_previous_rounded,
               ),
-              IconButton(
+              SizedBox(width: 4.w),
+              AppIconButton(
                 tooltip: 'إيقاف الاستماع',
-                color: Colors.white70,
-                iconSize: 22.r,
+                variant: AppIconButtonVariant.glass,
+                size: buttonSize,
                 onPressed: cubit.stop,
-                icon: const Icon(Icons.close_rounded),
+                icon: Icons.close_rounded,
               ),
             ],
           ),

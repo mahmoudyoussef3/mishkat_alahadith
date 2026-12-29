@@ -7,8 +7,7 @@ enum RevelationPlace {
       value.toLowerCase().startsWith('mad') ? madinah : makkah;
 }
 
-/// A surah as the UmmahAPI catalogue describes it
-/// (`GET /api/quran/surahs`).
+/// A surah in the Quran catalog.
 class HubSurah {
   final int number;
   final String nameArabic;
@@ -16,9 +15,6 @@ class HubSurah {
 
   /// The transliterated name with diacritics, e.g. «Al-Fātiĥah».
   final String nameComplex;
-
-  /// What the name means, e.g. «The Opener».
-  final String nameTranslation;
   final RevelationPlace revelationPlace;
   final int revelationOrder;
   final int versesCount;
@@ -33,7 +29,6 @@ class HubSurah {
     required this.nameArabic,
     required this.nameEnglish,
     required this.nameComplex,
-    required this.nameTranslation,
     required this.revelationPlace,
     required this.revelationOrder,
     required this.versesCount,
@@ -69,18 +64,24 @@ enum ReciterStyle {
       value.toLowerCase().startsWith('mujaw') ? mujawwad : murattal;
 }
 
-/// One of the API's reciters (`GET /api/quran/reciters`).
+/// One of the available recitation editions.
 class HubReciter {
   final int id;
   final String name;
   final String nameArabic;
   final ReciterStyle style;
+  final bool supportsAyahAudio;
+
+  /// Whether each surah is recorded as one file, which can be downloaded.
+  final bool supportsSurahAudio;
 
   const HubReciter({
     required this.id,
     required this.name,
     required this.nameArabic,
     required this.style,
+    this.supportsAyahAudio = true,
+    this.supportsSurahAudio = true,
   });
 
   /// The Arabic name, or the English one when the API has none.
@@ -102,13 +103,12 @@ class HubReciter {
   int get hashCode => id.hashCode;
 }
 
-/// What the Quran service offers (`GET /api/quran`).
+/// What the Quran service offers.
 class QuranLibraryInfo {
   final int totalSurahs;
   final int totalVerses;
   final int totalJuzs;
   final int totalPages;
-  final List<String> translations;
   final List<String> scripts;
   final int recitersCount;
   final String attribution;
@@ -118,7 +118,6 @@ class QuranLibraryInfo {
     required this.totalVerses,
     required this.totalJuzs,
     required this.totalPages,
-    required this.translations,
     required this.scripts,
     required this.recitersCount,
     required this.attribution,

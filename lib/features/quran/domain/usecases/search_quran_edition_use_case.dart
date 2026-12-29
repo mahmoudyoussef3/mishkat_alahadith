@@ -8,8 +8,8 @@ import '../repos/quran_cloud_repo.dart';
 import '../repos/quran_repo.dart';
 import '../services/text_excerpt.dart';
 
-/// Searches the words of a tafsir or translation rather than the mushaf —
-/// so «الربا» finds the ayahs about usury whatever words they use.
+/// Searches the words of a tafsir rather than the mushaf — so «الربا»
+/// finds the ayahs about usury whatever words they use.
 class SearchQuranEditionUseCase {
   static const int minQueryLength = 2;
   static const int pageSize = 20;

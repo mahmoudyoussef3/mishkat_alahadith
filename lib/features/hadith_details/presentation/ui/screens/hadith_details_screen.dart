@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/deep_links/hadith_link.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/functions.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_grade.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_text.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/detail_header.dart';
 import 'package:mishkat_almasabih/features/bookmark/presentation/logic/add_bookmark/add_cubit_cubit.dart';
@@ -115,6 +117,14 @@ class _HadithDetailView extends StatelessWidget {
     if (hadithId.isNotEmpty) toArabicDigits('حديث $hadithId'),
   ].nonNulls.join(' · ');
 
+  /// The link that opens [hadithId] on this screen, or null when the screen
+  /// was opened without enough to build one.
+  Uri? _link(String hadithId) => HadithLink.buildBook(
+    bookSlug: screen.bookSlug ?? '',
+    chapterNumber: screen.chapterNumber,
+    hadithNumber: hadithId,
+  );
+
   BookHadithSpeech speech(String text, String hadithId) => BookHadithSpeech(
     title: _sourceLine(hadithId),
     text: text,
@@ -138,7 +148,7 @@ class _HadithDetailView extends StatelessWidget {
     final narrator = _nonEmpty(screen.narrator);
 
     return Scaffold(
-      backgroundColor: ColorsManager.secondaryBackground,
+      backgroundColor: AppPaletteOverride.of(context).secondaryBackground,
       // Read aloud is disabled for now; uncomment to bring it back.
       // bottomNavigationBar: ReadAloudBottomBar(
       //   below: withNavigation ? const HadithReaderBar() : null,
@@ -188,10 +198,10 @@ class _HadithDetailView extends StatelessWidget {
                 ),
                 Expanded(
                   child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
+                    duration: AppMotion.base,
                     child: ListView(
                       key: ValueKey(hadithId),
-                      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 24.h),
+                      padding: EdgeInsets.fromLTRB(16.w, 20.h, 16.w, 24.h),
                       children: [
                         HadithReadingCard(
                           text: text.isEmpty ? 'نص الحديث غير متوفر' : text,
@@ -215,18 +225,12 @@ class _HadithDetailView extends StatelessWidget {
                                     HadithTextParts.typeset(text),
                                   ),
                             ),
-                            HadithCardAction(
-                              icon: Icons.share_rounded,
-                              label: 'مشاركة',
-                              onTap:
-                                  // No app link: links resolve explained-hadith
-                                  // ids, and a book's numbering is different.
-                                  () => shareHadithText(
-                                    context,
-                                    text: HadithTextParts.typeset(text),
-                                    source: _sourceLine(hadithId),
-                                  ),
-                            ),
+                            if (_link(hadithId) case final link?)
+                              HadithCardAction(
+                                icon: Icons.share_rounded,
+                                label: 'مشاركة',
+                                onTap: () => shareHadithLink(context, link),
+                              ),
                             HadithCardAction(
                               icon: Icons.image_outlined,
                               label: 'بطاقة',

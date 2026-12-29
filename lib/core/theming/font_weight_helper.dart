@@ -8,5 +8,7 @@ class FontWeightHelper {
   static const FontWeight medium = FontWeight.w500;
   static const FontWeight semiBold = FontWeight.w600;
   static const FontWeight bold = FontWeight.w700;
-  static const FontWeight extraBold = FontWeight.w800;
+  /// Capped at bold: the design system stops at 700 and the bundled
+  /// families ship no heavier weight.
+  static const FontWeight extraBold = FontWeight.w700;
 }

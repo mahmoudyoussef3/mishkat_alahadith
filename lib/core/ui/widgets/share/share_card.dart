@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_text.dart';
 import 'package:mishkat_almasabih/core/ui/widgets/share/share_card_style.dart';
+import 'package:mishkat_almasabih/core/utils/app_name.dart';
 import 'package:mishkat_almasabih/core/widgets/hero_surface.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 
 /// The image that gets shared: the hadith on the chosen background, with
 /// its source and the app's name at the foot.
@@ -89,7 +91,7 @@ class ShareCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontFamily: 'Cairo',
+                                fontFamily: AppFonts.ui,
                                 fontSize: 10 * scale,
                                 fontWeight: FontWeight.w600,
                                 color: style.ink.withValues(alpha: 0.75),
@@ -106,11 +108,11 @@ class ShareCard extends StatelessWidget {
                           ),
                           SizedBox(width: 6 * scale),
                           Text(
-                            'مشكاة الأحاديث',
+                            mishkatAppName,
                             style: TextStyle(
-                              fontFamily: 'Cairo',
+                              fontFamily: AppFonts.ui,
                               fontSize: 10 * scale,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: style.accent,
                             ),
                           ),
@@ -128,7 +130,7 @@ class ShareCard extends StatelessWidget {
   }
 }
 
-/// The isnad (when shown) above the matn, centred vertically, at the
+/// The isnad (when present) above the matn, centred vertically, at the
 /// chosen size or smaller when that would not fit.
 class _FittedText extends StatelessWidget {
   const _FittedText({
@@ -149,7 +151,7 @@ class _FittedText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isnad = style.showIsnad ? parts.isnad : null;
+    final isnad = parts.isnad;
     final aspectScale = style.aspect == ShareAspect.story ? 0.8 : 1.0;
     final size = _fittingSize(
       style.fontSize * aspectScale * scale,

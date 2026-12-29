@@ -1,97 +1,60 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mishkat_almasabih/core/helpers/spacing.dart';
 import 'colors.dart';
+import 'mishkat_tokens.dart';
 
+/// Surfaces of the bookmark screens, built from the design tokens. Flat:
+/// no gradients and no coloured shadows.
 class BookmarkDecorations {
   BookmarkDecorations._();
 
   static BoxDecoration tabContainer({required bool isActive}) => BoxDecoration(
+    color: isActive ? ColorsManager.primaryPurple : ColorsManager.lightGray,
+    borderRadius: BorderRadius.circular(AppRadius.md.r),
+  );
+
+  static BoxDecoration searchCard() => AppSurfaces.card(ColorsManager.palette);
+
+  static BoxDecoration collectionsContainer() =>
+      AppSurfaces.sunken(ColorsManager.palette, radius: AppRadius.md.r);
+
+  static BoxDecoration collectionChip({
+    required bool isSelected,
+  }) => BoxDecoration(
     color:
-        isActive
-            ? ColorsManager.primaryGreen
-            : ColorsManager.lightGray.withOpacity(0.3),
-    borderRadius: BorderRadius.circular(12.r),
+        isSelected ? ColorsManager.primaryPurple : ColorsManager.cardBackground,
+    borderRadius: BorderRadius.circular(AppRadius.pill),
+    border: Border.all(
+      color: isSelected ? ColorsManager.primaryPurple : ColorsManager.border,
+    ),
   );
-
-  static BoxDecoration searchCard() => BoxDecoration(
-    color: ColorsManager.cardBackground,
-    borderRadius: BorderRadius.circular(Spacing.cardRadius),
-    boxShadow: [
-      BoxShadow(
-        color: ColorsManager.black.withOpacity(0.08),
-        blurRadius: 6,
-        offset: const Offset(0, 2),
-      ),
-    ],
-  );
-
-  static BoxDecoration collectionsContainer() => BoxDecoration(
-    color: ColorsManager.secondaryBackground,
-    borderRadius: BorderRadius.circular(16.r),
-  );
-
-  static BoxDecoration collectionChip({required bool isSelected}) =>
-      BoxDecoration(
-        color: isSelected ? ColorsManager.primaryPurple : Colors.transparent,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color:
-              isSelected
-                  ? ColorsManager.primaryPurple
-                  : ColorsManager.mediumGray.withOpacity(0.35),
-          width: 1,
-        ),
-      );
 
   static BoxDecoration shimmerItem() => BoxDecoration(
-    color: ColorsManager.lightGray,
-    borderRadius: BorderRadius.circular(16.r),
+    color: ColorsManager.shimmerBase,
+    borderRadius: BorderRadius.circular(AppRadius.lg.r),
   );
 
-  static BoxDecoration notesContainer() => BoxDecoration(
-    color: ColorsManager.mediumGray.withOpacity(0.4),
-    borderRadius: BorderRadius.circular(12.r),
-  );
+  static BoxDecoration notesContainer() =>
+      AppSurfaces.sunken(ColorsManager.palette);
 
-  static BoxDecoration hadithCard() => BoxDecoration(
-    gradient: LinearGradient(
-      colors: [ColorsManager.secondaryBackground, ColorsManager.offWhite],
-      begin: Alignment.topRight,
-      end: Alignment.bottomLeft,
-    ),
-    borderRadius: BorderRadius.circular(22.r),
-    boxShadow: [
-      BoxShadow(
-        color: Colors.black.withOpacity(0.05),
-        blurRadius: 8,
-        offset: const Offset(0, 4),
-      ),
-    ],
-  );
+  static BoxDecoration hadithCard() => AppSurfaces.card(ColorsManager.palette);
 
+  /// A sunken label; [colors] is kept for older callers and only its first
+  /// entry, when given, tints the ground.
   static BoxDecoration pill(List<Color> colors) => BoxDecoration(
-    gradient: LinearGradient(
-      colors: colors,
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    ),
-    borderRadius: BorderRadius.circular(16.r),
+    color: colors.isEmpty ? ColorsManager.lightGray : colors.first,
+    borderRadius: BorderRadius.circular(AppRadius.sm.r),
   );
 
+  /// The icon tile beside a dialog title.
   static BoxDecoration iconCircleGradient() => BoxDecoration(
-    shape: BoxShape.circle,
-    gradient: LinearGradient(
-      colors: [ColorsManager.primaryPurple, ColorsManager.secondaryPurple],
-    ),
+    color: ColorsManager.primarySoft,
+    borderRadius: BorderRadius.circular(AppRadius.md),
   );
 
   static BoxDecoration outlinedButtonContainer() => BoxDecoration(
-    border: Border.all(
-      color: ColorsManager.primaryPurple.withOpacity(0.3),
-      width: 1.5,
-    ),
-    borderRadius: BorderRadius.circular(12.r),
-    color: Colors.transparent,
+    border: Border.all(color: ColorsManager.border),
+    borderRadius: BorderRadius.circular(AppRadius.md.r),
+    color: ColorsManager.cardBackground,
   );
 }

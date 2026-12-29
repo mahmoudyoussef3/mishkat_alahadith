@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 /// A day, a named month and a year, each picked from its own list; the
@@ -47,7 +48,7 @@ class DatePartsPicker extends StatelessWidget {
             onChanged: (value) => onChanged(day: value),
           ),
         ),
-        SizedBox(width: 8.w),
+        SizedBox(width: AppSpacing.s2.w),
         Expanded(
           flex: 4,
           child: _PartField(
@@ -60,7 +61,7 @@ class DatePartsPicker extends StatelessWidget {
             onChanged: (value) => onChanged(month: value),
           ),
         ),
-        SizedBox(width: 8.w),
+        SizedBox(width: AppSpacing.s2.w),
         Expanded(
           flex: 3,
           child: _PartField(
@@ -99,17 +100,18 @@ class _PartField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyles.labelSmall.copyWith(
-            fontWeight: FontWeight.w700,
+          style: TextStyles.caption.copyWith(
+            fontWeight: FontWeight.w600,
             color: palette.secondaryText,
           ),
         ),
-        SizedBox(height: 4.h),
+        SizedBox(height: AppSpacing.s1.h),
         Container(
-          padding: EdgeInsets.symmetric(horizontal: 10.w),
+          height: AppSizes.field.h,
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.s3.w),
           decoration: BoxDecoration(
-            color: palette.secondaryBackground,
-            borderRadius: BorderRadius.circular(14.r),
+            color: palette.cardBackground,
+            borderRadius: BorderRadius.circular(AppRadius.md.r),
             border: Border.all(color: palette.border),
           ),
           child: DropdownButtonHideUnderline(
@@ -117,15 +119,15 @@ class _PartField extends StatelessWidget {
               value: value,
               isExpanded: true,
               menuMaxHeight: 320.h,
-              borderRadius: BorderRadius.circular(14.r),
-              dropdownColor: palette.cardBackground,
+              borderRadius: BorderRadius.circular(AppRadius.md.r),
+              dropdownColor: palette.elevatedSurface,
               icon: Icon(
                 Icons.expand_more_rounded,
                 color: palette.secondaryText,
               ),
               style: TextStyles.titleSmall.copyWith(
-                fontWeight: FontWeight.w700,
                 color: palette.primaryText,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
               items: [
                 for (final (key, text) in items)

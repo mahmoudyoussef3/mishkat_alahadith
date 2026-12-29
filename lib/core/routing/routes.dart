@@ -30,8 +30,12 @@ class Routes {
   static const String categoriesScreen = '/categoriesScreen';
   static const String ahadithListScreen = '/ahadithListScreen';
   static const String shareHadithLink = '/api/hadith';
+  // Not under '/api/hadith/': AppRouter reads those names as explained
+  // hadith ids.
+  static const String shareBookHadithLink = '/shareBookHadithLink';
 
   static const String quranScreen = '/quran';
+  static const String offlineMushaf = '/quran/offline';
   static const String quranAudio = '/quran/audio';
   static const String mushafReader = '/quran/reader';
   static const String quranSearch = '/quran/search';
@@ -41,18 +45,15 @@ class Routes {
   static const String azkarScreen = '/azkar';
   static const String azkarReader = '/azkar/reader';
 
-  // Quran hub (UmmahAPI, Quranify-style).
+  // Quran reading, listening and study.
+  static const String quranWird = '/quranWird';
   static const String quranHub = '/quranHub';
   static const String quranHubReciters = '/quranHub/reciters';
   static const String quranHubReciter = '/quranHub/reciter';
   static const String quranHubPlayer = '/quranHub/player';
-  static const String quranHubSurah = '/quranHub/surah';
   static const String quranHubAyah = '/quranHub/ayah';
-  static const String quranHubSearch = '/quranHub/search';
   static const String quranHubCollection = '/quranHub/collection';
   static const String quranHubJuz = '/quranHub/juz';
-  static const String quranHubPage = '/quranHub/page';
-  static const String quranHubWords = '/quranHub/words';
   static const String quranHubTafsir = '/quranHub/tafsir';
   static const String quranHubMutashabihat = '/quranHub/mutashabihat';
   static const String quranHubSurahMutashabihat =

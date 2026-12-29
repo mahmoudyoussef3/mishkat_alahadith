@@ -3,20 +3,15 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/quran_styles.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
-import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 
 import '../../../domain/entities/hub_catalog.dart';
 import '../../../domain/services/tajweed_markup.dart';
 
-/// The tint a reciter's avatar is drawn in: fixed per reciter, so each is
-/// recognisable from screen to screen.
-UmmahTint tintOfReciter(int id) =>
-    UmmahTint.values[id % UmmahTint.values.length];
-
-/// A reciter's round avatar: a gradient disc with the first letter of their
-/// name, as UmmahAPI carries no photos.
+/// A local monogram used across the reciter catalog and player.
 class ReciterAvatar extends StatelessWidget {
   const ReciterAvatar({
     super.key,
@@ -28,46 +23,145 @@ class ReciterAvatar extends StatelessWidget {
   final HubReciter reciter;
   final double? size;
 
-  /// A gold ring, for the selected reciter.
+  /// An accent ring, for the selected reciter.
   final bool ring;
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     final side = size ?? 64.r;
-    final (start, end) = tintOfReciter(reciter.id).colors(palette);
-    final letter = _initial(reciter);
-    return Container(
-      width: side,
-      height: side,
-      padding: EdgeInsets.all(ring ? 3 : 0),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: ring ? Border.all(color: palette.goldBright, width: 2.5) : null,
-      ),
-      child: DecoratedBox(
+    final inset = ring ? 3.0 : 0.0;
+    return ExcludeSemantics(
+      child: Container(
+        width: side,
+        height: side,
+        padding: EdgeInsets.all(inset),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: [start, end],
+          border:
+              ring ? Border.all(color: palette.goldBright, width: 2.5) : null,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: palette.goldSoft,
+            border: Border.all(color: palette.border),
+          ),
+          child: Center(
+            child: Text(
+              reciter.displayName.trim().characters.firstOrNull ?? '؟',
+              maxLines: 1,
+              style: TextStyles.arabicTitle.copyWith(
+                fontSize: (side - inset * 2) * 0.44,
+                color: palette.goldInk,
+                height: 1.1,
+              ),
+            ),
           ),
         ),
-        child: Stack(
-          alignment: Alignment.center,
+      ),
+    );
+  }
+}
+
+/// A reciter as a large round avatar with their name beneath, and a
+/// small pill over the top of the circle: «قارئك» for the listener's
+/// reciter, «مجوّد» for a mujawwad recitation.
+class ReciterCircleCard extends StatelessWidget {
+  const ReciterCircleCard({
+    super.key,
+    required this.reciter,
+    required this.onTap,
+    this.selected = false,
+    this.size,
+  });
+
+  final HubReciter reciter;
+  final VoidCallback onTap;
+  final bool selected;
+
+  /// The avatar's diameter; 92 by default.
+  final double? size;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final side = size ?? 92.r;
+    final badgeHeight = 22.r;
+    final (badge, badgeFill, badgeInk) = switch ((selected, reciter.style)) {
+      (true, _) => ('قارئك', palette.primaryPurple, ColorsManager.white),
+      (false, ReciterStyle.mujawwad) => (
+        'مجوّد',
+        palette.goldSoft,
+        palette.goldInk,
+      ),
+      (false, ReciterStyle.murattal) => (null, null, null),
+    };
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: [reciter.displayName, if (badge != null) badge].join('، '),
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
+        child: Column(
           children: [
-            Icon(
-              Icons.graphic_eq_rounded,
-              size: side * 0.9,
-              color: Colors.white.withValues(alpha: 0.06),
+            SizedBox(
+              height: side + badgeHeight / 2,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.topCenter,
+                children: [
+                  Positioned(
+                    top: badgeHeight / 2,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: AppShadows.card(palette),
+                      ),
+                      child: ReciterAvatar(
+                        reciter: reciter,
+                        size: side,
+                        ring: selected,
+                      ),
+                    ),
+                  ),
+                  if (badge != null)
+                    Container(
+                      height: badgeHeight,
+                      padding: EdgeInsets.symmetric(horizontal: 10.w),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: badgeFill,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        border: Border.all(
+                          color: palette.cardBackground,
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Text(
+                        badge,
+                        style: TextStyles.caption.copyWith(
+                          color: badgeInk,
+                          fontWeight: FontWeight.w700,
+                          height: 1.1,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
+            SizedBox(height: 8.h),
             Text(
-              letter,
-              style: TextStyles.arabicTitle.copyWith(
-                fontSize: side * 0.38,
-                color: Colors.white,
-                height: 1.1,
+              reciter.displayName,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyles.labelLarge.copyWith(
+                color: palette.primaryText,
+                fontWeight: FontWeight.w600,
+                height: 1.3,
               ),
             ),
           ],
@@ -75,14 +169,51 @@ class ReciterAvatar extends StatelessWidget {
       ),
     );
   }
+}
 
-  /// The first letter of the name proper, past «عبد» and «أبو» prefixes
-  /// that would make half the avatars alike.
-  static String _initial(HubReciter reciter) {
-    final words = reciter.displayName.split(RegExp(r'\s+'));
-    final name = words.firstOrNull ?? '';
-    if (name.isEmpty) return '؟';
-    return name.characters.first;
+/// A surah or ayah number in a gold pill, the leading mark of a Quran row;
+/// shows [icon] on the action fill instead while [active] (being recited).
+///
+/// [size] is the pill's height (36 by default); long numbers widen it.
+class HubNumberBadge extends StatelessWidget {
+  const HubNumberBadge({
+    super.key,
+    required this.number,
+    this.active = false,
+    this.icon = Icons.graphic_eq_rounded,
+    this.size,
+  });
+
+  final int number;
+  final bool active;
+  final IconData icon;
+  final double? size;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final side = size ?? AppSizes.chip.r;
+    return AnimatedContainer(
+      duration: AppMotion.fast,
+      curve: AppMotion.curve,
+      constraints: BoxConstraints(minWidth: side, minHeight: side),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.s1.w),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: active ? palette.primaryPurple : palette.goldSoft,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child:
+          active
+              ? Icon(icon, size: side * 0.48, color: ColorsManager.white)
+              : Text(
+                toArabicDigits('$number'),
+                style: TextStyles.chipLabel.copyWith(
+                  color: palette.goldInk,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+    );
   }
 }
 
@@ -107,7 +238,11 @@ class QuranVerseText extends StatelessWidget {
     this.color,
     this.textAlign = TextAlign.justify,
     this.ayahNumber,
+    this.plain = false,
   });
+
+  /// Shows the text as the backend sends it: no tajweed colouring.
+  final bool plain;
 
   /// The verse, with or without tajweed markup.
   final String text;
@@ -123,7 +258,10 @@ class QuranVerseText extends StatelessWidget {
     final palette = AppPaletteOverride.of(context);
     final ink = color ?? palette.primaryText;
     final base = QuranTextStyles.mushafText(color: ink, size: size ?? 24.sp);
-    final runs = TajweedMarkup.parseVerse(text);
+    final runs =
+        plain
+            ? [TajweedRun(TajweedMarkup.strip(text))]
+            : TajweedMarkup.parseVerse(text);
     final number = ayahNumber;
     return Text.rich(
       TextSpan(
@@ -212,42 +350,6 @@ class TajweedLegend extends StatelessWidget {
               ],
             ),
       ],
-    );
-  }
-}
-
-/// Latin text — a translation or transliteration — set left to right.
-class LatinText extends StatelessWidget {
-  const LatinText(
-    this.text, {
-    super.key,
-    this.style,
-    this.rtl = false,
-    this.maxLines,
-  });
-
-  final String text;
-  final TextStyle? style;
-
-  /// For the translations written right to left (Urdu).
-  final bool rtl;
-  final int? maxLines;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    return Text(
-      text,
-      maxLines: maxLines,
-      overflow: maxLines == null ? null : TextOverflow.ellipsis,
-      textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-      textAlign: rtl ? TextAlign.right : TextAlign.left,
-      style:
-          style ??
-          TextStyles.bodyMedium.copyWith(
-            color: palette.secondaryText,
-            height: 1.6,
-          ),
     );
   }
 }

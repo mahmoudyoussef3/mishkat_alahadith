@@ -7,7 +7,7 @@ import '../models/quran_cloud_models.dart';
 /// What the online Quran service sent that is worth keeping on the device:
 /// the edition lists, so the pickers open offline, the hizb index, which
 /// never changes, and the last answers to text requests (tafsir,
-/// translations, searches), so what was read once reads again offline.
+/// searches), so what was read once reads again offline.
 class QuranCloudCacheLocalDataSource {
   /// Text answers kept at most; each tafsir passage is its own answer, so
   /// without a bound the store would grow with every ayah opened.

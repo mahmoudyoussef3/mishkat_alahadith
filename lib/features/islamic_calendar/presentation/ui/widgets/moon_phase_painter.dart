@@ -11,14 +11,16 @@ class MoonPhasePainter extends CustomPainter {
   final bool waxing;
   final Color litColor;
   final Color shadowColor;
-  final Color glowColor;
+
+  /// The soft maria drawn on the lit part.
+  final Color mariaColor;
 
   const MoonPhasePainter({
     required this.illuminatedFraction,
     required this.waxing,
     required this.litColor,
     required this.shadowColor,
-    required this.glowColor,
+    required this.mariaColor,
   });
 
   @override
@@ -27,13 +29,6 @@ class MoonPhasePainter extends CustomPainter {
     final center = size.center(Offset.zero);
     final fraction = illuminatedFraction.clamp(0.0, 1.0);
 
-    canvas.drawCircle(
-      center,
-      radius * (1 + 0.12 * fraction),
-      Paint()
-        ..color = glowColor.withValues(alpha: glowColor.a * fraction)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, radius * 0.25),
-    );
     canvas.drawCircle(center, radius, Paint()..color = shadowColor);
 
     final lit = litPath(
@@ -47,12 +42,7 @@ class MoonPhasePainter extends CustomPainter {
     // A few soft maria, only where the disc is lit.
     canvas.save();
     canvas.clipPath(lit);
-    final maria =
-        Paint()
-          ..color = Color.alphaBlend(
-            Colors.black.withValues(alpha: 0.09),
-            litColor,
-          );
+    final maria = Paint()..color = mariaColor;
     for (final (dx, dy, r) in _maria) {
       canvas.drawCircle(
         center + Offset(dx * radius, dy * radius),
@@ -128,5 +118,5 @@ class MoonPhasePainter extends CustomPainter {
       oldDelegate.waxing != waxing ||
       oldDelegate.litColor != litColor ||
       oldDelegate.shadowColor != shadowColor ||
-      oldDelegate.glowColor != glowColor;
+      oldDelegate.mariaColor != mariaColor;
 }

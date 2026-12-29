@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A flame, with a lick to one side and a hollow core: the streak. White,
+     tinted where it is used. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,2C12,2 13.5,5.5 16.5,8.5C18.5,10.5 19.5,12.5 19.5,15C19.5,19.1 16.1,22 12,22C7.9,22 4.5,19.1 4.5,15C4.5,12.2 5.9,9.9 7.5,8.5C7.5,10.5 8.5,12 10,12.5C9.5,9.5 10.5,5 12,2ZM12,13.5C12,13.5 9.5,16 9.5,17.8a2.5,2.5 0,0 0,5 0C14.5,16 12,13.5 12,13.5Z" />
+</vector>

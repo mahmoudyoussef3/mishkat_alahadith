@@ -6,55 +6,22 @@ import '../models/azkar_audio_track_model.dart';
 import '../models/azkar_category_model.dart';
 import '../models/azkar_progress_model.dart';
 
-/// The Arabic chapters, each with its translation from [translated] when one
-/// is given. Chapters and azkar are paired by id, so a translation missing
-/// an entry leaves only that entry untranslated.
-List<AzkarCategory> mergeAzkarCatalog(
-  List<AzkarCategoryModel> arabic,
-  List<AzkarCategoryModel>? translated,
-) {
-  final translations = {
-    for (final category in translated ?? const <AzkarCategoryModel>[])
-      category.id: category,
-  };
-  return List.unmodifiable([
-    for (final category in arabic)
-      category.toEntity(translation: translations[category.id]),
-  ]);
-}
+/// The chapters, in source order.
+List<AzkarCategory> mapAzkarCatalog(List<AzkarCategoryModel> categories) =>
+    List.unmodifiable([for (final category in categories) category.toEntity()]);
 
 extension AzkarCategoryModelMapper on AzkarCategoryModel {
-  AzkarCategory toEntity({AzkarCategoryModel? translation}) {
-    final translatedAzkar = {
-      for (final zikr in translation?.azkar ?? const <ZikrModel>[])
-        zikr.id: zikr,
-    };
-    return AzkarCategory(
-      id: id,
-      title: title,
-      translatedTitle: translation?.title,
-      audioFile: audioFile,
-      azkar: List.unmodifiable([
-        for (final zikr in azkar)
-          zikr.toEntity(translation: translatedAzkar[zikr.id]),
-      ]),
-    );
-  }
+  AzkarCategory toEntity() => AzkarCategory(
+    id: id,
+    title: title,
+    audioFile: audioFile,
+    azkar: List.unmodifiable([for (final zikr in azkar) zikr.toEntity()]),
+  );
 }
 
 extension ZikrModelMapper on ZikrModel {
-  Zikr toEntity({ZikrModel? translation}) {
-    // Where a translation is missing upstream, its file repeats the Arabic.
-    final translatedText = translation?.text;
-    return Zikr(
-      id: id,
-      text: text,
-      count: count,
-      audioFile: audioFile,
-      translation: translatedText == text ? null : translatedText,
-      transliteration: translation?.transliteration ?? transliteration,
-    );
-  }
+  Zikr toEntity() =>
+      Zikr(id: id, text: text, count: count, audioFile: audioFile);
 }
 
 extension AzkarProgressModelMapper on AzkarProgressModel {

@@ -3,14 +3,16 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_grade.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_text.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
-import 'package:mishkat_almasabih/core/widgets/dashed_divider.dart';
 import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/features/read_aloud/domain/entities/speech_track.dart';
 import 'package:mishkat_almasabih/features/read_aloud/presentation/ui/read_aloud_text.dart';
 
-/// One button in the row under a hadith (copy, share, card).
+/// One icon button in the footer under a hadith (copy, share, card); the
+/// [label] is its tooltip and screen-reader name.
 class HadithCardAction {
   const HadithCardAction({
     required this.icon,
@@ -23,8 +25,9 @@ class HadithCardAction {
   final VoidCallback onTap;
 }
 
-/// The hadith being read, at full length: number and grade, the chain of
-/// narrators in a quiet tone, the words in large Almarai, and actions.
+/// The hadith being read, at full length: number and grade at the head,
+/// the chain of narrators in a quiet tone, the words in large Amiri, and
+/// icon actions in the footer.
 ///
 /// Under a read-aloud host, the word being read aloud is highlighted.
 class HadithReadingCard extends StatelessWidget {
@@ -56,73 +59,58 @@ class HadithReadingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final parts = HadithTextParts.split(text);
     final number = this.number;
     final grade = this.grade;
     final gradeLabel = this.gradeLabel;
     final headerAction = this.headerAction;
+    final footer = this.footer;
     final isnad = parts.isnad;
-    final hasBadges =
-        (number != null && number.isNotEmpty) ||
+    final hasNumber = number != null && number.isNotEmpty;
+    final hasHead =
+        hasNumber ||
         grade != null ||
-        gradeLabel != null;
+        gradeLabel != null ||
+        headerAction != null;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 16.h),
-      decoration: BoxDecoration(
-        color: ColorsManager.cardBackground,
-        borderRadius: BorderRadius.circular(24.r),
-        border: Border.all(color: ColorsManager.border),
-      ),
+      padding: EdgeInsets.all(AppSpacing.s5.r),
+      decoration: AppSurfaces.card(palette),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (hasBadges || headerAction != null) ...[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          if (hasHead) ...[
+            // Wraps rather than truncates when a detailed grade is long.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8.w,
+              runSpacing: 8.h,
               children: [
-                Expanded(
-                  child: Wrap(
-                    spacing: 6.w,
-                    runSpacing: 6.h,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      if (number != null && number.isNotEmpty)
-                        Container(
-                          height: 26.r,
-                          padding: EdgeInsets.symmetric(horizontal: 10.w),
-                          decoration: BoxDecoration(
-                            color: ColorsManager.primaryText,
-                            borderRadius: BorderRadius.circular(9.r),
-                          ),
-                          // widthFactor 1 keeps the badge as wide as its label.
-                          child: Center(
-                            widthFactor: 1,
-                            child: Text(
-                              toArabicDigits('حديث $number'),
-                              style: TextStyles.chipLabel.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: ColorsManager.secondaryBackground,
-                              ),
-                            ),
-                          ),
-                        ),
-                      if (gradeLabel != null)
-                        AppBadge(
-                          label: gradeLabel,
-                          icon: Icons.verified_rounded,
-                          background: _gradeColors(grade).$1,
-                          foreground: _gradeColors(grade).$2,
-                        )
-                      else if (grade != null)
-                        GradeBadge(grade: grade, withIcon: true),
-                    ],
+                if (hasNumber)
+                  Text(
+                    toArabicDigits('حديث $number'),
+                    style: TextStyles.chipLabel.copyWith(color: palette.gray),
                   ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (gradeLabel != null)
+                      Flexible(
+                        child: _GradeLabelBadge(
+                          label: gradeLabel,
+                          grade: grade,
+                        ),
+                      )
+                    else if (grade != null)
+                      GradeBadge(grade: grade),
+                    if (headerAction != null) ...[
+                      SizedBox(width: 8.w),
+                      headerAction,
+                    ],
+                  ],
                 ),
-                if (headerAction != null) ...[
-                  SizedBox(width: 8.w),
-                  headerAction,
-                ],
               ],
             ),
             SizedBox(height: 12.h),
@@ -136,86 +124,75 @@ class HadithReadingCard extends StatelessWidget {
                     isnad,
                     part: SpeechPart.isnad,
                     style: TextStyles.readingMedium.copyWith(
-                      fontSize: 15.sp,
-                      height: 1.9,
-                      color: ColorsManager.secondaryText,
+                      fontSize: 16.sp,
+                      color: palette.secondaryText,
                     ),
                   ),
-                  SizedBox(height: 10.h),
+                  SizedBox(height: 8.h),
                 ],
                 ReadAloudText(
                   parts.matn,
                   part: SpeechPart.matn,
                   style: TextStyles.readingLarge.copyWith(
-                    fontSize: 23.sp,
-                    height: 2.0,
-                    fontWeight:
-                        isnad != null ? FontWeight.w700 : FontWeight.w400,
+                    color: palette.primaryText,
                   ),
                 ),
               ],
             ),
           ),
-          if (footer != null) ...[SizedBox(height: 12.h), footer!],
+          if (footer != null) ...[SizedBox(height: 12.h), footer],
           if (actions.isNotEmpty) ...[
-            SizedBox(height: 14.h),
-            const DashedDivider(),
             SizedBox(height: 12.h),
-            Row(
-              children: [
-                for (var i = 0; i < actions.length; i++) ...[
-                  if (i > 0) SizedBox(width: 8.w),
-                  Expanded(child: _ActionButton(action: actions[i])),
-                ],
-              ],
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: palette.border)),
+              ),
+              child: Padding(
+                padding: EdgeInsets.only(top: 8.h),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    for (final action in actions)
+                      AppIconButton(
+                        tooltip: action.label,
+                        icon: action.icon,
+                        variant: AppIconButtonVariant.ghost,
+                        onPressed: action.onTap,
+                      ),
+                  ],
+                ),
+              ),
             ),
           ],
         ],
       ),
     );
   }
-
-  static (Color, Color) _gradeColors(HadithGrade? grade) => switch (grade) {
-    HadithGrade.sahih => (ColorsManager.successSoft, ColorsManager.success),
-    HadithGrade.daif => (ColorsManager.errorSoft, ColorsManager.error),
-    _ => (ColorsManager.goldSoft, ColorsManager.hadithGood),
-  };
 }
 
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({required this.action});
+/// A grade that carries more detail than its word ("حسن · قاله النووي"),
+/// drawn like a [GradeBadge]; an unrecognised grade sits on a neutral
+/// ground.
+class _GradeLabelBadge extends StatelessWidget {
+  const _GradeLabelBadge({required this.label, required this.grade});
 
-  final HadithCardAction action;
+  final String label;
+  final HadithGrade? grade;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: ColorsManager.secondaryBackground,
-      borderRadius: BorderRadius.circular(12.r),
-      child: InkWell(
-        onTap: action.onTap,
-        borderRadius: BorderRadius.circular(12.r),
-        child: SizedBox(
-          height: 40.h,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(action.icon, size: 18.r, color: ColorsManager.primaryText),
-              SizedBox(width: 6.w),
-              Flexible(
-                child: Text(
-                  action.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyles.labelLarge.copyWith(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+    final palette = AppPaletteOverride.of(context);
+    final grade = this.grade;
+    return Semantics(
+      label: 'درجة الحديث: $label',
+      excludeSemantics: true,
+      child: AppBadge(
+        label: label,
+        icon: grade == null ? null : GradeBadge.iconFor(grade),
+        background:
+            grade == null ? palette.lightGray : palette.gradeSoft(grade),
+        foreground:
+            grade == null ? palette.secondaryText : palette.gradeAccent(grade),
       ),
     );
   }

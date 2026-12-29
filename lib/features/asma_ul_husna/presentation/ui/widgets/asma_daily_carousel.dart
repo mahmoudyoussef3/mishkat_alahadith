@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/core/widgets/ummah/ummah_cards.dart';
 import 'package:mishkat_almasabih/features/asma_ul_husna/domain/entities/asma_daily_names.dart';
 import 'package:mishkat_almasabih/features/asma_ul_husna/domain/entities/asma_name.dart';
@@ -34,11 +36,11 @@ class AsmaDailyCarousel extends StatelessWidget {
                 onOpen: onOpen,
               ),
               AsmaDailyEmpty() => const _Note(
-                icon: Icons.event_busy_rounded,
+                icon: Icons.event_busy_outlined,
                 text: 'لا توجد أسماء محددة لهذا اليوم',
               ),
               AsmaDailyFailure(:final message) => _Note(
-                icon: Icons.cloud_off_rounded,
+                icon: Icons.cloud_off_outlined,
                 text: message,
                 onRetry: context.read<AsmaDailyCubit>().load,
               ),
@@ -64,9 +66,9 @@ class _Carousel extends StatelessWidget {
           height: 128.h,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
             itemCount: daily.names.length,
-            separatorBuilder: (_, _) => SizedBox(width: 10.w),
+            separatorBuilder: (_, _) => SizedBox(width: AppSpacing.s3.w),
             itemBuilder: (context, index) {
               final name = daily.names[index];
               return _DailyNameCard(name: name, onTap: () => onOpen(name));
@@ -74,11 +76,16 @@ class _Carousel extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.gutter.w,
+            AppSpacing.s2.h,
+            AppSpacing.gutter.w,
+            0,
+          ),
           child: Text(
             '${arabicCount(daily.names.length, asmaNameNoun)} تُذكر اليوم، '
             'لتتمّ الأسماء كلها في أسبوع',
-            style: TextStyles.caption.copyWith(color: palette.secondaryText),
+            style: TextStyles.caption.copyWith(color: palette.gray),
           ),
         ),
       ],
@@ -103,12 +110,12 @@ class _DailyNameCard extends StatelessWidget {
         width: 128.w,
         child: Material(
           color: palette.primarySoft,
-          borderRadius: BorderRadius.circular(20.r),
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(20.r),
             child: Padding(
-              padding: EdgeInsets.all(12.r),
+              padding: EdgeInsets.all(AppSpacing.s3.r),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -124,7 +131,7 @@ class _DailyNameCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyles.arabicTitle.copyWith(
                       fontSize: 22.sp,
-                      color: palette.purpleText,
+                      color: palette.darkPurpleText,
                     ),
                   ),
                   Text(
@@ -147,6 +154,8 @@ class _DailyNameCard extends StatelessWidget {
   }
 }
 
+/// The day's names could not be shown: nothing set for today, or a
+/// failure with a retry.
 class _Note extends StatelessWidget {
   const _Note({required this.icon, required this.text, this.onRetry});
 
@@ -156,29 +165,15 @@ class _Note extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
     final onRetry = this.onRetry;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
       child: UmmahCard(
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-        child: Row(
-          children: [
-            Icon(icon, size: 20.r, color: palette.gray),
-            SizedBox(width: 10.w),
-            Expanded(
-              child: Text(
-                text,
-                style: TextStyles.caption.copyWith(
-                  fontSize: 13.sp,
-                  color: palette.secondaryText,
-                ),
-              ),
-            ),
-            if (onRetry != null)
-              TextButton(onPressed: onRetry, child: const Text('إعادة المحاولة')),
-          ],
-        ),
+        padding: EdgeInsets.zero,
+        child:
+            onRetry == null
+                ? StateMessage(icon: icon, title: text)
+                : StateMessage.error(message: text, onRetry: onRetry),
       ),
     );
   }
@@ -200,15 +195,15 @@ class _CarouselShimmer extends StatelessWidget {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
             itemCount: 4,
-            separatorBuilder: (_, _) => SizedBox(width: 10.w),
+            separatorBuilder: (_, _) => SizedBox(width: AppSpacing.s3.w),
             itemBuilder:
                 (_, _) => Container(
                   width: 128.w,
                   decoration: BoxDecoration(
-                    color: palette.cardBackground,
-                    borderRadius: BorderRadius.circular(20.r),
+                    color: palette.shimmerBase,
+                    borderRadius: BorderRadius.circular(AppRadius.lg.r),
                   ),
                 ),
           ),

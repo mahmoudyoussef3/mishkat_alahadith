@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
-import 'package:mishkat_almasabih/core/widgets/loading_progress_indicator.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
+import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/snackbars.dart';
 import 'package:mishkat_almasabih/features/bookmark/presentation/logic/delete_bookmark/delete_cubit_cubit.dart';
 import 'package:mishkat_almasabih/features/bookmark/presentation/logic/get_bookmarks/user_bookmarks_cubit.dart';
 import 'package:mishkat_almasabih/core/theming/bookmark_decorations.dart';
 import 'package:mishkat_almasabih/core/theming/bookmark_styles.dart';
-import 'package:mishkat_almasabih/core/theming/hadith_styles.dart';
 
 class BookmarkHadithCard extends StatelessWidget {
   const BookmarkHadithCard({
@@ -30,163 +31,122 @@ class BookmarkHadithCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
+    final chapterName = this.chapterName;
+    final notes = this.notes;
+
     return BlocProvider(
       create: (context) => getIt<DeleteCubitCubit>(),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeInOut,
-        margin: EdgeInsets.symmetric(vertical: 10.h, horizontal: 12.w),
+      child: Container(
+        margin: EdgeInsets.symmetric(vertical: 6.h, horizontal: 16.w),
+        padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 8.h),
         decoration: BookmarkDecorations.hadithCard(),
-        child: Padding(
-          padding: EdgeInsets.all(16.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.bookmark,
-                        color: ColorsManager.purpleText,
-                        size: 18.r,
-                      ),
-                      SizedBox(width: 6.w),
-                      Text(
-                        'حديث رقم $hadithNumber',
-                        style: BookmarkTextStyles.headerLabel,
-                      ),
-                    ],
-                  ),
-
-                  BlocConsumer<DeleteCubitCubit, DeleteCubitState>(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'حديث رقم $hadithNumber',
+              style: TextStyles.chipLabel.copyWith(color: palette.gray),
+            ),
+            SizedBox(height: 12.h),
+            Text(
+              hadithText,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyles.readingMedium.copyWith(
+                color: palette.primaryText,
+              ),
+            ),
+            SizedBox(height: 12.h),
+            Wrap(
+              spacing: 8.w,
+              runSpacing: 8.h,
+              children: [
+                _SourceChip(bookName),
+                if (chapterName != null && chapterName.isNotEmpty)
+                  _SourceChip(chapterName),
+              ],
+            ),
+            if (notes != null && notes.isNotEmpty) ...[
+              SizedBox(height: 12.h),
+              Text("ملاحظة: $notes", style: BookmarkTextStyles.notesText),
+            ],
+            SizedBox(height: 12.h),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: palette.border)),
+              ),
+              child: Padding(
+                padding: EdgeInsets.only(top: 4.h),
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: BlocConsumer<DeleteCubitCubit, DeleteCubitState>(
                     listener: (context, state) {
-                      if (state is DeleteLoading) {
-                        ScaffoldMessenger.of(context).clearSnackBars();
-
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            backgroundColor: ColorsManager.primaryGreen,
-                            content: loadingProgressIndicator(
-                              size: 30,
-                              color: ColorsManager.offWhite,
-                            ),
-                          ),
-                        );
-                      } else if (state is DeleteSuccess) {
-                        ScaffoldMessenger.of(context).clearSnackBars();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            backgroundColor: ColorsManager.primaryGreen,
-                            content: const Text(
-                              'تم حذف الحديث من المحفوظات',
-                              style: TextStyle(color: Colors.white),
-                            ),
-                          ),
-                        );
+                      if (state is DeleteSuccess) {
+                        showInfoSnackbar(context, 'تم حذف الحديث من المحفوظات');
                         context.read<GetBookmarksCubit>().getUserBookmarks();
                       } else if (state is DeleteFaliure) {
-                        ScaffoldMessenger.of(context).clearSnackBars();
-
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            backgroundColor: ColorsManager.primaryGreen,
-                            content: const Text(
-                              'حدث خطأ. حاول مرة اخري',
-                              style: TextStyle(color: Colors.white),
-                            ),
-                          ),
-                        );
+                        showErrorSnackbar(context, 'حدث خطأ. حاول مرة اخري');
                       }
                     },
                     builder: (context, state) {
-                      return GestureDetector(
-                        onTap:
-                            () => context.read<DeleteCubitCubit>().delete(
-                              hadithNumber,
-                            ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.delete,
-                              color: ColorsManager.error,
-                              size: 18.r,
-                            ),
-                            SizedBox(width: 6.w),
-                            Text(
-                              'حذف الحديث',
-                              style: BookmarkTextStyles.deleteAction,
-                            ),
-                          ],
+                      final deleting = state is DeleteLoading;
+                      return TextButton.icon(
+                        onPressed:
+                            deleting
+                                ? null
+                                : () => context.read<DeleteCubitCubit>().delete(
+                                  hadithNumber,
+                                ),
+                        style: TextButton.styleFrom(
+                          foregroundColor: palette.error,
+                        ),
+                        icon:
+                            deleting
+                                ? SizedBox.square(
+                                  dimension: 18.r,
+                                  child: const CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                  ),
+                                )
+                                : Icon(
+                                  Icons.delete_outline_rounded,
+                                  size: 20.r,
+                                ),
+                        label: Text(
+                          'حذف الحديث',
+                          style: BookmarkTextStyles.deleteAction,
                         ),
                       );
                     },
                   ),
-                ],
-              ),
-              SizedBox(height: 10.h),
-
-              Text(
-                maxLines: 4,
-                hadithText,
-                textAlign: TextAlign.right,
-                style: HadithTextStyles.hadithArabic,
-              ),
-
-              SizedBox(height: 12.h),
-
-              Wrap(
-                spacing: 8.w,
-                runSpacing: 8.h,
-                children: [
-                  _buildGradientPill(
-                    text: bookName,
-                    colors: [
-                      ColorsManager.primaryGreen.withOpacity(0.7),
-                      ColorsManager.primaryGreen.withOpacity(0.5),
-                    ],
-                    textColor: ColorsManager.white,
-                  ),
-                  if (chapterName != null && chapterName!.isNotEmpty)
-                    _buildGradientPill(
-                      text: chapterName!,
-                      colors: [
-                        ColorsManager.hadithAuthentic.withOpacity(0.7),
-                        ColorsManager.hadithAuthentic.withOpacity(0.5),
-                      ],
-                      textColor: ColorsManager.white,
-                    ),
-                ],
-              ),
-
-              if (notes != null && notes!.isNotEmpty) ...[
-                SizedBox(height: 12.h),
-                Text(
-                  "ملاحظة: ${notes!}",
-                  textAlign: TextAlign.right,
-                  style: BookmarkTextStyles.pillLabel(
-                    ColorsManager.primaryGreen,
-                    size: 13.sp,
-                  ),
                 ),
-              ],
-            ],
-          ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildGradientPill({
-    required String text,
-    required List<Color> colors,
-    required Color textColor,
-  }) {
+/// Where the hadith is recorded, as a sunken chip that wraps rather than
+/// truncating.
+class _SourceChip extends StatelessWidget {
+  const _SourceChip(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
-      decoration: BookmarkDecorations.pill(colors),
-      child: Text(text, style: BookmarkTextStyles.pillLabel(textColor)),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+      decoration: AppSurfaces.sunken(palette),
+      child: Text(
+        text,
+        style: TextStyles.caption.copyWith(color: palette.secondaryText),
+      ),
     );
   }
 }

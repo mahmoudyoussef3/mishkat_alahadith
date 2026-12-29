@@ -7,13 +7,21 @@ void main() {
   test('the light page is drawn on the app reading surface in its ink', () {
     expect(MushafPalette.light.paper, AppPalette.light.secondaryBackground);
     expect(MushafPalette.light.ink, AppPalette.light.primaryText);
-    expect(MushafPalette.light.banner, AppPalette.light.goldSoft);
   });
 
   test('the dark page is drawn on the dark reading surface in its ink', () {
     expect(MushafPalette.dark.paper, AppPalette.dark.secondaryBackground);
     expect(MushafPalette.dark.ink, AppPalette.dark.primaryText);
-    expect(MushafPalette.dark.banner, AppPalette.dark.goldSoft);
+  });
+
+  test('frames and surah banners are drawn in the palette sand', () {
+    for (final (colors, palette) in [
+      (MushafPalette.light, AppPalette.light),
+      (MushafPalette.dark, AppPalette.dark),
+    ]) {
+      expect(colors.gold, palette.sand);
+      expect(colors.banner, palette.sandSoft);
+    }
   });
 
   test('frames and the selection wash are opaque, so they paint cleanly', () {

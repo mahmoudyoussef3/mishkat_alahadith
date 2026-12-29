@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
 /// Titled card of settings rows separated by hairlines, with optional
@@ -29,13 +30,13 @@ class SettingsGroup extends StatelessWidget {
           color: palette.cardBackground,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20.r),
+            borderRadius: BorderRadius.circular(AppRadius.lg.r),
             side: BorderSide(color: palette.border),
           ),
           child: Column(
             children: [
               for (var i = 0; i < children.length; i++) ...[
-                if (i > 0) Divider(height: 1, color: palette.lightGray),
+                if (i > 0) Divider(height: 1, color: palette.border),
                 children[i],
               ],
             ],
@@ -47,8 +48,8 @@ class SettingsGroup extends StatelessWidget {
   }
 }
 
-/// The small title over a [SettingsGroup], for settings that are not rows,
-/// such as a row of previews.
+/// The caption over a [SettingsGroup], also used alone for settings that
+/// are not rows, such as a row of previews.
 class SettingsGroupTitle extends StatelessWidget {
   const SettingsGroupTitle(this.title, {super.key});
 
@@ -64,8 +65,8 @@ class SettingsGroupTitle extends StatelessWidget {
           title,
           style: TextStyles.caption.copyWith(
             fontSize: 13.sp,
-            fontWeight: FontWeight.w700,
-            color: AppPaletteOverride.of(context).secondaryText,
+            fontWeight: FontWeight.w600,
+            color: AppPaletteOverride.of(context).gray,
           ),
         ),
       ),
@@ -73,15 +74,17 @@ class SettingsGroupTitle extends StatelessWidget {
   }
 }
 
-/// One row of a [SettingsGroup]: tinted icon, title, optional subtitle and
-/// a trailing control. Tappable rows without a [trailing] widget show a
-/// forward chevron.
+/// One row of a [SettingsGroup], at least 56 tall: a 36 icon tile on
+/// primary-soft, the title, an optional subtitle, an optional current
+/// [value] and a trailing control. Tappable rows without a [trailing]
+/// widget show a forward chevron.
 class SettingsTile extends StatelessWidget {
   const SettingsTile({
     super.key,
     required this.icon,
     required this.title,
     this.subtitle,
+    this.value,
     this.trailing,
     this.onTap,
     this.iconColor,
@@ -92,6 +95,9 @@ class SettingsTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final String? subtitle;
+
+  /// The setting's current value ("متوسط"), shown before the chevron.
+  final String? value;
   final Widget? trailing;
   final VoidCallback? onTap;
   final Color? iconColor;
@@ -104,6 +110,7 @@ class SettingsTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     final subtitle = this.subtitle;
+    final value = this.value;
     final (wellColor, glyphColor) =
         destructive
             ? (palette.errorSoft, palette.error)
@@ -114,54 +121,75 @@ class SettingsTile extends StatelessWidget {
     final trailing =
         this.trailing ??
         (onTap != null && !destructive
-            ? Icon(
-              Icons.chevron_right_rounded,
-              size: 20.r,
-              color: palette.gray,
-            )
+            ? Icon(Icons.chevron_right_rounded, size: 18.r, color: palette.gray)
             : null);
 
     return InkWell(
       onTap: onTap,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-        child: Row(
-          children: [
-            Container(
-              width: 40.r,
-              height: 40.r,
-              decoration: BoxDecoration(
-                color: wellColor,
-                borderRadius: BorderRadius.circular(13.r),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: 56.h),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.s4.w,
+            vertical: 10.h,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 36.r,
+                height: 36.r,
+                decoration: BoxDecoration(
+                  color: wellColor,
+                  // A 36 tile nested in the row: md less the 4 between.
+                  borderRadius: BorderRadius.circular(10.r),
+                ),
+                child: Icon(icon, size: 20.r, color: glyphColor),
               ),
-              child: Icon(icon, size: 21.r, color: glyphColor),
-            ),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyles.titleMedium.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color:
-                          destructive ? palette.error : palette.primaryText,
-                    ),
-                  ),
-                  if (subtitle != null && subtitle.isNotEmpty)
+              SizedBox(width: AppSpacing.s3.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      subtitle,
-                      style: TextStyles.caption.copyWith(
-                        height: 1.6,
-                        color: palette.secondaryText,
+                      title,
+                      style: TextStyles.bodyLarge.copyWith(
+                        fontSize: 15.sp,
+                        height: 1.5,
+                        fontWeight: FontWeight.w500,
+                        color:
+                            destructive ? palette.error : palette.primaryText,
                       ),
                     ),
-                ],
+                    if (subtitle != null && subtitle.isNotEmpty)
+                      Text(
+                        subtitle,
+                        style: TextStyles.caption.copyWith(
+                          fontSize: 13.sp,
+                          height: 1.5,
+                          color: palette.secondaryText,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            if (trailing != null) ...[SizedBox(width: 12.w), trailing],
-          ],
+              if (value != null && value.isNotEmpty) ...[
+                SizedBox(width: AppSpacing.s2.w),
+                Text(
+                  value,
+                  style: TextStyles.bodyMedium.copyWith(color: palette.gray),
+                ),
+              ],
+              if (trailing != null) ...[
+                SizedBox(
+                  width:
+                      value != null && value.isNotEmpty
+                          ? AppSpacing.s1.w
+                          : AppSpacing.s3.w,
+                ),
+                trailing,
+              ],
+            ],
+          ),
         ),
       ),
     );

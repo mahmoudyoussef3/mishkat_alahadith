@@ -5,6 +5,8 @@ import 'package:mishkat_almasabih/core/theming/colors.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import 'package:mishkat_almasabih/core/widgets/search_bar_widget.dart';
 import 'package:mishkat_almasabih/core/widgets/state_message.dart';
+import 'package:mishkat_almasabih/features/bookmark/domain/repos/saved_books_repo.dart';
+import 'package:mishkat_almasabih/features/bookmark/presentation/ui/widgets/save_book_button.dart';
 import 'package:mishkat_almasabih/features/chapters/domain/entities/book_chapter.dart';
 import 'package:mishkat_almasabih/features/chapters/presentation/logic/cubit/chapters_cubit.dart';
 import 'package:mishkat_almasabih/features/chapters/presentation/ui/helpers/open_chapter.dart';
@@ -54,14 +56,23 @@ class _BookChaptersScreenState extends State<BookChaptersScreen> {
           child: Column(
             children: [
               Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 8.h),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AppIconButton(
-                    tooltip: 'رجوع',
-                    icon: Icons.arrow_back_rounded,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
+                padding: EdgeInsets.fromLTRB(4.w, 4.h, 4.w, 4.h),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    AppIconButton(
+                      tooltip: 'رجوع',
+                      icon: Icons.arrow_back_rounded,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                    if (widget.book.bookSlug.isNotEmpty)
+                      SaveBookButton(
+                        book: SavedBook(
+                          slug: widget.book.bookSlug,
+                          title: widget.book.bookName,
+                        ),
+                      ),
+                  ],
                 ),
               ),
               Expanded(
@@ -78,7 +89,7 @@ class _BookChaptersScreenState extends State<BookChaptersScreen> {
                           physics: const AlwaysScrollableScrollPhysics(),
                           slivers: [
                             SliverPadding(
-                              padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 0),
+                              padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 0),
                               sliver: SliverList.list(
                                 children: [
                                   BookHeader(book: widget.book),
@@ -96,7 +107,7 @@ class _BookChaptersScreenState extends State<BookChaptersScreen> {
                                   SizedBox(height: 16.h),
                                   SearchBarWidget(
                                     controller: _searchController,
-                                    hintText: 'ابحث في أبواب الكتاب…',
+                                    hintText: 'ابحث في أبواب الكتاب',
                                     onChanged: cubit.filterChapters,
                                   ),
                                   SizedBox(height: 16.h),
@@ -104,7 +115,7 @@ class _BookChaptersScreenState extends State<BookChaptersScreen> {
                               ),
                             ),
                             ..._body(state),
-                            SliverToBoxAdapter(child: SizedBox(height: 28.h)),
+                            SliverToBoxAdapter(child: SizedBox(height: 32.h)),
                           ],
                         ),
                   ),
@@ -118,7 +129,11 @@ class _BookChaptersScreenState extends State<BookChaptersScreen> {
   }
 
   List<Widget> _body(ChaptersState state) => switch (state) {
-    ChaptersSuccess(:final filteredChapters, :final allChapters, :final lastRead)
+    ChaptersSuccess(
+      :final filteredChapters,
+      :final allChapters,
+      :final lastRead,
+    )
         when filteredChapters.isNotEmpty =>
       [
         ChapterListHeader(

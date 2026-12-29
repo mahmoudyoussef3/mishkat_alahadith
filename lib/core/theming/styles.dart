@@ -2,6 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'colors.dart';
 import 'font_weight_helper.dart';
+import 'mishkat_tokens.dart';
+
+/// Text styles of the مشكاة design system.
+///
+/// Interface text is IBM Plex Sans Arabic (the theme's default family);
+/// hadith matn and Quranic or chapter titles are Amiri ([readingLarge],
+/// [readingMedium], [hadithPreview], [matnChapter]). Weights stop at 700 and
+/// letter spacing stays 0 on Arabic.
 
 class TextStyles {
   static TextStyle get displayLarge => TextStyle(
@@ -30,7 +38,8 @@ class TextStyles {
 
   static TextStyle get headlineMedium => TextStyle(
     fontSize: 20.sp,
-    fontWeight: FontWeightHelper.semiBold,
+    fontWeight: FontWeightHelper.bold,
+    height: 1.4,
     color: ColorsManager.primaryText,
   );
 
@@ -41,20 +50,23 @@ class TextStyles {
   );
 
   static TextStyle get titleLarge => TextStyle(
-    fontSize: 16.sp,
+    fontSize: 17.sp,
     fontWeight: FontWeightHelper.semiBold,
+    height: 1.5,
     color: ColorsManager.primaryText,
   );
 
   static TextStyle get titleMedium => TextStyle(
     fontSize: 15.sp,
-    fontWeight: FontWeightHelper.medium,
+    fontWeight: FontWeightHelper.semiBold,
+    height: 1.5,
     color: ColorsManager.primaryText,
   );
 
   static TextStyle get titleSmall => TextStyle(
     fontSize: 14.sp,
-    fontWeight: FontWeightHelper.medium,
+    fontWeight: FontWeightHelper.semiBold,
+    height: 1.45,
     color: ColorsManager.primaryText,
   );
 
@@ -62,26 +74,26 @@ class TextStyles {
     fontSize: 16.sp,
     fontWeight: FontWeightHelper.regular,
     color: ColorsManager.primaryText,
-    height: 1.5,
+    height: 1.6,
   );
 
   static TextStyle get bodyMedium => TextStyle(
     fontSize: 14.sp,
     fontWeight: FontWeightHelper.regular,
     color: ColorsManager.primaryText,
-    height: 1.4,
+    height: 1.6,
   );
 
   static TextStyle get bodySmall => TextStyle(
     fontSize: 12.sp,
-    fontWeight: FontWeightHelper.regular,
+    fontWeight: FontWeightHelper.medium,
     color: ColorsManager.secondaryText,
-    height: 1.3,
+    height: 1.5,
   );
 
   static TextStyle get labelLarge => TextStyle(
     fontSize: 14.sp,
-    fontWeight: FontWeightHelper.medium,
+    fontWeight: FontWeightHelper.semiBold,
     color: ColorsManager.primaryText,
   );
 
@@ -92,83 +104,92 @@ class TextStyles {
   );
 
   static TextStyle get labelSmall => TextStyle(
-    fontSize: 11.sp,
+    fontSize: 12.sp,
     fontWeight: FontWeightHelper.medium,
     color: ColorsManager.secondaryText,
   );
 
+  /// A Quranic or chapter title set in Amiri.
   static TextStyle get arabicTitle => TextStyle(
+    fontFamily: AppFonts.matn,
     fontSize: 20.sp,
     fontWeight: FontWeightHelper.bold,
-    color: ColorsManager.purpleText,
+    height: 1.5,
+    color: ColorsManager.darkPurpleText,
   );
 
-  /// Long-form reading text (hadith bodies): Almarai with generous line
-  /// spacing so diacritics on neighbouring lines never collide.
+  /// `m-feature`: the hadith being read and the hadith of the day. Amiri
+  /// 24 on a 1.85 line so tashkeel never collides.
   static TextStyle get readingLarge => TextStyle(
-    fontFamily: 'Almarai',
-    fontSize: 21.sp,
-    height: 2.0,
+    fontFamily: AppFonts.matn,
+    fontSize: 24.sp,
+    height: AppFonts.matnHeight,
     color: ColorsManager.primaryText,
   );
 
-  /// Reading text for previews and cards.
+  /// `m-body`: hadith text in lists and cards. Amiri 20 on 1.9.
   static TextStyle get readingMedium => TextStyle(
-    fontFamily: 'Almarai',
-    fontSize: 18.sp,
+    fontFamily: AppFonts.matn,
+    fontSize: 20.sp,
     height: 1.9,
     color: ColorsManager.primaryText,
   );
 
   static TextStyle get hadithText => readingMedium;
 
-  /// Hadith preview inside list cards: Almarai 19 on a 2.0 line.
-  static TextStyle get hadithPreview => TextStyle(
-    fontFamily: 'Almarai',
-    fontSize: 19.sp,
-    height: 2.0,
-    color: ColorsManager.primaryText,
+  /// Hadith preview inside list cards: the same `m-body` as
+  /// [readingMedium].
+  static TextStyle get hadithPreview => readingMedium;
+
+  /// `m-chapter`: the chapter (باب) label on hadith cards.
+  static TextStyle get matnChapter => TextStyle(
+    fontFamily: AppFonts.matn,
+    fontSize: 16.sp,
+    fontWeight: FontWeightHelper.bold,
+    height: 1.6,
+    color: ColorsManager.secondaryText,
   );
 
-  /// Large page title ("المكتبة", "البحث").
+  /// `t-display`: the large page title ("المكتبة", "البحث"). One per screen.
   static TextStyle get screenTitle => TextStyle(
-    fontFamily: 'Cairo',
-    fontSize: 26.sp,
-    fontWeight: FontWeightHelper.extraBold,
+    fontFamily: AppFonts.ui,
+    fontSize: 28.sp,
+    fontWeight: FontWeightHelper.bold,
     height: 1.3,
     color: ColorsManager.primaryText,
   );
 
-  /// Title of a section inside a page ("الكتب الأكثر رواجاً").
+  /// `t-title`: a section inside a page ("الكتب الأكثر قراءة").
   static TextStyle get sectionTitle => TextStyle(
-    fontFamily: 'Cairo',
-    fontSize: 18.sp,
-    fontWeight: FontWeightHelper.extraBold,
+    fontFamily: AppFonts.ui,
+    fontSize: 20.sp,
+    fontWeight: FontWeightHelper.bold,
     height: 1.4,
     color: ColorsManager.primaryText,
   );
 
-  /// Secondary line under a title, and metadata such as hadith counts.
+  /// `t-caption`: counts, sources and meta. Never below 12.
   static TextStyle get caption => TextStyle(
-    fontFamily: 'Cairo',
+    fontFamily: AppFonts.ui,
     fontSize: 12.sp,
     fontWeight: FontWeightHelper.medium,
-    color: ColorsManager.secondaryText,
+    height: 1.5,
+    color: ColorsManager.gray,
   );
 
   /// Inline text actions ("عرض الكل", "اقرأ").
   static TextStyle get actionLabel => TextStyle(
-    fontFamily: 'Cairo',
-    fontSize: 13.sp,
-    fontWeight: FontWeightHelper.bold,
+    fontFamily: AppFonts.ui,
+    fontSize: 14.sp,
+    fontWeight: FontWeightHelper.semiBold,
     color: ColorsManager.purpleText,
   );
 
-  /// Labels inside chips, badges and pills.
+  /// `t-label`: labels inside chips, badges and pills.
   static TextStyle get chipLabel => TextStyle(
-    fontFamily: 'Cairo',
-    fontSize: 12.sp,
-    fontWeight: FontWeightHelper.bold,
+    fontFamily: AppFonts.ui,
+    fontSize: 13.sp,
+    fontWeight: FontWeightHelper.semiBold,
     height: 1.4,
     color: ColorsManager.primaryText,
   );
@@ -176,7 +197,7 @@ class TextStyles {
   /// Body copy for explanations, lessons and word meanings: regular weight
   /// and roomy lines, since these passages are read end to end.
   static TextStyle get explanationBody => TextStyle(
-    fontFamily: 'Cairo',
+    fontFamily: AppFonts.ui,
     fontSize: 15.sp,
     fontWeight: FontWeightHelper.regular,
     height: 1.85,
@@ -185,10 +206,10 @@ class TextStyles {
 
   /// Source line under a hadith ("رواه البخاري").
   static TextStyle get attribution => TextStyle(
-    fontFamily: 'Cairo',
-    fontSize: 14.sp,
+    fontFamily: AppFonts.ui,
+    fontSize: 13.sp,
     fontWeight: FontWeightHelper.semiBold,
-    color: ColorsManager.purpleText,
+    color: ColorsManager.secondaryText,
   );
 
   static TextStyle get quranText => TextStyle(
@@ -206,8 +227,8 @@ class TextStyles {
 
   static TextStyle get categoryLabel => TextStyle(
     fontSize: 12.sp,
-    fontWeight: FontWeightHelper.medium,
-    color: ColorsManager.secondaryPurple,
+    fontWeight: FontWeightHelper.semiBold,
+    color: ColorsManager.purpleText,
   );
 
   static TextStyle get buttonText => TextStyle(

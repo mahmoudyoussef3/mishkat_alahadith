@@ -19,7 +19,7 @@ class ZakatTools extends StatelessWidget {
             UmmahGradientTile(
               title: 'حاسبة زكاة المال',
               subtitle: 'النقود والذهب والفضة والأسهم وعروض التجارة',
-              icon: Icons.calculate_rounded,
+              icon: Icons.calculate_outlined,
               tint: UmmahTint.gold,
               onTap: () => open(ZakatRoutes.calculator),
             ),
@@ -30,7 +30,7 @@ class ZakatTools extends StatelessWidget {
                   child: UmmahGradientTile(
                     title: 'زكاة الزروع',
                     subtitle: 'العُشر ونصف العُشر',
-                    icon: Icons.grass_rounded,
+                    icon: Icons.grass_outlined,
                     tint: UmmahTint.emerald,
                     onTap: () => open(ZakatRoutes.agriculture),
                   ),
@@ -40,7 +40,7 @@ class ZakatTools extends StatelessWidget {
                   child: UmmahGradientTile(
                     title: 'دليل الزكاة',
                     subtitle: 'الشروط والمستحقون',
-                    icon: Icons.menu_book_rounded,
+                    icon: Icons.menu_book_outlined,
                     tint: UmmahTint.purple,
                     onTap: () => open(ZakatRoutes.guide),
                   ),

@@ -9,7 +9,7 @@ import 'package:mishkat_almasabih/features/quran/domain/usecases/quran_study_set
 
 part 'ayah_commentary_state.dart';
 
-/// The tafsir and translation of the ayah in the ayah sheet. Loaded apart
+/// The tafsir of the ayah in the ayah sheet. Loaded apart
 /// from the ayah itself, which is on the device: the commentary comes from
 /// the network and may be slow, or not come at all.
 class AyahCommentaryCubit extends Cubit<AyahCommentaryState> {
@@ -59,10 +59,6 @@ class AyahCommentaryCubit extends Cubit<AyahCommentaryState> {
   /// Shows [edition] from now on, here and with every ayah.
   Future<bool> setTafsir(QuranEdition edition) =>
       _change((s) => s.copyWith(tafsirId: edition.identifier));
-
-  /// Shows [edition] alongside the tafsir, or no translation when null.
-  Future<bool> setTranslation(QuranEdition? edition) =>
-      _change((s) => s.copyWith(translationId: () => edition?.identifier));
 
   Future<bool> _change(
     CommentarySettings Function(CommentarySettings) change,

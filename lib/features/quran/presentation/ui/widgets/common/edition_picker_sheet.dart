@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:mishkat_almasabih/core/widgets/search_bar_widget.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/di/dependency_injection.dart';
@@ -9,27 +11,17 @@ import 'package:mishkat_almasabih/core/widgets/state_message.dart';
 import 'package:mishkat_almasabih/features/quran/domain/entities/quran_edition.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/logic/quran_editions/quran_editions_cubit.dart';
 import 'package:mishkat_almasabih/features/quran/presentation/ui/helpers/quran_cloud_labels.dart';
-import 'package:mishkat_almasabih/features/quran/presentation/ui/helpers/quran_ui_helpers.dart';
 
 import 'quran_sheet.dart';
 
-/// What the reader picked: an edition, or none at all when the sheet
-/// offered that.
-class EditionSelection {
-  final QuranEdition? edition;
-
-  const EditionSelection(this.edition);
-}
-
 /// The editions of [type] to choose from, [selectedId] ticked. Resolves to
-/// null when dismissed.
-Future<EditionSelection?> showEditionPickerSheet(
+/// the edition picked, or null when dismissed.
+Future<QuranEdition?> showEditionPickerSheet(
   BuildContext context, {
   required QuranEditionType type,
   required String? selectedId,
-  bool allowNone = false,
 }) {
-  return showQuranSheet<EditionSelection>(
+  return showQuranSheet<QuranEdition>(
     context: context,
     initialChildSize: 0.7,
     builder:
@@ -39,7 +31,6 @@ Future<EditionSelection?> showEditionPickerSheet(
             controller: controller,
             type: type,
             selectedId: selectedId,
-            allowNone: allowNone,
           ),
         ),
   );
@@ -52,18 +43,15 @@ Future<void> pickEdition(
   BuildContext context, {
   required QuranEditionType type,
   required String? selectedId,
-  required Future<bool> Function(QuranEdition? edition) apply,
-  bool allowNone = false,
+  required Future<bool> Function(QuranEdition edition) apply,
 }) async {
   final picked = await showEditionPickerSheet(
     context,
     type: type,
     selectedId: selectedId,
-    allowNone: allowNone,
   );
   if (picked == null || !context.mounted) return;
-  if (picked.edition == null && !allowNone) return;
-  final saved = await apply(picked.edition);
+  final saved = await apply(picked);
   if (!saved && context.mounted) {
     showErrorSnackbar(context, 'تعذر حفظ اختيارك لمرة قادمة');
   }
@@ -76,13 +64,11 @@ class _EditionPicker extends StatelessWidget {
   final ScrollController controller;
   final QuranEditionType type;
   final String? selectedId;
-  final bool allowNone;
 
   const _EditionPicker({
     required this.controller,
     required this.type,
     required this.selectedId,
-    required this.allowNone,
   });
 
   @override
@@ -97,25 +83,30 @@ class _EditionPicker extends StatelessWidget {
               QuranEditionType.recitation =>
                 'تُبثّ التلاوة من الإنترنت، آيةً آية',
               QuranEditionType.tafsir => 'يظهر التفسير مع كل آية تختارها',
-              QuranEditionType.translation =>
-                'تظهر ترجمة معاني الآية تحت تفسيرها',
             },
           ),
-          SizedBox(height: 14.h),
+          SizedBox(height: 16.h),
         ];
         return switch (state) {
           QuranEditionsLoading() => ListView(
             controller: controller,
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
             children: [
               ...header,
-              SizedBox(height: 60.h),
-              const Center(child: CircularProgressIndicator()),
+              for (var i = 0; i < 5; i++)
+                Container(
+                  height: 48.h,
+                  margin: EdgeInsets.only(bottom: 8.h),
+                  decoration: BoxDecoration(
+                    color: AppPaletteOverride.of(context).shimmerBase,
+                    borderRadius: BorderRadius.circular(AppRadius.md.r),
+                  ),
+                ),
             ],
           ),
           QuranEditionsFailure(:final message) => ListView(
             controller: controller,
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
             children: [
               ...header,
               StateMessage.error(
@@ -128,7 +119,7 @@ class _EditionPicker extends StatelessWidget {
             ListView(
               controller: controller,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 24.h),
+              padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24.h),
               children: [
                 ...header,
                 if (editions.length > _filterThreshold) ...[
@@ -137,16 +128,6 @@ class _EditionPicker extends StatelessWidget {
                   ),
                   SizedBox(height: 12.h),
                 ],
-                if (allowNone && query.trim().isEmpty)
-                  _EditionTile(
-                    title: 'بدون ترجمة',
-                    subtitle: 'يظهر التفسير وحده',
-                    selected: selectedId == null,
-                    onTap:
-                        () => Navigator.of(
-                          context,
-                        ).pop(const EditionSelection(null)),
-                  ),
                 if (visible.isEmpty)
                   StateMessage(
                     icon: Icons.search_off_rounded,
@@ -156,26 +137,14 @@ class _EditionPicker extends StatelessWidget {
                 for (final edition in visible)
                   _EditionTile(
                     title: edition.name,
-                    subtitle: _subtitle(edition),
                     selected: edition.identifier == selectedId,
-                    onTap:
-                        () => Navigator.of(
-                          context,
-                        ).pop(EditionSelection(edition)),
+                    onTap: () => Navigator.of(context).pop(edition),
                   ),
               ],
             ),
         };
       },
     );
-  }
-
-  String _subtitle(QuranEdition edition) {
-    final english = edition.englishName.trim();
-    return [
-      if (english.isNotEmpty && english != edition.name) ltrIsolate(english),
-      if (type == QuranEditionType.translation) languageName(edition.language),
-    ].join(' · ');
   }
 }
 
@@ -205,36 +174,21 @@ class _FilterFieldState extends State<_FilterField> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPaletteOverride.of(context);
-    return TextField(
+    return SearchBarWidget(
       controller: _controller,
       onChanged: widget.onChanged,
-      textInputAction: TextInputAction.search,
-      style: TextStyles.bodyMedium.copyWith(color: palette.primaryText),
-      decoration: InputDecoration(
-        hintText: 'ابحث بالاسم أو اللغة…',
-        prefixIcon: const Icon(Icons.search_rounded),
-        isDense: true,
-        filled: true,
-        fillColor: palette.secondaryBackground,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14.r),
-          borderSide: BorderSide.none,
-        ),
-      ),
+      hintText: 'ابحث بالاسم أو اللغة',
     );
   }
 }
 
 class _EditionTile extends StatelessWidget {
   final String title;
-  final String subtitle;
   final bool selected;
   final VoidCallback onTap;
 
   const _EditionTile({
     required this.title,
-    required this.subtitle,
     required this.selected,
     required this.onTap,
   });
@@ -250,7 +204,7 @@ class _EditionTile extends StatelessWidget {
         child: Material(
           color: selected ? palette.primarySoft : palette.cardBackground,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.r),
+            borderRadius: BorderRadius.circular(AppRadius.md.r),
             side: BorderSide(
               color: selected ? palette.primaryPurple : palette.border,
             ),
@@ -259,33 +213,17 @@ class _EditionTile extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
               child: Row(
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: TextStyles.titleSmall.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color:
-                                selected
-                                    ? palette.purpleText
-                                    : palette.primaryText,
-                          ),
-                        ),
-                        if (subtitle.isNotEmpty)
-                          Text(
-                            subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyles.caption.copyWith(
-                              color: palette.secondaryText,
-                            ),
-                          ),
-                      ],
+                    child: Text(
+                      title,
+                      style: TextStyles.titleSmall.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color:
+                            selected ? palette.purpleText : palette.primaryText,
+                      ),
                     ),
                   ),
                   if (selected) ...[
@@ -293,7 +231,7 @@ class _EditionTile extends StatelessWidget {
                     Icon(
                       Icons.check_circle_rounded,
                       size: 22.r,
-                      color: palette.primaryPurple,
+                      color: palette.purpleText,
                     ),
                   ],
                 ],

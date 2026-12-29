@@ -19,6 +19,7 @@ import 'package:mishkat_almasabih/features/quran/domain/usecases/get_surahs_use_
 import 'package:mishkat_almasabih/features/quran/domain/usecases/save_last_read_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/save_mushaf_settings_use_case.dart';
 import 'package:mishkat_almasabih/features/quran/domain/usecases/toggle_quran_bookmark_use_case.dart';
+import 'package:mishkat_almasabih/features/quran_wird/domain/usecases/wird_progress_use_cases.dart';
 
 part 'mushaf_reader_state.dart';
 
@@ -32,6 +33,14 @@ class MushafReaderCubit extends Cubit<MushafReaderState> {
   final ToggleQuranBookmarkUseCase _toggleBookmark;
   final SaveLastReadUseCase _saveLastRead;
 
+  /// Counts a page toward the reader's daily wird once it has been read.
+  final RecordPageReadUseCase? _recordPageRead;
+
+  /// How long a page must stay open to count as read, so paging through
+  /// quickly counts nothing.
+  final Duration _pageReadDelay;
+  Timer? _pageReadTimer;
+
   MushafReaderCubit(
     this._getSettings,
     this._saveSettings,
@@ -40,8 +49,12 @@ class MushafReaderCubit extends Cubit<MushafReaderState> {
     this._getPageTajweedCounts,
     this._getBookmarks,
     this._toggleBookmark,
-    this._saveLastRead,
-  ) : super(const MushafReaderLoading());
+    this._saveLastRead, {
+    RecordPageReadUseCase? recordPageRead,
+    Duration pageReadDelay = const Duration(seconds: 8),
+  }) : _recordPageRead = recordPageRead,
+       _pageReadDelay = pageReadDelay,
+       super(const MushafReaderLoading());
 
   /// [highlightAyahId] washes one ayah on arrival — used when opening the
   /// mushaf from a search hit or an ayah bookmark. [surahNumber] is the surah
@@ -346,10 +359,31 @@ class MushafReaderCubit extends Cubit<MushafReaderState> {
   /// interrupting the reader for — the next page turn writes again — so it is
   /// logged rather than shown.
   Future<void> _recordLastRead(int page) async {
+    _countPageOnceRead(page);
     final result = await _saveLastRead(page);
     if (result case ApiFailure(:final failure)) {
       _logFailure('save last read page $page', failure);
     }
+  }
+
+  /// Counts [page] toward the daily wird once it has stayed open for
+  /// [_pageReadDelay]; turning to another page first counts nothing.
+  void _countPageOnceRead(int page) {
+    final record = _recordPageRead;
+    if (record == null) return;
+    _pageReadTimer?.cancel();
+    _pageReadTimer = Timer(_pageReadDelay, () async {
+      final result = await record(page);
+      if (result case ApiFailure(:final failure)) {
+        _logFailure('count page $page toward the wird', failure);
+      }
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _pageReadTimer?.cancel();
+    return super.close();
   }
 
   void _logFailure(String action, Object failure) {

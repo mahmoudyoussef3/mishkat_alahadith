@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
 import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 import '../../../domain/entities/ramadan_task_entity.dart';
 
 class RamadanCalendarSheet extends StatefulWidget {
@@ -62,6 +66,7 @@ class _RamadanCalendarSheetState extends State<RamadanCalendarSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return SafeArea(
       top: false,
       child: Directionality(
@@ -73,87 +78,74 @@ class _RamadanCalendarSheetState extends State<RamadanCalendarSheet> {
           builder: (_, scrollController) {
             return Container(
               decoration: BoxDecoration(
-                color: ColorsManager.secondaryBackground,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+                color: palette.elevatedSurface,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(AppRadius.lg.r),
+                ),
               ),
               child: Column(
                 children: [
                   Padding(
-                    padding: EdgeInsetsDirectional.only(top: 12.h, bottom: 8.h),
+                    padding: EdgeInsetsDirectional.only(
+                      top: AppSpacing.s3.h,
+                      bottom: AppSpacing.s2.h,
+                    ),
                     child: Container(
-                      width: 40.w,
+                      width: 36.w,
                       height: 4.h,
                       decoration: BoxDecoration(
-                        color: ColorsManager.mediumGray,
-                        borderRadius: BorderRadius.circular(2.r),
+                        color: palette.border,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
                     ),
                   ),
-      
+
                   Padding(
-                    padding: EdgeInsetsDirectional.symmetric(horizontal: 20.w),
+                    padding: EdgeInsetsDirectional.only(
+                      start: AppSpacing.s4.w,
+                      end: AppSpacing.s1.w,
+                    ),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.calendar_month_rounded,
-                          color: ColorsManager.purpleText,
-                          size: 24.sp,
-                        ),
-                        SizedBox(width: 8.w),
-                        Text('تقويم رمضان', style: TextStyles.headlineSmall),
+                        Text('تقويم رمضان', style: TextStyles.sectionTitle),
                         const Spacer(),
-                        _LegendDot(color: ColorsManager.success, label: 'مكتمل'),
-                        SizedBox(width: 10.w),
-                        _LegendDot(
-                          color: ColorsManager.primaryGold,
-                          label: 'جزئي',
+                        _LegendDot(color: palette.success, label: 'مكتمل'),
+                        SizedBox(width: AppSpacing.s3.w),
+                        _LegendDot(color: palette.purpleText, label: 'جزئي'),
+                        SizedBox(width: AppSpacing.s2.w),
+                        AppIconButton(
+                          tooltip: 'إغلاق',
+                          icon: Icons.close_rounded,
+                          onPressed: () => Navigator.of(context).pop(),
                         ),
-                                              const Spacer(),
-                                              GestureDetector(
-                                                child: Container(
-                                                  width: 36.w,
-                                                  height: 36.w,
-                                                  decoration: BoxDecoration(
-                                                    color: ColorsManager.lightGray,
-                                                    borderRadius:
-                                                        BorderRadius.circular(10.r),
-                                                  ),
-                                                  child: Icon(
-                                                    Icons.cancel,
-                                                    size: 20.sp,
-                                                    color: ColorsManager.primaryText,
-                                                  ),
-                                                ),
-                          onTap: () => Navigator.of(context).pop(), )
-      
                       ],
                     ),
                   ),
-      
-                  SizedBox(height: 16.h),
-      
-                  SizedBox(height: 8.h),
-      
+
+                  SizedBox(height: AppSpacing.s4.h),
+
                   Expanded(
                     child: ListView(
                       controller: scrollController,
-                      padding: EdgeInsetsDirectional.symmetric(horizontal: 16.w),
+                      padding: EdgeInsetsDirectional.symmetric(
+                        horizontal: AppSpacing.s4.w,
+                      ),
                       children: [
                         _buildCalendarGrid(),
-                        SizedBox(height: 12.h),
-      
+                        SizedBox(height: AppSpacing.s3.h),
+
                         if (_allTodayOnly.isNotEmpty) ...[
-                          _buildTodayOnlySection(),
-                          SizedBox(height: 12.h),
+                          _buildTodayOnlySection(palette),
+                          SizedBox(height: AppSpacing.s3.h),
                         ],
-      
+
                         if (_selectedDay != null) ...[
-                          _buildDayDetail(_selectedDay!),
-                          SizedBox(height: 16.h),
+                          _buildDayDetail(_selectedDay!, palette),
+                          SizedBox(height: AppSpacing.s4.h),
                         ],
-      
-                        _buildStatsSummary(),
-                        SizedBox(height: 24.h),
+
+                        _buildStatsSummary(palette),
+                        SizedBox(height: AppSpacing.s6.h),
                       ],
                     ),
                   ),
@@ -194,7 +186,7 @@ class _RamadanCalendarSheetState extends State<RamadanCalendarSheet> {
       }
       rows.add(
         Padding(
-          padding: EdgeInsetsDirectional.only(bottom: 6.h),
+          padding: EdgeInsetsDirectional.only(bottom: AppSpacing.s1.h),
           child: Row(children: cells),
         ),
       );
@@ -202,18 +194,14 @@ class _RamadanCalendarSheetState extends State<RamadanCalendarSheet> {
     return Column(children: rows);
   }
 
-  Widget _buildTodayOnlySection() {
+  Widget _buildTodayOnlySection(AppPalette palette) {
     final completed =
         _allTodayOnly
             .where((t) => t.completedDays.contains(t.createdForDay))
             .length;
     return Container(
-      padding: EdgeInsetsDirectional.all(14.w),
-      decoration: BoxDecoration(
-        color: ColorsManager.primaryGold.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: ColorsManager.primaryGold.withOpacity(0.2)),
-      ),
+      padding: EdgeInsetsDirectional.all(AppSpacing.s4.w),
+      decoration: AppSurfaces.card(palette, radius: AppRadius.lg.r),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -221,60 +209,52 @@ class _RamadanCalendarSheetState extends State<RamadanCalendarSheet> {
             children: [
               Icon(
                 Icons.today_rounded,
-                color: ColorsManager.primaryGold,
-                size: 20.sp,
+                color: palette.secondaryText,
+                size: 20.r,
               ),
-              SizedBox(width: 6.w),
+              SizedBox(width: AppSpacing.s2.w),
               Text(
                 'مهام اليوم فقط',
                 style: TextStyles.titleMedium.copyWith(
-                  color: ColorsManager.primaryGold,
-                  fontWeight: FontWeight.w600,
+                  color: palette.primaryText,
                 ),
               ),
               const Spacer(),
               Text(
                 '$completed / ${_allTodayOnly.length}',
-                style: TextStyles.titleSmall.copyWith(
-                  color: ColorsManager.primaryGold,
-                ),
+                style: TextStyles.caption.copyWith(color: palette.gray),
               ),
             ],
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: AppSpacing.s3.h),
           ..._allTodayOnly.map((t) {
             final done = t.completedDays.contains(t.createdForDay);
             return Padding(
-              padding: EdgeInsetsDirectional.only(bottom: 6.h),
+              padding: EdgeInsetsDirectional.only(bottom: AppSpacing.s2.h),
               child: Row(
                 children: [
                   Icon(
                     done
                         ? Icons.check_circle_rounded
                         : Icons.radio_button_unchecked_rounded,
-                    color:
-                        done ? ColorsManager.success : ColorsManager.mediumGray,
-                    size: 18.sp,
+                    color: done ? palette.success : palette.gray,
+                    size: 18.r,
                   ),
-                  SizedBox(width: 8.w),
+                  SizedBox(width: AppSpacing.s2.w),
                   Expanded(
                     child: Text(
                       t.title,
                       style: TextStyles.bodyMedium.copyWith(
                         decoration: done ? TextDecoration.lineThrough : null,
+                        decorationColor: palette.secondaryText,
                         color:
-                            done
-                                ? ColorsManager.secondaryText
-                                : ColorsManager.primaryText,
+                            done ? palette.secondaryText : palette.primaryText,
                       ),
                     ),
                   ),
                   Text(
                     'اليوم ${t.createdForDay}',
-                    style: TextStyles.bodySmall.copyWith(
-                      color: ColorsManager.secondaryText,
-                      fontSize: 10.sp,
-                    ),
+                    style: TextStyles.caption.copyWith(color: palette.gray),
                   ),
                 ],
               ),
@@ -285,7 +265,7 @@ class _RamadanCalendarSheetState extends State<RamadanCalendarSheet> {
     );
   }
 
-  Widget _buildDayDetail(int day) {
+  Widget _buildDayDetail(int day, AppPalette palette) {
     final todayOnlyForDay = _todayOnlyForDay(day);
     final allTasksForDay = [..._dailyTasks, ...todayOnlyForDay];
     final completed = _dailyCompletedOnDay(day) + _todayOnlyCompletedOnDay(day);
@@ -293,58 +273,47 @@ class _RamadanCalendarSheetState extends State<RamadanCalendarSheet> {
     final isFuture = day > widget.todayDay;
 
     return Container(
-      padding: EdgeInsetsDirectional.all(16.w),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            ColorsManager.primaryPurple.withOpacity(0.08),
-            ColorsManager.primaryPurple.withOpacity(0.03),
-          ],
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-        ),
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: ColorsManager.primaryPurple.withOpacity(0.15),
-        ),
-      ),
+      padding: EdgeInsetsDirectional.all(AppSpacing.s4.w),
+      decoration: AppSurfaces.card(palette, radius: AppRadius.lg.r),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                width: 40.w,
-                height: 40.w,
+                width: 40.r,
+                height: 40.r,
                 decoration: BoxDecoration(
-                  color: ColorsManager.primaryPurple,
-                  borderRadius: BorderRadius.circular(10.r),
+                  color: palette.primaryPurple,
+                  borderRadius: BorderRadius.circular(AppRadius.md.r),
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   '$day',
                   style: TextStyles.titleLarge.copyWith(
                     color: ColorsManager.white,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: AppSpacing.s3.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('اليوم $day من رمضان', style: TextStyles.titleMedium),
-                    SizedBox(height: 2.h),
+                    Text(
+                      'اليوم $day من رمضان',
+                      style: TextStyles.titleMedium.copyWith(
+                        color: palette.primaryText,
+                      ),
+                    ),
                     Text(
                       isFuture
                           ? 'لم يأتِ بعد'
                           : day == widget.todayDay
                           ? 'اليوم الحالي'
                           : '$completed من $total مهمة مكتملة',
-                      style: TextStyles.bodySmall.copyWith(
-                        color: ColorsManager.secondaryText,
-                      ),
+                      style: TextStyles.caption.copyWith(color: palette.gray),
                     ),
                   ],
                 ),
@@ -354,53 +323,47 @@ class _RamadanCalendarSheetState extends State<RamadanCalendarSheet> {
             ],
           ),
           if (!isFuture && allTasksForDay.isNotEmpty) ...[
-            SizedBox(height: 12.h),
+            SizedBox(height: AppSpacing.s3.h),
             ...allTasksForDay.map((t) {
               final relevantDay =
                   t.type == TaskType.daily ? day : t.createdForDay;
               final done = t.completedDays.contains(relevantDay);
               return Padding(
-                padding: EdgeInsetsDirectional.only(bottom: 4.h),
+                padding: EdgeInsetsDirectional.only(bottom: AppSpacing.s1.h),
                 child: Row(
                   children: [
                     Icon(
                       done
                           ? Icons.check_circle_rounded
                           : Icons.radio_button_unchecked_rounded,
-                      color:
-                          done
-                              ? ColorsManager.success
-                              : ColorsManager.mediumGray,
-                      size: 16.sp,
+                      color: done ? palette.success : palette.gray,
+                      size: 16.r,
                     ),
-                    SizedBox(width: 8.w),
+                    SizedBox(width: AppSpacing.s2.w),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             t.title,
-                            style: TextStyles.bodySmall.copyWith(
+                            style: TextStyles.bodyMedium.copyWith(
                               decoration:
                                   done ? TextDecoration.lineThrough : null,
+                              decorationColor: palette.secondaryText,
                               color:
                                   done
-                                      ? ColorsManager.secondaryText
-                                      : ColorsManager.primaryText,
+                                      ? palette.secondaryText
+                                      : palette.primaryText,
                             ),
                           ),
                           if (t.description.isNotEmpty)
-                            Padding(
-                              padding: EdgeInsetsDirectional.only(top: 1.h),
-                              child: Text(
-                                t.description,
-                                style: TextStyles.bodySmall.copyWith(
-                                  fontSize: 10.sp,
-                                  color: ColorsManager.secondaryText,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                            Text(
+                              t.description,
+                              style: TextStyles.caption.copyWith(
+                                color: palette.gray,
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                         ],
                       ),
@@ -415,7 +378,7 @@ class _RamadanCalendarSheetState extends State<RamadanCalendarSheet> {
     );
   }
 
-  Widget _buildStatsSummary() {
+  Widget _buildStatsSummary(AppPalette palette) {
     int perfectDays = 0;
     int totalCompletions = 0;
     for (int d = 1; d <= widget.todayDay; d++) {
@@ -437,35 +400,32 @@ class _RamadanCalendarSheetState extends State<RamadanCalendarSheet> {
     }
 
     return Container(
-      padding: EdgeInsetsDirectional.all(14.w),
-      decoration: BoxDecoration(
-        color: ColorsManager.lightGray,
-        borderRadius: BorderRadius.circular(14.r),
-      ),
+      padding: EdgeInsetsDirectional.all(AppSpacing.s4.w),
+      decoration: AppSurfaces.card(palette, radius: AppRadius.lg.r),
       child: Row(
         children: [
           Expanded(
             child: _StatItem(
               icon: Icons.local_fire_department_rounded,
-              iconColor: ColorsManager.error,
+              iconColor: palette.purpleText,
               label: 'التوالي',
               value: '$streak يوم',
             ),
           ),
-          Container(width: 1, height: 40.h, color: ColorsManager.mediumGray),
+          Container(width: 1, height: 40.h, color: palette.border),
           Expanded(
             child: _StatItem(
               icon: Icons.emoji_events_rounded,
-              iconColor: ColorsManager.primaryGold,
+              iconColor: palette.purpleText,
               label: 'أيام مثالية',
               value: '$perfectDays',
             ),
           ),
-          Container(width: 1, height: 40.h, color: ColorsManager.mediumGray),
+          Container(width: 1, height: 40.h, color: palette.border),
           Expanded(
             child: _StatItem(
               icon: Icons.done_all_rounded,
-              iconColor: ColorsManager.success,
+              iconColor: palette.success,
               label: 'إنجازات',
               value: '$totalCompletions',
             ),
@@ -495,75 +455,71 @@ class _DayCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color bgColor;
-    Color textColor;
-    if (isFuture) {
-      bgColor = ColorsManager.lightGray.withOpacity(0.5);
-      textColor = ColorsManager.disabledText;
-    } else if (ratio >= 1.0) {
-      bgColor = ColorsManager.success;
-      textColor = ColorsManager.white;
-    } else if (ratio > 0) {
-      bgColor = ColorsManager.primaryGold.withOpacity(0.3 + ratio * 0.4);
-      textColor = ColorsManager.primaryText;
-    } else {
-      bgColor = ColorsManager.lightGray;
-      textColor = ColorsManager.primaryText;
-    }
+    final palette = AppPaletteOverride.of(context);
+    final (Color bgColor, Color textColor) =
+        isSelected
+            ? (palette.primaryPurple, ColorsManager.white)
+            : isFuture
+            ? (palette.cardBackground, palette.disabledText)
+            : ratio >= 1.0
+            ? (palette.success, ColorsManager.white)
+            : ratio > 0
+            ? (palette.primarySoft, palette.primaryText)
+            : (palette.lightGray, palette.primaryText);
 
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        margin: EdgeInsetsDirectional.all(3.w),
-        height: 44.w,
-        decoration: BoxDecoration(
-          color: isSelected ? ColorsManager.primaryPurple : bgColor,
-          borderRadius: BorderRadius.circular(10.r),
-          border:
-              isToday && !isSelected
-                  ? Border.all(color: ColorsManager.primaryPurple, width: 2)
-                  : null,
-          boxShadow:
-              isSelected
-                  ? [
-                    BoxShadow(
-                      color: ColorsManager.primaryPurple.withOpacity(0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                  : null,
-        ),
-        alignment: Alignment.center,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              '$day',
-              style: TextStyles.titleSmall.copyWith(
-                color: isSelected ? ColorsManager.white : textColor,
-                fontWeight:
-                    isToday || isSelected ? FontWeight.bold : FontWeight.w500,
-              ),
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.curve,
+          margin: EdgeInsetsDirectional.all(2.w),
+          height: AppSizes.touchTarget.r,
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(AppRadius.sm.r),
+            border: Border.all(
+              color:
+                  isToday && !isSelected
+                      ? palette.primaryPurple
+                      : isFuture
+                      ? palette.border
+                      : Colors.transparent,
+              width: isToday && !isSelected ? 2 : 1,
             ),
-            if (!isFuture && ratio > 0 && ratio < 1.0 && !isSelected)
-              Container(
-                margin: EdgeInsetsDirectional.only(top: 2.h),
-                width: 4.w,
-                height: 4.w,
-                decoration: BoxDecoration(
-                  color: ColorsManager.primaryGold,
-                  shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                '$day',
+                style: TextStyles.titleSmall.copyWith(
+                  color: textColor,
+                  fontWeight:
+                      isToday || isSelected ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
-            if (!isFuture && ratio >= 1.0 && !isSelected)
-              Icon(
-                Icons.check_rounded,
-                size: 10.sp,
-                color: ColorsManager.white,
-              ),
-          ],
+              if (!isFuture && ratio > 0 && ratio < 1.0 && !isSelected)
+                Container(
+                  margin: EdgeInsetsDirectional.only(top: 2.h),
+                  width: 4.r,
+                  height: 4.r,
+                  decoration: BoxDecoration(
+                    color: palette.purpleText,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              if (!isFuture && ratio >= 1.0 && !isSelected)
+                Icon(
+                  Icons.check_rounded,
+                  size: 12.r,
+                  color: ColorsManager.white,
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -581,19 +537,15 @@ class _LegendDot extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 10.w,
-          height: 10.w,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(3.r),
-          ),
+          width: 8.r,
+          height: 8.r,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        SizedBox(width: 4.w),
+        SizedBox(width: AppSpacing.s1.w),
         Text(
           label,
-          style: TextStyles.bodySmall.copyWith(
-            color: ColorsManager.secondaryText,
-            fontSize: 11.sp,
+          style: TextStyles.caption.copyWith(
+            color: AppPaletteOverride.of(context).secondaryText,
           ),
         ),
       ],
@@ -607,33 +559,32 @@ class _MiniProgressRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return SizedBox(
-      width: 40.w,
-      height: 40.w,
+      width: 44.r,
+      height: 44.r,
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: ratio.clamp(0.0, 1.0)),
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeOutCubic,
+        duration: AppMotion.base,
+        curve: AppMotion.curve,
         builder: (_, value, __) {
           return Stack(
             alignment: Alignment.center,
             children: [
-              CircularProgressIndicator(
-                value: value,
-                strokeWidth: 3.w,
-                strokeCap: StrokeCap.round,
-                backgroundColor: ColorsManager.mediumGray.withOpacity(0.3),
-                color:
-                    value >= 1.0
-                        ? ColorsManager.success
-                        : ColorsManager.primaryPurple,
+              SizedBox.expand(
+                child: CircularProgressIndicator(
+                  value: value,
+                  strokeWidth: 3.r,
+                  strokeCap: StrokeCap.round,
+                  backgroundColor: palette.lightGray,
+                  color: value >= 1.0 ? palette.success : palette.primaryPurple,
+                ),
               ),
               Text(
                 '${(value * 100).toInt()}%',
-                style: TextStyles.bodySmall.copyWith(
-                  fontSize: 10.sp,
+                style: TextStyles.caption.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: ColorsManager.primaryText,
+                  color: palette.primaryText,
                 ),
               ),
             ],
@@ -659,22 +610,19 @@ class _StatItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     return Column(
       children: [
-        Icon(icon, color: iconColor, size: 22.sp),
-        SizedBox(height: 4.h),
+        Icon(icon, color: iconColor, size: AppSizes.icon.r),
+        SizedBox(height: AppSpacing.s1.h),
         Text(
           value,
-          style: TextStyles.titleSmall.copyWith(fontWeight: FontWeight.bold),
-        ),
-        SizedBox(height: 2.h),
-        Text(
-          label,
-          style: TextStyles.bodySmall.copyWith(
-            color: ColorsManager.secondaryText,
-            fontSize: 10.sp,
+          style: TextStyles.titleMedium.copyWith(
+            fontWeight: FontWeight.w700,
+            color: palette.primaryText,
           ),
         ),
+        Text(label, style: TextStyles.caption.copyWith(color: palette.gray)),
       ],
     );
   }

@@ -282,7 +282,7 @@ void main() {
       expect(entityOf(_muyassarEdition)?.type, QuranEditionType.tafsir);
     });
 
-    test('a translation edition is a translation', () {
+    test('a translation edition is of no use', () {
       final edition = entityOf({
         'identifier': 'en.sahih',
         'language': 'en',
@@ -293,8 +293,7 @@ void main() {
         'direction': 'ltr',
       });
 
-      expect(edition?.type, QuranEditionType.translation);
-      expect(edition?.isRightToLeft, isFalse);
+      expect(edition, isNull);
     });
 
     test('the Quran text in another script is of no use', () {
@@ -328,7 +327,7 @@ void main() {
         'name': 'آیتی',
         'englishName': 'AbdolMohammad Ayati',
         'format': 'text',
-        'type': 'translation',
+        'type': 'tafsir',
         'direction': 'rtl',
       });
 

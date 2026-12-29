@@ -50,6 +50,7 @@ abstract final class FailureMessages {
   static const String noConnection = 'لا يوجد اتصال بالإنترنت';
   static const String unauthorized = 'يرجى تسجيل الدخول أولاً';
   static const String unexpected = 'حدث خطأ غير متوقع';
+  static const String hadithNotFound = 'لم نجد هذا الحديث';
   static const String speech = 'تعذر تشغيل القراءة الصوتية، حاول مرة أخرى';
   static const String arabicVoiceUnavailable =
       'لا يتوفر صوت عربي على جهازك. ثبّت اللغة العربية من إعدادات '
@@ -60,4 +61,7 @@ abstract final class FailureMessages {
       'يرجى السماح بإشعارات التطبيق أولاً';
   static const String audio = 'تعذر تشغيل التلاوة، حاول مرة أخرى';
   static const String audioUnavailable = 'هذه التلاوة غير متوفرة حالياً';
+  static const String audioDownload = 'تعذر تنزيل التلاوة، حاول مرة أخرى';
+  static const String storageFull =
+      'لا توجد مساحة كافية على جهازك، أفرغ بعض المساحة ثم أعد المحاولة';
 }

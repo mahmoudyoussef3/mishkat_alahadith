@@ -3,15 +3,17 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_grade.dart';
 import 'package:mishkat_almasabih/core/helpers/hadith_text.dart';
-import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_badge.dart';
-import 'package:mishkat_almasabih/core/widgets/dashed_divider.dart';
+import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
+import 'package:mishkat_almasabih/core/widgets/hadith_card_shimer.dart';
 import 'package:mishkat_almasabih/features/reading_preferences/presentation/ui/hadith_text.dart';
-import 'package:shimmer/shimmer.dart';
 
-/// A hadith in a chapter: its number and grade, the chain of narrators in
-/// a quiet tone above the words of the hadith, and its sub-heading.
+/// A hadith in a chapter: its number and grade at the head, the chain of
+/// narrators in a quiet tone above the words of the hadith in Amiri, its
+/// sub-heading, and a footer with the read cue and sharing.
 class ChapterHadithTile extends StatelessWidget {
   const ChapterHadithTile({
     super.key,
@@ -38,103 +40,113 @@ class ChapterHadithTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPaletteOverride.of(context);
     final number = this.number;
     final grade = this.grade;
     final isnad = parts.isnad;
     final heading = this.heading?.trim();
     final hasIsnad = isnad != null && showIsnad;
+    final hasNumber = number != null && number.isNotEmpty;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 6.h),
-      child: Material(
-        color: ColorsManager.cardBackground,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22.r),
-          side: BorderSide(color: ColorsManager.border),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(18.w, 12.h, 10.w, 14.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    if (number != null && number.isNotEmpty) ...[
-                      _NumberChip(number: number),
-                      SizedBox(width: 6.w),
-                    ],
-                    if (grade != null) GradeBadge(grade: grade),
-                    const Spacer(),
-                    IconButton(
-                      tooltip: 'مشاركة',
-                      onPressed: onShare,
-                      visualDensity: VisualDensity.compact,
-                      icon: Icon(
-                        Icons.share_rounded,
-                        size: 21.r,
-                        color: ColorsManager.gray,
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.gutter.w,
+        vertical: 6.h,
+      ),
+      child: DecoratedBox(
+        decoration: AppSurfaces.card(palette),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppRadius.lg.r),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 8.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (hasNumber || grade != null) ...[
+                    Row(
+                      children: [
+                        if (hasNumber)
+                          Text(
+                            toArabicDigits(number),
+                            style: TextStyles.chipLabel.copyWith(
+                              color: palette.gray,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        const Spacer(),
+                        if (grade != null) GradeBadge(grade: grade),
+                      ],
+                    ),
+                    SizedBox(height: 12.h),
+                  ],
+                  if (hasIsnad) ...[
+                    HadithText(
+                      isnad,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyles.readingMedium.copyWith(
+                        fontSize: 16.sp,
+                        height: AppFonts.matnHeight,
+                        color: palette.secondaryText,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                  ],
+                  HadithText(
+                    parts.matn,
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyles.readingMedium.copyWith(
+                      color: palette.primaryText,
+                    ),
+                  ),
+                  if (heading != null && heading.isNotEmpty) ...[
+                    SizedBox(height: 8.h),
+                    Text(
+                      heading,
+                      style: TextStyles.matnChapter.copyWith(
+                        color: palette.secondaryText,
                       ),
                     ),
                   ],
-                ),
-                Padding(
-                  padding: EdgeInsetsDirectional.only(end: 8.w),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(height: 4.h),
-                      if (hasIsnad) ...[
-                        HadithText(
-                          isnad,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyles.readingMedium.copyWith(
-                            fontSize: 14.sp,
-                            height: 1.85,
-                            color: ColorsManager.secondaryText,
-                          ),
-                        ),
-                        SizedBox(height: 6.h),
-                      ],
-                      HadithText(
-                        parts.matn,
-                        maxLines: 4,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyles.hadithPreview.copyWith(
-                          height: 1.95,
-                          fontWeight:
-                              isnad != null ? FontWeight.w700 : FontWeight.w400,
-                        ),
-                      ),
-                      SizedBox(height: 10.h),
-                      const DashedDivider(),
-                      SizedBox(height: 10.h),
-                      Row(
+                  SizedBox(height: 12.h),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: palette.border)),
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.only(top: 4.h),
+                      child: Row(
                         children: [
-                          Expanded(
-                            child: Text(
-                              heading ?? '',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyles.caption,
+                          Text(
+                            'اقرأ مع الشرح',
+                            style: TextStyles.actionLabel.copyWith(
+                              color: palette.purpleText,
                             ),
                           ),
-                          SizedBox(width: 10.w),
-                          Text('اقرأ مع الشرح', style: TextStyles.actionLabel),
                           Icon(
                             Icons.chevron_right_rounded,
                             size: 18.r,
-                            color: ColorsManager.purpleText,
+                            color: palette.purpleText,
+                          ),
+                          const Spacer(),
+                          AppIconButton(
+                            tooltip: 'مشاركة',
+                            icon: Icons.share_rounded,
+                            variant: AppIconButtonVariant.ghost,
+                            onPressed: onShare,
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -143,74 +155,11 @@ class ChapterHadithTile extends StatelessWidget {
   }
 }
 
-class _NumberChip extends StatelessWidget {
-  const _NumberChip({required this.number});
-
-  final String number;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: BoxConstraints(minWidth: 30.r),
-      height: 26.r,
-      padding: EdgeInsets.symmetric(horizontal: 8.w),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: ColorsManager.primaryText,
-        borderRadius: BorderRadius.circular(9.r),
-      ),
-      child: Text(
-        toArabicDigits(number),
-        style: TextStyles.chipLabel.copyWith(
-          fontWeight: FontWeight.w800,
-          color: ColorsManager.secondaryBackground,
-        ),
-      ),
-    );
-  }
-}
-
-/// Placeholder for [ChapterHadithTile] while a chapter loads.
+/// Placeholder for [ChapterHadithTile] while a chapter loads, in the
+/// card's shape.
 class ChapterHadithTileShimmer extends StatelessWidget {
   const ChapterHadithTileShimmer({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final block = ColorsManager.shimmerBase;
-    Widget line(double widthFactor, double height) => FractionallySizedBox(
-      alignment: AlignmentDirectional.centerStart,
-      widthFactor: widthFactor,
-      child: Container(
-        height: height,
-        margin: EdgeInsets.only(bottom: 10.h),
-        decoration: BoxDecoration(
-          color: block,
-          borderRadius: BorderRadius.circular(6.r),
-        ),
-      ),
-    );
-
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: 20.w, vertical: 6.h),
-      padding: EdgeInsets.fromLTRB(18.w, 16.h, 18.w, 6.h),
-      decoration: BoxDecoration(
-        color: ColorsManager.cardBackground,
-        borderRadius: BorderRadius.circular(22.r),
-        border: Border.all(color: ColorsManager.border),
-      ),
-      child: Shimmer.fromColors(
-        baseColor: ColorsManager.shimmerBase,
-        highlightColor: ColorsManager.shimmerHighlight,
-        child: Column(
-          children: [
-            line(0.3, 22.h),
-            line(0.9, 12.h),
-            line(1, 18.h),
-            line(1, 18.h),
-            line(0.6, 18.h),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const HadithCardShimmer();
 }

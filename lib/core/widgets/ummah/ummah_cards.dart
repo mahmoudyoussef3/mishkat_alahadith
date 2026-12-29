@@ -3,10 +3,15 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/colors.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 
-/// The gradients the UmmahAPI features tint their tiles with, all drawn
-/// from the app's night indigo, purple and gold so they sit in its theme.
+/// Legacy tints of the UmmahAPI tiles and banners.
+///
+/// The design system draws no hue gradients and keeps colour for meaning,
+/// so every tint now resolves to the solid header surface; the values stay
+/// so callers that pick a tint per item keep compiling.
 enum UmmahTint {
   night,
   purple,
@@ -15,19 +20,18 @@ enum UmmahTint {
   dusk,
   ocean;
 
-  /// Start and end of the tile's gradient in [palette].
-  (Color, Color) colors(AppPalette palette) => switch (this) {
-    UmmahTint.night => (palette.heroBackground, palette.headerEnd),
-    UmmahTint.purple => (palette.headerStart, palette.heroBackground),
-    UmmahTint.gold => (const Color(0xFF8A6418), const Color(0xFF3A2A0A)),
-    UmmahTint.emerald => (const Color(0xFF1F6B4D), const Color(0xFF0F2E24)),
-    UmmahTint.dusk => (const Color(0xFF6B2E5C), const Color(0xFF241433)),
-    UmmahTint.ocean => (const Color(0xFF1F4E79), const Color(0xFF101F38)),
-  };
+  /// The surface a legacy gradient is painted with in [palette]: the header
+  /// colour at both stops, so it renders solid and keeps `onHeader` text
+  /// legible in both themes.
+  (Color, Color) colors(AppPalette palette) => (
+    palette.heroBackground,
+    palette.heroBackground,
+  );
 }
 
-/// A large rounded gradient tile, as on the Quranify home: a collection, a
-/// tool, a featured entry. Text on it is light in both themes.
+/// A tile on the page: a collection, a tool, a featured entry. A solid card
+/// with a hairline, an icon well in primary-soft, the title and an optional
+/// subtitle.
 class UmmahGradientTile extends StatelessWidget {
   const UmmahGradientTile({
     super.key,
@@ -45,6 +49,9 @@ class UmmahGradientTile extends StatelessWidget {
   final String? subtitle;
   final IconData icon;
   final VoidCallback onTap;
+
+  /// Kept for callers; tiles are drawn solid, so it no longer changes the
+  /// colour.
   final UmmahTint tint;
   final double? width;
   final double? height;
@@ -55,9 +62,12 @@ class UmmahGradientTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final (start, end) = tint.colors(palette);
     final subtitle = this.subtitle;
     final badge = this.badge;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.lg.r),
+      side: BorderSide(color: palette.border),
+    );
 
     return Semantics(
       button: true,
@@ -67,99 +77,91 @@ class UmmahGradientTile extends StatelessWidget {
         width: width,
         height: height ?? 132.h,
         child: Material(
-          color: Colors.transparent,
-          child: Ink(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22.r),
-              gradient: LinearGradient(
-                begin: AlignmentDirectional.topStart,
-                end: AlignmentDirectional.bottomEnd,
-                colors: [start, end],
-              ),
-            ),
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(22.r),
-              child: Stack(
-                children: [
-                  PositionedDirectional(
-                    end: -14.r,
-                    bottom: -14.r,
-                    child: Icon(
-                      icon,
-                      size: 96.r,
-                      color: Colors.white.withValues(alpha: 0.08),
-                    ),
+          color: palette.cardBackground,
+          shape: shape,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            customBorder: shape,
+            // A short tile (a row of chips, say) puts the icon beside the
+            // text; a tall one stacks them.
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final well = Container(
+                  width: 40.r,
+                  height: 40.r,
+                  decoration: BoxDecoration(
+                    color: palette.primarySoft,
+                    borderRadius: BorderRadius.circular(AppRadius.md.r),
                   ),
-                  Padding(
-                    padding: EdgeInsets.all(14.r),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Icon(
+                    icon,
+                    size: AppSizes.icon.r,
+                    color: palette.purpleText,
+                  ),
+                );
+                final text = Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyles.titleMedium.copyWith(
+                        color: palette.primaryText,
+                        fontWeight: FontWeight.w700,
+                        height: 1.3,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      SizedBox(height: 2.h),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyles.caption.copyWith(color: palette.gray),
+                      ),
+                    ],
+                  ],
+                );
+                final chip = badge == null ? null : UmmahChip(label: badge);
+
+                if (constraints.maxHeight < 130.h) {
+                  return Padding(
+                    padding: EdgeInsets.all(AppSpacing.s3.r),
+                    child: Row(
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 36.r,
-                              height: 36.r,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(12.r),
-                              ),
-                              child: Icon(icon, size: 20.r, color: Colors.white),
-                            ),
-                            const Spacer(),
-                            if (badge != null)
-                              Flexible(
-                                flex: 3,
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 8.w,
-                                    vertical: 2.h,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: palette.goldBright,
-                                    borderRadius: BorderRadius.circular(20.r),
-                                  ),
-                                  child: Text(
-                                    badge,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyles.labelSmall.copyWith(
-                                      color: palette.onGoldBright,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        const Spacer(),
-                        Text(
-                          title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyles.titleMedium.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            height: 1.3,
-                          ),
-                        ),
-                        if (subtitle != null) ...[
-                          SizedBox(height: 2.h),
-                          Text(
-                            subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyles.caption.copyWith(
-                              color: Colors.white.withValues(alpha: 0.72),
-                            ),
-                          ),
+                        well,
+                        SizedBox(width: AppSpacing.s3.w),
+                        Expanded(child: text),
+                        if (chip != null) ...[
+                          SizedBox(width: AppSpacing.s2.w),
+                          chip,
                         ],
                       ],
                     ),
+                  );
+                }
+                // Tall: the well at the top, the text settled at the bottom.
+                return Padding(
+                  padding: EdgeInsets.all(AppSpacing.s3.r),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          well,
+                          const Spacer(),
+                          if (chip != null) Flexible(flex: 3, child: chip),
+                        ],
+                      ),
+                      const Spacer(),
+                      text,
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ),
@@ -194,56 +196,69 @@ class UmmahListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
     final subtitle = this.subtitle;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.md.r),
+      side: BorderSide(
+        color: selected ? palette.primaryPurple : palette.border,
+      ),
+    );
     return Padding(
-      padding: EdgeInsets.only(bottom: 8.h),
+      padding: EdgeInsets.only(bottom: AppSpacing.s2.h),
       child: Material(
         color: selected ? palette.primarySoft : palette.cardBackground,
-        borderRadius: BorderRadius.circular(18.r),
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(18.r),
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18.r),
-              border: Border.all(
-                color: selected ? palette.primaryPurple : palette.border,
+          customBorder: shape,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: 60.h),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.s4.w,
+                vertical: AppSpacing.s3.h,
               ),
-            ),
-            child: Row(
-              children: [
-                if (leading != null) ...[leading!, SizedBox(width: 12.w)],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style:
-                            titleStyle ??
-                            TextStyles.titleSmall.copyWith(
-                              color: palette.primaryText,
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
-                      if (subtitle != null && subtitle.isNotEmpty) ...[
-                        SizedBox(height: 2.h),
+              child: Row(
+                children: [
+                  if (leading != null) ...[
+                    leading!,
+                    SizedBox(width: AppSpacing.s3.w),
+                  ],
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          subtitle,
+                          title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyles.caption.copyWith(
-                            color: palette.secondaryText,
-                          ),
+                          style:
+                              titleStyle ??
+                              TextStyles.titleMedium.copyWith(
+                                color: palette.primaryText,
+                              ),
                         ),
+                        if (subtitle != null && subtitle.isNotEmpty) ...[
+                          SizedBox(height: 2.h),
+                          Text(
+                            subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyles.caption.copyWith(
+                              color: palette.secondaryText,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                if (trailing != null) ...[SizedBox(width: 8.w), trailing!],
-              ],
+                  if (trailing != null) ...[
+                    SizedBox(width: AppSpacing.s2.w),
+                    trailing!,
+                  ],
+                ],
+              ),
             ),
           ),
         ),
@@ -252,8 +267,10 @@ class UmmahListTile extends StatelessWidget {
   }
 }
 
-/// A number in a rounded square, as Quranify numbers its surahs; shows
-/// [icon] instead while [active].
+/// A number in a pill, the leading mark of a numbered row (a surah, a
+/// day, a name); shows [icon] instead while [active].
+///
+/// [size] is the pill's height (36 by default); long numbers widen it.
 class UmmahNumberBadge extends StatelessWidget {
   const UmmahNumberBadge({
     super.key,
@@ -271,30 +288,39 @@ class UmmahNumberBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
-    final side = size ?? 44.r;
+    final side = size ?? AppSizes.chip.r;
     return Container(
-      width: side,
+      constraints: BoxConstraints(minWidth: side, minHeight: side),
       height: side,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
+      padding: EdgeInsets.symmetric(horizontal: 6.w),
+      decoration: ShapeDecoration(
         color: active ? palette.primaryPurple : palette.primarySoft,
-        borderRadius: BorderRadius.circular(side * 0.32),
+        shape: const StadiumBorder(),
       ),
-      child:
-          active
-              ? Icon(icon, size: side * 0.48, color: Colors.white)
-              : Text(
-                toArabicDigits('$number'),
-                style: TextStyles.titleSmall.copyWith(
-                  color: palette.purpleText,
-                  fontWeight: FontWeight.w800,
-                ),
+      // A min-size row centres its child without stretching the pill.
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (active)
+            Icon(icon, size: side * 0.5, color: ColorsManager.white)
+          else
+            Text(
+              toArabicDigits('$number'),
+              maxLines: 1,
+              style: TextStyles.chipLabel.copyWith(
+                color: palette.purpleText,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
+            ),
+        ],
+      ),
     );
   }
 }
 
-/// A small rounded label with an optional icon: a style, a count, a grade.
+/// A small label with an optional icon: a style, a count, a status. The
+/// badge token: 28 tall, a pill, `chipLabel` text, primary-soft by default.
 class UmmahChip extends StatelessWidget {
   const UmmahChip({
     super.key,
@@ -315,27 +341,25 @@ class UmmahChip extends StatelessWidget {
     final fg = foreground ?? palette.purpleText;
     final icon = this.icon;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-      decoration: BoxDecoration(
+      constraints: BoxConstraints(minHeight: AppSizes.badge.r),
+      padding: EdgeInsets.symmetric(horizontal: 10.w),
+      decoration: ShapeDecoration(
         color: background ?? palette.primarySoft,
-        borderRadius: BorderRadius.circular(20.r),
+        shape: const StadiumBorder(),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
             Icon(icon, size: 14.r, color: fg),
-            SizedBox(width: 4.w),
+            SizedBox(width: AppSpacing.s1.w),
           ],
           Flexible(
             child: Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyles.labelSmall.copyWith(
-                color: fg,
-                fontWeight: FontWeight.w700,
-              ),
+              style: TextStyles.chipLabel.copyWith(color: fg),
             ),
           ),
         ],
@@ -367,12 +391,12 @@ class UmmahSection extends StatelessWidget {
     final palette = AppPaletteOverride.of(context);
     final actionLabel = this.actionLabel;
     return Padding(
-      padding: padding ?? EdgeInsets.only(top: 20.h),
+      padding: padding ?? EdgeInsets.only(top: AppSpacing.s6.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter.w),
             child: Row(
               children: [
                 Expanded(
@@ -399,7 +423,7 @@ class UmmahSection extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: AppSpacing.s3.h),
           child,
         ],
       ),
@@ -418,19 +442,20 @@ class UmmahCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteOverride.of(context);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.lg.r),
+      side: BorderSide(color: palette.border),
+    );
     return Material(
       color: palette.cardBackground,
-      borderRadius: BorderRadius.circular(20.r),
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20.r),
+        customBorder: shape,
         child: Container(
           width: double.infinity,
-          padding: padding ?? EdgeInsets.all(16.r),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20.r),
-            border: Border.all(color: palette.border),
-          ),
+          padding: padding ?? EdgeInsets.all(AppSpacing.s4.r),
           child: child,
         ),
       ),

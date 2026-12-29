@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_digits.dart';
 import 'package:mishkat_almasabih/core/helpers/arabic_plurals.dart';
 import 'package:mishkat_almasabih/core/theming/app_palette_override.dart';
+import 'package:mishkat_almasabih/core/theming/mishkat_tokens.dart';
 import 'package:mishkat_almasabih/core/theming/styles.dart';
 import 'package:mishkat_almasabih/core/widgets/app_icon_button.dart';
 
@@ -54,15 +55,17 @@ class _DuaRepeatCounterState extends State<DuaRepeatCounter> {
       excludeSemantics: true,
       child: Material(
         color: done ? palette.successSoft : palette.cardBackground,
-        borderRadius: BorderRadius.circular(20.r),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg.r),
+          side: BorderSide(color: done ? palette.success : palette.border),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: done ? null : _tap,
-          borderRadius: BorderRadius.circular(20.r),
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20.r),
-              border: Border.all(color: done ? palette.success : palette.border),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.s4.w,
+              vertical: AppSpacing.s3.h,
             ),
             child: Row(
               children: [
@@ -75,9 +78,10 @@ class _DuaRepeatCounterState extends State<DuaRepeatCounter> {
                         dimension: 56.r,
                         child: CircularProgressIndicator(
                           value: _count / repeat,
-                          strokeWidth: 4.r,
+                          strokeWidth: 3.r,
+                          strokeCap: StrokeCap.round,
                           color: accent,
-                          backgroundColor: palette.border,
+                          backgroundColor: palette.lightGray,
                         ),
                       ),
                       done
@@ -85,14 +89,16 @@ class _DuaRepeatCounterState extends State<DuaRepeatCounter> {
                           : Text(
                             toArabicDigits('$_count'),
                             style: TextStyles.titleMedium.copyWith(
-                              color: accent,
-                              fontWeight: FontWeight.w800,
+                              color: palette.primaryText,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                     ],
                   ),
                 ),
-                SizedBox(width: 14.w),
+                SizedBox(width: AppSpacing.s4.w),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,16 +107,13 @@ class _DuaRepeatCounterState extends State<DuaRepeatCounter> {
                         done ? 'أتممت الدعاء، تقبّل الله' : 'اضغط للعدّ',
                         style: TextStyles.titleSmall.copyWith(
                           color: palette.primaryText,
-                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       Text(
                         repeat == 1
                             ? 'يُقال مرة واحدة'
                             : 'يُقال ${arabicCount(repeat, ArabicNoun.time)}',
-                        style: TextStyles.caption.copyWith(
-                          color: palette.secondaryText,
-                        ),
+                        style: TextStyles.caption.copyWith(color: palette.gray),
                       ),
                     ],
                   ),
@@ -120,7 +123,6 @@ class _DuaRepeatCounterState extends State<DuaRepeatCounter> {
                     tooltip: 'إعادة العدّ',
                     icon: Icons.restart_alt_rounded,
                     variant: AppIconButtonVariant.ghost,
-                    size: 38.r,
                     onPressed: _reset,
                   ),
               ],

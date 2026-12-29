@@ -41,13 +41,6 @@ extension AzkarTimeOfDayLabel on AzkarTimeOfDay {
   };
 }
 
-extension AzkarTranslationLabel on AzkarTranslation {
-  String get label => switch (this) {
-    AzkarTranslation.none => 'بدون',
-    AzkarTranslation.english => 'English',
-  };
-}
-
 extension AzkarFontScaleLabel on AzkarFontScale {
   String get label => switch (this) {
     AzkarFontScale.small => 'صغير',
@@ -97,14 +90,10 @@ const List<AzkarShortcut> kDailyAzkarShortcuts = [
 /// «٣ مرات», for a zikr said more than once.
 String repetitionLabel(int count) => arabicCount(count, ArabicNoun.time);
 
-/// The zikr as text to copy or share: the words, how often, the meaning
-/// when one is shown, and where it comes from.
-String formatZikrForSharing(AzkarCategory category, Zikr zikr) {
-  final translation = zikr.translation;
-  return [
-    zikr.text,
-    if (zikr.isRepeated) '(${repetitionLabel(zikr.count)})',
-    if (translation != null) '\n$translation',
-    '\n— ${category.title} · $kHisnAlMuslim',
-  ].join('\n');
-}
+/// The zikr as text to copy or share: the words, how often, and where it
+/// comes from.
+String formatZikrForSharing(AzkarCategory category, Zikr zikr) => [
+  zikr.text,
+  if (zikr.isRepeated) '(${repetitionLabel(zikr.count)})',
+  '\n— ${category.title} · $kHisnAlMuslim',
+].join('\n');

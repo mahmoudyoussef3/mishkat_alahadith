@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ takes the launcher's own radii (values-v31). -->
+    <dimen name="dashboard_radius">24dp</dimen>
+    <dimen name="dashboard_inner_radius">16dp</dimen>
+</resources>

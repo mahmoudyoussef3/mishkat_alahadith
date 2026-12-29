@@ -124,7 +124,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('سورة الفاتحة · الآية ٢'), findsOneWidget);
-    expect(find.textContaining('مشاري العفاسي'), findsOneWidget);
+    expect(find.textContaining('محمد صديق المنشاوي'), findsOneWidget);
     expect(find.byTooltip('إيقاف مؤقت'), findsOneWidget);
   });
 

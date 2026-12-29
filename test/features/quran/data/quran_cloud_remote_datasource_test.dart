@@ -108,9 +108,9 @@ void main() {
     test('joins the editions with commas', () async {
       answer(ok([]));
 
-      await remote.getAyahEditions(255, ['ar.muyassar', 'en.sahih']);
+      await remote.getAyahEditions(255, ['ar.muyassar', 'ar.jalalayn']);
 
-      expect(lastUri().path, '/v1/ayah/255/editions/ar.muyassar,en.sahih');
+      expect(lastUri().path, '/v1/ayah/255/editions/ar.muyassar,ar.jalalayn');
     });
 
     test('reads one ayah per edition', () async {
@@ -119,20 +119,20 @@ void main() {
           {'number': 255, 'text': 'تفسير', 'edition': edition('ar.muyassar')},
           {
             'number': 255,
-            'text': 'translation',
-            'edition': edition('en.sahih', type: 'translation'),
+            'text': 'تفسير آخر',
+            'edition': edition('ar.jalalayn'),
           },
         ]),
       );
 
       final ayahs = await remote.getAyahEditions(255, [
         'ar.muyassar',
-        'en.sahih',
+        'ar.jalalayn',
       ]);
 
       expect(ayahs.map((a) => a.edition?.identifier), [
         'ar.muyassar',
-        'en.sahih',
+        'ar.jalalayn',
       ]);
     });
 
@@ -162,12 +162,12 @@ void main() {
 
       await remote.getSurahEditions(
         2,
-        ['ar.muyassar', 'en.sahih'],
+        ['ar.muyassar', 'ar.jalalayn'],
         offset: 20,
         limit: 10,
       );
 
-      expect(lastUri().path, '/v1/surah/2/editions/ar.muyassar,en.sahih');
+      expect(lastUri().path, '/v1/surah/2/editions/ar.muyassar,ar.jalalayn');
       expect(lastUri().queryParameters, {'offset': '20', 'limit': '10'});
     });
 
@@ -236,14 +236,14 @@ void main() {
     test('keeps a slash in the words inside one path segment', () async {
       answer(ok({'count': 0, 'total': 0, 'matches': <Object>[]}));
 
-      await remote.search('a/../b', 'en.sahih', offset: 0, limit: 20);
+      await remote.search('a/../b', 'ar.jalalayn', offset: 0, limit: 20);
 
       expect(lastUri().pathSegments, [
         'v1',
         'search',
         'a/../b',
         'all',
-        'en.sahih',
+        'ar.jalalayn',
       ]);
     });
 
@@ -278,7 +278,7 @@ void main() {
 
         final result = await remote.search(
           'zzzzqqq',
-          'en.sahih',
+          'ar.jalalayn',
           offset: 0,
           limit: 20,
         );
