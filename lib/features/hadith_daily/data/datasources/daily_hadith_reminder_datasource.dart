@@ -65,7 +65,12 @@ class DailyHadithReminderDataSource {
   Future<void> cancelAll() async {
     final pending = await _plugin.pendingNotificationRequests();
     for (final request in pending) {
-      if (DailyHadithPayload.tryParse(request.payload) != null) {
+      // The removed Daily Zekr feature scheduled this every minute. The OS
+      // can keep repeating it across upgrades until we explicitly cancel it.
+      final isLegacyReminder =
+          request.id == 1001 && request.payload == 'hadithDaily';
+      if (isLegacyReminder ||
+          DailyHadithPayload.tryParse(request.payload) != null) {
         await _plugin.cancel(request.id);
       }
     }
